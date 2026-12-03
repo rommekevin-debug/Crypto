@@ -8,21 +8,14 @@ const optionalSecret = z
   .transform((s) => (s && s.trim() ? s.trim() : null));
 
 const schema = z.object({
-  SUPABASE_URL: url,
-  /** Clé publique du projet (« anon » ou « publishable »). Utilisée côté serveur uniquement. */
-  SUPABASE_ANON_KEY: z.string().min(20),
-  /** Adresse publique du site, ex. https://mon-traceur.vercel.app */
-  SITE_URL: url,
-  /** Liste d'e-mails autorisés à se connecter, séparés par des virgules. */
-  ALLOWED_EMAILS: z
+  /** Mot de passe d'accès au site (au moins 12 caractères). Vide : site ouvert à tous. */
+  APP_PASSWORD: z
     .string()
     .optional()
-    .transform((s) =>
-      (s ?? "")
-        .split(",")
-        .map((e) => e.trim().toLowerCase())
-        .filter(Boolean),
-    ),
+    .transform((s) => (s && s.trim() ? s : null))
+    .refine((s) => s === null || s.length >= 12, "APP_PASSWORD : au moins 12 caractères (ou vide pour un accès libre)"),
+  /** Secret de signature des sessions et du journal d'audit (au moins 32 caractères aléatoires). */
+  APP_SECRET: z.string().min(32, "APP_SECRET : au moins 32 caractères"),
 
   BTC_PROVIDER: z.enum(["mempool"]).default("mempool"),
   BTC_API_BASE: url.default("https://mempool.space/api"),
@@ -49,4 +42,8 @@ export function getEnv(): Env {
   }
   cached = r.data;
   return cached;
+}
+
+export function isPasswordProtected(): boolean {
+  return getEnv().APP_PASSWORD !== null;
 }

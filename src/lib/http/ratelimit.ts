@@ -6,7 +6,7 @@ export const realSleep: Sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /**
  * File d'attente par source : les requêtes partent une par une, espacées d'au moins `minIntervalMs`.
  * Limite : sur Vercel, chaque instance de fonction a sa propre file (pas de coordination globale).
- * Le cache Supabase et la temporisation sur 429 compensent.
+ * Le cache (serveur et local) et la temporisation sur 429 compensent.
  */
 export class ProviderQueue {
   private tail: Promise<void> = Promise.resolve();

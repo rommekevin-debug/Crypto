@@ -1,0 +1,347 @@
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
+import type { AuditRecord } from "@/lib/audit/record";
+import type { Chain } from "@/lib/chains/types";
+import { idbAll, idbDelete, idbGet, idbKeys, idbPut, idbPutMany } from "./idb";
+import {
+  EXPORT_FORMAT,
+  type ExportFile,
+  exportFileName,
+  exportFileSchema,
+  type JournalEntry,
+  NOTICE,
+  type Project,
+  projectSchema,
+  signedShas,
+} from "./model";
+
+/**
+ * Dossiers enregistrés dans le téléphone (IndexedDB) :
+ * - un dossier « actif » reçoit les consultations ;
+ * - sans dossier actif, les consultations vont dans « Consultation libre », convertible en dossier.
+ * Le fichier exporté est la sauvegarde durable (le navigateur peut effacer ses données).
+ */
+
+export const CHANGE_EVENT = "traceur:projets";
+const ACTIVE_KEY = "active";
+const SCRATCH_KEY = "scratch";
+
+const sha = (s: string) => bytesToHex(sha256(utf8ToBytes(s)));
+const nowIso = () => new Date().toISOString();
+const uuid = () => crypto.randomUUID();
+
+function notify() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
+/** File d'écriture unique : évite qu'une fiche et une liste chargées en parallèle ne s'écrasent. */
+let queue: Promise<unknown> = Promise.resolve();
+function serial<T>(fn: () => Promise<T>): Promise<T> {
+  const p = queue.then(fn);
+  queue = p.catch(() => undefined);
+  return p;
+}
+
+/* ---------------------------- Lecture ---------------------------- */
+
+export async function getProject(id: string): Promise<Project | null> {
+  return (await idbGet<Project>("projects", id)) ?? null;
+}
+
+export async function listProjects(): Promise<Project[]> {
+  const all = await idbAll<Project>("projects");
+  return all.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+export async function getActiveId(): Promise<string | null> {
+  return (await idbGet<string>("meta", ACTIVE_KEY)) ?? null;
+}
+
+export async function getActiveProject(): Promise<Project | null> {
+  const id = await getActiveId();
+  return id ? getProject(id) : null;
+}
+
+export async function getScratch(): Promise<Project | null> {
+  const id = await idbGet<string>("meta", SCRATCH_KEY);
+  return id ? getProject(id) : null;
+}
+
+/* ---------------------------- Écriture ---------------------------- */
+
+async function save(p: Project) {
+  p.updatedAt = nowIso();
+  await idbPut("projects", p.id, p);
+}
+
+function localEntry(action: Extract<JournalEntry, { type: "local" }>["action"], detail: string, address: string | null = null, refs: string[] = []): JournalEntry {
+  return { type: "local", id: uuid(), at: nowIso(), action, address, detail, refs };
+}
+
+function blank(kind: Project["kind"], procedureNumber: string, title: string): Project {
+  const t = nowIso();
+  return { id: uuid(), kind, procedureNumber, title, createdAt: t, updatedAt: t, addresses: [], journal: [] };
+}
+
+export function createProject(procedureNumber: string, title: string): Promise<Project> {
+  return serial(async () => {
+    const p = blank("dossier", procedureNumber.trim(), title.trim());
+    p.journal.push(localEntry("creation", `Création du dossier ${p.procedureNumber} — ${p.title}`));
+    await save(p);
+    await idbPut("meta", ACTIVE_KEY, p.id);
+    notify();
+    return p;
+  });
+}
+
+export function setActive(id: string | null): Promise<void> {
+  return serial(async () => {
+    if (id) await idbPut("meta", ACTIVE_KEY, id);
+    else await idbDelete("meta", ACTIVE_KEY);
+    notify();
+  });
+}
+
+/** Dossier qui reçoit les consultations : le dossier actif, sinon la consultation libre (créée au besoin). */
+async function working(): Promise<Project> {
+  const active = await getActiveProject();
+  if (active) return active;
+  const scratch = await getScratch();
+  if (scratch) return scratch;
+  const p = blank("libre", "", "Consultation libre");
+  await idbPut("meta", SCRATCH_KEY, p.id);
+  await save(p);
+  return p;
+}
+
+function touchAddress(p: Project, chain: Chain, address: string, at: string) {
+  const a = p.addresses.find((x) => x.chain === chain && x.address === address);
+  if (a) {
+    a.lastConsultedAt = at;
+    a.consultations++;
+  } else {
+    p.addresses.push({ chain, address, firstConsultedAt: at, lastConsultedAt: at, consultations: 1, note: "", certainty: "etabli" });
+  }
+}
+
+/** Enregistre les consultations signées renvoyées par le serveur, et les réponses brutes. */
+export function recordConsultations(records: AuditRecord[], raw: Record<string, string>): Promise<Project> {
+  return serial(async () => {
+    // Les réponses brutes ne sont conservées que si leur empreinte est exacte.
+    await idbPutMany(
+      "raw",
+      Object.entries(raw).filter(([h, text]) => sha(text) === h),
+    );
+    const p = await working();
+    const seen = new Set<string>();
+    for (const r of records) {
+      p.journal.push({ type: "signed", record: r });
+      if (r.chain && r.address && !seen.has(r.address)) {
+        seen.add(r.address);
+        touchAddress(p, r.chain, r.address, r.at);
+      }
+    }
+    await save(p);
+    notify();
+    return p;
+  });
+}
+
+/** Une réponse resservie par le cache du téléphone est aussi inscrite au journal, avec renvoi aux consultations d'origine. */
+export function recordCacheHit(chain: Chain, address: string, refs: string[], detail: string): Promise<void> {
+  return serial(async () => {
+    const p = await working();
+    p.journal.push(localEntry("cache-local", detail, address, refs));
+    touchAddress(p, chain, address, nowIso());
+    await save(p);
+    notify();
+  });
+}
+
+export function updateAddressNote(projectId: string, chain: Chain, address: string, note: string): Promise<void> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    const a = p?.addresses.find((x) => x.chain === chain && x.address === address);
+    if (!p || !a) return;
+    a.note = note.slice(0, 20000);
+    await save(p);
+    notify();
+  });
+}
+
+/** Transforme la consultation libre en dossier (le journal est conservé). */
+export function convertScratch(procedureNumber: string, title: string): Promise<Project | null> {
+  return serial(async () => {
+    const p = await getScratch();
+    if (!p) return null;
+    p.kind = "dossier";
+    p.procedureNumber = procedureNumber.trim();
+    p.title = title.trim();
+    p.journal.push(localEntry("conversion", `Consultation libre enregistrée comme dossier ${p.procedureNumber} — ${p.title}`));
+    await save(p);
+    await idbDelete("meta", SCRATCH_KEY);
+    await idbPut("meta", ACTIVE_KEY, p.id);
+    notify();
+    return p;
+  });
+}
+
+/** Supprime les réponses brutes qui ne sont plus utilisées par aucun dossier. */
+async function collectGarbage() {
+  const used = new Set((await idbAll<Project>("projects")).flatMap(signedShas));
+  for (const k of await idbKeys("raw")) if (!used.has(k)) await idbDelete("raw", k);
+}
+
+export function deleteProject(id: string): Promise<void> {
+  return serial(async () => {
+    await idbDelete("projects", id);
+    if ((await getActiveId()) === id) await idbDelete("meta", ACTIVE_KEY);
+    if ((await idbGet<string>("meta", SCRATCH_KEY)) === id) await idbDelete("meta", SCRATCH_KEY);
+    await collectGarbage();
+    notify();
+  });
+}
+
+/* ---------------------------- Cache local ---------------------------- */
+
+interface CacheEntry {
+  expires: number;
+  result: unknown;
+  refs: string[];
+}
+
+export async function cacheGet(key: string): Promise<CacheEntry | null> {
+  const e = await idbGet<CacheEntry>("cache", key);
+  if (!e || e.expires < Date.now()) return null;
+  return e;
+}
+
+export async function cachePut(key: string, result: unknown, refs: string[], ttlSeconds: number): Promise<void> {
+  await idbPut("cache", key, { expires: Date.now() + ttlSeconds * 1000, result, refs } satisfies CacheEntry);
+}
+
+/* ---------------------------- Export / import ---------------------------- */
+
+export interface ExportResult {
+  filename: string;
+  content: string;
+  sha256: string;
+  bytes: number;
+}
+
+/**
+ * Construit le fichier du dossier (JSON), calcule son empreinte SHA-256, la fait horodater et signer
+ * par le serveur, puis inscrit cet export au journal du dossier.
+ */
+export async function exportProject(id: string, signExport: (sha256: string, label: string) => Promise<AuditRecord>): Promise<ExportResult> {
+  const p = await getProject(id);
+  if (!p) throw new Error("Dossier introuvable.");
+  const raw: Record<string, string> = {};
+  for (const h of signedShas(p)) {
+    const text = await idbGet<string>("raw", h);
+    if (text !== undefined) raw[h] = text;
+  }
+  const at = new Date();
+  const file: ExportFile = { format: EXPORT_FORMAT, version: 1, exportedAt: at.toISOString(), notice: NOTICE, project: p, raw };
+  const content = JSON.stringify(file);
+  const digest = sha(content);
+  const filename = exportFileName(p, at);
+  const record = await signExport(digest, `Export du fichier ${filename}`);
+  await serial(async () => {
+    const fresh = await getProject(id);
+    if (!fresh) return;
+    fresh.journal.push({ type: "signed", record });
+    await save(fresh);
+    notify();
+  });
+  return { filename, content, sha256: digest, bytes: utf8ToBytes(content).length };
+}
+
+export interface IntegrityReport {
+  signatures: { total: number; valid: number; invalid: number };
+  raw: { expected: number; present: number; corrupted: number };
+}
+
+/** Vérifie un dossier : signatures (serveur) + empreinte de chaque réponse brute (local). */
+export async function checkIntegrity(
+  project: Project,
+  raw: (h: string) => Promise<string | undefined>,
+  verify: (records: AuditRecord[]) => Promise<{ total: number; valid: number }>,
+): Promise<IntegrityReport> {
+  const records = project.journal.flatMap((e) => (e.type === "signed" ? [e.record] : []));
+  const v = records.length ? await verify(records) : { total: 0, valid: 0 };
+  const shas = signedShas(project);
+  let present = 0;
+  let corrupted = 0;
+  for (const h of shas) {
+    const t = await raw(h);
+    if (t === undefined) continue;
+    present++;
+    if (sha(t) !== h) corrupted++;
+  }
+  return { signatures: { total: v.total, valid: v.valid, invalid: v.total - v.valid }, raw: { expected: shas.length, present, corrupted } };
+}
+
+export function verifyStoredProject(id: string, verify: (records: AuditRecord[]) => Promise<{ total: number; valid: number }>) {
+  return getProject(id).then((p) => {
+    if (!p) throw new Error("Dossier introuvable.");
+    return checkIntegrity(p, (h) => idbGet<string>("raw", h), verify);
+  });
+}
+
+export interface ImportResult {
+  project: Project;
+  fileSha256: string;
+  report: IntegrityReport;
+  renamed: boolean;
+}
+
+/** Importe un fichier de dossier : validation stricte, contrôle d'intégrité, puis enregistrement. */
+export async function importProject(
+  content: string,
+  verify: (records: AuditRecord[]) => Promise<{ total: number; valid: number }>,
+): Promise<ImportResult> {
+  let json: unknown;
+  try {
+    json = JSON.parse(content);
+  } catch {
+    throw new Error("Ce fichier n'est pas un dossier Traceur (JSON illisible).");
+  }
+  const parsed = exportFileSchema.safeParse(json);
+  if (!parsed.success) throw new Error("Ce fichier n'est pas un dossier Traceur valide (format inattendu).");
+  const file = parsed.data;
+  const project = projectSchema.parse(file.project);
+  const fileSha256 = sha(content);
+  const report = await checkIntegrity(project, async (h) => file.raw[h], verify);
+
+  return serial(async () => {
+    let renamed = false;
+    if (await getProject(project.id)) {
+      // Un dossier de même identifiant existe déjà : on importe une copie, sans rien écraser.
+      project.id = uuid();
+      project.title = `${project.title} (copie importée)`;
+      renamed = true;
+    }
+    if (project.kind === "libre") project.kind = "dossier";
+    project.journal.push(
+      localEntry(
+        "import",
+        `Import du fichier (SHA-256 ${fileSha256}) — signatures valides : ${report.signatures.valid}/${report.signatures.total} ; réponses brutes altérées : ${report.raw.corrupted}`,
+      ),
+    );
+    await idbPutMany(
+      "raw",
+      Object.entries(file.raw).filter(([h, t]) => sha(t) === h),
+    );
+    await save(project);
+    notify();
+    return { project, fileSha256, report, renamed };
+  });
+}
+
+/** Clé de cache local d'un appel API (le paramètre d'archivage n'entre pas dans la clé). */
+export function cacheKey(endpoint: string, body: Record<string, unknown>): string {
+  const { archiveRaw: _ignored, ...rest } = body;
+  void _ignored;
+  return sha(`${endpoint}\n${JSON.stringify(rest, Object.keys(rest).sort())}`);
+}

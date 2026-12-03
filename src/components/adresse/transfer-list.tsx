@@ -9,7 +9,7 @@ import type { Chain } from "@/lib/chains/types";
 import { commonInputSuggestions } from "@/lib/providers/bitcoin/mempool";
 import type { AssetOption, BtcIo, Transfer } from "@/lib/providers/types";
 import type { FilteredResult } from "@/lib/service/filter";
-import { postJson } from "@/lib/ui/api";
+import { consult } from "@/lib/local/consult";
 import { amount, CERTAINTY_HELP, short, utc } from "@/lib/ui/format";
 
 interface Filters {
@@ -94,14 +94,18 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const r = await postJson<FilteredResult>("/api/adresse/transactions", {
-        address,
-        asset,
-        cursor: request.cursor,
-        from: filters.from || null,
-        to: filters.to || null,
-        minAmount: filters.minAmount || null,
-      });
+      const r = await consult<FilteredResult>(
+        "/api/adresse/transactions",
+        {
+          address,
+          asset,
+          cursor: request.cursor,
+          from: filters.from || null,
+          to: filters.to || null,
+          minAmount: filters.minAmount || null,
+        },
+        { ttlSeconds: request.cursor ? 86400 : 120, chain, address, label: `Transactions (${asset})` },
+      );
       if (cancelled) return;
       setLoading(false);
       if (!r.ok) {
@@ -121,7 +125,7 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
     return () => {
       cancelled = true;
     };
-  }, [address, asset, filters, request]);
+  }, [address, asset, chain, filters, request]);
 
   const next = (c: string | null) => {
     setLoading(true);

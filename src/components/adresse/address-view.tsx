@@ -8,7 +8,8 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { detectAddress } from "@/lib/chains/detect";
 import { ADDRESS_KIND_LABELS, type AddressKind, CHAIN_LABELS } from "@/lib/chains/types";
 import type { AddressSheet } from "@/lib/service/lookup";
-import { postJson } from "@/lib/ui/api";
+import { consult } from "@/lib/local/consult";
+import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { amount, CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, utc } from "@/lib/ui/format";
 import { CopyButton } from "./copy-button";
 import { TransferList } from "./transfer-list";
@@ -43,6 +44,7 @@ export function AddressView() {
       <Link href="/recherche" className="text-sm text-muted-foreground">
         ← Nouvelle recherche
       </Link>
+      <ProjectBanner />
       {!detected.ok ? (
         <Card className="border-destructive">
           <p className="text-sm text-destructive">{address ? detected.error : "Aucune adresse indiquée."}</p>
@@ -64,12 +66,14 @@ function SheetLoader({ address }: { address: string }) {
     let cancelled = false;
     window.scrollTo(0, 0);
     void (async () => {
-      const r = await postJson<AddressSheet>("/api/adresse/fiche", { address });
+      const d = detectAddress(address);
+      if (!d.ok) return;
+      const r = await consult<AddressSheet>("/api/adresse/fiche", { address }, { ttlSeconds: 120, chain: d.chain, address, label: "Fiche adresse" });
       if (cancelled) return;
       setLoading(false);
       if (r.ok) {
         setSheet(r.data);
-        setError(null);
+        setError(r.storageError ? `Résultat affiché, mais non enregistré dans le dossier : ${r.storageError}` : null);
       } else setError(r.error);
     })();
     return () => {

@@ -7,6 +7,8 @@ const date = z
 
 export const addressInput = z.object({
   address: z.string().trim().min(1, "Adresse manquante").max(120),
+  /** Renvoyer aussi les réponses brutes des sources, pour archivage dans le dossier local. */
+  archiveRaw: z.boolean().default(true),
 });
 
 export const transfersInput = addressInput.extend({
@@ -25,3 +27,12 @@ export const transfersInput = addressInput.extend({
 });
 
 export type TransfersInput = z.infer<typeof transfersInput>;
+
+export const verifyInput = z.object({
+  records: z.array(z.unknown()).max(20000),
+});
+
+export const signExportInput = z.object({
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  label: z.string().trim().min(1).max(200),
+});

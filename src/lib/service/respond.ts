@@ -1,6 +1,24 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { z } from "zod";
-import { AppError } from "@/lib/http/errors";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
+import { getEnv } from "@/lib/env";
+import { AppError, AuthError, RateLimitedError } from "@/lib/http/errors";
+import { visitorLimited } from "@/lib/http/visitor";
+
+/**
+ * Revérifie l'accès dans chaque route API : session valide si un mot de passe est configuré,
+ * et limite de requêtes par visiteur dans tous les cas.
+ */
+export async function requireSession(req?: Request): Promise<void> {
+  const env = getEnv();
+  if (env.APP_PASSWORD !== null) {
+    const token = (await cookies()).get(SESSION_COOKIE)?.value;
+    if (!verifySessionToken(env.APP_SECRET, token)) throw new AuthError();
+  }
+  const ip = (req?.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "inconnu";
+  if (visitorLimited(ip)) throw new RateLimitedError("Traceur (limite par visiteur)", 60);
+}
 
 /** Réponse JSON d'erreur uniforme, avec un message en français. Jamais d'adresse dans les journaux serveur. */
 export function errorResponse(e: unknown): Response {
@@ -32,13 +50,13 @@ export function assertSameOrigin(req: Request): void {
   if (req.headers.get("sec-fetch-site") === "cross-site") throw bad("Requête refusée (origine différente).");
 }
 
-export async function readJson(req: Request): Promise<unknown> {
+export async function readJson(req: Request, maxBytes = 10_000): Promise<unknown> {
   assertSameOrigin(req);
   if (!(req.headers.get("content-type") ?? "").includes("application/json")) {
     throw new z.ZodError([{ code: "custom", message: "Requête JSON attendue.", path: [], input: null }]);
   }
   const len = Number(req.headers.get("content-length") ?? "0");
-  if (len > 10_000) throw new z.ZodError([{ code: "custom", message: "Requête trop volumineuse.", path: [], input: null }]);
+  if (len > maxBytes) throw new z.ZodError([{ code: "custom", message: "Requête trop volumineuse.", path: [], input: null }]);
   try {
     return await req.json();
   } catch {

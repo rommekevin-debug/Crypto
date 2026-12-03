@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { logout } from "./connexion/actions";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -19,26 +20,32 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const protectedAccess = !!process.env.APP_PASSWORD?.trim();
   return (
     <html lang="fr" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
         <header className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur">
-          <nav className="mx-auto flex max-w-3xl items-center gap-1 px-3 py-2">
+          <nav className="mx-auto flex max-w-4xl items-center gap-1 px-3 py-2">
             <Link href="/recherche" className="mr-auto py-2 font-semibold">
               Traceur
             </Link>
             <Link href="/recherche" className="rounded-md px-3 py-2 text-sm hover:bg-muted">
               Recherche
             </Link>
-            <form action="/auth/deconnexion" method="post">
-              <button className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted" type="submit">
-                Déconnexion
-              </button>
-            </form>
+            <Link href="/dossiers" className="rounded-md px-3 py-2 text-sm hover:bg-muted">
+              Dossiers
+            </Link>
+            {protectedAccess && (
+              <form action={logout}>
+                <button className="rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-muted" type="submit" title="Déconnexion">
+                  Quitter
+                </button>
+              </form>
+            )}
           </nav>
         </header>
-        <main className="mx-auto w-full max-w-3xl flex-1 px-3 py-4">{children}</main>
-        <footer className="mx-auto max-w-3xl px-3 pb-6 text-xs text-muted-foreground">
+        <main className="mx-auto w-full max-w-4xl flex-1 px-3 py-4">{children}</main>
+        <footer className="mx-auto max-w-4xl px-3 pb-6 text-xs text-muted-foreground">
           Document d&apos;aide à l&apos;analyse établi à partir de sources ouvertes. Les attributions sont indicatives et doivent
           être confirmées par réquisition.
         </footer>

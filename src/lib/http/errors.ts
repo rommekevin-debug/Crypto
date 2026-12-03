@@ -44,19 +44,8 @@ export class UpstreamNotFoundError extends AppError {
   }
 }
 
-export class DbUnavailableError extends AppError {
-  constructor(detail?: string) {
-    super(
-      "La base de données ne répond pas. Un projet Supabase gratuit est mis en pause après 7 jours d'inactivité : ouvrez supabase.com, sélectionnez le projet puis « Restore project », attendez quelques minutes et réessayez." +
-        (detail ? ` (détail : ${detail})` : ""),
-      503,
-      "db_unavailable",
-    );
-  }
-}
-
 export class AuthError extends AppError {
-  constructor(message = "Session expirée ou absente. Reconnectez-vous.") {
+  constructor(message = "Session expirée. Reconnectez-vous.") {
     super(message, 401, "unauthenticated");
   }
 }

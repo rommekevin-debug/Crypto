@@ -82,7 +82,7 @@ describe("filtres date et montant", () => {
 
 describe("validation des entrées (zod)", () => {
   it("valeurs par défaut et normalisation", () => {
-    expect(transfersInput.parse({ address: " x " })).toEqual({ address: "x", asset: "native", cursor: null, from: null, to: null, minAmount: null });
+    expect(transfersInput.parse({ address: " x " })).toEqual({ address: "x", archiveRaw: true, asset: "native", cursor: null, from: null, to: null, minAmount: null });
     expect(transfersInput.parse({ address: "x", minAmount: "" }).minAmount).toBeNull();
     expect(transfersInput.parse({ address: "x", minAmount: "0,5" }).minAmount).toBe("0,5");
   });

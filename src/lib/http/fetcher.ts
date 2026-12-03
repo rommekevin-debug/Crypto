@@ -69,7 +69,7 @@ export interface FetcherDeps {
 }
 
 /**
- * Client HTTP serveur : cache Supabase → file d'attente → temporisation sur 429 → journal d'audit.
+ * Client HTTP serveur : cache serveur (mémoire) → file d'attente → temporisation sur 429 → journal d'audit.
  * Chaque consultation (réseau ou cache) est inscrite au journal avec l'empreinte SHA-256 de la réponse.
  */
 export function createHttpGetter(deps: FetcherDeps): HttpGetter {
@@ -81,6 +81,7 @@ export function createHttpGetter(deps: FetcherDeps): HttpGetter {
 
       const hit = await deps.cache.get(cacheKey);
       if (hit) {
+        await deps.cache.archive(hit.text, hit.responseSha256);
         await deps.audit.log({
           action: "consultation",
           chain: deps.chain,

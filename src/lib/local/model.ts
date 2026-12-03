@@ -1,0 +1,78 @@
+import { z } from "zod";
+import { auditRecordSchema } from "@/lib/audit/record";
+import { CHAINS } from "@/lib/chains/types";
+
+/** Modèle d'un dossier enregistré dans le téléphone et exporté en fichier JSON. */
+
+export const certaintySchema = z.enum(["etabli", "probable", "hypothese"]);
+
+export const projectAddressSchema = z.object({
+  chain: z.enum(CHAINS),
+  address: z.string().max(120),
+  firstConsultedAt: z.string().datetime(),
+  lastConsultedAt: z.string().datetime(),
+  consultations: z.number().int().min(0),
+  note: z.string().max(20000).default(""),
+  certainty: certaintySchema.default("etabli"),
+});
+export type ProjectAddress = z.infer<typeof projectAddressSchema>;
+
+/** Entrée du journal : soit signée par le serveur, soit locale (non signée, ex. réponse resservie par le cache du téléphone). */
+export const journalEntrySchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("signed"), record: auditRecordSchema }),
+  z.object({
+    type: z.literal("local"),
+    id: z.string().uuid(),
+    at: z.string().datetime(),
+    action: z.enum(["creation", "cache-local", "import", "conversion"]),
+    address: z.string().max(120).nullable(),
+    detail: z.string().max(2000),
+    /** Identifiants des consultations signées d'origine (pour une réponse resservie par le cache). */
+    refs: z.array(z.string().uuid()).max(500).default([]),
+  }),
+]);
+export type JournalEntry = z.infer<typeof journalEntrySchema>;
+
+export const projectSchema = z.object({
+  id: z.string().uuid(),
+  kind: z.enum(["dossier", "libre"]),
+  procedureNumber: z.string().max(200),
+  title: z.string().max(500),
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
+  addresses: z.array(projectAddressSchema).max(100000),
+  journal: z.array(journalEntrySchema).max(500000),
+});
+export type Project = z.infer<typeof projectSchema>;
+
+export const EXPORT_FORMAT = "traceur-dossier";
+
+export const exportFileSchema = z.object({
+  format: z.literal(EXPORT_FORMAT),
+  version: z.literal(1),
+  exportedAt: z.string().datetime(),
+  notice: z.string(),
+  project: projectSchema,
+  /** Réponses brutes des sources, indexées par leur empreinte SHA-256. */
+  raw: z.record(z.string().regex(/^[0-9a-f]{64}$/), z.string()),
+});
+export type ExportFile = z.infer<typeof exportFileSchema>;
+
+export const NOTICE =
+  "Document d'aide à l'analyse établi à partir de sources ouvertes. Les attributions sont indicatives et doivent être confirmées par réquisition.";
+
+export function signedShas(p: Project): string[] {
+  const s = new Set<string>();
+  for (const e of p.journal) if (e.type === "signed" && e.record.action === "consultation" && e.record.sha256) s.add(e.record.sha256);
+  return [...s];
+}
+
+export function exportFileName(p: Project, at: Date): string {
+  const base = (p.kind === "libre" ? "consultation-libre" : `${p.procedureNumber}-${p.title}`)
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^A-Za-z0-9-]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 60);
+  return `traceur_${base || "dossier"}_${at.toISOString().slice(0, 19).replace(/[:T]/g, "-")}.json`;
+}
