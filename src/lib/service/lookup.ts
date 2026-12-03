@@ -1,6 +1,6 @@
 import "server-only";
 import type { AuditRecord } from "@/lib/audit/record";
-import { detectAddress } from "@/lib/chains/detect";
+import { detectAddress, detectTxid } from "@/lib/chains/detect";
 import type { Chain } from "@/lib/chains/types";
 import { getEnv } from "@/lib/env";
 import { ConsultationCollector } from "@/lib/http/collector";
@@ -8,7 +8,7 @@ import { ValidationError } from "@/lib/http/errors";
 import { createHttpGetter } from "@/lib/http/fetcher";
 import { findLabels, type KnownLabel } from "@/lib/labels/lookup";
 import { chainDisabledReason, getProvider } from "@/lib/providers/registry";
-import type { AddressSummary, AssetOption } from "@/lib/providers/types";
+import type { AddressSummary, AssetOption, FreezeStatus, TxDetail } from "@/lib/providers/types";
 import { collectFiltered, type FilteredResult } from "./filter";
 import type { TransfersInput } from "./schemas";
 
@@ -21,13 +21,10 @@ export interface WithAudit<T> {
   raw: Record<string, string>;
 }
 
-function context(rawAddress: string) {
-  const d = detectAddress(rawAddress);
-  if (!d.ok) throw new ValidationError(d.error);
-  const disabled = chainDisabledReason(d.chain);
+function chainContext(chain: Chain, collector = new ConsultationCollector(getEnv().APP_SECRET)) {
+  const disabled = chainDisabledReason(chain);
   if (disabled) throw new ValidationError(disabled);
-  const collector = new ConsultationCollector(getEnv().APP_SECRET);
-  const { provider, queue, headers, isRateLimited } = getProvider(d.chain);
+  const { provider, queue, headers, isRateLimited } = getProvider(chain);
   const http = createHttpGetter({
     cache: collector.cache(),
     audit: collector.audit(),
@@ -35,9 +32,50 @@ function context(rawAddress: string) {
     headers,
     isRateLimited,
     source: provider.sourceName,
-    chain: d.chain,
+    chain,
   });
-  return { detected: d, provider, http, collector };
+  return { provider, http, collector };
+}
+
+function context(rawAddress: string) {
+  const d = detectAddress(rawAddress);
+  if (!d.ok) throw new ValidationError(d.error);
+  return { detected: d, ...chainContext(d.chain) };
+}
+
+/** Transaction par identifiant : essaie chaque réseau candidat jusqu'à la trouver. */
+export interface TransactionResult {
+  tx: TxDetail | null;
+  tried: Chain[];
+  /** Étiquettes connues des adresses de la transaction. */
+  labels: Record<string, LabelBrief[]>;
+}
+
+export async function getTransaction(rawTxid: string, includeRaw: boolean): Promise<WithAudit<TransactionResult>> {
+  const d = detectTxid(rawTxid);
+  if (!d) throw new ValidationError("Identifiant de transaction non reconnu (64 caractères hexadécimaux, précédés de 0x pour Ethereum et réseaux compatibles).");
+  if (!d.ok) throw new ValidationError(d.error);
+  const collector = new ConsultationCollector(getEnv().APP_SECRET);
+  const tried: Chain[] = [];
+  for (const chain of d.candidates) {
+    if (chainDisabledReason(chain) && d.candidates.length > 1) continue;
+    const { provider, http } = chainContext(chain, collector);
+    if (!provider.getTransaction) continue;
+    tried.push(chain);
+    const tx = await provider.getTransaction(d.txid, http);
+    if (tx) {
+      const addrs = new Set<string>();
+      for (const m of tx.movements) for (const a of [m.from, m.to]) if (a) addrs.add(a);
+      for (const io of [...(tx.btc?.inputs ?? []), ...(tx.btc?.outputs ?? [])]) if (io.address) addrs.add(io.address);
+      const labels: Record<string, LabelBrief[]> = {};
+      for (const a of addrs) {
+        const l = findLabels(chain, a);
+        if (l.length) labels[a] = l.map(({ label, category, certainty, source, provenanceVerified }) => ({ label, category, certainty, source, provenanceVerified }));
+      }
+      return wrap({ tx, tried, labels }, collector, includeRaw);
+    }
+  }
+  return wrap({ tx: null, tried, labels: {} }, collector, includeRaw);
 }
 
 function wrap<T>(result: T, collector: ConsultationCollector, includeRaw: boolean): WithAudit<T> {
@@ -46,6 +84,8 @@ function wrap<T>(result: T, collector: ConsultationCollector, includeRaw: boolea
 
 export interface AddressSheet {
   summary: AddressSummary;
+  /** Gel des jetons stables par leur émetteur (vide si non applicable au réseau). */
+  freeze: FreezeStatus[];
   kind: string;
   labels: KnownLabel[];
   assets: AssetOption[];
@@ -55,8 +95,9 @@ export interface AddressSheet {
 export async function getAddressSheet(rawAddress: string, includeRaw: boolean): Promise<WithAudit<AddressSheet>> {
   const { detected, provider, http, collector } = context(rawAddress);
   const summary = await provider.getAddressSummary(detected.address, http);
+  const freeze = provider.getFreezeStatus ? await provider.getFreezeStatus(detected.address, http) : [];
   const labels = findLabels(detected.chain, detected.address);
-  return wrap({ summary, kind: detected.kind, labels, assets: provider.assets, source: provider.sourceName }, collector, includeRaw);
+  return wrap({ summary, freeze, kind: detected.kind, labels, assets: provider.assets, source: provider.sourceName }, collector, includeRaw);
 }
 
 /** Étiquette résumée d'une contrepartie (liste des transactions). */

@@ -127,7 +127,11 @@ async function working(): Promise<Project> {
   return p;
 }
 
+/** Les consultations de transaction (référence « tx:… ») figurent au journal, pas dans la liste des adresses. */
+export const isTxRef = (address: string) => address.startsWith("tx:");
+
 function touchAddress(p: Project, chain: Chain, address: string, at: string) {
+  if (isTxRef(address)) return;
   const a = p.addresses.find((x) => x.chain === chain && x.address === address);
   if (a) {
     a.lastConsultedAt = at;

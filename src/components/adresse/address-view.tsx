@@ -15,6 +15,7 @@ import { amount } from "@/lib/ui/format";
 import { Term } from "@/components/help/term";
 import { CopyButton } from "./copy-button";
 import { EurValue } from "./eur-value";
+import { FreezeCard } from "./freeze-card";
 import { todayUtc } from "@/lib/prices/client";
 import { LabelsCard, SanctionAlert } from "./labels-card";
 import { TransferList } from "./transfer-list";
@@ -165,6 +166,7 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
   return (
     <>
       <SanctionAlert labels={sheet.labels} />
+      <FreezeCard chain={s.chain} freeze={sheet.freeze ?? []} balances={s.balances} />
       <section className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -188,10 +190,10 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
         <dl className="grid grid-cols-2 gap-px border-t border-border bg-border">
           <Stat label={<Term id="solde">Solde</Term>}>
             {s.balances.map((b) => (
-              <span key={b.asset} className="block truncate" title={amount(b.raw, b.decimals, b.asset)}>
-                <span className="mono">{amount(b.raw, b.decimals, b.asset)}</span>
+              <span key={b.asset} className="block" title={amount(b.raw, b.decimals, b.asset)}>
+                <span className="mono block truncate">{amount(b.raw, b.decimals, b.asset)}</span>
                 {b.raw !== "0" && (
-                  <EurValue chain={s.chain} contract={b.contract} raw={b.raw} decimals={b.decimals} date={todayUtc()} className="ml-1.5 text-xs" />
+                  <EurValue chain={s.chain} contract={b.contract} raw={b.raw} decimals={b.decimals} date={todayUtc()} className="block text-xs font-normal" />
                 )}
               </span>
             ))}

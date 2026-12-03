@@ -118,6 +118,20 @@ export const GLOSSARY: GlossaryEntry[] = [
     long: "Indicatif seulement : le cours varie pendant la journée et d'une plateforme à l'autre. Pour le préjudice, retenez les sommes réellement versées par la victime (relevés bancaires). Pour les dates de plus de deux ans, la moyenne de la semaine est utilisée (marquée « s »). Seuls les actifs natifs et les USDT / USDC officiels sont valorisés : un jeton qui imite leur nom n'a aucune valeur garantie.",
   },
   {
+    id: "gel",
+    term: "Gel de jetons stables",
+    short: "Tether (USDT) et Circle (USDC) peuvent bloquer une adresse : ses jetons ne peuvent plus bouger. Ils le font sur demande d'une autorité.",
+    long: "C'est la seule saisie possible directement « sur la blockchain », et elle doit être rapide : tant que l'adresse n'est pas bloquée, les fonds peuvent partir en quelques secondes. Bitcoin, Ether ou TRX ne peuvent pas être gelés de cette façon ; il faut alors viser la plateforme où ils arrivent.",
+    see: ["usdt", "usdc", "requisition"],
+  },
+  {
+    id: "monero",
+    term: "Monero (XMR)",
+    short: "Cryptomonnaie « confidentielle » : l'expéditeur, le destinataire et le montant sont masqués. On ne peut pas la suivre sur la blockchain.",
+    long: "Ce qui reste exploitable : les points d'entrée et de sortie (achat ou vente de Monero sur une plateforme, conversion BTC/USDT ↔ XMR dans un service d'échange instantané), qui se suivent du côté Bitcoin, Ethereum ou Tron et se requièrent ; et, sur un portefeuille saisi, la « clé de visualisation » qui révèle les paiements reçus (exploitation technique spécialisée).",
+    see: ["plateforme", "requisition", "melangeur"],
+  },
+  {
     id: "trx",
     term: "Tron (TRX)",
     short: "Blockchain très utilisée pour l'USDT, car les frais y sont faibles. Sa monnaie est le TRX. Adresses en T… (34 caractères).",

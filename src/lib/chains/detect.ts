@@ -185,9 +185,15 @@ export function addressRef(chain: Chain, address: string): string {
   return d.ok && d.chain === chain ? address : `${chain}:${address}`;
 }
 
+/** Monero : adresse standard (4…, 95 caractères) ou sous-adresse (8…) ; intégrée (4…, 106 caractères). */
+const MONERO = /^[48][1-9A-HJ-NP-Za-km-z]{94}$|^4[1-9A-HJ-NP-Za-km-z]{105}$/;
+export const MONERO_MESSAGE =
+  "Adresse Monero reconnue. Monero masque l'expéditeur, le destinataire et le montant : aucun explorateur public ne permet de suivre ces fonds. Cherchez plutôt où ils ont été convertis (plateforme ou service d'échange instantané, côté Bitcoin, Ethereum ou Tron) : voir Aide → Lexique → Monero.";
+
 function detectPlain(input: string): DetectResult {
+  if (MONERO.test(input)) return { ok: false, error: MONERO_MESSAGE };
   if (!input) return { ok: false, error: "Saisissez une adresse." };
-  if (input.length > 100) return { ok: false, error: ERR_UNKNOWN };
+  if (input.length > 110) return { ok: false, error: ERR_UNKNOWN };
   if (/^[mn2]/.test(input) && decodeBase58check(input)) {
     return { ok: false, error: "Adresse de réseau de test Bitcoin : non prise en charge." };
   }
@@ -197,4 +203,29 @@ function detectPlain(input: string): DetectResult {
   return (
     detectEvm(input) ?? detectBitcoinBech32(input) ?? detectLitecoin(input) ?? tron ?? detectBitcoinBase58(input) ?? { ok: false, error: ERR_UNKNOWN }
   );
+}
+
+export type TxidDetect = { ok: true; txid: string; candidates: Chain[] } | { ok: false; error: string };
+
+/**
+ * Reconnaît un identifiant de transaction (txid). « 0x » + 64 caractères : réseaux compatibles Ethereum ;
+ * 64 caractères hexadécimaux : Bitcoin, Tron ou Litecoin (essayés dans cet ordre). Préfixe « réseau: » accepté.
+ */
+export function detectTxid(raw: string): TxidDetect | null {
+  let input = raw.trim().replace(/\s+/g, "");
+  let forced: Chain | null = null;
+  const m = PREFIX.exec(input);
+  if (m) {
+    forced = m[1].toLowerCase() as Chain;
+    input = m[2];
+  }
+  const evm = /^0x[0-9a-fA-F]{64}$/.test(input);
+  const bare = /^[0-9a-fA-F]{64}$/.test(input);
+  if (!evm && !bare) return null;
+  const candidates: Chain[] = evm ? ["ethereum"] : ["bitcoin", "tron", "litecoin"];
+  if (forced) {
+    if (evm !== isEvm(forced)) return { ok: false, error: `Cet identifiant n'a pas le format d'une transaction ${CHAIN_LABELS[forced]}.` };
+    return { ok: true, txid: evm ? input.toLowerCase() : input.toLowerCase(), candidates: [forced] };
+  }
+  return { ok: true, txid: input.toLowerCase(), candidates };
 }

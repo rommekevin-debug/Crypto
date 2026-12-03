@@ -75,8 +75,10 @@ export interface FetcherDeps {
 export function createHttpGetter(deps: FetcherDeps): HttpGetter {
   const fetchImpl = deps.fetchImpl ?? fetch;
   return {
-    async getJson(url, { ttlSeconds, address }) {
-      const safeUrl = redactUrl(url);
+    async getJson(url, { ttlSeconds, address, body: postBody }) {
+      const payload = postBody === undefined ? null : JSON.stringify(postBody);
+      // Pour une lecture de contrat (POST), le corps envoyé figure au journal à côté de l'URL.
+      const safeUrl = payload === null ? redactUrl(url) : `${redactUrl(url)} POST ${payload}`;
       const cacheKey = sha256Hex(`${deps.source}\n${safeUrl}`);
 
       const hit = await deps.cache.get(cacheKey);
@@ -101,7 +103,8 @@ export function createHttpGetter(deps: FetcherDeps): HttpGetter {
         fetchWithBackoff(
           () =>
             fetchImpl(url, {
-              headers: { accept: "application/json", ...deps.headers },
+              ...(payload === null ? {} : { method: "POST", body: payload }),
+              headers: { accept: "application/json", ...(payload === null ? {} : { "content-type": "application/json" }), ...deps.headers },
               signal: AbortSignal.timeout(deps.timeoutMs ?? 20000),
               cache: "no-store",
               referrerPolicy: "no-referrer",

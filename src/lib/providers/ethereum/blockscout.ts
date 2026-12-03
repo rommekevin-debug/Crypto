@@ -1,15 +1,19 @@
 import { z } from "zod";
 import { type EvmChain, NATIVE_ASSET } from "@/lib/chains/types";
 import { UpstreamError, UpstreamNotFoundError } from "@/lib/http/errors";
+import { parseBoolResult } from "../tron/trongrid";
 import type {
   AddressSummary,
   AssetAmount,
   AssetOption,
   ChainProvider,
+  FreezeStatus,
+  Movement,
   HttpGetter,
   ProviderTag,
   Transfer,
   TransferPage,
+  TxDetail,
 } from "../types";
 
 export const ETH_TOKENS = {
@@ -103,6 +107,14 @@ export const bsTokenTransferPageSchema = z.object({
       .passthrough(),
   ),
   next_page_params: pageParams,
+});
+
+const tokenTransferItem = bsTokenTransferPageSchema.shape.items.element;
+
+export const bsTxSchema = bsTxPageSchema.shape.items.element.extend({
+  fee: z.object({ value: z.string().nullable() }).passthrough().nullable().optional(),
+  token_transfers: z.array(tokenTransferItem.omit({ transaction_hash: true, timestamp: true, block_number: true }).passthrough()).nullable().optional(),
+  token_transfers_overflow: z.boolean().nullable().optional(),
 });
 
 /** Réponses de l'API « compatible Etherscan » de Blockscout (module=account). */
@@ -325,6 +337,74 @@ export class BlockscoutProvider implements ChainProvider {
       isContract: info.isContract,
       providerTags: info.tags,
       explorerUrl: `${this.explorerBase}/address/${address}`,
+    };
+  }
+
+  /**
+   * Listes noires des émetteurs, lues par un appel de contrat sans transaction (eth_call) :
+   * USDT (Tether, isBlackListed) sur Ethereum ; USDC (Circle, isBlacklisted) sur chaque réseau.
+   */
+  async getFreezeStatus(address: string, http: HttpGetter): Promise<FreezeStatus[]> {
+    const checks: { asset: "USDT" | "USDC"; issuer: "Tether" | "Circle"; selector: string }[] = [
+      ...(this.chain === "ethereum" ? [{ asset: "USDT" as const, issuer: "Tether" as const, selector: "e47d6060" }] : []),
+      { asset: "USDC", issuer: "Circle", selector: "fe575a87" },
+    ];
+    const arg = address.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+    return Promise.all(
+      checks.map(async (c) => {
+        const contract = this.tokens[c.asset].contract;
+        let frozen: boolean | null = null;
+        try {
+          const data = await http.getJson(this.url("/api/eth-rpc"), {
+            ttlSeconds: 300,
+            address,
+            body: { jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: contract, data: `0x${c.selector}${arg}` }, "latest"] },
+          });
+          const r = z.object({ result: z.string() }).passthrough().safeParse(data);
+          frozen = r.success ? parseBoolResult(r.data.result) : null;
+        } catch {
+          frozen = null;
+        }
+        return { asset: c.asset, contract, issuer: c.issuer, frozen };
+      }),
+    );
+  }
+
+  async getTransaction(txid: string, http: HttpGetter): Promise<TxDetail | null> {
+    let data: unknown;
+    try {
+      data = await http.getJson(this.url(`/api/v2/transactions/${txid}`), { ttlSeconds: 300, address: `tx:${txid}` });
+    } catch (e) {
+      if (e instanceof UpstreamNotFoundError || (e instanceof UpstreamError && e.upstreamStatus === 422)) return null;
+      throw e;
+    }
+    const t = parse(bsTxSchema, data, this.sourceName);
+    const native = NATIVE_ASSET[this.chain];
+    const movements: Movement[] = [];
+    if (t.value !== "0") movements.push({ from: t.from?.hash ?? null, to: t.to?.hash ?? t.created_contract?.hash ?? null, asset: native.symbol, contract: null, raw: t.value, decimals: 18 });
+    for (const tt of t.token_transfers ?? []) {
+      if (tt.total?.value === null || tt.total?.value === undefined) continue; // NFT ou montant absent
+      const decimals = Number(tt.total.decimals ?? tt.token.decimals ?? "0");
+      movements.push({
+        from: tt.from?.hash ?? null,
+        to: tt.to?.hash ?? null,
+        asset: tt.token.symbol ?? "jeton inconnu",
+        contract: tt.token.address_hash,
+        raw: tt.total.value,
+        decimals: Number.isInteger(decimals) ? decimals : 0,
+      });
+    }
+    const failed = t.status === "error" || (t.result !== undefined && t.result !== null && t.result !== "success" && t.result !== "pending");
+    return {
+      chain: this.chain,
+      txid: t.hash,
+      time: toIso(t.timestamp),
+      blockHeight: t.block_number,
+      status: t.block_number === null ? "pending" : failed ? "failed" : "confirmed",
+      fee: t.fee?.value ? { asset: native.symbol, contract: null, raw: t.fee.value, decimals: 18 } : null,
+      explorerUrl: `${this.explorerBase}/tx/${t.hash}`,
+      movements,
+      truncated: !!t.token_transfers_overflow,
     };
   }
 

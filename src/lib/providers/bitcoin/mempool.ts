@@ -1,9 +1,6 @@
 import { z } from "zod";
 import { NATIVE_ASSET } from "@/lib/chains/types";
-
-/** Réseaux à « UTXO » servis par une API mempool/Esplora (mempool.space, litecoinspace.org). */
-export type UtxoChain = "bitcoin" | "litecoin";
-import { UpstreamError } from "@/lib/http/errors";
+import { UpstreamError, UpstreamNotFoundError } from "@/lib/http/errors";
 import type {
   AddressSummary,
   AssetOption,
@@ -12,7 +9,11 @@ import type {
   HttpGetter,
   Transfer,
   TransferPage,
+  TxDetail,
 } from "../types";
+
+/** Réseaux à « UTXO » servis par une API mempool/Esplora (mempool.space, litecoinspace.org). */
+export type UtxoChain = "bitcoin" | "litecoin";
 
 /* ---------- Schémas des réponses de l'API mempool.space (Esplora) ---------- */
 
@@ -254,6 +255,30 @@ export class MempoolProvider implements ChainProvider {
       isContract: null,
       providerTags: [],
       explorerUrl: `${this.explorerBase}/address/${address}`,
+    };
+  }
+
+  async getTransaction(txid: string, http: HttpGetter): Promise<TxDetail | null> {
+    let data: unknown;
+    try {
+      data = await http.getJson(this.url(`/tx/${txid}`), { ttlSeconds: 300, address: `tx:${txid}` });
+    } catch (e) {
+      if (e instanceof UpstreamNotFoundError || (e instanceof UpstreamError && e.upstreamStatus === 400)) return null;
+      throw e;
+    }
+    const tx = parse(mempoolTxSchema, data, this.sourceName);
+    const t = parseMempoolTx(tx, "", this.explorerBase, this.chain);
+    return {
+      chain: this.chain,
+      txid: tx.txid,
+      time: t.time,
+      blockHeight: t.blockHeight,
+      status: t.status,
+      fee: { asset: NATIVE_ASSET[this.chain].symbol, contract: null, raw: String(tx.fee ?? 0), decimals: 8 },
+      explorerUrl: t.explorerUrl,
+      movements: [],
+      truncated: false,
+      btc: t.btc,
     };
   }
 

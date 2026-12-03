@@ -1,48 +1,80 @@
 "use client";
 
-import { addressRef, detectAddress } from "@/lib/chains/detect";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { IconCheck, IconSearch } from "@/components/ui/icons";
-import { ADDRESS_KIND_LABELS } from "@/lib/chains/types";
+import { addressRef, detectAddress, detectTxid } from "@/lib/chains/detect";
+import { ADDRESS_KIND_LABELS, CHAIN_LABELS } from "@/lib/chains/types";
+import { short } from "@/lib/ui/format";
+
+type Item =
+  | { kind: "adresse"; href: string; text: string; label: string }
+  | { kind: "transaction"; href: string; text: string; label: string }
+  | { kind: "erreur"; text: string; error: string };
+
+/** Reconnaît une adresse ou un identifiant de transaction (avec éventuel préfixe « réseau: »). */
+export function classify(raw: string): Item {
+  const t = detectTxid(raw);
+  if (t?.ok) {
+    const label = t.candidates.length === 1 ? `Transaction ${CHAIN_LABELS[t.candidates[0]]}` : "Transaction (Bitcoin, Tron ou Litecoin : recherche automatique)";
+    return { kind: "transaction", href: `/transaction#${raw.trim()}`, text: raw.trim(), label: t.candidates[0] === "ethereum" ? "Transaction Ethereum ou réseau compatible" : label };
+  }
+  if (t && !t.ok) return { kind: "erreur", text: raw, error: t.error };
+  const a = detectAddress(raw);
+  if (a.ok) return { kind: "adresse", href: `/adresse#${addressRef(a.chain, a.address)}`, text: a.address, label: ADDRESS_KIND_LABELS[a.kind] };
+  return { kind: "erreur", text: raw, error: a.error };
+}
+
+export const splitItems = (value: string) => [...new Set(value.split(/[\s,;]+/).filter(Boolean))].slice(0, 50);
 
 export function SearchForm() {
   const [value, setValue] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const result = useMemo(() => (value.trim() ? detectAddress(value) : null), [value]);
+  const tokens = useMemo(() => splitItems(value), [value]);
+  const items = useMemo(() => tokens.map(classify), [tokens]);
+  const single = items.length === 1 ? items[0] : null;
 
-  function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    // Valeur lue dans le champ lui-même : fonctionne même si l'adresse a été collée avant le chargement complet de la page.
-    const raw = (e.currentTarget.elements.namedItem("q") as HTMLInputElement | null)?.value ?? value;
-    const result = detectAddress(raw);
+  function go(raw: string) {
+    const list = splitItems(raw).map(classify);
     setValue(raw);
     setSubmitted(true);
-    // Chargement complet volontaire : la page /adresse relit l'adresse après « # » à chaque ouverture.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    if (result?.ok) window.location.assign(`/adresse#${addressRef(result.chain, result.address)}`);
+    // Chargement complet volontaire : la page relit la référence après « # » à chaque ouverture.
+    if (list.length === 1 && list[0].kind !== "erreur") window.location.assign(list[0].href);
   }
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        // Valeur lue dans le champ lui-même : fonctionne même si le texte a été collé avant le chargement complet de la page.
+        go((e.currentTarget.elements.namedItem("q") as HTMLTextAreaElement | null)?.value ?? value);
+      }}
+      noValidate
+    >
       <label htmlFor="q" className="sr-only">
-        Adresse
+        Adresse ou identifiant de transaction
       </label>
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
         <div className="relative flex-1">
-          <IconSearch className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
+          <IconSearch className="pointer-events-none absolute top-4 left-3.5 text-muted-foreground" />
+          <textarea
             id="q"
             name="q"
+            rows={tokens.length > 1 ? Math.min(tokens.length, 6) : 1}
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="Coller une adresse"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }
+            }}
+            placeholder="Coller une adresse ou un txid"
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
             autoComplete="off"
-            className="mono min-h-13 pl-11 text-[15px] shadow-sm"
+            className="mono block min-h-13 w-full resize-none rounded-lg border border-border bg-card py-3.5 pr-3 pl-11 text-[15px] shadow-sm outline-none transition-colors placeholder:text-muted-foreground/70 hover:border-foreground/20 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
             aria-describedby="detect"
           />
         </div>
@@ -51,14 +83,38 @@ export function SearchForm() {
         </Button>
       </div>
       <div id="detect" aria-live="polite" className="mt-2 min-h-5 text-[13px]">
-        {result?.ok && (
+        {single?.kind === "adresse" || single?.kind === "transaction" ? (
           <span className="inline-flex items-center gap-1.5 text-in">
-            <IconCheck width={16} height={16} strokeWidth={2.25} /> {ADDRESS_KIND_LABELS[result.kind]}
-            {result.kind === "evm" && <span className="text-muted-foreground"> — réseau à choisir sur la fiche</span>}
+            <IconCheck width={16} height={16} strokeWidth={2.25} /> {single.label}
           </span>
-        )}
-        {result && !result.ok && (submitted || value.trim().length >= 25) && <span className="text-destructive">{result.error}</span>}
+        ) : single?.kind === "erreur" && (submitted || value.trim().length >= 25) ? (
+          <span className="text-destructive">{single.error}</span>
+        ) : null}
       </div>
+      {items.length > 1 && (
+        <div className="mt-1 space-y-2">
+          <p className="eyebrow">{items.length} éléments collés — ouvrez-les un par un</p>
+          <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+            {items.map((it, i) => (
+              <li key={i} className="flex items-center gap-3 px-3.5 py-2.5 text-sm">
+                <span className="min-w-0 flex-1">
+                  <span className="mono block truncate" title={it.text}>
+                    {short(it.text, 10)}
+                  </span>
+                  <span className={`block text-xs ${it.kind === "erreur" ? "text-destructive" : "text-muted-foreground"}`}>
+                    {it.kind === "erreur" ? it.error : it.label}
+                  </span>
+                </span>
+                {it.kind !== "erreur" && (
+                  <a href={it.href} target="_blank" rel="noopener" className="shrink-0 text-[13px] font-medium text-primary">
+                    Ouvrir ↗
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </form>
   );
 }

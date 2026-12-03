@@ -75,7 +75,42 @@ export interface AssetOption {
 
 /** Client HTTP injecté : il gère cache, file d'attente, temporisation et journal d'audit. */
 export interface HttpGetter {
-  getJson(url: string, opts: { ttlSeconds: number; address: string }): Promise<unknown>;
+  /** GET, ou POST JSON si `body` est fourni (lecture de contrat). */
+  getJson(url: string, opts: { ttlSeconds: number; address: string; body?: unknown }): Promise<unknown>;
+}
+
+/** État de gel d'un jeton stable par son émetteur (Tether, Circle) pour une adresse. */
+export interface FreezeStatus {
+  asset: "USDT" | "USDC";
+  contract: string;
+  issuer: "Tether" | "Circle";
+  /** true : adresse bloquée par l'émetteur ; false : non bloquée ; null : vérification impossible. */
+  frozen: boolean | null;
+}
+
+/** Un mouvement de fonds à l'intérieur d'une transaction (hors détail entrées/sorties Bitcoin). */
+export interface Movement {
+  from: string | null;
+  to: string | null;
+  asset: string;
+  contract: string | null;
+  raw: string;
+  decimals: number;
+}
+
+/** Détail d'une transaction recherchée par son identifiant (txid). */
+export interface TxDetail {
+  chain: Chain;
+  txid: string;
+  time: string | null;
+  blockHeight: number | null;
+  status: "confirmed" | "pending" | "failed";
+  fee: AssetAmount | null;
+  explorerUrl: string;
+  movements: Movement[];
+  /** true si la source n'a renvoyé qu'une partie des transferts de jetons. */
+  truncated: boolean;
+  btc?: { inputs: BtcIo[]; outputs: BtcIo[]; fee: string };
 }
 
 /** Interface commune à toutes les sources de données blockchain. */
@@ -91,4 +126,8 @@ export interface ChainProvider {
     opts: { asset: string; cursor: string | null },
     http: HttpGetter,
   ): Promise<TransferPage>;
+  /** Transaction par identifiant ; null si la source ne la connaît pas. */
+  getTransaction?(txid: string, http: HttpGetter): Promise<TxDetail | null>;
+  /** Liste noire des émetteurs de jetons stables (facultatif selon le réseau). */
+  getFreezeStatus?(address: string, http: HttpGetter): Promise<FreezeStatus[]>;
 }

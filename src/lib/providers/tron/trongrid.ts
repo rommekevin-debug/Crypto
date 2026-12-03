@@ -1,10 +1,10 @@
 import { sha256 } from "@noble/hashes/sha2.js";
-import { hexToBytes } from "@noble/hashes/utils.js";
+import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
 import { createBase58check } from "@scure/base";
 import { z } from "zod";
 import { DECIMALS } from "@/lib/amounts";
 import { UpstreamError } from "@/lib/http/errors";
-import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, HttpGetter, Transfer, TransferPage } from "../types";
+import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, FreezeStatus, HttpGetter, Movement, Transfer, TransferPage, TxDetail } from "../types";
 
 /**
  * Tron via l'API publique TronGrid (v1). Clé gratuite facultative, envoyée dans l'en-tête
@@ -14,6 +14,31 @@ import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, HttpGette
 export const TRON_USDT = { contract: "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t", decimals: 6 } as const;
 
 const base58check = createBase58check(sha256);
+
+/** Adresse Tron (T…) → paramètre ABI de 32 octets (20 octets de l'adresse, sans le préfixe 0x41). */
+export function tronAbiAddress(address: string): string {
+  return bytesToHex(base58check.decode(address).slice(1)).padStart(64, "0");
+}
+
+/**
+ * Décode un appel TRC-20 transfer(address,uint256) ou transferFrom(address,address,uint256).
+ * Les montants sont lus dans les données de l'appel ; un transfert échoué apparaît avec le statut « échouée ».
+ */
+export function decodeTrc20Call(data: string, owner: string): { from: string; to: string; raw: string } | null {
+  const d = data.toLowerCase().replace(/^0x/, "");
+  const word = (i: number) => d.slice(8 + i * 64, 8 + (i + 1) * 64);
+  const addr = (w: string) => tronHexToBase58(`41${w.slice(24)}`);
+  if (d.startsWith("a9059cbb") && d.length >= 8 + 128) return { from: owner, to: addr(word(0)), raw: BigInt(`0x${word(1)}`).toString() };
+  if (d.startsWith("23b872dd") && d.length >= 8 + 192) return { from: addr(word(0)), to: addr(word(1)), raw: BigInt(`0x${word(2)}`).toString() };
+  return null;
+}
+
+/** Résultat booléen d'un appel de contrat (mot de 32 octets en hexadécimal). */
+export function parseBoolResult(hex: string): boolean | null {
+  const h = hex.replace(/^0x/, "");
+  if (!/^[0-9a-f]{64}$/i.test(h)) return null;
+  return BigInt(`0x${h}`) !== BigInt(0);
+}
 
 /** Adresse Tron hexadécimale (41…) → forme lisible (T…). Renvoie l'entrée telle quelle si elle n'est pas reconnue. */
 export function tronHexToBase58(hex: string): string {
@@ -211,6 +236,78 @@ export class TronGridProvider implements ChainProvider {
     private readonly explorerBase: string,
     readonly sourceName = "TronGrid",
   ) {}
+
+  async getTransaction(txid: string, http: HttpGetter): Promise<TxDetail | null> {
+    const hash = txid.toLowerCase().replace(/^0x/, "");
+    const tx = z
+      .object({
+        txID: z.string(),
+        raw_data: z.object({
+          contract: z.array(z.object({ type: z.string(), parameter: z.object({ value: z.record(z.string(), z.unknown()) }).passthrough() }).passthrough()),
+          timestamp: z.number().optional(),
+        }).passthrough(),
+        ret: z.array(z.object({ contractRet: z.string().optional() }).passthrough()).optional(),
+      })
+      .passthrough()
+      .safeParse(await http.getJson(this.url("/wallet/gettransactionbyid", {}), { ttlSeconds: 300, address: `tx:${hash}`, body: { value: hash } }));
+    if (!tx.success) return null; // TronGrid répond {} pour une transaction inconnue
+    const info = z
+      .object({ blockNumber: z.number().optional(), blockTimeStamp: z.number().optional(), fee: z.number().optional(), receipt: z.object({ result: z.string().optional() }).passthrough().optional() })
+      .passthrough()
+      .parse(await http.getJson(this.url("/wallet/gettransactioninfobyid", {}), { ttlSeconds: 300, address: `tx:${hash}`, body: { value: hash } }));
+
+    const movements: Movement[] = [];
+    for (const c of tx.data.raw_data.contract) {
+      const v = c.parameter.value;
+      const str = (k: string) => (typeof v[k] === "string" ? (v[k] as string) : null);
+      if (c.type === "TransferContract" && typeof v.amount === "number") {
+        movements.push({ from: tronHexToBase58(str("owner_address") ?? ""), to: tronHexToBase58(str("to_address") ?? ""), asset: "TRX", contract: null, raw: String(v.amount), decimals: DECIMALS.TRX });
+      }
+      if (c.type === "TriggerSmartContract") {
+        const contract = tronHexToBase58(str("contract_address") ?? "");
+        const t = decodeTrc20Call(str("data") ?? "", tronHexToBase58(str("owner_address") ?? ""));
+        if (t) {
+          const known = contract === TRON_USDT.contract ? { asset: "USDT", decimals: TRON_USDT.decimals } : { asset: "jeton TRC-20", decimals: 0 };
+          movements.push({ ...t, ...known, contract });
+        }
+      }
+    }
+    const ret = tx.data.ret?.[0]?.contractRet ?? info.receipt?.result;
+    const time = info.blockTimeStamp ?? tx.data.raw_data.timestamp;
+    return {
+      chain: "tron",
+      txid: tx.data.txID,
+      time: time ? new Date(time).toISOString() : null,
+      blockHeight: info.blockNumber ?? null,
+      status: info.blockNumber === undefined ? "pending" : ret && ret !== "SUCCESS" ? "failed" : "confirmed",
+      fee: info.fee !== undefined ? { asset: "TRX", contract: null, raw: String(info.fee), decimals: DECIMALS.TRX } : null,
+      explorerUrl: `${this.explorerBase}/transaction/${tx.data.txID}`,
+      movements,
+      truncated: false,
+    };
+  }
+
+  /** Liste noire de Tether (fonction publique isBlackListed du contrat USDT), lue sans transaction. */
+  async getFreezeStatus(address: string, http: HttpGetter): Promise<FreezeStatus[]> {
+    const status: FreezeStatus = { asset: "USDT", contract: TRON_USDT.contract, issuer: "Tether", frozen: null };
+    try {
+      const data = await http.getJson(this.url("/wallet/triggerconstantcontract", {}), {
+        ttlSeconds: 300,
+        address,
+        body: {
+          owner_address: address,
+          contract_address: TRON_USDT.contract,
+          function_selector: "isBlackListed(address)",
+          parameter: tronAbiAddress(address),
+          visible: true,
+        },
+      });
+      status.frozen = parseBoolResult(z.object({ constant_result: z.array(z.string()).min(1) }).passthrough().parse(data).constant_result[0]);
+    } catch {
+      status.frozen = null;
+    }
+    return [status];
+  }
 
   private url(path: string, params: Record<string, string>) {
     const u = new URL(`${this.apiBase}${path}`);

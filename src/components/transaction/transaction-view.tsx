@@ -1,0 +1,293 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { EurValue } from "@/components/adresse/eur-value";
+import { CopyButton } from "@/components/adresse/copy-button";
+import { ProjectBanner } from "@/components/dossiers/project-banner";
+import { Term } from "@/components/help/term";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { IconExternal } from "@/components/ui/icons";
+import { addressRef, detectTxid } from "@/lib/chains/detect";
+import { type Chain, CHAIN_LABELS, EVM_CHAINS, isEvm } from "@/lib/chains/types";
+import { consult } from "@/lib/local/consult";
+import { addFlows, type FlowInput } from "@/lib/local/store";
+import type { BtcIo, Movement, TxDetail } from "@/lib/providers/types";
+import type { LabelBrief, TransactionResult } from "@/lib/service/lookup";
+import { amount, short, utc } from "@/lib/ui/format";
+
+function readHash(): string {
+  try {
+    return decodeURIComponent(window.location.hash.slice(1));
+  } catch {
+    return "";
+  }
+}
+
+export function TransactionView() {
+  const [ref, setRef] = useState<string | null>(null);
+  useEffect(() => {
+    const sync = () => setRef(readHash());
+    window.addEventListener("hashchange", sync);
+    const t = setTimeout(sync, 0);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("hashchange", sync);
+    };
+  }, []);
+  if (ref === null) return null;
+  const d = detectTxid(ref);
+  return (
+    <div className="space-y-4">
+      <Link href="/recherche" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
+        ← Nouvelle recherche
+      </Link>
+      <ProjectBanner />
+      {!d || !d.ok ? (
+        <Card className="border-destructive">
+          <p className="text-sm text-destructive">{d && !d.ok ? d.error : "Identifiant de transaction non reconnu."}</p>
+        </Card>
+      ) : (
+        <TxLoader key={ref} reference={ref} txid={d.txid} candidates={d.candidates} />
+      )}
+    </div>
+  );
+}
+
+function TxLoader({ reference, txid, candidates }: { reference: string; txid: string; candidates: Chain[] }) {
+  const [state, setState] = useState<{ loading: boolean; data: TransactionResult | null; error: string | null }>({ loading: true, data: null, error: null });
+  const [attempt, setAttempt] = useState(0);
+  const first = candidates[0];
+  useEffect(() => {
+    let cancelled = false;
+    window.scrollTo(0, 0);
+    void (async () => {
+      const r = await consult<TransactionResult>("/api/transaction", { txid: reference }, { ttlSeconds: 300, chain: first, address: `tx:${txid}`, label: "Transaction" });
+      if (cancelled) return;
+      setState(r.ok ? { loading: false, data: r.data, error: null } : { loading: false, data: null, error: r.error });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [reference, txid, first, attempt]);
+
+  const evm = isEvm(candidates[0]);
+  const current = state.data?.tx?.chain ?? candidates[0];
+  return (
+    <>
+      {evm && (
+        <nav aria-label="Réseau" className="space-y-1.5">
+          <p className="eyebrow">
+            <Term id="reseau-evm">Réseau</Term>
+          </p>
+          <div className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5">
+            {EVM_CHAINS.map((c) => (
+              <a
+                key={c}
+                href={`/transaction#${c === "ethereum" ? txid : `${c}:${txid}`}`}
+                aria-current={c === current ? "page" : undefined}
+                className={`shrink-0 rounded-md px-3 py-1.5 text-[13px] ${c === current ? "bg-card font-medium shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                {CHAIN_LABELS[c]}
+              </a>
+            ))}
+          </div>
+        </nav>
+      )}
+      {state.loading && <p className="animate-pulse text-sm text-muted-foreground">Recherche de la transaction… (quelques secondes)</p>}
+      {state.error && (
+        <Card className="border-destructive">
+          <p className="text-sm text-destructive">{state.error}</p>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => (setState({ loading: true, data: null, error: null }), setAttempt((n) => n + 1))}>
+            Réessayer
+          </Button>
+        </Card>
+      )}
+      {state.data && !state.data.tx && (
+        <Card className="space-y-1 text-sm">
+          <p className="font-medium">Transaction introuvable.</p>
+          <p className="text-muted-foreground">
+            Cherchée sur : {state.data.tried.map((c) => CHAIN_LABELS[c]).join(", ") || "aucun réseau disponible"}. Vérifiez l&apos;identifiant
+            (copié-collé en entier){evm ? " ou choisissez un autre réseau ci-dessus" : ""}.
+          </p>
+        </Card>
+      )}
+      {state.data?.tx && <TxSheet tx={state.data.tx} labels={state.data.labels} />}
+    </>
+  );
+}
+
+const STATUS = { confirmed: null, pending: "Non confirmée", failed: "Échouée" } as const;
+
+function TxSheet({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelBrief[]> }) {
+  return (
+    <>
+      <section className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="p-4 sm:p-5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge variant="etabli">{CHAIN_LABELS[tx.chain]}</Badge>
+            <span className="text-xs text-muted-foreground">
+              <Term id="transaction">Transaction</Term>
+            </span>
+            {STATUS[tx.status] && <Badge variant={tx.status === "failed" ? "danger" : "default"}>{STATUS[tx.status]}</Badge>}
+          </div>
+          <p className="mono mt-3 rounded-lg bg-muted px-3 py-2.5 text-[13px] leading-relaxed break-all sm:text-sm">{tx.txid}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <CopyButton text={tx.txid} />
+            <a className={buttonVariants({ size: "sm", variant: "outline" })} href={tx.explorerUrl} target="_blank" rel="noreferrer noopener">
+              Explorateur <IconExternal width={14} height={14} />
+            </a>
+          </div>
+        </div>
+        <dl className="grid grid-cols-2 gap-px border-t border-border bg-border text-[15px]">
+          <div className="bg-card p-3.5">
+            <dt className="eyebrow">Date</dt>
+            <dd className="mono mt-1">{tx.time ? tx.time.slice(0, 10) : "—"}</dd>
+            <dd className="mt-0.5 text-xs text-muted-foreground">{tx.time ? utc(tx.time).slice(11) : "non confirmée"}</dd>
+          </div>
+          <div className="bg-card p-3.5">
+            <dt className="eyebrow">
+              <Term id="bloc">Bloc</Term> · <Term id="frais">frais</Term>
+            </dt>
+            <dd className="mono mt-1">{tx.blockHeight ?? "—"}</dd>
+            <dd className="mono mt-0.5 text-xs text-muted-foreground">{tx.fee ? amount(tx.fee.raw, tx.fee.decimals, tx.fee.asset) : "—"}</dd>
+          </div>
+        </dl>
+      </section>
+      {tx.btc ? <UtxoView tx={tx} btc={tx.btc} labels={labels} /> : <Movements tx={tx} labels={labels} />}
+    </>
+  );
+}
+
+function Addr({ chain, a, labels }: { chain: Chain; a: string | null; labels: Record<string, LabelBrief[]> }) {
+  if (!a) return <span className="text-muted-foreground">(sans adresse)</span>;
+  const l = labels[a] ?? [];
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      <a className="mono text-primary underline-offset-2 hover:underline" href={`/adresse#${addressRef(chain, a)}`} title={a}>
+        {short(a)}
+      </a>
+      {l.slice(0, 2).map((x, i) => (
+        <Badge key={i} variant={x.category === "sanction" ? "danger" : x.certainty} className="max-w-48 truncate" title={x.source}>
+          {x.category === "sanction" ? "SANCTION" : x.label}
+        </Badge>
+      ))}
+    </span>
+  );
+}
+
+function GraphAdd({ flows }: { flows: FlowInput[] }) {
+  const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  if (flows.length === 0) return null;
+  if (state === "done")
+    return (
+      <Link href="/graphe" className="text-xs text-in">
+        ✓ Graphe
+      </Link>
+    );
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      className="min-h-8 rounded-full px-2.5 text-xs"
+      disabled={state === "busy"}
+      onClick={async () => {
+        setState("busy");
+        try {
+          await addFlows(flows);
+          setState("done");
+        } catch {
+          setState("error");
+        }
+      }}
+    >
+      {state === "error" ? "Échec — réessayer" : "＋ Graphe"}
+    </Button>
+  );
+}
+
+const baseFlow = (tx: TxDetail) => ({
+  kind: "transaction" as const,
+  chain: tx.chain,
+  txid: tx.txid,
+  time: tx.time,
+  explorerUrl: tx.explorerUrl,
+  certainty: "etabli" as const,
+});
+
+function Movements({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelBrief[]> }) {
+  const flowOf = (m: Movement): FlowInput[] =>
+    m.from && m.to && tx.status !== "failed"
+      ? [{ ...baseFlow(tx), from: m.from, to: m.to, asset: m.asset, contract: m.contract, raw: m.raw, decimals: m.decimals, detail: "" }]
+      : [];
+  return (
+    <section className="space-y-2">
+      <p className="eyebrow">Mouvements</p>
+      {tx.movements.length === 0 ? (
+        <Card className="text-sm text-muted-foreground">Aucun transfert de fonds dans cette transaction (appel de contrat sans transfert lisible).</Card>
+      ) : (
+        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+          {tx.movements.map((m, i) => (
+            <li key={i} className="flex items-start gap-3 px-3.5 py-3 text-sm sm:px-4">
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="mono text-[15px] font-semibold">{amount(m.raw, m.decimals, m.asset)}</p>
+                <EurValue chain={tx.chain} contract={m.contract} raw={m.raw} decimals={m.decimals} date={tx.time?.slice(0, 10) ?? null} className="block text-xs" />
+                <p className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
+                  <span className="eyebrow">De</span> <Addr chain={tx.chain} a={m.from} labels={labels} />
+                </p>
+                <p className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
+                  <span className="eyebrow">Vers</span> <Addr chain={tx.chain} a={m.to} labels={labels} />
+                </p>
+              </div>
+              <GraphAdd flows={flowOf(m)} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {tx.truncated && <p className="text-xs text-muted-foreground">Liste des transferts de jetons tronquée par la source : voir l&apos;explorateur.</p>}
+      <p className="text-xs text-muted-foreground">Prochaine étape : touchez l&apos;adresse « Vers » pour ouvrir sa fiche et suivre les fonds.</p>
+    </section>
+  );
+}
+
+function UtxoView({ tx, btc, labels }: { tx: TxDetail; btc: NonNullable<TxDetail["btc"]>; labels: Record<string, LabelBrief[]> }) {
+  const symbol = tx.fee?.asset ?? "BTC";
+  const senders = [...new Set(btc.inputs.map((i) => i.address).filter((a): a is string => !!a))];
+  const detail = senders.length > 1 ? `${senders.length} adresses ont payé ensemble cette transaction ; montant = valeur de la sortie.` : "";
+  const flowsTo = (o: BtcIo): FlowInput[] =>
+    o.address && tx.status !== "failed"
+      ? senders
+          .filter((s) => s !== o.address)
+          .map((from) => ({ ...baseFlow(tx), from, to: o.address as string, asset: symbol, contract: null, raw: o.value, decimals: 8, detail }))
+      : [];
+  const list = (title: React.ReactNode, ios: BtcIo[], withGraph: boolean) => (
+    <section className="space-y-2">
+      <p className="eyebrow">{title}</p>
+      <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+        {ios.map((io, i) => (
+          <li key={i} className="flex items-start gap-3 px-3.5 py-2.5 text-sm sm:px-4">
+            <div className="min-w-0 flex-1">
+              <Addr chain={tx.chain} a={io.address} labels={labels} />
+              <p className="mono text-[13px]">
+                {amount(io.value, 8, symbol)}{" "}
+                <EurValue chain={tx.chain} contract={null} raw={io.value} decimals={8} date={tx.time?.slice(0, 10) ?? null} className="text-xs" />
+              </p>
+            </div>
+            {withGraph && <GraphAdd flows={flowsTo(io)} />}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+  return (
+    <>
+      {list(<Term id="entrees-sorties">Entrées (payeurs)</Term>, btc.inputs, false)}
+      {list("Sorties (destinataires)", btc.outputs, true)}
+      <p className="text-xs text-muted-foreground">
+        Une sortie peut être la <Term id="monnaie-rendue">monnaie rendue</Term> au payeur. « ＋ Graphe » relie les payeurs à la sortie choisie.
+      </p>
+    </>
+  );
+}

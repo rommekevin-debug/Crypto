@@ -23,7 +23,7 @@ import {
 import { postJson } from "@/lib/ui/api";
 import { type ExportedFile, exportAs } from "@/lib/export/run";
 import { Term } from "@/components/help/term";
-import { IconCheck, IconShield } from "@/components/ui/icons";
+import { IconCheck, IconDownload, IconFolder, IconPlus, IconShield } from "@/components/ui/icons";
 import { CATEGORY_LABELS, CERTAINTY_LABELS, short, utc } from "@/lib/ui/format";
 import { useProjects } from "./use-projects";
 
@@ -73,42 +73,122 @@ const kb = (n: number) => (n < 1024 * 1024 ? `${Math.ceil(n / 1024)} Ko` : `${(n
 
 /* ---------- Page ---------- */
 
+type Tab = "ouvert" | "reprendre" | "nouveau";
+
 export function DossiersView() {
   const { ready, error, projects, activeId, scratch } = useProjects();
   const active = projects.find((p) => p.id === activeId) ?? null;
   const others = projects.filter((p) => p.id !== activeId);
+  const hasScratch = !!scratch && scratch.journal.length > 0;
+  const [chosen, setChosen] = useState<Tab | null>(null);
+  // Onglet par défaut : le dossier ouvert s'il existe, sinon reprendre (dossiers enregistrés), sinon créer.
+  const tab: Tab = chosen ?? (active || hasScratch ? "ouvert" : others.length ? "reprendre" : "nouveau");
+  const go = (t: Tab) => {
+    setChosen(t);
+    window.scrollTo(0, 0);
+  };
+
+  const tabs: { id: Tab; label: string; short: string; hint: string; icon: React.ReactNode }[] = [
+    {
+      id: "ouvert",
+      short: active ? "Ouvert" : "En cours",
+      label: active ? "Dossier ouvert" : "Consultation libre",
+      hint: active ? active.procedureNumber : hasScratch ? `${scratch?.addresses.length ?? 0} adresse(s)` : "aucun",
+      icon: <IconFolder width={16} height={16} />,
+    },
+    { id: "reprendre", short: "Reprendre", label: "Reprendre un dossier", hint: others.length ? `${others.length} enregistré(s)` : "fichier exporté", icon: <IconDownload width={16} height={16} /> },
+    { id: "nouveau", short: "Nouveau", label: "Nouveau dossier", hint: "n° de procédure", icon: <IconPlus width={16} height={16} /> },
+  ];
 
   return (
     <div className="space-y-4">
       <PageHeader eyebrow="Dossiers" title="Vos dossiers">
         Enregistrés dans cet appareil uniquement.
       </PageHeader>
-      <StorageNotice />
-      {error && <Card className="border-destructive text-sm text-destructive">{error}</Card>}
-      {ready && active && <ProjectCard project={active} active />}
-      {ready && !active && scratch && scratch.journal.length > 0 && <ScratchCard scratch={scratch} />}
-      <CreateCard />
-      <ImportCard />
-      {others.length > 0 && (
-        <Card>
-          <CardTitle>Autres dossiers enregistrés dans cet appareil</CardTitle>
-          <ul className="space-y-3">
-            {others.map((p) => (
-              <li key={p.id} className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="mr-auto">
-                  <strong>{p.procedureNumber}</strong> — {p.title}
-                  <span className="block text-xs text-muted-foreground">
-                    {p.addresses.length} adresse(s) · modifié le {utc(p.updatedAt)}
-                  </span>
-                </span>
-                <Button size="sm" onClick={() => void setActive(p.id)}>
-                  Ouvrir
-                </Button>
-              </li>
+      <div className="grid gap-4 md:grid-cols-[13rem_1fr] md:items-start">
+        <nav
+          aria-label="Sections des dossiers"
+          role="tablist"
+          aria-orientation="vertical"
+          className="flex gap-1 overflow-x-auto rounded-xl bg-muted p-1 md:sticky md:top-20 md:flex-col md:overflow-visible"
+        >
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => go(t.id)}
+              className={`flex min-h-11 flex-1 shrink-0 items-center justify-center gap-2.5 rounded-lg px-3 py-2 text-left md:justify-start text-[13px] transition-colors md:flex-none ${
+                tab === t.id ? "bg-card font-medium text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <span className="hidden md:inline">{t.icon}</span>
+              <span className="min-w-0">
+                <span className="block whitespace-nowrap md:hidden">{t.short}</span>
+                <span className="hidden whitespace-nowrap md:block">{t.label}</span>
+                <span className="mono hidden truncate text-[11px] font-normal text-muted-foreground md:block">{t.hint}</span>
+              </span>
+            </button>
+          ))}
+        </nav>
+        <div className="min-w-0 space-y-4" role="tabpanel">
+          <StorageNotice />
+          {error && <Card className="border-destructive text-sm text-destructive">{error}</Card>}
+          {tab === "ouvert" &&
+            ready &&
+            (active ? (
+              <ProjectCard project={active} active />
+            ) : hasScratch && scratch ? (
+              <ScratchCard scratch={scratch} />
+            ) : (
+              <Card className="space-y-3 text-sm">
+                <p>Aucun dossier ouvert : les consultations se font en « consultation libre ».</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" onClick={() => go("nouveau")}>
+                    Créer un dossier
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => go("reprendre")}>
+                    Reprendre un dossier
+                  </Button>
+                </div>
+              </Card>
             ))}
-          </ul>
-        </Card>
-      )}
+          {tab === "reprendre" && (
+            <>
+              {others.length > 0 && (
+                <Card>
+                  <p className="eyebrow mb-1">Dans cet appareil</p>
+                  <CardTitle>Dossiers enregistrés</CardTitle>
+                  <ul className="divide-y divide-border">
+                    {others.map((p) => (
+                      <li key={p.id} className="flex flex-wrap items-center gap-2 py-2.5 text-sm first:pt-0 last:pb-0">
+                        <span className="mr-auto min-w-0">
+                          <span className="mono font-semibold">{p.procedureNumber}</span> — {p.title}
+                          <span className="block text-xs text-muted-foreground">
+                            {p.addresses.length} adresse(s) · modifié le {utc(p.updatedAt)}
+                          </span>
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={async () => {
+                            await setActive(p.id);
+                            go("ouvert");
+                          }}
+                        >
+                          Ouvrir
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
+              <ImportCard onImported={() => go("ouvert")} />
+            </>
+          )}
+          {tab === "nouveau" && <CreateCard onCreated={() => go("ouvert")} />}
+        </div>
+      </div>
     </div>
   );
 }
@@ -484,7 +564,7 @@ function ScratchCard({ scratch }: { scratch: Project }) {
   );
 }
 
-function CreateCard() {
+function CreateCard({ onCreated }: { onCreated: () => void }) {
   const [num, setNum] = useState("");
   const [title, setTitle] = useState("");
   return (
@@ -498,7 +578,7 @@ function CreateCard() {
           await createProject(num, title);
           setNum("");
           setTitle("");
-          window.scrollTo(0, 0);
+          onCreated();
         }}
       >
         <Input placeholder="N° de procédure (texte libre)" value={num} onChange={(e) => setNum(e.target.value)} maxLength={200} required />
@@ -509,13 +589,14 @@ function CreateCard() {
   );
 }
 
-function ImportCard() {
+function ImportCard({ onImported }: { onImported: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string; report?: IntegrityReport } | null>(null);
   return (
     <Card>
-      <CardTitle>Reprendre un dossier exporté</CardTitle>
+      <p className="eyebrow mb-1">Depuis un fichier</p>
+      <CardTitle>Importer un dossier exporté</CardTitle>
       <p className="mb-2 text-xs text-muted-foreground">Choisissez un fichier « kryptoflux_….json » ou « traceur_….json », depuis ce téléphone, un ordinateur ou une clé.</p>
       <label htmlFor="import-file" className={buttonVariants({ variant: "outline", size: "sm" })}>
         Choisir un fichier…
@@ -553,6 +634,11 @@ function ImportCard() {
         <div className="mt-2 space-y-2 text-xs">
           <p className={msg.ok ? "text-in break-all" : "text-destructive break-all"}>{msg.text}</p>
           {msg.report && <IntegrityView report={msg.report} />}
+          {msg.report && (
+            <Button size="sm" onClick={onImported}>
+              Voir le dossier importé
+            </Button>
+          )}
         </div>
       )}
     </Card>
