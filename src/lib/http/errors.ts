@@ -31,7 +31,11 @@ export class UpstreamError extends AppError {
     detail?: string,
   ) {
     super(
-      `La source « ${source} » n'a pas répondu correctement${upstreamStatus ? ` (code ${upstreamStatus})` : ""}${detail ? ` : ${detail}` : ""}. Réessayez plus tard.`,
+      upstreamStatus === 402
+        ? `La source « ${source} » réserve ce réseau à ses abonnements payants (code 402) : il n'est pas consultable avec une clé gratuite. Vérifiez l'adresse sur l'explorateur public du réseau.`
+        : upstreamStatus === 401 || upstreamStatus === 403
+          ? `La source « ${source} » refuse l'accès (code ${upstreamStatus}) : clé API absente ou invalide.`
+          : `La source « ${source} » n'a pas répondu correctement${upstreamStatus ? ` (code ${upstreamStatus})` : ""}${detail ? ` : ${detail}` : ""}. Réessayez plus tard.`,
       502,
       "upstream_error",
     );
