@@ -1,0 +1,27 @@
+import { z } from "zod";
+
+const date = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Date attendue au format AAAA-MM-JJ")
+  .refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)), "Date invalide");
+
+export const addressInput = z.object({
+  address: z.string().trim().min(1, "Adresse manquante").max(120),
+});
+
+export const transfersInput = addressInput.extend({
+  asset: z.string().regex(/^[A-Za-z0-9]{1,12}$/).default("native"),
+  cursor: z.string().max(2000).nullable().default(null),
+  from: date.nullable().default(null),
+  to: date.nullable().default(null),
+  minAmount: z
+    .string()
+    .trim()
+    .regex(/^\d*(?:[.,]\d*)?$/, "Montant minimal invalide (chiffres, virgule ou point)")
+    .max(40)
+    .nullable()
+    .default(null)
+    .transform((s) => (s && /\d/.test(s) ? s : null)),
+});
+
+export type TransfersInput = z.infer<typeof transfersInput>;

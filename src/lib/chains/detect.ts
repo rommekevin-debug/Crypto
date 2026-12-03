@@ -1,0 +1,145 @@
+import { bech32, bech32m, createBase58check } from "@scure/base";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { keccak_256 } from "@noble/hashes/sha3.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
+import type { AddressKind, Chain } from "./types";
+
+const base58check = createBase58check(sha256);
+
+export type DetectResult =
+  | { ok: true; chain: Chain; address: string; kind: AddressKind }
+  | { ok: false; error: string };
+
+const ERR_UNKNOWN =
+  "Format d'adresse non reconnu. Formats acceptés : Bitcoin (1…, 3…, bc1…), Ethereum (0x suivi de 40 caractères hexadécimaux), Tron (T…, 34 caractères).";
+
+function decodeBase58check(input: string): Uint8Array | null {
+  try {
+    return base58check.decode(input);
+  } catch {
+    return null;
+  }
+}
+
+/** Adresse au format EIP-55 (casse de contrôle). `hex40` : 40 caractères hexadécimaux en minuscules. */
+export function toEip55(hex40: string): string {
+  const lower = hex40.toLowerCase();
+  const hash = bytesToHex(keccak_256(utf8ToBytes(lower)));
+  let out = "0x";
+  for (let i = 0; i < 40; i++) {
+    out += parseInt(hash[i], 16) >= 8 ? lower[i].toUpperCase() : lower[i];
+  }
+  return out;
+}
+
+function detectEvm(input: string): DetectResult | null {
+  if (!/^0x/i.test(input)) return null;
+  const body = input.slice(2);
+  if (!/^[0-9a-fA-F]{40}$/.test(body)) {
+    return {
+      ok: false,
+      error:
+        "Adresse 0x invalide : elle doit contenir exactement 40 caractères hexadécimaux après « 0x ».",
+    };
+  }
+  const checksummed = toEip55(body);
+  const isMixed = body !== body.toLowerCase() && body !== body.toUpperCase();
+  if (isMixed && checksummed !== `0x${body}`) {
+    return {
+      ok: false,
+      error:
+        "Adresse 0x invalide : la somme de contrôle (majuscules/minuscules, EIP-55) ne correspond pas. Vérifiez une faute de frappe.",
+    };
+  }
+  return { ok: true, chain: "ethereum", address: checksummed, kind: "evm" };
+}
+
+function detectTron(input: string): DetectResult | null {
+  if (!input.startsWith("T")) return null;
+  const payload = decodeBase58check(input);
+  if (payload && payload.length === 21 && payload[0] === 0x41) {
+    return { ok: true, chain: "tron", address: input, kind: "tron" };
+  }
+  return {
+    ok: false,
+    error:
+      "Adresse Tron invalide : format ou somme de contrôle incorrect (une adresse Tron fait 34 caractères et commence par T).",
+  };
+}
+
+function detectBitcoinBase58(input: string): DetectResult | null {
+  if (!/^[13]/.test(input)) return null;
+  const payload = decodeBase58check(input);
+  if (payload && payload.length === 21) {
+    if (payload[0] === 0x00) return { ok: true, chain: "bitcoin", address: input, kind: "btc-p2pkh" };
+    if (payload[0] === 0x05) return { ok: true, chain: "bitcoin", address: input, kind: "btc-p2sh" };
+  }
+  return {
+    ok: false,
+    error:
+      "Adresse Bitcoin invalide : format ou somme de contrôle incorrect. Vérifiez une faute de frappe.",
+  };
+}
+
+function detectBitcoinBech32(input: string): DetectResult | null {
+  const lower = input.toLowerCase();
+  if (lower.startsWith("tb1") || lower.startsWith("bcrt1")) {
+    return { ok: false, error: "Adresse de réseau de test Bitcoin : non prise en charge." };
+  }
+  if (!lower.startsWith("bc1")) return null;
+  if (input !== lower && input !== input.toUpperCase()) {
+    return { ok: false, error: "Adresse bech32 invalide : mélange de majuscules et de minuscules." };
+  }
+  const invalid: DetectResult = {
+    ok: false,
+    error: "Adresse Bitcoin bech32 invalide : somme de contrôle incorrecte. Vérifiez une faute de frappe.",
+  };
+  // Version 0 : bech32 ; versions 1 à 16 : bech32m (BIP-350).
+  let decoded: { prefix: string; words: number[] } | null = null;
+  let variant: "bech32" | "bech32m" | null = null;
+  try {
+    decoded = bech32.decode(lower as `${string}1${string}`, 90);
+    variant = "bech32";
+  } catch {
+    try {
+      decoded = bech32m.decode(lower as `${string}1${string}`, 90);
+      variant = "bech32m";
+    } catch {
+      return invalid;
+    }
+  }
+  if (!decoded || decoded.prefix !== "bc" || decoded.words.length < 1) return invalid;
+  const version = decoded.words[0];
+  let program: Uint8Array;
+  try {
+    program = bech32.fromWords(decoded.words.slice(1));
+  } catch {
+    return invalid;
+  }
+  if (version > 16 || program.length < 2 || program.length > 40) return invalid;
+  if (version === 0) {
+    if (variant !== "bech32" || (program.length !== 20 && program.length !== 32)) return invalid;
+    return { ok: true, chain: "bitcoin", address: lower, kind: "btc-segwit-v0" };
+  }
+  if (variant !== "bech32m") return invalid;
+  if (version === 1 && program.length === 32) {
+    return { ok: true, chain: "bitcoin", address: lower, kind: "btc-taproot" };
+  }
+  return { ok: true, chain: "bitcoin", address: lower, kind: "btc-segwit" };
+}
+
+/** Détecte automatiquement la blockchain d'une adresse saisie et la normalise. */
+export function detectAddress(raw: string): DetectResult {
+  const input = raw.trim().replace(/\s+/g, "");
+  if (!input) return { ok: false, error: "Saisissez une adresse." };
+  if (input.length > 100) return { ok: false, error: ERR_UNKNOWN };
+  if (/^[mn2]/.test(input) && decodeBase58check(input)) {
+    return { ok: false, error: "Adresse de réseau de test Bitcoin : non prise en charge." };
+  }
+  return (
+    detectEvm(input) ??
+    detectBitcoinBech32(input) ??
+    detectTron(input) ??
+    detectBitcoinBase58(input) ?? { ok: false, error: ERR_UNKNOWN }
+  );
+}
