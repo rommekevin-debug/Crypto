@@ -16,7 +16,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
     return { error: "Trop de tentatives. Réessayez dans 15 minutes." };
   }
   const env = getEnv();
-  if (env.APP_PASSWORD === null) redirect("/recherche");
+  if (env.APP_PASSWORD === null) redirect("/");
   const given = String(form.get("password") ?? "");
   if (!passwordMatches(env.APP_SECRET, env.APP_PASSWORD, given)) {
     await new Promise((r) => setTimeout(r, 500)); // ralentit les essais en série
@@ -29,7 +29,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   });
-  redirect("/recherche");
+  redirect("/");
 }
 
 export async function logout(): Promise<void> {

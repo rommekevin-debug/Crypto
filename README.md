@@ -113,7 +113,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 
 ### Aide pour débutants
 
-- Menu **Cours** : cours complet pour partir de zéro, en 12 chapitres courts avec quiz (cryptomonnaie, blockchain, principales blockchains, jetons et stablecoins, portefeuilles et phrase de récupération, lire une transaction, méthode de traçage, plateformes et réquisitions, mélangeurs et ponts, escroqueries courantes, outils, bonnes pratiques). La progression est gardée dans le navigateur.
+- Menu **Cours** : cours complet pour partir de zéro, en 15 chapitres courts avec quiz (cryptomonnaie, blockchain, principales blockchains, jetons et stablecoins, portefeuilles et phrase de récupération, clés et chemins de dérivation, logiciels de portefeuille, lire une transaction, méthode de traçage, plateformes et réquisitions, mélangeurs et ponts, escroqueries courantes, explorateurs et outils d'analyse, outils, bonnes pratiques). La progression est gardée dans le navigateur.
 - Menu **Aide** : tutoriel en 8 étapes, adresses publiques pour s'exercer, bonnes pratiques, questions fréquentes et lexique complet (une quarantaine de termes).
 - Dans tout l'outil, les mots techniques soulignés en pointillés (ou le bouton **?**) ouvrent une explication d'un toucher.
 - Sur chaque fiche : « Que faire ensuite ? » (conseil adapté : plateforme, sanction, mélangeur…) et « Comment lire cette fiche ? ».

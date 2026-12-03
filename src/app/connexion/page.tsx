@@ -5,7 +5,7 @@ import { LoginForm } from "./login-form";
 export const dynamic = "force-dynamic";
 
 export default function ConnexionPage() {
-  if (!isPasswordProtected()) redirect("/recherche");
+  if (!isPasswordProtected()) redirect("/");
   return (
     <div className="mx-auto max-w-sm space-y-4 pt-6">
       <h1 className="text-xl font-semibold">Connexion</h1>

@@ -5,13 +5,15 @@
  * Polices du système uniquement : aucune police chargée depuis un service externe.
  */
 :root {
-  --background: #f7f8fa;
+  --background: #f4f6fb;
   --foreground: #0b0d12;
   --card: #ffffff;
   --card-foreground: #0b0d12;
-  --muted: #eef0f3;
-  --muted-foreground: #5d6471;
-  --border: #e3e6eb;
+  --muted: #eceff5;
+  --muted-foreground: #5a6272;
+  --border: #d3d9e4;
+  --accent-2: #7a3de0;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.04);
   --primary: #2459e8;
   --primary-foreground: #ffffff;
   --ring: #2459e8;
@@ -26,13 +28,15 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #08090c;
+    --background: #07080c;
     --foreground: #eceef2;
-    --card: #0f1116;
+    --card: #10131a;
     --card-foreground: #eceef2;
-    --muted: #171a21;
-    --muted-foreground: #8b93a1;
-    --border: #22262f;
+    --muted: #181c25;
+    --muted-foreground: #8d95a4;
+    --border: #2b3140;
+    --accent-2: #b99bff;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
     --primary: #5b8cff;
     --primary-foreground: #ffffff;
     --ring: #5b8cff;
@@ -63,6 +67,8 @@
   --color-etabli: var(--etabli);
   --color-probable: var(--probable);
   --color-hypothese: var(--hypothese);
+  --color-accent-2: var(--accent-2);
+  --shadow-card: var(--shadow);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
@@ -101,6 +107,51 @@ h3 {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted-foreground);
+}
+
+/* Blocs : contour net et légère ombre sur tout le site (cartes, panneaux, listes encadrées). */
+.bg-card.border,
+.bg-card[class*="border-"] {
+  box-shadow: var(--shadow);
+}
+
+/* Filet de couleur (bleu → violet) : en-tête du site et accents. */
+.accent-line {
+  background: linear-gradient(90deg, var(--primary), var(--accent-2));
+}
+.accent-text {
+  background: linear-gradient(90deg, var(--primary), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Illustration de la page d'accueil : flux qui avancent (désactivé si l'utilisateur limite les animations). */
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.flow-anim {
+  animation: flow-dash 1.4s linear infinite;
+}
+@keyframes node-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+.node-pulse {
+  animation: node-pulse 2.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-anim,
+  .node-pulse {
+    animation: none;
+  }
 }
 
 /* Trame de points discrète (en-têtes). */

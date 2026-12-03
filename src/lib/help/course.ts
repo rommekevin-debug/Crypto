@@ -144,6 +144,25 @@ export const COURSE: Chapter[] = [
         tone: "terrain",
         text: "Notez toujours les heures en UTC dans vos procès-verbaux, en précisant « UTC ». C'est l'heure qui fait foi sur la blockchain et chez les plateformes étrangères.",
       },
+      { type: "h", text: "Qui écrit les blocs ?" },
+      {
+        type: "p",
+        text: "Personne n'est « propriétaire » du registre. Des milliers de [[noeud|nœuds]] (ordinateurs) en gardent chacun une copie et vérifient chaque transaction. Les transactions envoyées attendent d'abord dans la [[mempool|mempool]], puis sont regroupées dans un bloc. Chaque bloc est scellé par une empreinte ([[hachage|hachage]]) qui dépend de tout son contenu et du bloc précédent : modifier une seule ligne casserait toute la suite.",
+      },
+      {
+        type: "table",
+        head: ["", "Preuve de travail (PoW)", "Preuve d'enjeu (PoS)"],
+        rows: [
+          ["Blockchains", "Bitcoin, Litecoin", "Ethereum (et la plupart des réseaux récents)"],
+          ["Qui ajoute les blocs ?", "Les mineurs ([[minage|minage]])", "Les [[validateur|validateurs]]"],
+          ["Ce qu'ils engagent", "De l'électricité et des machines", "De la monnaie bloquée en garantie"],
+          ["Leur rémunération", "Monnaie neuve + frais", "Récompenses + frais"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Pour l'enquêteur, la différence compte peu : dans les deux cas, une transaction incluse dans un bloc est publique et définitive. Voir [[pow]] et [[pos]].",
+      },
     ],
     quiz: [
       {
@@ -163,6 +182,12 @@ export const COURSE: Chapter[] = [
         options: ["Les noms sont cachés mais déchiffrables", "On voit des adresses, pas des identités", "Les montants sont masqués"],
         answer: 1,
         why: "Les adresses sont visibles, mais rien n'indique à qui elles appartiennent.",
+      },
+      {
+        q: "Une transaction est « dans la mempool ». Cela signifie…",
+        options: ["Qu'elle est définitive", "Qu'elle attend d'être incluse dans un bloc", "Qu'elle a été bloquée par la police"],
+        answer: 1,
+        why: "La mempool est la salle d'attente : la transaction n'a encore aucune confirmation.",
       },
     ],
   },
@@ -259,6 +284,28 @@ export const COURSE: Chapter[] = [
         tone: "attention",
         text: "N'importe qui peut créer un faux jeton nommé « USDT ». Seul le contrat officiel compte : Kryptoflux ne valorise en euros que les contrats officiels.",
       },
+      { type: "h", text: "Contrats, gas et finance décentralisée" },
+      {
+        type: "p",
+        text: "Un [[contrat]] (« smart contract ») est un programme déposé dans la blockchain qui s'exécute tout seul : il gère un jeton, un échange, un prêt… La machine qui les exécute sur Ethereum s'appelle l'EVM ; les réseaux qui reprennent cette machine (Base, Arbitrum, Polygon, BNB Chain…) sont dits « compatibles EVM » : c'est pour cela que la même adresse 0x… existe sur tous ([[reseau-evm]]).",
+      },
+      {
+        type: "p",
+        text: "Chaque opération consomme du [[gas|gas]] : plus elle est complexe (un swap plutôt qu'un simple envoi), plus elle coûte. Le gas se paie dans la monnaie du réseau.",
+      },
+      {
+        type: "list",
+        items: [
+          "[[swap|Swap]] : échanger directement un jeton contre un autre (ex. ETH → USDC) sur une plateforme décentralisée comme Uniswap.",
+          "[[pool-liquidite|Pool de liquidité]] : réserve de deux jetons déposée dans un contrat, qui rend les swaps possibles.",
+          "[[staking|Staking]] : immobiliser des fonds pour toucher une rémunération.",
+        ],
+      },
+      {
+        type: "note",
+        tone: "terrain",
+        text: "Des fonds qui « disparaissent » d'une adresse sans aller vers une autre personne ont peut-être été placés dans la [[defi|DeFi]] (pool, staking, prêt). Ils ne figurent plus dans le solde mais restent au suspect : un outil comme DeBank affiche ces positions (voir le chapitre <</cours/explorateurs|Explorateurs et outils d'analyse>>).",
+      },
     ],
     quiz: [
       {
@@ -279,6 +326,12 @@ export const COURSE: Chapter[] = [
         answer: 1,
         why: "Le nom est libre ; seul le contrat officiel émis par Tether a de la valeur.",
       },
+      {
+        q: "Pourquoi une même adresse 0x… peut-elle avoir des fonds sur Ethereum et sur Polygon ?",
+        options: ["Parce que c'est une erreur", "Parce que ces réseaux sont compatibles EVM et utilisent le même format d'adresse", "Parce que Polygon copie Ethereum chaque nuit"],
+        answer: 1,
+        why: "Les réseaux compatibles EVM partagent le format d'adresse : la même clé contrôle la même adresse sur chacun.",
+      },
     ],
   },
   {
@@ -296,7 +349,7 @@ export const COURSE: Chapter[] = [
         items: [
           "**L'adresse** : publique, on la donne pour être payé (comme un RIB).",
           "**La clé privée** : secrète, elle signe les paiements. Qui l'a, a l'argent.",
-          "**La phrase de récupération** (12 ou 24 mots anglais, ou « seed ») : elle permet de recréer toutes les clés d'un portefeuille sur n'importe quel appareil.",
+          "**La phrase de récupération** (12 ou 24 mots anglais, ou [[seed|seed]]) : elle permet de recréer toutes les clés d'un portefeuille sur n'importe quel appareil (détail au chapitre <</cours/cles-adresses|Des 12 mots aux adresses>>).",
         ],
       },
       {
@@ -354,6 +407,172 @@ export const COURSE: Chapter[] = [
     ],
   },
   {
+    slug: "cles-adresses",
+    title: "Des 12 mots aux adresses : clés et dérivation",
+    minutes: 9,
+    summary: "Comment une phrase de récupération donne des clés puis des adresses, et reconnaître les formats d'adresse Bitcoin.",
+    blocks: [
+      {
+        type: "p",
+        text: "Tout part de la [[seed|phrase de récupération]]. Un calcul toujours identique, la [[derivation|dérivation]], en tire une suite de clés, puis d'adresses :",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "**Phrase** de 12 ou 24 mots (la seed).",
+          "[[cle-privee|Clés privées]] : elles signent les paiements. Ne jamais les communiquer.",
+          "[[cle-publique|Clés publiques]] : calculées depuis les clés privées, elles permettent de voir et de vérifier, pas de dépenser.",
+          "[[adresse|Adresses]] : tirées des clés publiques, ce sont elles qu'on voit sur la blockchain (comme un RIB).",
+        ],
+      },
+      {
+        type: "p",
+        text: "Le calcul ne marche que dans un sens : de la phrase on retrouve les adresses, mais d'une adresse on ne retrouve jamais la clé ni la phrase. Chaque paiement porte une [[signature|signature]] faite avec la clé privée, que tout le monde peut vérifier.",
+      },
+      { type: "h", text: "Les chemins de dérivation" },
+      {
+        type: "p",
+        text: "Une même phrase peut produire des adresses Bitcoin de plusieurs formats, des adresses Ethereum, Tron… Le [[chemin-derivation|chemin de dérivation]] dit lequel. Il s'écrit m/format'/réseau'/compte'/0/numéro.",
+      },
+      {
+        type: "table",
+        head: ["Chemin", "Norme", "Adresse produite"],
+        rows: [
+          ["m/44'/0'/0'/0/0", "BIP44 (classique)", "Bitcoin Legacy : 1…"],
+          ["m/49'/0'/0'/0/0", "BIP49 (SegWit compatible)", "Bitcoin : 3…"],
+          ["m/84'/0'/0'/0/0", "BIP84 (SegWit natif)", "Bitcoin : bc1q…"],
+          ["m/86'/0'/0'/0/0", "BIP86 (Taproot)", "Bitcoin : bc1p…"],
+          ["m/44'/2'/0'/0/0", "BIP44", "Litecoin : L…"],
+          ["m/44'/60'/0'/0/0", "BIP44", "Ethereum et réseaux EVM : 0x…"],
+          ["m/44'/195'/0'/0/0", "BIP44", "Tron : T…"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Le deuxième nombre désigne le réseau : 0 pour Bitcoin, 2 pour Litecoin, 60 pour Ethereum, 195 pour Tron. Le dernier est le numéro de l'adresse : 0 pour la première, 1 pour la deuxième, etc.",
+      },
+      {
+        type: "note",
+        tone: "retenir",
+        text: "Une phrase saisie peut détenir des fonds sur **plusieurs réseaux à la fois** (Bitcoin, Ethereum, Tron…) et sur des dizaines d'adresses par réseau. Il faut tous les vérifier.",
+      },
+      { type: "h", text: "Reconnaître une adresse Bitcoin" },
+      {
+        type: "table",
+        head: ["Commence par", "Format", "Exemple"],
+        rows: [
+          ["1", "Legacy (le plus ancien)", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"],
+          ["3", "SegWit compatible (P2SH), parfois multisignature", "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy"],
+          ["bc1q", "SegWit natif", "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq"],
+          ["bc1p", "Taproot (le plus récent)", "bc1p… (62 caractères)"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Les quatre formats désignent la même monnaie et peuvent s'envoyer des fonds entre eux. Le format donne un indice sur le logiciel utilisé (un portefeuille récent produit en général des bc1q… ou bc1p…).",
+      },
+      { type: "h", text: "L'outil de Ian Coleman (BIP39)" },
+      {
+        type: "p",
+        text: "Le site iancoleman.io/bip39 affiche, à partir d'une phrase : la graine, les clés étendues, les chemins de dérivation, et pour chaque chemin la liste des clés privées, clés publiques et adresses. Il peut aussi générer des phrases de test. C'est l'outil de référence pour comprendre ou vérifier la chaîne phrase → adresses.",
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "Ne tapez **jamais une vraie phrase de récupération** (saisie, scellé) sur une page web en ligne : elle pourrait être captée et les fonds volés. L'outil existe en version hors ligne (un seul fichier HTML publié sur son dépôt GitHub) : à ouvrir sur un poste déconnecté, selon le protocole de votre service. Pour s'entraîner, utilisez des phrases générées par l'outil.",
+      },
+    ],
+    quiz: [
+      {
+        q: "Avec une adresse Bitcoin, peut-on retrouver la phrase de récupération ?",
+        options: ["Oui, avec l'outil de Ian Coleman", "Non, le calcul ne marche que dans un sens", "Oui, en requérant le réseau Bitcoin"],
+        answer: 1,
+        why: "Phrase → clés → adresses : impossible de remonter dans l'autre sens.",
+      },
+      {
+        q: "Dans le chemin m/44'/60'/0'/0/0, que désigne « 60 » ?",
+        options: ["Le 60e compte", "Le réseau Ethereum", "60 adresses"],
+        answer: 1,
+        why: "Le deuxième nombre est le réseau : 0 = Bitcoin, 60 = Ethereum, 195 = Tron.",
+      },
+      {
+        q: "Une adresse commence par « bc1p ». C'est…",
+        options: ["Une adresse Bitcoin Taproot", "Une adresse Polygon", "Une adresse de plateforme"],
+        answer: 0,
+        why: "bc1p… est le format Taproot (BIP86), le plus récent sur Bitcoin.",
+      },
+      {
+        q: "Vous devez vérifier une phrase saisie. Où la saisir ?",
+        options: ["Sur iancoleman.io depuis votre téléphone", "Dans un outil hors ligne, sur un poste déconnecté, selon le protocole", "Dans un moteur de recherche"],
+        answer: 1,
+        why: "Une phrase saisie en ligne peut être captée : les fonds seraient perdus.",
+      },
+    ],
+  },
+  {
+    slug: "logiciels-portefeuille",
+    title: "Les logiciels de portefeuille",
+    minutes: 7,
+    summary: "Electrum, Sparrow, MetaMask, Rabby : les reconnaître et savoir ce qu'ils montrent.",
+    blocks: [
+      {
+        type: "p",
+        text: "En perquisition ou dans une audition, on rencontre souvent les mêmes logiciels. Savoir ce qu'ils sont aide à comprendre ce que le suspect pouvait faire et ce qu'on peut en tirer.",
+      },
+      {
+        type: "table",
+        head: ["Logiciel", "Réseaux", "Support", "Ce qu'il permet"],
+        rows: [
+          ["Electrum", "Bitcoin uniquement", "Ordinateur", "Créer, restaurer depuis une phrase, voir clés et adresses, envoyer, signer, multisignature."],
+          ["Sparrow", "Bitcoin uniquement", "Ordinateur", "Vue détaillée : entrées, sorties, UTXO, frais, chemins de dérivation, signatures. Niveau intermédiaire à avancé."],
+          ["MetaMask", "Ethereum et réseaux EVM", "Extension de navigateur, téléphone", "Comptes, jetons, ajout de réseaux, connexion aux applications DeFi, signature."],
+          ["Rabby", "Ethereum et réseaux EVM", "Extension de navigateur", "Proche de MetaMask, affiche d'emblée les soldes sur plusieurs réseaux."],
+        ],
+      },
+      { type: "h", text: "Electrum : la limite d'adresses" },
+      {
+        type: "p",
+        text: "Un portefeuille n'affiche que les adresses qu'il a déjà utilisées, plus une petite réserve (20 par défaut, la « gap limit »). Si le suspect a créé beaucoup d'adresses, certaines peuvent ne pas apparaître. Dans la console d'Electrum (menu Affichage → Console), la commande wallet.change_gap_limit(100) fait afficher les 100 premières adresses.",
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "Dans la même console, getmasterprivate() affiche la clé privée maîtresse : elle donne le contrôle de tous les fonds. Ne l'affichez, ne la photographiez et ne la recopiez qu'en application du protocole de saisie de votre service.",
+      },
+      { type: "h", text: "Suivre sans pouvoir dépenser" },
+      {
+        type: "p",
+        text: "Une [[cle-publique|clé publique étendue]] (xpub, ypub, zpub) se lit dans les informations du portefeuille. Importée dans Electrum ou Sparrow, elle crée un portefeuille en lecture seule (« watch-only ») qui affiche toutes les adresses et tout l'historique sans aucun moyen de dépenser : utile pour documenter un portefeuille sans risque.",
+      },
+      {
+        type: "note",
+        tone: "terrain",
+        text: "Une extension MetaMask ou Rabby dans un navigateur indique un usage Ethereum ou EVM. Notez les adresses affichées (comptes), puis vérifiez-les dans Kryptoflux sur chaque réseau (Ethereum, Base, Arbitrum, Polygon) : un compte MetaMask est la même adresse 0x… partout.",
+      },
+    ],
+    quiz: [
+      {
+        q: "Electrum gère…",
+        options: ["Bitcoin uniquement", "Ethereum et Tron", "Toutes les cryptomonnaies"],
+        answer: 0,
+        why: "Electrum est un portefeuille Bitcoin uniquement ; MetaMask et Rabby servent pour Ethereum et les réseaux EVM.",
+      },
+      {
+        q: "Pourquoi utiliser wallet.change_gap_limit(100) dans Electrum ?",
+        options: ["Pour augmenter les frais", "Pour afficher davantage d'adresses du portefeuille", "Pour bloquer le portefeuille"],
+        answer: 1,
+        why: "Par défaut, seules 20 adresses d'avance sont affichées ; on peut en manquer.",
+      },
+      {
+        q: "Une xpub permet…",
+        options: ["De dépenser les fonds", "De voir toutes les adresses et l'historique sans pouvoir dépenser", "De retrouver la phrase de récupération"],
+        answer: 1,
+        why: "C'est une clé publique étendue : lecture seule.",
+      },
+    ],
+  },
+  {
     slug: "transactions",
     title: "Lire une transaction",
     minutes: 8,
@@ -391,6 +610,15 @@ export const COURSE: Chapter[] = [
           "« ＋ Graphe » ajoute le flux au schéma du dossier.",
         ],
       },
+      { type: "h", text: "UTXO et frais Bitcoin" },
+      {
+        type: "p",
+        text: "Sur Bitcoin, un solde n'est pas un nombre inscrit quelque part : c'est la somme des [[utxo|UTXO]], les montants reçus et pas encore dépensés. Une transaction consomme des UTXO entiers et en crée de nouveaux.",
+      },
+      {
+        type: "p",
+        text: "Les frais se mesurent en [[sat-vb|sat/vB]] (satoshis par unité de taille). Sur mempool.space, une transaction affiche : entrées, sorties, montants, frais, taille et poids, taux de frais, bloc et statut. Un taux très élevé trahit souvent une personne pressée de déplacer les fonds.",
+      },
     ],
     quiz: [
       {
@@ -411,6 +639,12 @@ export const COURSE: Chapter[] = [
         answer: 1,
         why: "Pour signer, il faut les clés des trois adresses : en général, un seul détenteur.",
       },
+      {
+        q: "Qu'est-ce qu'un UTXO ?",
+        options: ["Une adresse de plateforme", "Un montant reçu et pas encore dépensé", "Un type de jeton"],
+        answer: 1,
+        why: "Le solde Bitcoin d'une adresse est la somme de ses UTXO.",
+      },
     ],
   },
   {
@@ -424,7 +658,7 @@ export const COURSE: Chapter[] = [
         ordered: true,
         items: [
           "**Partir d'un fait certain** : l'adresse donnée par la victime et sa transaction (relevé de la plateforme de la victime, capture d'écran avec txid).",
-          "**Ouvrir un <</dossiers|dossier>>** avec le numéro de procédure : chaque consultation y est tracée.",
+          "**Ouvrir un dossier** (<</dossiers|Dossiers>>) avec le numéro de procédure : chaque consultation y est tracée.",
           "**Retrouver le versement** sur la fiche de l'adresse (filtres par date et montant).",
           "**Suivre la sortie** : que deviennent les fonds ? Ouvrez l'adresse « vers » des transactions sortantes, et ajoutez chaque flux au <</graphe|graphe>>.",
           "**Recommencer** jusqu'à une étiquette « plateforme », un point de rupture ou des fonds immobiles.",
@@ -465,6 +699,15 @@ export const COURSE: Chapter[] = [
         tone: "retenir",
         text: "Le but n'est pas de suivre chaque centime, mais d'atteindre le plus vite possible un point où une identité ou un gel est obtenable.",
       },
+      { type: "h", text: "Clusters, on-chain et off-chain" },
+      {
+        type: "p",
+        text: "Regrouper des adresses qu'on pense tenues par la même entité forme un [[cluster|cluster]]. Les outils d'analyse le font à grande échelle, mais un cluster reste une **déduction** : à qualifier « probable » ou « hypothèse », jamais « établi » sans élément extérieur.",
+      },
+      {
+        type: "p",
+        text: "Tout ce qui est [[on-chain|on-chain]] (dans la blockchain) se lit librement. Tout ce qui se passe à l'intérieur d'une plateforme est off-chain : un virement entre deux clients de Binance n'apparaît pas sur la blockchain. Seule la réquisition permet de le voir.",
+      },
     ],
     quiz: [
       {
@@ -484,6 +727,12 @@ export const COURSE: Chapter[] = [
         options: ["De la même adresse", "Peut-être d'une adresse sosie", "D'une adresse de plateforme"],
         answer: 1,
         why: "Les adresses sosies imitent le début et la fin. Seule la comparaison complète fait foi.",
+      },
+      {
+        q: "Un outil d'analyse regroupe 40 adresses dans un même « cluster ». C'est…",
+        options: ["Une preuve qu'elles appartiennent à la même personne", "Une déduction à qualifier et à confirmer", "Une information de la blockchain elle-même"],
+        answer: 1,
+        why: "Le regroupement repose sur des indices ; il doit être confirmé par d'autres éléments.",
       },
     ],
   },
@@ -529,6 +778,17 @@ export const COURSE: Chapter[] = [
         tone: "terrain",
         text: "Une réquisition efficace contient : l'adresse complète, le réseau, chaque txid avec sa date UTC et son montant. Kryptoflux pré-remplit tout cela à partir du dossier : <</requisition|Préparer une réquisition>>.",
       },
+      { type: "h", text: "CEX ou DEX ?" },
+      {
+        type: "table",
+        head: ["", "CEX (centralisée)", "DEX (décentralisée)"],
+        rows: [
+          ["Exemples", "Binance, Coinbase, Kraken", "Uniswap, PancakeSwap, Curve"],
+          ["Qui tient les fonds ?", "La société", "Personne : un contrat"],
+          ["Identité des clients", "Vérifiée", "Aucune"],
+          ["Réquisition", "Oui", "Non : on suit le [[swap|swap]] sur la blockchain"],
+        ],
+      },
     ],
     quiz: [
       {
@@ -548,6 +808,12 @@ export const COURSE: Chapter[] = [
         options: ["Rien", "Poursuivre le traçage vers les adresses suivantes", "Calculer les frais"],
         answer: 1,
         why: "Les adresses de retrait sont la suite du parcours des fonds.",
+      },
+      {
+        q: "Les fonds passent par Uniswap (DEX) pour être échangés en USDC. Que faire ?",
+        options: ["Requérir Uniswap", "Suivre les USDC à la sortie du swap, sur la blockchain", "Arrêter le traçage"],
+        answer: 1,
+        why: "Un DEX n'a pas de clients identifiés : on reprend la trace du jeton obtenu.",
       },
     ],
   },
@@ -646,6 +912,80 @@ export const COURSE: Chapter[] = [
     ],
   },
   {
+    slug: "explorateurs",
+    title: "Explorateurs et outils d'analyse",
+    minutes: 8,
+    summary: "Blockchair, mempool.space, Etherscan, BscScan, DeBank, Arkham : quoi chercher où, et avec quelles précautions.",
+    blocks: [
+      {
+        type: "p",
+        text: "Un [[explorateur]] affiche la blockchain de façon lisible : on y cherche une adresse, un [[txid]], un bloc ou un jeton. Kryptoflux en interroge plusieurs pour vous ; les connaître permet de vérifier, et de couvrir les réseaux que l'outil ne gère pas.",
+      },
+      {
+        type: "table",
+        head: ["Outil", "Réseaux", "Usage"],
+        rows: [
+          ["Blockchair", "Multi-réseaux (surtout Bitcoin)", "Recherche par adresse, txid ou bloc ; montants, entrées, sorties, frais, date, confirmations."],
+          ["mempool.space", "Bitcoin", "Transactions en attente, blocs, niveau des frais ; détail d'une transaction (taille, taux en sat/vB, statut)."],
+          ["Etherscan", "Ethereum", "Adresse, transaction, jeton, contrat, bloc ; champs From, To, Value et Token Transfers."],
+          ["BscScan", "BNB Smart Chain", "Même présentation qu'Etherscan, monnaie BNB. Réseau non couvert par Kryptoflux."],
+          ["DeBank", "Ethereum et réseaux EVM", "Vue d'ensemble d'une adresse sur tous les réseaux EVM : jetons, valeur, positions DeFi."],
+          ["Arkham", "Multi-réseaux", "Analyse et graphe (Visualizer), étiquettes d'entités. Compte nécessaire."],
+        ],
+      },
+      { type: "h", text: "Lire une transaction Ethereum" },
+      {
+        type: "list",
+        items: [
+          "**From** : l'adresse qui envoie (et paie les frais).",
+          "**To** : le destinataire, ou le [[contrat]] appelé (« Interacted With »). Pour un envoi d'USDT, To est le contrat USDT.",
+          "**Value** : l'ETH envoyé. Souvent 0 pour un transfert de jeton.",
+          "**Token Transfers** : les jetons réellement déplacés, avec expéditeur, destinataire et montant. C'est souvent là qu'est l'information utile.",
+        ],
+      },
+      { type: "h", text: "DeBank : où sont passés les fonds ?" },
+      {
+        type: "p",
+        text: "DeBank additionne pour une adresse 0x… les jetons détenus sur chaque réseau EVM, leur valeur et le total, ainsi que les positions [[defi|DeFi]] : [[pool-liquidite|pools de liquidité]], [[staking|staking]], prêts (Uniswap, Aave…). Son historique montre les swaps, transferts et interactions avec des protocoles. Il révèle des fonds qu'un simple solde ne montre pas.",
+      },
+      { type: "h", text: "Arkham : graphe et étiquettes" },
+      {
+        type: "p",
+        text: "Arkham attribue des adresses à des entités (plateformes, services, personnalités) et les dessine dans un graphe, le Visualizer. Ses [[etiquette|étiquettes]] sont des informations de tiers : comme toute étiquette, une piste à vérifier, à citer avec sa source, et à confirmer par réquisition.",
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "Chercher une adresse sur un site tiers lui révèle votre recherche (et votre adresse IP) ; certains suspects surveillent leurs adresses. Kryptoflux interroge les sources depuis son serveur, sans votre appareil. Sur les sites tiers, privilégiez un poste et une connexion de service, et ne vous connectez jamais avec un compte personnel.",
+      },
+      {
+        type: "note",
+        tone: "retenir",
+        text: "Croisez au moins deux sources pour un élément important, et notez dans le procès-verbal l'outil consulté, la date et l'heure UTC.",
+      },
+    ],
+    quiz: [
+      {
+        q: "Un envoi d'USDT sur Ethereum affiche Value = 0 ETH. Où lire le montant ?",
+        options: ["Nulle part : il n'y a rien eu", "Dans « Token Transfers »", "Dans le numéro de bloc"],
+        answer: 1,
+        why: "Le jeton se déplace via son contrat ; Value ne concerne que l'ETH.",
+      },
+      {
+        q: "Les fonds semblent avoir disparu d'une adresse 0x… sans transfert vers une personne. Quel outil peut montrer des positions DeFi ?",
+        options: ["mempool.space", "DeBank", "Blockchair pour Bitcoin"],
+        answer: 1,
+        why: "DeBank affiche les positions (pools, staking, prêts) des adresses EVM.",
+      },
+      {
+        q: "Une étiquette Arkham indique « Binance Hot Wallet ». C'est…",
+        options: ["Une preuve suffisante", "Une information de tiers à vérifier et à confirmer par réquisition", "Une donnée inscrite dans la blockchain"],
+        answer: 1,
+        why: "Les attributions sont indicatives : seule la réponse de la plateforme confirme.",
+      },
+    ],
+  },
+  {
     slug: "outils",
     title: "Les outils à disposition",
     minutes: 6,
@@ -665,7 +1005,7 @@ export const COURSE: Chapter[] = [
       { type: "h", text: "Les explorateurs publics" },
       {
         type: "p",
-        text: "mempool.space (Bitcoin), litecoinspace.org (Litecoin), Blockscout et Etherscan (Ethereum et réseaux compatibles), Tronscan (Tron). Chaque fiche Kryptoflux renvoie vers l'explorateur pour vérification croisée.",
+        text: "mempool.space et Blockchair (Bitcoin), litecoinspace.org (Litecoin), Blockscout et Etherscan (Ethereum et réseaux compatibles), BscScan (BNB Chain), Tronscan (Tron), DeBank et Arkham pour l'analyse. Chaque fiche Kryptoflux renvoie vers l'explorateur pour vérification croisée. Détail dans le chapitre <</cours/explorateurs|Explorateurs et outils d'analyse>>.",
       },
       { type: "h", text: "Les listes publiques" },
       {

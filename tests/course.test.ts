@@ -14,8 +14,13 @@ describe("cours débutant", () => {
       for (const t of chapterTexts(c))
         for (const x of parseInline(t)) {
           if (x.t === "term") expect(GLOSSARY_BY_ID[x.id], `${c.slug} : terme ${x.id}`).toBeDefined();
-          if (x.t === "link") expect(ROUTES, `${c.slug} : lien ${x.href}`).toContain(x.href.split("#")[0]);
-          if (x.t === "text") expect(x.v, `${c.slug} : balise mal fermée`).not.toMatch(/\[\[|<<|\*\*/);
+          if (x.t === "link") {
+            const path = x.href.split("#")[0];
+            const sub = path.match(/^\/cours\/(.+)$/);
+            if (sub) expect(COURSE.map((k) => k.slug), `${c.slug} : chapitre ${sub[1]}`).toContain(sub[1]);
+            else expect(ROUTES, `${c.slug} : lien ${x.href}`).toContain(path);
+          }
+          if (x.t === "text" || x.t === "bold") expect(x.v, `${c.slug} : balise mal fermée`).not.toMatch(/\[\[|<<|\*\*/);
         }
   });
 

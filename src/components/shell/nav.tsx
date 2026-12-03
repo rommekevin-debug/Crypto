@@ -6,7 +6,7 @@ import { IconBook, IconFolder, IconGraph, IconHelp, IconSearch } from "@/compone
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
-  { href: "/recherche", label: "Recherche", icon: IconSearch, match: ["/recherche", "/adresse"] },
+  { href: "/recherche", label: "Recherche", icon: IconSearch, match: ["/", "/recherche", "/adresse", "/transaction"] },
   { href: "/dossiers", label: "Dossiers", icon: IconFolder, match: ["/dossiers", "/requisition"] },
   { href: "/graphe", label: "Graphe", icon: IconGraph, match: ["/graphe"] },
   { href: "/cours", label: "Cours", icon: IconBook, match: ["/cours"] },
@@ -32,7 +32,7 @@ export function TopNav() {
             aria-current={on ? "page" : undefined}
             className={cn(
               "rounded-md px-3 py-1.5 text-sm transition-colors",
-              on ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+              on ? "bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {i.label}
@@ -60,9 +60,9 @@ export function TabBar() {
               <Link
                 href={i.href}
                 aria-current={on ? "page" : undefined}
-                className={cn("flex flex-col items-center gap-0.5 pt-2 pb-1 text-[11px] transition-colors", on ? "text-foreground" : "text-muted-foreground")}
+                className={cn("flex flex-col items-center gap-0.5 pt-2 pb-1 text-[11px] transition-colors", on ? "text-primary" : "text-muted-foreground")}
               >
-                <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors", on && "bg-muted")}>
+                <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors", on && "bg-primary/10")}>
                   <Icon width={21} height={21} strokeWidth={on ? 2 : 1.75} />
                 </span>
                 <span className={on ? "font-medium" : ""}>{i.label}</span>
