@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconFolder, IconGraph, IconHelp, IconSearch } from "@/components/ui/icons";
+import { IconBook, IconFolder, IconGraph, IconHelp, IconSearch } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/recherche", label: "Recherche", icon: IconSearch, match: ["/recherche", "/adresse"] },
-  { href: "/dossiers", label: "Dossiers", icon: IconFolder, match: ["/dossiers"] },
+  { href: "/dossiers", label: "Dossiers", icon: IconFolder, match: ["/dossiers", "/requisition"] },
   { href: "/graphe", label: "Graphe", icon: IconGraph, match: ["/graphe"] },
+  { href: "/cours", label: "Cours", icon: IconBook, match: ["/cours"] },
   { href: "/aide", label: "Aide", icon: IconHelp, match: ["/aide"] },
 ];
 
@@ -50,7 +51,7 @@ export function TabBar() {
       aria-label="Navigation principale"
       className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/90 backdrop-blur-xl sm:hidden"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-4">
+      <ul className="mx-auto grid max-w-md grid-cols-5">
         {ITEMS.map((i) => {
           const on = isActive(i.match);
           const Icon = i.icon;

@@ -56,6 +56,9 @@ export function WelcomeCard() {
         <Link href="/aide#tutoriel" className={buttonVariants({ size: "sm" })}>
           Tutoriel en 8 étapes
         </Link>
+        <Link href="/cours" className={buttonVariants({ size: "sm", variant: "outline" })}>
+          Cours débutant
+        </Link>
         <a href={`/adresse#${EXAMPLES[0].address}`} className={buttonVariants({ size: "sm", variant: "outline" })}>
           Essayer avec un exemple
         </a>

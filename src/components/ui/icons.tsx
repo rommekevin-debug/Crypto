@@ -41,6 +41,12 @@ export const IconHelp = (p: P) => (
     <path d="M12 17h.01" />
   </svg>
 );
+export const IconBook = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15.5H5.5A1.5 1.5 0 0 1 4 18z" />
+    <path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15.5h5.5A1.5 1.5 0 0 0 20 18z" />
+  </svg>
+);
 export const IconArrowIn = (p: P) => (
   <svg {...base(p)}>
     <path d="M17 7 7 17M7 9v8h8" />

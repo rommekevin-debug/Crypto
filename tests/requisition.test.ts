@@ -20,8 +20,9 @@ describe("réquisition", () => {
   });
 
   it("l'adresse transmise par une fiche est cochée", () => {
-    const c = candidates(project, "tron:TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81");
+    const c = candidates(project, { chain: "tron", address: "TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81" });
     expect(c.filter((x) => x.suggested)).toHaveLength(2);
+    expect(candidates(null, { chain: "ethereum", address: "0xabc" })).toEqual([expect.objectContaining({ suggested: true, ref: "ethereum:0xabc" })]);
   });
 
   it("texte français : cadre, transaction, montant, demandes", () => {

@@ -152,9 +152,9 @@ const refOf = (chain: Chain, address: string) => `${chain}:${address}`;
 
 /**
  * Liste des adresses du dossier utiles à une réquisition : celles étiquetées « plateforme » d'abord (cochées),
- * puis les destinations de flux, puis les autres. `forced` : adresse transmise par une fiche (« chain:adresse » ou adresse seule).
+ * puis les destinations de flux, puis les autres. `forced` : adresse transmise par une fiche (ajoutée si absente du dossier).
  */
-export function candidates(p: ProjectLike | null, forced: string | null): Candidate[] {
+export function candidates(p: ProjectLike | null, forced: { chain: Chain; address: string } | null): Candidate[] {
   const map = new Map<string, Candidate>();
   const add = (chain: Chain, address: string) => {
     const ref = refOf(chain, address);
@@ -178,11 +178,7 @@ export function candidates(p: ProjectLike | null, forced: string | null): Candid
     if (f.txid && f.raw && f.decimals !== null && f.asset && !c.item.movements.some((m) => m.txid === f.txid))
       c.item.movements.push({ txid: f.txid, time: f.time, raw: f.raw, decimals: f.decimals, asset: f.asset });
   }
-  if (forced) {
-    const i = forced.indexOf(":");
-    const known = [...map.values()].find((c) => c.ref === forced || c.item.address === forced || (i > 0 && c.item.address === forced.slice(i + 1)));
-    if (known) known.suggested = true;
-  }
+  if (forced) add(forced.chain, forced.address).suggested = true;
   const rank = (c: Candidate) => (c.suggested ? 0 : c.item.movements.length > 0 ? 1 : 2);
   return [...map.values()].sort((a, b) => rank(a) - rank(b));
 }

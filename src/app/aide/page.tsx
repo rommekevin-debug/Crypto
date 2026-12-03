@@ -22,7 +22,7 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     body: (
       <>
         Menu <Link href="/recherche">Recherche</Link> : collez l&apos;adresse donnée par la victime (copier-coller, jamais recopiée à la main).
-        Le site reconnaît seul la blockchain (Bitcoin, Ethereum, Tron).
+        Le site reconnaît seul la blockchain (Bitcoin, Litecoin, Ethereum et réseaux compatibles, Tron). Un identifiant de transaction (txid) fonctionne aussi.
       </>
     ),
   },
@@ -129,6 +129,18 @@ export default function AidePage() {
     <div className="space-y-8 text-sm leading-relaxed [&_a]:text-primary [&_a]:underline">
       <div className="space-y-3">
         <PageHeader eyebrow="Aide" title="Prise en main" />
+        <Link
+          href="/cours"
+          className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 no-underline transition-colors hover:bg-primary/10"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-foreground">Nouveau dans les cryptomonnaies ?</span>
+            <span className="block text-sm text-muted-foreground">
+              Le cours explique tout depuis le début : blockchain, portefeuilles, jetons, traçage, plateformes, escroqueries, outils.
+            </span>
+          </span>
+          <span className="shrink-0 text-sm font-medium text-primary">Cours →</span>
+        </Link>
         <nav className="flex gap-1.5 overflow-x-auto pb-1 [&_a]:no-underline" aria-label="Sections">
           {[
             ["#tutoriel", "Tutoriel"],

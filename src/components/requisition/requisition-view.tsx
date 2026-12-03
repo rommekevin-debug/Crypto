@@ -6,8 +6,8 @@ import { useProjects } from "@/components/dossiers/use-projects";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { addressRef, detectAddress } from "@/lib/chains/detect";
-import { CHAIN_LABELS } from "@/lib/chains/types";
+import { detectAddress } from "@/lib/chains/detect";
+import { type Chain, CHAIN_LABELS } from "@/lib/chains/types";
 import { NO_CHANNEL_ADVICE, PLATFORMS, PLATFORMS_CHECKED_AT } from "@/lib/help/platforms";
 import type { Project } from "@/lib/local/model";
 import { buildRequest, candidates, FRAMES, type Frame, type RequestInput } from "@/lib/requisition/build";
@@ -18,11 +18,11 @@ const SELECT =
   "min-h-11 w-full rounded-lg border border-border bg-card px-3 text-base outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15";
 
 /** Lecture du fragment « #gel:USDT:réseau:adresse » posé par la carte « gel possible » d'une fiche. */
-function readHash(): { asset: "USDT" | "USDC"; ref: string } | null {
+function readHash(): { asset: "USDT" | "USDC"; chain: Chain; address: string } | null {
   const m = /^#gel:(USDT|USDC):(.+)$/.exec(decodeURIComponent(window.location.hash));
   if (!m) return null;
   const d = detectAddress(m[2]);
-  return d.ok ? { asset: m[1] as "USDT" | "USDC", ref: addressRef(d.chain, d.address) } : null;
+  return d.ok ? { asset: m[1] as "USDT" | "USDC", chain: d.chain, address: d.address } : null;
 }
 
 export function RequisitionView() {
@@ -34,7 +34,7 @@ export function RequisitionView() {
     return () => clearTimeout(t);
   }, []);
 
-  const list = useMemo(() => candidates(project, fromHash?.ref ?? null), [project, fromHash]);
+  const list = useMemo(() => candidates(project, fromHash && { chain: fromHash.chain, address: fromHash.address }), [project, fromHash]);
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const selected = picked ?? new Set(list.filter((c) => c.suggested).map((c) => c.ref));
 
@@ -116,7 +116,7 @@ export function RequisitionView() {
         <CardTitle>Adresses visées</CardTitle>
         {!ready ? (
           <p className="text-sm text-muted-foreground">Chargement du dossier…</p>
-        ) : list.length === 0 ? (
+        ) : list.length === 0 && !fromHash ? (
           <p className="text-sm text-muted-foreground">
             Aucune adresse dans le dossier ouvert. Consultez les adresses depuis la <Link href="/recherche">recherche</Link> : elles
             apparaîtront ici, avec les transactions ajoutées au graphe.
