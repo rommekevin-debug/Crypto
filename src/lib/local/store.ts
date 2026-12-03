@@ -5,6 +5,7 @@ import type { Chain } from "@/lib/chains/types";
 import { idbAll, idbDelete, idbGet, idbKeys, idbPut, idbPutMany } from "./idb";
 import {
   type DossierLabel,
+  type Flow,
   EXPORT_FORMAT,
   type ExportFile,
   exportFileName,
@@ -45,12 +46,21 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
 
 /* ---------------------------- Lecture ---------------------------- */
 
+/** Complète un dossier enregistré par une version antérieure du site (champs ajoutés depuis). */
+function upgrade(p: Project): Project {
+  p.flows ??= [];
+  p.positions ??= {};
+  for (const a of p.addresses) a.labels ??= [];
+  return p;
+}
+
 export async function getProject(id: string): Promise<Project | null> {
-  return (await idbGet<Project>("projects", id)) ?? null;
+  const p = await idbGet<Project>("projects", id);
+  return p ? upgrade(p) : null;
 }
 
 export async function listProjects(): Promise<Project[]> {
-  const all = await idbAll<Project>("projects");
+  const all = (await idbAll<Project>("projects")).map(upgrade);
   return all.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
@@ -81,7 +91,7 @@ function localEntry(action: Extract<JournalEntry, { type: "local" }>["action"], 
 
 function blank(kind: Project["kind"], procedureNumber: string, title: string): Project {
   const t = nowIso();
-  return { id: uuid(), kind, procedureNumber, title, createdAt: t, updatedAt: t, addresses: [], journal: [] };
+  return { id: uuid(), kind, procedureNumber, title, createdAt: t, updatedAt: t, addresses: [], journal: [], flows: [], positions: {} };
 }
 
 export function createProject(procedureNumber: string, title: string): Promise<Project> {
@@ -203,6 +213,97 @@ export function removeAddressLabel(projectId: string, chain: Chain, address: str
     if (!p || !a || !l) return;
     a.labels = a.labels.filter((x) => x.id !== labelId);
     p.journal.push(localEntry("etiquette-retrait", `Étiquette retirée : « ${l.label} » (${l.certainty})`, address));
+    await save(p);
+    notify();
+  });
+}
+
+/* ---------------------------- Graphe ---------------------------- */
+
+const flowKey = (f: Pick<Flow, "chain" | "txid" | "from" | "to" | "asset" | "kind">) =>
+  `${f.kind}|${f.chain}|${f.txid ?? ""}|${f.from}|${f.to}|${f.asset ?? ""}`;
+
+export type FlowInput = Omit<Flow, "id" | "addedAt" | "note"> & { note?: string };
+
+/** Ajoute des flux au dossier en cours (sans doublon). Renvoie le nombre de flux réellement ajoutés. */
+export function addFlows(inputs: FlowInput[]): Promise<number> {
+  return serial(async () => {
+    const p = await working();
+    const existing = new Set(p.flows.map(flowKey));
+    let added = 0;
+    for (const f of inputs) {
+      if (existing.has(flowKey(f))) continue;
+      existing.add(flowKey(f));
+      p.flows.push({ ...f, note: f.note ?? "", id: uuid(), addedAt: nowIso() });
+      added++;
+      p.journal.push(
+        localEntry(
+          "flux-ajout",
+          f.kind === "lien"
+            ? `Lien ajouté au graphe : ${f.from} → ${f.to} (${f.certainty})${f.note ? ` — ${f.note}` : ""}`
+            : `Flux ajouté au graphe : ${f.from} → ${f.to}, transaction ${f.txid} (${f.certainty})`,
+          f.from,
+        ),
+      );
+    }
+    if (added) {
+      await save(p);
+      notify();
+    }
+    return added;
+  });
+}
+
+export function updateFlow(projectId: string, flowId: string, patch: Partial<Pick<Flow, "certainty" | "note">>): Promise<void> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    const f = p?.flows.find((x) => x.id === flowId);
+    if (!p || !f) return;
+    const changes: string[] = [];
+    if (patch.certainty && patch.certainty !== f.certainty) {
+      changes.push(`certitude ${f.certainty} → ${patch.certainty}`);
+      f.certainty = patch.certainty;
+    }
+    if (patch.note !== undefined && patch.note !== f.note) {
+      changes.push("note modifiée");
+      f.note = patch.note.slice(0, 20000);
+    }
+    if (!changes.length) return;
+    p.journal.push(localEntry("flux-modif", `Flux ${f.from} → ${f.to}${f.txid ? ` (transaction ${f.txid})` : ""} : ${changes.join(", ")}`, f.from));
+    await save(p);
+    notify();
+  });
+}
+
+export function removeFlow(projectId: string, flowId: string): Promise<void> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    const f = p?.flows.find((x) => x.id === flowId);
+    if (!p || !f) return;
+    p.flows = p.flows.filter((x) => x.id !== flowId);
+    p.journal.push(localEntry("flux-retrait", `Flux retiré du graphe : ${f.from} → ${f.to}${f.txid ? ` (transaction ${f.txid})` : ""}`, f.from));
+    await save(p);
+    notify();
+  });
+}
+
+/** Mémorise la position des adresses déplacées dans le graphe (sans entrée au journal). */
+export function savePositions(projectId: string, positions: Record<string, { x: number; y: number }>): Promise<void> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    if (!p) return;
+    p.positions = { ...p.positions, ...positions };
+    await save(p);
+    notify();
+  });
+}
+
+/** Efface les positions déplacées à la main : le graphe revient à la disposition automatique. */
+export function resetPositions(projectId: string): Promise<void> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    if (!p) return;
+    p.positions = {};
     await save(p);
     notify();
   });

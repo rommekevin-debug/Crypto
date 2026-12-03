@@ -26,14 +26,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <header className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur">
           <nav className="mx-auto flex max-w-4xl items-center gap-1 px-3 py-2">
-            <Link href="/recherche" className="mr-auto py-2 font-semibold">
-              Traceur
+            <Link href="/recherche" className="mr-auto py-2 pr-1 font-semibold">
+              <span className="hidden sm:inline">Traceur</span>
+              <span className="sm:hidden" aria-label="Traceur">◈</span>
             </Link>
-            <Link href="/recherche" className="rounded-md px-3 py-2 text-sm hover:bg-muted">
+            <Link href="/recherche" className="rounded-md px-2 py-2 text-sm hover:bg-muted sm:px-3">
               Recherche
             </Link>
-            <Link href="/dossiers" className="rounded-md px-3 py-2 text-sm hover:bg-muted">
+            <Link href="/dossiers" className="rounded-md px-2 py-2 text-sm hover:bg-muted sm:px-3">
               Dossiers
+            </Link>
+            <Link href="/graphe" className="rounded-md px-2 py-2 text-sm hover:bg-muted sm:px-3">
+              Graphe
+            </Link>
+            <Link href="/aide" className="rounded-md px-2 py-2 text-sm hover:bg-muted sm:px-3">
+              Aide
             </Link>
             {protectedAccess && (
               <form action={logout}>

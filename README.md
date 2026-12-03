@@ -11,7 +11,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 | 1 | Recherche, fiche adresse, transactions Bitcoin et Ethereum (ETH, USDT, USDC, ERC-20) | ✅ |
 | 1 bis | Dossiers enregistrés dans l'appareil, export et import en fichier, journal signé, accès libre ou par mot de passe | ✅ |
 | 2 | Tron (TRX, USDT TRC-20), import des étiquettes (OFAC, listes libres), badges, alerte sanctions, étiquettes du dossier | ✅ |
-| 3 | Graphe des flux, notes et niveaux de certitude sur les flux | à venir |
+| 3 | Graphe des flux, notes et niveaux de certitude sur les flux, aide pour débutants (tutoriel, lexique, explications au toucher) | ✅ |
 | 4 | Exports CSV et PDF avec empreinte SHA-256 | à venir |
 
 ---
@@ -63,6 +63,25 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
   - TronGrid ne donne pas le nombre total de transactions ;
   - la « première activité » est la date d'activation du compte.
 - **Suivre les fonds** : touchez une contrepartie pour ouvrir sa fiche.
+- **Adresses sosies** : une contrepartie qui commence et finit comme l'adresse consultée sans être identique est signalée « Adresse sosie ? » (empoisonnement d'adresse).
+
+### Graphe des flux
+
+- Sur chaque transaction, le bouton **« ＋ Graphe »** l'ajoute au graphe du dossier ouvert (ou de la consultation libre).
+- Menu **Graphe** : chaque case est une adresse, chaque flèche de l'argent qui passe. Les flèches d'une même paire d'adresses sont regroupées (montant total exact par actif, nombre de flux).
+- Style de la flèche selon la certitude la plus faible de ses flux : **trait plein** = établi, **tirets** = probable, **pointillés** = hypothèse.
+- Toucher une flèche : liste des flux (date UTC, montant, txid), réglage de la certitude, note, retrait. Toucher une adresse : adresse complète, étiquettes, lien vers sa fiche.
+- **Lien d'hypothèse** : relie deux adresses sans transaction directe (ex. « même personne »), avec une justification obligatoire.
+- Les cases se déplacent au doigt (positions mémorisées) ; « Réorganiser automatiquement » revient à la disposition en colonnes, dans le sens des fonds.
+- Bitcoin : pour une transaction reçue payée par plusieurs adresses, chaque flèche porte le total reçu (on ne peut pas savoir qui a payé quoi), ce que précise une mention.
+- Chaque ajout, modification ou retrait est inscrit au journal du dossier. Le graphe est inclus dans l'export.
+
+### Aide pour débutants
+
+- Menu **Aide** : tutoriel en 8 étapes, adresses publiques pour s'exercer, bonnes pratiques, questions fréquentes et lexique complet (une quarantaine de termes).
+- Dans tout l'outil, les mots techniques soulignés en pointillés (ou le bouton **?**) ouvrent une explication d'un toucher.
+- Sur chaque fiche : « Que faire ensuite ? » (conseil adapté : plateforme, sanction, mélangeur…) et « Comment lire cette fiche ? ».
+- Une carte d'accueil s'affiche à la première visite (masquable).
 
 ### Étiquettes et sanctions
 
@@ -191,7 +210,7 @@ Les tests tournent aussi automatiquement sur GitHub à chaque envoi de code : on
 ## Licences
 
 Bibliothèques utilisées, toutes libres :
-- licence MIT : Next.js, React, zod, @noble/hashes, @scure/base, clsx, tailwind-merge, Tailwind CSS, Vitest ;
+- licence MIT : Next.js, React, @xyflow/react (graphe) et ses dépendances zustand, classcat et react-compiler-runtime, zod, @noble/hashes, @scure/base, clsx, tailwind-merge, Tailwind CSS, Vitest ;
 - licence Apache-2.0 : class-variance-authority, fake-indexeddb (tests uniquement).
 
 Les composants d'interface reprennent le style de shadcn/ui (MIT) et sont écrits dans le dépôt.

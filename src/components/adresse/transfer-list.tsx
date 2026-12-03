@@ -13,6 +13,9 @@ import { useProjects } from "@/components/dossiers/use-projects";
 import { consult } from "@/lib/local/consult";
 import { amount, CERTAINTY_HELP, CERTAINTY_LABELS, short, utc } from "@/lib/ui/format";
 import type { DossierLabel } from "@/lib/local/model";
+import { addFlows } from "@/lib/local/store";
+import { lookalikes, transferToFlows } from "@/lib/graph/flows";
+import { Term } from "@/components/help/term";
 
 interface Filters {
   from: string;
@@ -30,7 +33,13 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
   return (
     <div className="space-y-3">
       <Card>
-        <CardTitle>Transactions</CardTitle>
+        <CardTitle>
+          <Term id="transaction">Transactions</Term>
+        </CardTitle>
+        <p className="mb-2 text-xs text-muted-foreground">
+          Touchez une adresse pour la suivre. « ＋ Graphe » ajoute la transaction au schéma des flux. Les mots soulignés en pointillés
+          s&apos;expliquent d&apos;un toucher.
+        </p>
         {assets.length > 1 && (
           <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Actif">
             {assets.map((a) => (
@@ -39,6 +48,12 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
               </Button>
             ))}
           </div>
+        )}
+        {assets.length > 1 && (
+          <p className="mb-2 text-xs text-muted-foreground">
+            <Term id="jeton">Jetons</Term> : <Term id="usdt">USDT</Term> · <Term id="stablecoin">stablecoin</Term> ·{" "}
+            {chain === "tron" ? <Term id="trc20">TRC-20</Term> : <Term id="erc20">ERC-20</Term>}
+          </p>
         )}
         <details className="text-sm" open={active}>
           <summary className="cursor-pointer py-2 font-medium">Filtres{active ? " (actifs)" : ""}</summary>
@@ -144,17 +159,39 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
     const working = projects.find((p) => p.id === activeId) ?? scratch;
     const mine: Record<string, DossierLabel[]> = {};
     for (const a of working?.addresses ?? []) if (a.chain === chain && a.labels.length) mine[a.address] = a.labels;
-    return { public: cpLabels, mine };
+    const inGraph = new Set((working?.flows ?? []).filter((f) => f.chain === chain && f.txid).map((f) => `${f.txid}|${f.asset ?? ""}`));
+    return { public: cpLabels, mine, inGraph };
   }, [projects, activeId, scratch, cpLabels, chain]);
+
+  // Adresses « sosies » de l'adresse consultée (empoisonnement d'adresse) parmi les contreparties chargées.
+  const twins = useMemo(() => {
+    const cps = new Set<string>();
+    for (const t of items) {
+      for (const c of t.counterparties) cps.add(c);
+      for (const io of [...(t.btc?.inputs ?? []), ...(t.btc?.outputs ?? [])]) if (io.address) cps.add(io.address);
+    }
+    return lookalikes(cps, [address]);
+  }, [items, address]);
 
   const sanctionedTx = items.filter((t) => t.counterparties.some((c) => cpLabels[c]?.some((l) => l.category === "sanction"))).length;
 
   return (
-    <LabelsContext.Provider value={labelsCtx}>
+    <LabelsContext.Provider value={{ ...labelsCtx, twins }}>
       {sanctionedTx > 0 && (
         <div role="alert" className="rounded-lg border-2 border-destructive bg-destructive/10 p-3 text-sm text-destructive">
           <p className="font-bold">⚠ {sanctionedTx} transaction(s) avec une adresse sanctionnée</p>
           <p className="text-xs">Les contreparties concernées portent le badge « SANCTION » ci-dessous.</p>
+        </div>
+      )}
+      {twins.size > 0 && (
+        <div role="alert" className="rounded-lg border-2 border-probable bg-probable/10 p-3 text-sm">
+          <p className="font-bold">
+            ⚠ {twins.size} adresse(s) <Term id="sosie">sosie(s)</Term> de l&apos;adresse consultée
+          </p>
+          <p className="text-xs">
+            Elles commencent et finissent comme l&apos;adresse consultée sans être identiques : signe classique d&apos;une tentative
+            d&apos;empoisonnement d&apos;adresse. Comparez toujours l&apos;adresse en entier.
+          </p>
         </div>
       )}
       {suggestions && suggestions.suggestions.length > 0 && <CommonInputCard s={suggestions} />}
@@ -184,7 +221,13 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
   );
 }
 
-const LabelsContext = createContext<{ public: Record<string, LabelBrief[]>; mine: Record<string, DossierLabel[]> }>({ public: {}, mine: {} });
+interface ListContext {
+  public: Record<string, LabelBrief[]>;
+  mine: Record<string, DossierLabel[]>;
+  inGraph: Set<string>;
+  twins: Map<string, string>;
+}
+const LabelsContext = createContext<ListContext>({ public: {}, mine: {}, inGraph: new Set(), twins: new Map() });
 
 /** Badges d'une contrepartie : étiquettes publiques (serveur) et étiquettes posées dans le dossier en cours. */
 function AddressBadges({ a }: { a: string }) {
@@ -228,8 +271,53 @@ function AddressLink({ a, self }: { a: string | null; self: string }) {
       <a className="mono text-primary underline-offset-2 hover:underline" href={`/adresse#${a}`} title={a}>
         {short(a)}
       </a>
+      <TwinBadge a={a} />
       <AddressBadges a={a} />
     </span>
+  );
+}
+
+function TwinBadge({ a }: { a: string }) {
+  const { twins } = useContext(LabelsContext);
+  const twin = twins.get(a);
+  if (!twin) return null;
+  return (
+    <Badge variant="probable" title={`Ressemble à ${twin}`}>
+      <Term id="sosie">Adresse sosie ?</Term>
+    </Badge>
+  );
+}
+
+/** Ajoute la transaction au graphe du dossier ouvert (ou de la consultation libre). */
+function GraphButton({ t, self }: { t: Transfer; self: string }) {
+  const { inGraph } = useContext(LabelsContext);
+  const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  const flows = transferToFlows(t, self);
+  if (flows.length === 0) return null;
+  if (inGraph.has(`${t.txid}|${t.asset}`))
+    return (
+      <a href="/graphe" className="inline-flex min-h-9 items-center rounded-md px-2 text-xs text-etabli">
+        ✓ Dans le graphe
+      </a>
+    );
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      disabled={state === "busy"}
+      title="Ajouter cette transaction au graphe des flux"
+      onClick={async () => {
+        setState("busy");
+        try {
+          await addFlows(flows);
+          setState("idle");
+        } catch {
+          setState("error");
+        }
+      }}
+    >
+      {state === "error" ? "Échec — réessayer" : "＋ Graphe"}
+    </Button>
   );
 }
 
@@ -238,10 +326,14 @@ function TransferCard({ t, self }: { t: Transfer; self: string }) {
   return (
     <Card className="space-y-2 p-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={d.variant}>{d.label}</Badge>
+        <Badge variant={d.variant}>
+          <Term id="entrant-sortant">{d.label}</Term>
+        </Badge>
         {t.status === "failed" && <Badge variant="danger">Échouée</Badge>}
         {t.status === "pending" && <Badge>Non confirmée</Badge>}
-        <span className="ml-auto text-xs text-muted-foreground">{utc(t.time)}</span>
+        <span className="ml-auto text-xs text-muted-foreground">
+          {utc(t.time)} <Term id="utc" icon />
+        </span>
       </div>
       <p className="mono text-base font-semibold">
         {t.direction === "out" ? "−" : "+"}
@@ -258,12 +350,21 @@ function TransferCard({ t, self }: { t: Transfer; self: string }) {
           </span>
         </div>
       )}
-      <div className="flex items-center gap-2 text-xs">
-        <span className="text-muted-foreground">txid</span>
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span className="text-muted-foreground">
+          <Term id="txid">txid</Term>
+        </span>
         <a className="mono text-primary" href={t.explorerUrl} target="_blank" rel="noreferrer noopener" title={t.txid}>
           {short(t.txid, 10)} ↗
         </a>
-        {t.blockHeight !== null && <span className="ml-auto text-muted-foreground">bloc {t.blockHeight}</span>}
+        {t.blockHeight !== null && (
+          <span className="text-muted-foreground">
+            <Term id="bloc">bloc</Term> {t.blockHeight}
+          </span>
+        )}
+        <span className="ml-auto">
+          <GraphButton t={t} self={self} />
+        </span>
       </div>
       {t.btc && <BtcDetails btc={t.btc} self={self} />}
     </Card>
@@ -294,6 +395,9 @@ function BtcDetails({ btc, self }: { btc: NonNullable<Transfer["btc"]>; self: st
       <summary className="cursor-pointer py-1">
         Détail : {btc.inputs.length} entrée(s), {btc.outputs.length} sortie(s), frais {amount(btc.fee, 8, "BTC")}
       </summary>
+      <p className="mt-1 text-muted-foreground">
+        <Term id="entrees-sorties">Entrées et sorties</Term> · <Term id="frais">frais</Term> · <Term id="monnaie-rendue">monnaie rendue</Term>
+      </p>
       <div className="mt-2 space-y-3">
         <IoList title="Entrées" ios={btc.inputs} self={self} />
         <IoList title="Sorties" ios={btc.outputs} self={self} />
@@ -308,9 +412,11 @@ function CommonInputCard({ s }: { s: ReturnType<typeof commonInputSuggestions> }
     <Card className="border-probable/50">
       <div className="mb-2 flex items-center gap-2">
         <Badge variant="probable" title={CERTAINTY_HELP.probable}>
-          Probable
+          <Term id="certitude">Probable</Term>
         </Badge>
-        <span className="text-sm font-semibold">Suggestion : adresses en entrée commune</span>
+        <span className="text-sm font-semibold">
+          Suggestion : adresses en <Term id="entree-commune">entrée commune</Term>
+        </span>
       </div>
       <p className="mb-2 text-xs text-muted-foreground">
         Ces adresses ont signé une transaction avec l&apos;adresse consultée (heuristique des entrées communes). Elles sont
@@ -329,7 +435,7 @@ function CommonInputCard({ s }: { s: ReturnType<typeof commonInputSuggestions> }
       </ul>
       {s.suggestions.length > 20 && <p className="mt-1 text-xs text-muted-foreground">+ {s.suggestions.length - 20} autres</p>}
       {s.excludedCoinJoinTxids.length > 0 && (
-        <p className="mt-2 text-xs text-muted-foreground">{s.excludedCoinJoinTxids.length} transaction(s) de type CoinJoin écartée(s) du calcul.</p>
+        <p className="mt-2 text-xs text-muted-foreground">{s.excludedCoinJoinTxids.length} transaction(s) de type <Term id="coinjoin">CoinJoin</Term> écartée(s) du calcul.</p>
       )}
     </Card>
   );

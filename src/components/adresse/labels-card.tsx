@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useProjects } from "@/components/dossiers/use-projects";
+import { Term } from "@/components/help/term";
 import type { Chain } from "@/lib/chains/types";
 import type { KnownLabel } from "@/lib/labels/lookup";
 import type { DossierLabel } from "@/lib/local/model";
@@ -19,7 +20,9 @@ export function SanctionAlert({ labels }: { labels: KnownLabel[] }) {
   if (s.length === 0) return null;
   return (
     <div role="alert" className="rounded-lg border-2 border-destructive bg-destructive/10 p-4 text-destructive">
-      <p className="text-lg font-bold">⚠ ADRESSE SANCTIONNÉE</p>
+      <p className="text-lg font-bold">
+        ⚠ ADRESSE SANCTIONNÉE <Term id="ofac" icon />
+      </p>
       <ul className="mt-1 space-y-1 text-sm">
         {s.map((l) => (
           <li key={`${l.source}-${l.label}`}>
@@ -52,7 +55,9 @@ export function LabelsCard({ chain, address, labels, providerTags }: { chain: Ch
   };
   return (
     <Card>
-      <CardTitle>Étiquettes</CardTitle>
+      <CardTitle>
+        <Term id="etiquette">Étiquettes</Term>
+      </CardTitle>
       <DossierLabels chain={chain} address={address} />
       <h3 className="mt-4 mb-2 text-sm font-semibold">Sources publiques</h3>
       {labels.length === 0 && providerTags.length === 0 && <p className="text-sm text-muted-foreground">Aucune étiquette publique connue.</p>}

@@ -6,6 +6,7 @@ import { type AuditRecord, signRecord, verifyRecord } from "@/lib/audit/record";
 import { DB_NAME, idbGet, idbKeys, resetDbConnection } from "@/lib/local/idb";
 import {
   addAddressLabel,
+  addFlows,
   cacheGet,
   cacheKey,
   cachePut,
@@ -20,9 +21,14 @@ import {
   recordCacheHit,
   recordConsultations,
   removeAddressLabel,
+  removeFlow,
+  resetPositions,
+  savePositions,
   setActive,
   updateAddressNote,
+  updateFlow,
   verifyStoredProject,
+  type FlowInput,
 } from "@/lib/local/store";
 
 const SECRET = "k".repeat(40);
@@ -217,5 +223,69 @@ describe("dossiers locaux", () => {
     delete f.project.addresses[0].labels;
     const imp = await importProject(JSON.stringify(f), verify);
     expect(imp.project.addresses[0].labels).toEqual([]);
+  });
+
+  const flow = (over: Partial<FlowInput> = {}): FlowInput => ({
+    kind: "transaction",
+    chain: "tron",
+    from: "TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81",
+    to: "TJCVx7Lmm7wvfD7cTA1q4ZaYpdUXnmbW3e",
+    txid: "a".repeat(64),
+    asset: "USDT",
+    raw: "1500000",
+    decimals: 6,
+    time: "2026-11-02T10:00:00.000Z",
+    explorerUrl: null,
+    detail: "",
+    certainty: "etabli",
+    ...over,
+  });
+
+  it("graphe : ajout sans doublon, modification, retrait, tout au journal", async () => {
+    const p = await createProject("2026/20", "Graphe");
+    expect(await addFlows([flow(), flow()])).toBe(1);
+    expect(await addFlows([flow()])).toBe(0);
+    expect(await addFlows([flow({ kind: "lien", txid: null, raw: null, asset: null, decimals: null, certainty: "hypothese", note: "même personne" })])).toBe(1);
+    let cur = await getActiveProject();
+    expect(cur?.flows).toHaveLength(2);
+    const id = cur!.flows[0].id;
+
+    await updateFlow(p.id, id, { certainty: "probable", note: "versement victime, PV 12" });
+    cur = await getActiveProject();
+    expect(cur?.flows[0]).toMatchObject({ certainty: "probable", note: "versement victime, PV 12" });
+
+    await removeFlow(p.id, id);
+    cur = await getActiveProject();
+    expect(cur?.flows).toHaveLength(1);
+    const actions = cur!.journal.filter((e) => e.type === "local").map((e) => (e.type === "local" ? e.action : ""));
+    expect(actions.filter((a) => a === "flux-ajout")).toHaveLength(2);
+    expect(actions).toContain("flux-modif");
+    expect(actions).toContain("flux-retrait");
+  });
+
+  it("graphe : positions mémorisées puis réinitialisées", async () => {
+    const p = await createProject("2026/21", "Positions");
+    await savePositions(p.id, { "tron:A": { x: 1, y: 2 } });
+    await savePositions(p.id, { "tron:B": { x: 3, y: 4 } });
+    expect((await getActiveProject())?.positions).toEqual({ "tron:A": { x: 1, y: 2 }, "tron:B": { x: 3, y: 4 } });
+    await resetPositions(p.id);
+    expect((await getActiveProject())?.positions).toEqual({});
+  });
+
+  it("graphe : exporté puis réimporté ; un ancien export sans graphe s'importe", async () => {
+    const p = await createProject("2026/22", "Export graphe");
+    await addFlows([flow()]);
+    await savePositions(p.id, { "tron:A": { x: 5, y: 6 } });
+    const ex = await exportProject(p.id, signExport);
+    const imp = await importProject(ex.content, verify);
+    expect(imp.project.flows).toHaveLength(1);
+    expect(imp.project.positions).toEqual({ "tron:A": { x: 5, y: 6 } });
+
+    const old = JSON.parse(ex.content);
+    delete old.project.flows;
+    delete old.project.positions;
+    const imp2 = await importProject(JSON.stringify(old), verify);
+    expect(imp2.project.flows).toEqual([]);
+    expect(imp2.project.positions).toEqual({});
   });
 });

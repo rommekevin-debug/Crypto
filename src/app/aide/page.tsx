@@ -1,0 +1,236 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { EXAMPLES } from "@/lib/help/examples";
+import { GLOSSARY, GLOSSARY_BY_ID } from "@/lib/help/glossary";
+
+export const metadata: Metadata = { title: "Aide et lexique — Traceur crypto" };
+
+const STEPS: { title: string; body: React.ReactNode }[] = [
+  {
+    title: "Ouvrir un dossier",
+    body: (
+      <>
+        Menu <Link href="/dossiers">Dossiers</Link> → « Nouveau dossier » avec le numéro de procédure. Tout ce que vous consultez ensuite y est
+        inscrit, avec l&apos;heure et la source. Sans dossier, vous êtes en « consultation libre » : vous pourrez la transformer en dossier plus
+        tard.
+      </>
+    ),
+  },
+  {
+    title: "Rechercher l'adresse de départ",
+    body: (
+      <>
+        Menu <Link href="/recherche">Recherche</Link> : collez l&apos;adresse donnée par la victime (copier-coller, jamais recopiée à la main).
+        Le site reconnaît seul la blockchain (Bitcoin, Ethereum, Tron).
+      </>
+    ),
+  },
+  {
+    title: "Lire la fiche",
+    body: (
+      <>
+        En haut : le <a href="#solde">solde</a>, le nombre de transactions et les dates d&apos;activité. Un cadre rouge « ADRESSE SANCTIONNÉE »
+        apparaît si l&apos;adresse figure sur la liste <a href="#ofac">OFAC</a>. Les <a href="#etiquette">étiquettes</a> disent à qui
+        l&apos;adresse est attribuée par des sources publiques : ce sont des pistes, pas des preuves.
+      </>
+    ),
+  },
+  {
+    title: "Repérer le versement de la victime",
+    body: (
+      <>
+        Dans la liste des transactions, filtrez par date et montant (bouton « Filtres »). Vérifiez la date en heure{" "}
+        <a href="#utc">UTC</a> (en hiver, heure française = UTC + 1 ; en été, UTC + 2).
+      </>
+    ),
+  },
+  {
+    title: "Ajouter au graphe",
+    body: (
+      <>
+        Sur la transaction, touchez « ＋ Graphe ». La flèche apparaît dans le menu <Link href="/graphe">Graphe</Link>.
+      </>
+    ),
+  },
+  {
+    title: "Suivre l'argent",
+    body: (
+      <>
+        Touchez l&apos;adresse « Vers » d&apos;une transaction sortante : sa fiche s&apos;ouvre. Recommencez, saut après saut, jusqu&apos;à
+        une <a href="#plateforme">plateforme</a> (Binance, Kraken…) : c&apos;est là qu&apos;une <a href="#requisition">réquisition</a>{" "}
+        peut identifier le titulaire.
+      </>
+    ),
+  },
+  {
+    title: "Qualifier chaque flux",
+    body: (
+      <>
+        Dans le graphe, touchez une flèche pour régler sa <a href="#certitude">certitude</a> (établi, probable, hypothèse) et écrire une
+        note (« versement de la victime, PV n° … »). Sur une fiche, ajoutez une étiquette au dossier (« victime », « mis en cause »,
+        « plateforme »).
+      </>
+    ),
+  },
+  {
+    title: "Sauvegarder",
+    body: (
+      <>
+        Le dossier est enregistré dans cet appareil seulement. Exportez-le régulièrement (menu Dossiers → « Exporter ») : le fichier sert de
+        sauvegarde, se transmet à un collègue et se rouvre avec « Importer ». Son empreinte <a href="#sha256">SHA-256</a> permet de prouver
+        qu&apos;il n&apos;a pas été modifié.
+      </>
+    ),
+  },
+];
+
+const PRACTICES = [
+  "Une étiquette publique n'est pas une preuve : confirmez toute attribution par réquisition avant de l'écrire dans un PV.",
+  "Copiez-collez les adresses, ne les recopiez jamais à la main, et comparez-les en entier (début, milieu et fin) : des escrocs créent des adresses « sosies » qui ne diffèrent qu'au milieu.",
+  "Toutes les dates sont en UTC. Convertissez en heure française avant de les comparer aux déclarations de la victime.",
+  "N'envoyez jamais de fonds vers une adresse pour « tester » : c'est irréversible et cela peut alerter le mis en cause.",
+  "Bitcoin : une transaction a souvent plusieurs entrées et sorties. Une sortie peut être la monnaie rendue à l'expéditeur, pas un paiement.",
+  "Passage par un mélangeur ou un CoinJoin : le suivi devient incertain ; marquez les flux suivants en « hypothèse ».",
+  "Une plateforme regroupe les fonds de milliers de clients : au-delà de son adresse de dépôt, le traçage sur la blockchain n'a plus de sens. Passez à la réquisition.",
+  "Exportez le dossier après chaque séance de travail.",
+];
+
+const FAQ: { q: string; a: string }[] = [
+  {
+    q: "L'outil identifie-t-il le titulaire d'une adresse ?",
+    a: "Non. Une blockchain ne contient que des adresses. L'outil indique ce que des sources publiques disent d'une adresse (plateforme, sanction, fraude signalée). L'identité s'obtient par réquisition auprès de la plateforme.",
+  },
+  {
+    q: "Mes recherches sont-elles visibles par quelqu'un ?",
+    a: "Les sources publiques (mempool.space, Blockscout, TronGrid) reçoivent les requêtes du serveur de l'outil, pas de votre téléphone. Aucun outil de mesure d'audience. Les dossiers restent dans votre appareil.",
+  },
+  {
+    q: "J'ai changé de téléphone ou vidé le navigateur : mon dossier a disparu ?",
+    a: "Le dossier vit dans le navigateur de l'appareil. S'il a été effacé, réimportez votre dernier export (menu Dossiers → Importer). D'où l'intérêt d'exporter souvent.",
+  },
+  {
+    q: "Pourquoi le nombre de transactions est « non communiqué » sur Tron ?",
+    a: "TronGrid ne donne pas ce total. La liste des transactions reste complète en la faisant défiler (« Charger plus »).",
+  },
+  {
+    q: "Un montant Bitcoin entrant est le même sur plusieurs flèches du graphe : est-ce une erreur ?",
+    a: "Non. Quand plusieurs adresses paient ensemble une transaction, on ne peut pas savoir laquelle a payé quoi. Chaque flèche porte le total reçu, avec une mention qui le précise.",
+  },
+  {
+    q: "Puis-je utiliser l'outil sur ordinateur ?",
+    a: "Oui, à la même adresse internet. Les dossiers ne se synchronisent pas entre appareils : passez par l'export / import.",
+  },
+];
+
+export default function AidePage() {
+  return (
+    <div className="space-y-8 text-sm leading-relaxed [&_a]:text-primary [&_a]:underline">
+      <div>
+        <h1 className="text-xl font-semibold">Aide</h1>
+        <nav className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+          <a href="#tutoriel">Tutoriel</a>
+          <a href="#exemples">Exemples</a>
+          <a href="#pratiques">Bonnes pratiques</a>
+          <a href="#faq">Questions</a>
+          <a href="#lexique">Lexique</a>
+        </nav>
+      </div>
+
+      <section id="tutoriel" className="scroll-mt-16">
+        <h2 className="mb-2 text-lg font-semibold">Tutoriel : suivre des fonds en 8 étapes</h2>
+        <p className="mb-3 text-muted-foreground">
+          Aucune connaissance en cryptomonnaie n&apos;est nécessaire. Les mots soulignés en pointillés dans l&apos;outil s&apos;expliquent
+          d&apos;un toucher.
+        </p>
+        <ol className="space-y-3">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="flex gap-3 rounded-lg border border-border p-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                {i + 1}
+              </span>
+              <div>
+                <p className="font-semibold">{s.title}</p>
+                <p>{s.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="exemples" className="scroll-mt-16">
+        <h2 className="mb-2 text-lg font-semibold">S&apos;exercer avec des adresses publiques</h2>
+        <p className="mb-2 text-muted-foreground">Adresses célèbres, sans lien avec une affaire. Touchez pour ouvrir leur fiche.</p>
+        <ul className="space-y-2">
+          {EXAMPLES.map((e) => (
+            <li key={e.address} className="rounded-lg border border-border p-3">
+              <span className="font-medium">{e.chain}</span> — {e.note}
+              <br />
+              <a className="mono break-all" href={`/adresse#${e.address}`}>
+                {e.address}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="pratiques" className="scroll-mt-16">
+        <h2 className="mb-2 text-lg font-semibold">Bonnes pratiques</h2>
+        <ul className="list-disc space-y-1 pl-5">
+          {PRACTICES.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="faq" className="scroll-mt-16">
+        <h2 className="mb-2 text-lg font-semibold">Questions fréquentes</h2>
+        <div className="space-y-2">
+          {FAQ.map((f) => (
+            <details key={f.q} className="rounded-lg border border-border p-3">
+              <summary className="cursor-pointer font-medium">{f.q}</summary>
+              <p className="mt-2">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section id="lexique" className="scroll-mt-16">
+        <h2 className="mb-2 text-lg font-semibold">Lexique</h2>
+        <p className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+          {[...GLOSSARY]
+            .sort((a, b) => a.term.localeCompare(b.term, "fr"))
+            .map((g) => (
+              <a key={g.id} href={`#${g.id}`}>
+                {g.term}
+              </a>
+            ))}
+        </p>
+        <dl className="space-y-3">
+          {GLOSSARY.map((g) => (
+            <div key={g.id} id={g.id} className="scroll-mt-16 rounded-lg border border-border p-3 target:border-primary target:bg-primary/5">
+              <dt className="font-semibold">{g.term}</dt>
+              <dd>
+                <p>{g.short}</p>
+                {g.long && <p className="mt-1 text-muted-foreground">{g.long}</p>}
+                {g.example && <p className="mt-1 rounded-md bg-muted p-2 text-xs">Exemple : {g.example}</p>}
+                {g.see && g.see.length > 0 && (
+                  <p className="mt-1 text-xs">
+                    Voir aussi :{" "}
+                    {g.see
+                      .filter((id) => GLOSSARY_BY_ID[id])
+                      .map((id, i) => (
+                        <span key={id}>
+                          {i > 0 && ", "}
+                          <a href={`#${id}`}>{GLOSSARY_BY_ID[id].term}</a>
+                        </span>
+                      ))}
+                  </p>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </div>
+  );
+}

@@ -39,7 +39,7 @@ export const journalEntrySchema = z.discriminatedUnion("type", [
     type: z.literal("local"),
     id: z.string().uuid(),
     at: z.string().datetime(),
-    action: z.enum(["creation", "cache-local", "import", "conversion", "etiquette-ajout", "etiquette-retrait"]),
+    action: z.enum(["creation", "cache-local", "import", "conversion", "etiquette-ajout", "etiquette-retrait", "flux-ajout", "flux-modif", "flux-retrait"]),
     address: z.string().max(120).nullable(),
     detail: z.string().max(2000),
     /** Identifiants des consultations signées d'origine (pour une réponse resservie par le cache). */
@@ -47,6 +47,30 @@ export const journalEntrySchema = z.discriminatedUnion("type", [
   }),
 ]);
 export type JournalEntry = z.infer<typeof journalEntrySchema>;
+
+/**
+ * Flux du graphe : un transfert lu sur la blockchain (kind « transaction », Établi par défaut)
+ * ou un lien posé par l'enquêteur sans transaction (kind « lien », Hypothèse par défaut).
+ */
+export const flowSchema = z.object({
+  id: z.string().uuid(),
+  kind: z.enum(["transaction", "lien"]),
+  chain: z.enum(CHAINS),
+  from: z.string().max(120),
+  to: z.string().max(120),
+  txid: z.string().max(200).nullable(),
+  asset: z.string().max(40).nullable(),
+  raw: z.string().regex(/^\d+$/).nullable(),
+  decimals: z.number().int().min(0).max(40).nullable(),
+  time: z.string().datetime().nullable(),
+  explorerUrl: z.string().max(500).nullable(),
+  /** Précision sur le montant (ex. transaction Bitcoin à plusieurs entrées). */
+  detail: z.string().max(500).default(""),
+  certainty: certaintySchema,
+  note: z.string().max(20000).default(""),
+  addedAt: z.string().datetime(),
+});
+export type Flow = z.infer<typeof flowSchema>;
 
 export const projectSchema = z.object({
   id: z.string().uuid(),
@@ -57,6 +81,9 @@ export const projectSchema = z.object({
   updatedAt: z.string().datetime(),
   addresses: z.array(projectAddressSchema).max(100000),
   journal: z.array(journalEntrySchema).max(500000),
+  flows: z.array(flowSchema).max(20000).default([]),
+  /** Positions des adresses dans le graphe (déplacées à la main), clé « blockchain:adresse ». */
+  positions: z.record(z.string(), z.object({ x: z.number(), y: z.number() })).default({}),
 });
 export type Project = z.infer<typeof projectSchema>;
 
