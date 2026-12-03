@@ -17,6 +17,7 @@ import type { DossierLabel } from "@/lib/local/model";
 import { addFlows, recordSeen } from "@/lib/local/store";
 import { lookalikes, transferToFlows } from "@/lib/graph/flows";
 import { Term } from "@/components/help/term";
+import { coinJoinInfo } from "@/lib/breaks";
 import { EurValue } from "./eur-value";
 import { IconArrowIn, IconArrowOut, IconExternal } from "@/components/ui/icons";
 
@@ -447,6 +448,7 @@ function BtcDetails({ btc, self, chain }: { btc: NonNullable<Transfer["btc"]>; s
     <details className="plain text-xs [&[open]]:-ml-1 [&[open]]:rounded-lg [&[open]]:bg-muted/50 [&[open]]:pl-1">
       <summary className="py-1 text-[11px] text-muted-foreground underline decoration-dotted underline-offset-[3px]">
         {btc.inputs.length} entrée{btc.inputs.length > 1 ? "s" : ""} → {btc.outputs.length} sortie{btc.outputs.length > 1 ? "s" : ""}
+        {coinJoinInfo(btc) && <span className="ml-1.5 rounded bg-probable/15 px-1.5 py-0.5 font-medium text-probable no-underline">CoinJoin probable</span>}
       </summary>
       <p className="px-2.5 text-muted-foreground">
         <Term id="entrees-sorties">Entrées et sorties</Term> · <Term id="frais">frais</Term> · <Term id="monnaie-rendue">monnaie rendue</Term>

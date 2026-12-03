@@ -150,7 +150,7 @@ function DossierLabels({ chain, address }: { chain: Chain; address: string }) {
   );
 }
 
-const CATEGORY_CHOICES: DossierLabel["category"][] = ["plateforme", "suspect", "victime", "arnaque", "melangeur", "jeux", "sanction", "autre"];
+const CATEGORY_CHOICES: DossierLabel["category"][] = ["plateforme", "suspect", "victime", "arnaque", "melangeur", "pont", "echange", "jeux", "sanction", "autre"];
 
 function AddLabelForm({ chain, address, prefill, open }: { chain: Chain; address: string; prefill: Prefill; open: boolean }) {
   const [msg, setMsg] = useState<string | null>(null);

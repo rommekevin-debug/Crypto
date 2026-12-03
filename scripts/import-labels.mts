@@ -100,7 +100,7 @@ for (const [file, category, fallback, label] of [
   add(
     {
       id: "etherscan-labels",
-      name: "brianleect/etherscan-labels — plateformes, mélangeurs, jeux",
+      name: "brianleect/etherscan-labels — plateformes, mélangeurs, ponts, échanges décentralisés, jeux",
       url: BRIANLEECT,
       licence: "MIT",
       fetchedAt: now,

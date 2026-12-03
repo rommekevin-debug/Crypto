@@ -250,6 +250,22 @@ function Guidance({ sheet }: { sheet: AddressSheet }) {
         flux après ce point est au mieux une hypothèse.
       </>
     );
+  else if (cats.has("pont"))
+    next = (
+      <>
+        Adresse attribuée à un <Term id="pont">pont</Term> entre blockchains : les fonds ont sans doute continué sur un autre réseau.
+        Cherchez de l&apos;autre côté une arrivée de montant proche, quelques minutes après (explorateur du pont si disponible). Ce lien
+        reste une hypothèse.
+      </>
+    );
+  else if (cats.has("echange"))
+    next = (
+      <>
+        Adresse d&apos;un <Term id="echange-decentralise">échange décentralisé</Term> : les fonds y ont été échangés contre un autre jeton.
+        Ouvrez la transaction (txid) pour voir ce qui est revenu, et à quelle adresse, puis suivez ce nouvel actif. Pas de réquisition
+        d&apos;identité possible ici.
+      </>
+    );
   else if (empty) next = <>Aucune activité connue : vérifiez l&apos;adresse (copier-coller depuis la source, en entier) et la blockchain.</>;
   else
     next = (

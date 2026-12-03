@@ -8,7 +8,7 @@ import { CHAINS, type Chain } from "@/lib/chains/types";
  * Chaque source garde sa provenance : URL, licence, date de récupération, empreinte SHA-256.
  */
 
-export const LABEL_CATEGORIES = ["sanction", "plateforme", "arnaque", "melangeur", "jeux", "autre"] as const;
+export const LABEL_CATEGORIES = ["sanction", "plateforme", "arnaque", "melangeur", "pont", "echange", "jeux", "autre"] as const;
 export type LabelCategory = (typeof LABEL_CATEGORIES)[number];
 export const CERTAINTIES = ["etabli", "probable", "hypothese"] as const;
 
@@ -165,9 +165,21 @@ export const ETHERSCAN_LABEL_CATEGORIES: Record<string, LabelCategory> = {
   changenow: "plateforme",
   "tornado-cash": "melangeur",
   "ethereum-mixer": "melangeur",
+  bridge: "pont",
+  dex: "echange",
+  sushiswap: "echange",
+  balancer: "echange",
+  "curve-fi": "echange",
+  kyberswap: "echange",
+  "1inch": "echange",
+  paraswap: "echange",
+  pancakeswap: "echange",
+  airswap: "echange",
   gambling: "jeux",
   "ofac-sanctions-lists": "sanction",
 };
+
+const PRIORITY: LabelCategory[] = ["sanction", "melangeur", "plateforme", "pont", "echange", "arnaque", "jeux", "autre"];
 
 /** brianleect/etherscan-labels : { adresse: { name, labels[] } }. */
 export function parseEtherscanLabels(json: unknown, sourceId: string): LabelRow[] {
@@ -178,7 +190,8 @@ export function parseEtherscanLabels(json: unknown, sourceId: string): LabelRow[
     if (tags.length === 0) continue;
     const n = normalize(addr, "ethereum");
     if (!n) continue;
-    const category = ETHERSCAN_LABEL_CATEGORIES[tags[0]];
+    // Plusieurs étiquettes : la catégorie la plus utile à l'enquête l'emporte (sanction, mélangeur, plateforme, pont…).
+    const category = tags.map((t) => ETHERSCAN_LABEL_CATEGORIES[t]).sort((a, b) => PRIORITY.indexOf(a) - PRIORITY.indexOf(b))[0];
     rows.push([n.chain, n.address, v.name?.trim() || tags[0], category, sourceId, `étiquette Etherscan « ${tags.join(", ")} »`]);
   }
   return rows;

@@ -198,6 +198,27 @@ export const GLOSSARY: GlossaryEntry[] = [
     long: "Après un mélangeur, le suivi devient très incertain : tout lien établi au-delà relève au mieux de l'hypothèse.",
   },
   {
+    id: "pont",
+    term: "Pont (bridge)",
+    short: "Service qui fait passer des fonds d'une blockchain à une autre (ex. d'Ethereum vers Tron ou Arbitrum).",
+    long: "Les fonds « disparaissent » d'un côté et réapparaissent de l'autre, sur une autre blockchain, souvent quelques minutes plus tard et pour un montant proche (moins les frais). Le lien entre les deux côtés n'est pas inscrit sur une seule blockchain : il reste une hypothèse tant qu'il n'est pas confirmé (explorateur du pont, réquisition).",
+    see: ["point-rupture", "reseau-evm"],
+  },
+  {
+    id: "echange-decentralise",
+    term: "Échange décentralisé (DEX)",
+    short: "Programme sur la blockchain qui échange un jeton contre un autre (Uniswap, SushiSwap, Curve…), sans société ni compte client.",
+    long: "Un échange (« swap ») ne casse pas la piste : la transaction montre ce qui part et ce qui revient. Mais l'actif change (USDT devient ETH, par exemple) : il faut suivre le nouvel actif. Aucune réquisition d'identité n'est possible auprès d'un échange décentralisé.",
+    see: ["point-rupture", "jeton"],
+  },
+  {
+    id: "point-rupture",
+    term: "Point de rupture",
+    short: "Endroit où le lien entre fonds entrants et sortants se perd ou change de nature : mélangeur, CoinJoin, pont, échange de jetons.",
+    long: "Au-delà d'un mélangeur, d'un CoinJoin ou d'un pont, tout rapprochement est au mieux une hypothèse. Après un échange décentralisé, la piste continue mais avec un autre actif. Notez ces passages : ils caractérisent souvent une volonté de dissimulation.",
+    see: ["melangeur", "coinjoin", "pont", "echange-decentralise"],
+  },
+  {
     id: "plateforme",
     term: "Plateforme d'échange",
     short: "Entreprise qui échange des cryptomonnaies contre des euros (Binance, Coinbase, Kraken…). Elle connaît souvent l'identité de ses clients : c'est la cible des réquisitions.",

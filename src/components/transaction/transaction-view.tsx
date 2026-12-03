@@ -10,13 +10,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { IconExternal } from "@/components/ui/icons";
+import { coinJoinInfo, isBreakCategory, swapInfo } from "@/lib/breaks";
 import { addressRef, detectTxid } from "@/lib/chains/detect";
-import { type Chain, CHAIN_LABELS, EVM_CHAINS, isEvm } from "@/lib/chains/types";
+import { type Chain, CHAIN_LABELS, EVM_CHAINS, isEvm, NATIVE_ASSET } from "@/lib/chains/types";
 import { consult } from "@/lib/local/consult";
 import { addFlows, type FlowInput } from "@/lib/local/store";
 import type { BtcIo, Movement, TxDetail } from "@/lib/providers/types";
 import type { LabelBrief, TransactionResult } from "@/lib/service/lookup";
-import { amount, short, utc } from "@/lib/ui/format";
+import { amount, CATEGORY_LABELS, short, utc } from "@/lib/ui/format";
 
 function readHash(): string {
   try {
@@ -156,8 +157,56 @@ function TxSheet({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelBri
           </div>
         </dl>
       </section>
+      <BreakCard tx={tx} labels={labels} />
       {tx.btc ? <UtxoView tx={tx} btc={tx.btc} labels={labels} /> : <Movements tx={tx} labels={labels} />}
     </>
+  );
+}
+
+/** Point de rupture repéré dans la transaction : CoinJoin, échange de jetons, ou adresse étiquetée mélangeur / pont / échange. */
+function BreakCard({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelBrief[]> }) {
+  const items: React.ReactNode[] = [];
+  const cj = tx.btc ? coinJoinInfo(tx.btc) : null;
+  if (cj)
+    items.push(
+      <>
+        <Term id="coinjoin">CoinJoin</Term> probable : {cj.equalOutputs} sorties de{" "}
+        <span className="mono">{amount(cj.value, 8, NATIVE_ASSET[tx.chain].symbol)}</span>. Les entrées appartiennent sans doute à plusieurs
+        personnes : ne pas les regrouper, et tout lien vers une sortie précise reste une hypothèse.
+      </>,
+    );
+  const sw = tx.btc ? null : swapInfo(tx.movements);
+  if (sw)
+    items.push(
+      <>
+        <Term id="echange-decentralise">Échange de jetons</Term> : <span className="mono">{short(sw.address)}</span> a cédé{" "}
+        {sw.sent.join(", ")} et reçu {sw.received.join(", ")}. La piste continue avec le nouvel actif.
+      </>,
+    );
+  const seen = new Set<string>();
+  for (const [a, ls] of Object.entries(labels))
+    for (const l of ls)
+      if (isBreakCategory(l.category) && !seen.has(a)) {
+        seen.add(a);
+        items.push(
+          <>
+            <span className="mono">{short(a)}</span> : {CATEGORY_LABELS[l.category].toLowerCase()} ({l.label}).{" "}
+            {l.category === "pont" ? "Les fonds peuvent continuer sur une autre blockchain." : l.category === "melangeur" ? "Au-delà, le suivi n'est qu'hypothèse." : ""}
+          </>,
+        );
+      }
+  if (items.length === 0) return null;
+  return (
+    <section role="note" className="rounded-xl border border-probable/40 bg-probable/10 p-4 shadow-[inset_3px_0_0] shadow-probable">
+      <p className="eyebrow text-probable">
+        <Term id="point-rupture">Point de rupture</Term> · indice calculé
+      </p>
+      <ul className="mt-1.5 space-y-1.5 text-sm leading-relaxed">
+        {items.map((x, i) => (
+          <li key={i}>{x}</li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

@@ -33,6 +33,8 @@ export const CATEGORY_LABELS: Record<string, string> = {
   sanction: "Sanction",
   arnaque: "Fraude / piratage",
   melangeur: "Mélangeur",
+  pont: "Pont entre blockchains",
+  echange: "Échange décentralisé",
   jeux: "Jeux d'argent",
   victime: "Victime",
   suspect: "Mis en cause",

@@ -10,7 +10,7 @@ export const certaintySchema = z.enum(["etabli", "probable", "hypothese"]);
 export const dossierLabelSchema = z.object({
   id: z.string().uuid(),
   label: z.string().min(1).max(300),
-  category: z.enum(["sanction", "plateforme", "arnaque", "melangeur", "jeux", "victime", "suspect", "autre"]),
+  category: z.enum(["sanction", "plateforme", "arnaque", "melangeur", "pont", "echange", "jeux", "victime", "suspect", "autre"]),
   certainty: certaintySchema,
   /** Fondement : réquisition, procès-verbal, déduction… */
   basis: z.string().max(2000),
