@@ -59,17 +59,21 @@ describe("listes libres (MIT)", () => {
     expect(rows[0][2]).toBe("ABCC");
     expect(rows[1][2]).toBe("Plateforme d'échange (nom inconnu)");
   });
-  it("etherscan-labels : seules les catégories retenues", () => {
+  it("etherscan-labels : seules les catégories retenues, la plus utile l'emporte", () => {
     const rows = parseEtherscanLabels(
       {
         "0x689c56aef474df92d44a1b70850f808488f9769c": { name: "KuCoin 2", labels: ["kucoin"] },
         "0x22ff777ef6fe0690f1f74c6758126909653ad56a": { name: "Balancer", labels: ["balancer"] },
+        "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1": { name: "Burn", labels: ["burn"] },
+        "0x4aa42145aa6ebf72e164c9bbc74fbd3788045016": { name: "xDai: Bridge", labels: ["bridge", "kucoin"] },
         "0x722122df12d4e14e13ac3b6895a86e84145b6967": { name: "Tornado.Cash: Proxy", labels: ["tornado-cash"] },
       },
       "etherscan-labels",
     );
     expect(rows.map((r) => [r[2], r[3]])).toEqual([
       ["KuCoin 2", "plateforme"],
+      ["Balancer", "echange"],
+      ["xDai: Bridge", "plateforme"],
       ["Tornado.Cash: Proxy", "melangeur"],
     ]);
   });
