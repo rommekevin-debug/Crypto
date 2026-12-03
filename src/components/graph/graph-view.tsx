@@ -34,6 +34,9 @@ import type { Flow, Project } from "@/lib/local/model";
 import { addFlows, removeFlow, resetPositions, savePositions, updateFlow } from "@/lib/local/store";
 import { postJson } from "@/lib/ui/api";
 import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, short, utc } from "@/lib/ui/format";
+import { buildGraphSvg } from "@/lib/graph/svg";
+import { NOTICE } from "@/lib/local/model";
+import { Timeline } from "./timeline";
 import { TracePanel } from "./trace-panel";
 
 type Certainty = CertaintyKey;
@@ -131,6 +134,7 @@ function GraphInner({ project }: { project: Project | null }) {
   const [pub, setPub] = useState<Record<string, KnownLabel[]>>({});
   const [sel, setSel] = useState<{ type: "node" | "edge"; id: string } | null>(null);
   const [dragged, setDragged] = useState<Record<string, { x: number; y: number }>>({});
+  const [view, setView] = useState<"schema" | "frise">("schema");
   const rf = useReactFlow();
 
   const placed = useMemo(() => layout(flows, { ...(project?.positions ?? {}), ...dragged }, 380, 120), [flows, project?.positions, dragged]);
@@ -197,58 +201,143 @@ function GraphInner({ project }: { project: Project | null }) {
   const selectedNode = sel?.type === "node" ? nodes.find((n) => n.id === sel.id) : undefined;
   const selectedEdge = sel?.type === "edge" ? edges.find((e) => e.id === sel.id) : undefined;
 
+  const labelOf = (chain: Chain, address: string) => {
+    const m = mineOf(chain, address)[0];
+    if (m) return m.label;
+    const p = pub[nodeId(chain, address)]?.[0];
+    return p ? (p.category === "sanction" ? `SANCTION — ${p.label}` : p.label) : null;
+  };
+  const exportImage = (format: "svg" | "png") =>
+    void downloadGraph(
+      buildGraphSvg({
+        flows,
+        positions: { ...project.positions, ...dragged },
+        title: project.kind === "dossier" ? `Dossier ${project.procedureNumber}${project.title ? ` — ${project.title}` : ""}` : "Consultation libre",
+        labelOf,
+        notice: NOTICE,
+      }),
+      format,
+      `graphe-${(project.procedureNumber || "consultation").replace(/[^\w-]+/g, "_")}`,
+    );
+
   return (
     <div className="space-y-3">
-      <Legend />
-      <div className="h-[62vh] min-h-[380px] overflow-hidden rounded-xl border border-border bg-card" aria-label="Graphe des flux">
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          nodeTypes={nodeTypes}
-          edgeTypes={edgeTypes}
-          fitView
-          fitViewOptions={{ padding: 0.15, maxZoom: 1.2 }}
-          minZoom={0.15}
-          maxZoom={2.5}
-          nodesConnectable={false}
-          proOptions={{ hideAttribution: true }}
-          onNodeClick={(_, n) => setSel({ type: "node", id: n.id })}
-          onEdgeClick={(_, e) => setSel({ type: "edge", id: e.id })}
-          onPaneClick={() => setSel(null)}
-          onNodeDragStop={(_, n) => {
-            setDragged((d) => ({ ...d, [n.id]: n.position }));
-            void savePositions(project.id, { [n.id]: n.position });
-          }}
-        >
-          <Background gap={24} />
-          <Controls showInteractive={false} />
-        </ReactFlow>
+      <div role="tablist" aria-label="Affichage" className="inline-flex rounded-lg bg-muted p-0.5">
+        {(
+          [
+            ["schema", "Schéma"],
+            ["frise", "Frise chronologique"],
+          ] as const
+        ).map(([k, l]) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={view === k}
+            onClick={() => setView(k)}
+            className={`rounded-md px-3 py-1.5 text-sm ${view === k ? "bg-card font-medium shadow-sm" : "text-muted-foreground"}`}
+          >
+            {l}
+          </button>
+        ))}
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="outline" onClick={() => void rf.fitView({ padding: 0.2 })}>
-          Tout afficher
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={async () => {
-            setDragged({});
-            await resetPositions(project.id);
-            setTimeout(() => void rf.fitView({ padding: 0.2 }), 50);
-          }}
-        >
-          Réorganiser automatiquement
-        </Button>
-        <LinkForm project={project} nodes={placed.map((n) => ({ id: n.id, chain: n.chain, address: n.address }))} defaultFrom={selectedNode?.id} />
-      </div>
-      {selectedNode && <NodePanel data={selectedNode.data} onClose={() => setSel(null)} />}
-      {selectedEdge?.data && <EdgePanel project={project} flows={selectedEdge.data.flows} onClose={() => setSel(null)} />}
-      <p className="text-xs text-muted-foreground">
-        Astuce : déplacez une adresse avec le doigt pour clarifier le schéma ; pincez pour zoomer. Touchez une flèche pour régler sa certitude ou
-        ajouter une note, une adresse pour ouvrir sa fiche.
-      </p>
+      {view === "frise" ? (
+        <Timeline flows={flows} />
+      ) : (
+        <>
+          <Legend />
+          <div className="h-[62vh] min-h-[380px] overflow-hidden rounded-xl border border-border bg-card" aria-label="Graphe des flux">
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
+              fitView
+              fitViewOptions={{ padding: 0.15, maxZoom: 1.2 }}
+              minZoom={0.15}
+              maxZoom={2.5}
+              nodesConnectable={false}
+              proOptions={{ hideAttribution: true }}
+              onNodeClick={(_, n) => setSel({ type: "node", id: n.id })}
+              onEdgeClick={(_, e) => setSel({ type: "edge", id: e.id })}
+              onPaneClick={() => setSel(null)}
+              onNodeDragStop={(_, n) => {
+                setDragged((d) => ({ ...d, [n.id]: n.position }));
+                void savePositions(project.id, { [n.id]: n.position });
+              }}
+            >
+              <Background gap={24} />
+              <Controls showInteractive={false} />
+            </ReactFlow>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => void rf.fitView({ padding: 0.2 })}>
+              Tout afficher
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={async () => {
+                setDragged({});
+                await resetPositions(project.id);
+                setTimeout(() => void rf.fitView({ padding: 0.2 }), 50);
+              }}
+            >
+              Réorganiser automatiquement
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => exportImage("png")}>
+              Image PNG
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => exportImage("svg")}>
+              Image SVG
+            </Button>
+            <LinkForm project={project} nodes={placed.map((n) => ({ id: n.id, chain: n.chain, address: n.address }))} defaultFrom={selectedNode?.id} />
+          </div>
+          {selectedNode && <NodePanel data={selectedNode.data} onClose={() => setSel(null)} />}
+          {selectedEdge?.data && <EdgePanel project={project} flows={selectedEdge.data.flows} onClose={() => setSel(null)} />}
+          <p className="text-xs text-muted-foreground">
+            Astuce : déplacez une adresse avec le doigt pour clarifier le schéma ; pincez pour zoomer. Touchez une flèche pour régler sa certitude ou
+            ajouter une note, une adresse pour ouvrir sa fiche.
+          </p>
+        </>
+      )}
     </div>
   );
+}
+
+/** Téléchargement de l'image du graphe ; PNG obtenu en dessinant le SVG dans un canevas (deux fois la taille, pour l'impression). */
+async function downloadGraph(svg: string, format: "svg" | "png", base: string) {
+  if (!svg) return;
+  const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+  let blob: Blob = svgBlob;
+  if (format === "png") {
+    const url = URL.createObjectURL(svgBlob);
+    try {
+      const img = new Image();
+      await new Promise<void>((ok, ko) => {
+        img.onload = () => ok();
+        img.onerror = () => ko(new Error("image"));
+        img.src = url;
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width * 2;
+      canvas.height = img.height * 2;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.scale(2, 2);
+      ctx.drawImage(img, 0, 0);
+      const png = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/png"));
+      if (!png) return;
+      blob = png;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${base}.${format}`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 function Legend() {
