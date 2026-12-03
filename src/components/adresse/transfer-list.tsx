@@ -13,7 +13,7 @@ import { useProjects } from "@/components/dossiers/use-projects";
 import { consult } from "@/lib/local/consult";
 import { amount, CERTAINTY_HELP, CERTAINTY_LABELS, short, utc } from "@/lib/ui/format";
 import type { DossierLabel } from "@/lib/local/model";
-import { addFlows } from "@/lib/local/store";
+import { addFlows, recordSeen } from "@/lib/local/store";
 import { lookalikes, transferToFlows } from "@/lib/graph/flows";
 import { Term } from "@/components/help/term";
 
@@ -131,6 +131,26 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
         return;
       }
       setError(null);
+      // Mémorise les transactions affichées dans le dossier (base des exports CSV et PDF).
+      void recordSeen(
+        r.data.items.map((t) => ({
+          chain: t.chain,
+          viewed: address,
+          txid: t.txid,
+          time: t.time,
+          blockHeight: t.blockHeight,
+          status: t.status,
+          direction: t.direction,
+          asset: t.asset,
+          contract: t.contract,
+          raw: t.raw,
+          decimals: t.decimals,
+          counterparties: t.counterparties.slice(0, 50),
+          counterpartyCount: t.counterparties.length,
+          fee: t.btc?.fee ?? null,
+          explorerUrl: t.explorerUrl,
+        })),
+      ).catch(() => undefined);
       setItems((prev) => (request.cursor === null ? r.data.items : [...prev, ...r.data.items]));
       setCpLabels((prev) => (request.cursor === null ? (r.data.counterpartyLabels ?? {}) : { ...prev, ...(r.data.counterpartyLabels ?? {}) }));
       setCursor(r.data.nextCursor);

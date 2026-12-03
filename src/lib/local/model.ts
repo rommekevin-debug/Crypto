@@ -72,6 +72,30 @@ export const flowSchema = z.object({
 });
 export type Flow = z.infer<typeof flowSchema>;
 
+/** Transaction parcourue (affichée dans une liste) : base de l'export CSV et du rapport PDF. */
+export const seenTransferSchema = z.object({
+  chain: z.enum(CHAINS),
+  /** Adresse dont on consultait la liste. */
+  viewed: z.string().max(120),
+  txid: z.string().max(200),
+  time: z.string().datetime().nullable(),
+  blockHeight: z.number().int().nullable(),
+  status: z.enum(["confirmed", "pending", "failed"]),
+  direction: z.enum(["in", "out", "self"]),
+  asset: z.string().max(40),
+  contract: z.string().max(120).nullable(),
+  raw: z.string().regex(/^\d+$/),
+  decimals: z.number().int().min(0).max(40),
+  counterparties: z.array(z.string().max(120)).max(50),
+  /** Nombre total de contreparties (la liste est limitée à 50). */
+  counterpartyCount: z.number().int().min(0),
+  /** Frais Bitcoin en satoshis (null pour les autres blockchains). */
+  fee: z.string().regex(/^\d+$/).nullable(),
+  explorerUrl: z.string().max(500),
+  firstSeenAt: z.string().datetime(),
+});
+export type SeenTransfer = z.infer<typeof seenTransferSchema>;
+
 export const projectSchema = z.object({
   id: z.string().uuid(),
   kind: z.enum(["dossier", "libre"]),
@@ -84,6 +108,7 @@ export const projectSchema = z.object({
   flows: z.array(flowSchema).max(20000).default([]),
   /** Positions des adresses dans le graphe (déplacées à la main), clé « blockchain:adresse ». */
   positions: z.record(z.string(), z.object({ x: z.number(), y: z.number() })).default({}),
+  seen: z.array(seenTransferSchema).max(200000).default([]),
 });
 export type Project = z.infer<typeof projectSchema>;
 
@@ -109,12 +134,12 @@ export function signedShas(p: Project): string[] {
   return [...s];
 }
 
-export function exportFileName(p: Project, at: Date): string {
+export function exportFileName(p: Project, at: Date, ext: "json" | "csv" | "pdf" = "json"): string {
   const base = (p.kind === "libre" ? "consultation-libre" : `${p.procedureNumber}-${p.title}`)
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^A-Za-z0-9-]+/g, "_")
     .replace(/^_+|_+$/g, "")
     .slice(0, 60);
-  return `traceur_${base || "dossier"}_${at.toISOString().slice(0, 19).replace(/[:T]/g, "-")}.json`;
+  return `traceur_${base || "dossier"}_${at.toISOString().slice(0, 19).replace(/[:T]/g, "-")}.${ext}`;
 }

@@ -12,7 +12,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 | 1 bis | Dossiers enregistrés dans l'appareil, export et import en fichier, journal signé, accès libre ou par mot de passe | ✅ |
 | 2 | Tron (TRX, USDT TRC-20), import des étiquettes (OFAC, listes libres), badges, alerte sanctions, étiquettes du dossier | ✅ |
 | 3 | Graphe des flux, notes et niveaux de certitude sur les flux, aide pour débutants (tutoriel, lexique, explications au toucher) | ✅ |
-| 4 | Exports CSV et PDF avec empreinte SHA-256 | à venir |
+| 4 | Rapport PDF et tableau CSV, avec empreinte SHA-256 signée et inscrite au journal | ✅ |
 
 ---
 
@@ -121,6 +121,14 @@ Menu **Dossiers** :
 - **Exporter** : produit un fichier `.json` qui contient le dossier complet et les réponses brutes.
   - Son empreinte SHA-256 s'affiche à l'écran et est inscrite, signée, au journal.
   - Sur téléphone, le bouton propose de l'envoyer ou de l'enregistrer (Fichiers, messagerie…).
+- **Rapport PDF** (à joindre à la procédure) :
+  - schéma des flux (repères L1, L2…), tableau des flux avec montants exacts, certitude et notes ;
+  - adresses du dossier et du graphe, avec leurs étiquettes (dossier et sources publiques : source, licence, date, certitude) ;
+  - transactions parcourues (date UTC, sens, montant, contreparties, txid cliquable vers l'explorateur, bloc) ;
+  - journal complet des consultations (date et heure UTC, source, adresse, empreinte de la réponse) ;
+  - mention en pied de chaque page : « Document d'aide à l'analyse établi à partir de sources ouvertes. Les attributions sont indicatives et doivent être confirmées par réquisition. »
+- **Tableau CSV** : toutes les transactions affichées pendant l'enquête (« transactions parcourues »), prêt pour un tableur réglé en français (séparateur `;`, virgule décimale, UTF-8). Montant exact et montant brut en unités de base, contreparties, txid, bloc, lien explorateur, présence dans le graphe et certitude.
+- Pour les trois exports (dossier, PDF, CSV), l'empreinte SHA-256 du fichier s'affiche à l'écran et est **horodatée et signée par le serveur**, puis inscrite au journal. Notez-la en procédure : recalculer l'empreinte du fichier (par exemple `sha256sum fichier.pdf`) prouve qu'il n'a pas été modifié. Le PDF est produit dans l'appareil ; à données identiques, il est identique octet pour octet.
 - **Importer** : rouvre un fichier exporté, sur le même appareil ou sur un autre (par exemple un ordinateur). L'intégrité est contrôlée à l'import. Un dossier déjà présent n'est jamais écrasé : une copie est créée.
 
 **Important.** Les dossiers restent **dans l'appareil et le navigateur utilisés** ; ils ne sont envoyés nulle part. Le navigateur peut les effacer si vous videz ses données, utilisez la navigation privée ou n'utilisez pas le site pendant longtemps (sur iPhone : environ 7 jours sans visite si le site n'est pas sur l'écran d'accueil). **Exportez régulièrement** : le fichier exporté est la sauvegarde qui fait foi.
@@ -214,3 +222,5 @@ Bibliothèques utilisées, toutes libres :
 - licence Apache-2.0 : class-variance-authority, fake-indexeddb (tests uniquement).
 
 Les composants d'interface reprennent le style de shadcn/ui (MIT) et sont écrits dans le dépôt.
+
+Le PDF est produit par un petit générateur écrit dans le dépôt (`src/lib/pdf/writer.ts`), sans bibliothèque : les générateurs PDF courants (jsPDF, pdf-lib) dépendent de `pako`, sous licence « MIT et Zlib », hors de la liste MIT / Apache / BSD retenue. Il utilise les polices standard du format PDF (Helvetica), rien n'est embarqué ni téléchargé. Les largeurs de caractères (`src/lib/pdf/metrics.ts`) sont extraites des fichiers de métriques AFM d'Adobe, librement redistribuables avec leur notice, reproduite dans le fichier.

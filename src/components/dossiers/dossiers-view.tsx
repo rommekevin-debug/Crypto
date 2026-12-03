@@ -12,7 +12,6 @@ import {
   convertScratch,
   createProject,
   deleteProject,
-  type ExportResult,
   exportProject,
   importProject,
   type IntegrityReport,
@@ -21,6 +20,8 @@ import {
   verifyStoredProject,
 } from "@/lib/local/store";
 import { postJson } from "@/lib/ui/api";
+import { type ExportedFile, exportAs } from "@/lib/export/run";
+import { Term } from "@/components/help/term";
 import { CATEGORY_LABELS, CERTAINTY_LABELS, short, utc } from "@/lib/ui/format";
 import { useProjects } from "./use-projects";
 
@@ -38,8 +39,10 @@ async function verify(records: AuditRecord[]): Promise<{ total: number; valid: n
   return r.data;
 }
 
-function download(e: ExportResult) {
-  const blob = new Blob([e.content], { type: "application/json" });
+type FileOut = Pick<ExportedFile, "filename" | "content" | "sha256" | "bytes"> & { mime?: string };
+
+function download(e: FileOut) {
+  const blob = new Blob([e.content], { type: e.mime ?? "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -51,8 +54,8 @@ function download(e: ExportResult) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-async function share(e: ExportResult): Promise<boolean> {
-  const file = new File([e.content], e.filename, { type: "application/json" });
+async function share(e: FileOut): Promise<boolean> {
+  const file = new File([e.content], e.filename, { type: e.mime ?? "application/json" });
   if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: e.filename });
@@ -133,11 +136,15 @@ function StorageNotice() {
 
 function ExportPanel({ project }: { project: Project }) {
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<ExportResult | null>(null);
+  const [result, setResult] = useState<FileOut | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [report, setReport] = useState<IntegrityReport | null>(null);
   return (
     <div className="space-y-2">
+      <p className="text-xs text-muted-foreground">
+        <strong>Sauvegarde</strong> : fichier complet, réimportable. <strong>Rapport PDF</strong> : schéma des flux, tableaux, étiquettes
+        et journal, à joindre à la procédure. <strong>Tableau CSV</strong> : transactions parcourues, à ouvrir dans un tableur.
+      </p>
       <div className="flex flex-wrap gap-2">
         <Button
           size="sm"
@@ -155,8 +162,30 @@ function ExportPanel({ project }: { project: Project }) {
             setBusy(false);
           }}
         >
-          Exporter le fichier
+          Exporter le dossier (sauvegarde)
         </Button>
+        {(["pdf", "csv"] as const).map((kind) => (
+          <Button
+            key={kind}
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              setMsg(null);
+              try {
+                const r = await exportAs(project.id, kind, signExport);
+                setResult(r);
+                if (!(await share(r))) download(r);
+              } catch (e) {
+                setMsg(e instanceof Error ? e.message : "Export impossible.");
+              }
+              setBusy(false);
+            }}
+          >
+            {kind === "pdf" ? "Rapport PDF" : "Tableau CSV"}
+          </Button>
+        ))}
         <Button
           size="sm"
           variant="outline"
@@ -181,9 +210,12 @@ function ExportPanel({ project }: { project: Project }) {
             Fichier <span className="mono">{result.filename}</span> ({kb(result.bytes)})
           </p>
           <p>
-            Empreinte SHA-256 : <span className="mono break-all">{result.sha256}</span>
+            Empreinte <Term id="sha256">SHA-256</Term> : <span className="mono break-all">{result.sha256}</span>
           </p>
-          <p className="text-muted-foreground">Empreinte horodatée et signée par le serveur, inscrite au journal du dossier.</p>
+          <p className="text-muted-foreground">
+            Empreinte horodatée et signée par le serveur, inscrite au <Term id="journal">journal</Term> du dossier. Notez-la en procédure :
+            elle permet de prouver que le fichier n&apos;a pas été modifié.
+          </p>
           <Button size="sm" variant="outline" className="mt-1" onClick={() => download(result)}>
             Télécharger à nouveau
           </Button>

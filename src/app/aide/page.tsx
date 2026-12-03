@@ -73,12 +73,13 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     ),
   },
   {
-    title: "Sauvegarder",
+    title: "Sauvegarder et produire le rapport",
     body: (
       <>
         Le dossier est enregistré dans cet appareil seulement. Exportez-le régulièrement (menu Dossiers → « Exporter ») : le fichier sert de
         sauvegarde, se transmet à un collègue et se rouvre avec « Importer ». Son empreinte <a href="#sha256">SHA-256</a> permet de prouver
-        qu&apos;il n&apos;a pas été modifié.
+        qu&apos;il n&apos;a pas été modifié. Pour la procédure, « Rapport PDF » produit un document avec le schéma, les tableaux, les étiquettes et le journal ;
+        « Tableau CSV » liste les transactions parcourues pour un tableur.
       </>
     ),
   },

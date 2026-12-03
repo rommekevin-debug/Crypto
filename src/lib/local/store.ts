@@ -14,6 +14,7 @@ import {
   NOTICE,
   type Project,
   projectSchema,
+  type SeenTransfer,
   signedShas,
 } from "./model";
 
@@ -50,6 +51,7 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
 function upgrade(p: Project): Project {
   p.flows ??= [];
   p.positions ??= {};
+  p.seen ??= [];
   for (const a of p.addresses) a.labels ??= [];
   return p;
 }
@@ -91,7 +93,7 @@ function localEntry(action: Extract<JournalEntry, { type: "local" }>["action"], 
 
 function blank(kind: Project["kind"], procedureNumber: string, title: string): Project {
   const t = nowIso();
-  return { id: uuid(), kind, procedureNumber, title, createdAt: t, updatedAt: t, addresses: [], journal: [], flows: [], positions: {} };
+  return { id: uuid(), kind, procedureNumber, title, createdAt: t, updatedAt: t, addresses: [], journal: [], flows: [], positions: {}, seen: [] };
 }
 
 export function createProject(procedureNumber: string, title: string): Promise<Project> {
@@ -293,6 +295,44 @@ export function savePositions(projectId: string, positions: Record<string, { x: 
     const p = await getProject(projectId);
     if (!p) return;
     p.positions = { ...p.positions, ...positions };
+    await save(p);
+    notify();
+  });
+}
+
+const seenKey = (t: Pick<SeenTransfer, "chain" | "viewed" | "txid" | "asset" | "contract" | "direction">) =>
+  `${t.chain}|${t.viewed}|${t.txid}|${t.asset}|${t.contract ?? ""}|${t.direction}`;
+
+export type SeenInput = Omit<SeenTransfer, "firstSeenAt">;
+
+/** Mémorise les transactions affichées (sans doublon) dans le dossier qui reçoit les consultations. */
+export function recordSeen(items: SeenInput[]): Promise<number> {
+  return serial(async () => {
+    const p = await working();
+    const known = new Set(p.seen.map(seenKey));
+    const at = nowIso();
+    let added = 0;
+    for (const t of items) {
+      const k = seenKey(t);
+      if (known.has(k)) continue;
+      known.add(k);
+      p.seen.push({ ...t, firstSeenAt: at });
+      added++;
+    }
+    if (added) {
+      await save(p);
+      notify();
+    }
+    return added;
+  });
+}
+
+/** Inscrit au journal un export CSV ou PDF, avec l'empreinte horodatée et signée par le serveur. */
+export function recordExport(projectId: string, record: AuditRecord): Promise<void> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    if (!p) return;
+    p.journal.push({ type: "signed", record });
     await save(p);
     notify();
   });

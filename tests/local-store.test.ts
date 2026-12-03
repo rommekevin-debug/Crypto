@@ -21,6 +21,7 @@ import {
   recordCacheHit,
   recordConsultations,
   removeAddressLabel,
+  recordSeen,
   removeFlow,
   resetPositions,
   savePositions,
@@ -287,5 +288,18 @@ describe("dossiers locaux", () => {
     const imp2 = await importProject(JSON.stringify(old), verify);
     expect(imp2.project.flows).toEqual([]);
     expect(imp2.project.positions).toEqual({});
+  });
+
+  it("transactions parcourues : sans doublon, exportées, ancien export sans liste accepté", async () => {
+    const p = await createProject("2026/30", "Parcourues");
+    const t = { chain: "bitcoin" as const, viewed: ADDR, txid: "e".repeat(64), time: null, blockHeight: null, status: "pending" as const, direction: "in" as const, asset: "BTC", contract: null, raw: "5", decimals: 8, counterparties: [], counterpartyCount: 0, fee: "1", explorerUrl: "https://mempool.space/tx/x" };
+    expect(await recordSeen([t, t])).toBe(1);
+    expect(await recordSeen([t, { ...t, direction: "out" }])).toBe(1);
+    expect((await getActiveProject())?.seen).toHaveLength(2);
+    const ex = await exportProject(p.id, signExport);
+    const old = JSON.parse(ex.content);
+    expect(old.project.seen).toHaveLength(2);
+    delete old.project.seen;
+    expect((await importProject(JSON.stringify(old), verify)).project.seen).toEqual([]);
   });
 });
