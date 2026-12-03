@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chapterTexts, COURSE, parseInline } from "@/lib/help/course";
+import { chapterTexts, COURSE, DIAGRAM_IDS, PARTS, parseInline } from "@/lib/help/course";
 import { GLOSSARY_BY_ID } from "@/lib/help/glossary";
 
 const ROUTES = ["/recherche", "/dossiers", "/graphe", "/requisition", "/aide", "/cours"];
@@ -29,6 +29,19 @@ describe("cours débutant", () => {
       expect(c.quiz.length).toBeGreaterThanOrEqual(2);
       for (const q of c.quiz) expect(q.answer).toBeLessThan(q.options.length);
     }
+  });
+
+  it("schémas connus, cartes et chiffres non vides", () => {
+    for (const c of COURSE)
+      for (const b of c.blocks) {
+        if (b.type === "diagram") expect(DIAGRAM_IDS).toContain(b.id);
+        if (b.type === "cards" || b.type === "chiffres") expect(b.items.length).toBeGreaterThan(1);
+      }
+  });
+
+  it("chaque chapitre appartient à une seule partie du sommaire", () => {
+    const all = PARTS.flatMap((p) => p.slugs as readonly string[]);
+    expect([...all].sort()).toEqual(COURSE.map((c) => c.slug).sort());
   });
 
   it("tableaux réguliers", () => {

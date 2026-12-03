@@ -1,33 +1,10 @@
-import Link from "next/link";
-import { Term } from "@/components/help/term";
-import { type Block, NOTE_TITLES, parseInline } from "@/lib/help/course";
-import { GLOSSARY_BY_ID } from "@/lib/help/glossary";
+import { type Block, NOTE_TITLES } from "@/lib/help/course";
 import { cn } from "@/lib/utils";
+import { Diagram } from "./diagrams";
+import { Flashcards } from "./flashcards";
+import { Rich } from "./inline";
 
-/** Texte du cours avec termes du lexique, liens internes et gras. */
-export function Rich({ text }: { text: string }) {
-  return (
-    <>
-      {parseInline(text).map((x, i) =>
-        x.t === "text" ? (
-          x.v
-        ) : x.t === "bold" ? (
-          <strong key={i} className="font-semibold">
-            {x.v}
-          </strong>
-        ) : x.t === "term" ? (
-          <Term key={i} id={x.id}>
-            {x.v || GLOSSARY_BY_ID[x.id]?.term}
-          </Term>
-        ) : (
-          <Link key={i} href={x.href} className="font-medium text-primary underline underline-offset-2">
-            {x.v}
-          </Link>
-        ),
-      )}
-    </>
-  );
-}
+export { Rich };
 
 const TONES = {
   retenir: "border-primary/30 bg-primary/5 shadow-primary",
@@ -72,6 +49,45 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
                   <Rich text={b.text} />
                 </p>
               </aside>
+            );
+          case "diagram":
+            return <Diagram key={i} id={b.id} caption={b.caption} />;
+          case "cards":
+            return <Flashcards key={i} items={b.items} />;
+          case "chiffres":
+            return (
+              <ul key={i} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {b.items.map((x, j) => (
+                  <li key={j} className="rounded-xl border border-border bg-card p-3">
+                    <span className="accent-text block text-2xl font-bold tracking-tight">{x.value}</span>
+                    <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                      <Rich text={x.label} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            );
+          case "cas":
+            return (
+              <section key={i} className="overflow-hidden rounded-xl border border-out/40 bg-card">
+                <p className="flex items-center gap-2 border-b border-out/30 bg-out/10 px-4 py-2 text-sm font-semibold">
+                  <span aria-hidden>🔎</span> Cas pratique · {b.title}
+                </p>
+                <div className="space-y-2 p-4">
+                  <p>
+                    <Rich text={b.text} />
+                  </p>
+                  <p className="font-medium">
+                    <Rich text={b.question} />
+                  </p>
+                  <details className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm">
+                    <summary className="font-medium text-primary">Voir la réponse</summary>
+                    <p className="mt-2">
+                      <Rich text={b.answer} />
+                    </p>
+                  </details>
+                </div>
+              </section>
             );
           case "table":
             return (

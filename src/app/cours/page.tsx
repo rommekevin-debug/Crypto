@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChapterNav, ProgressLine } from "@/components/cours/chapter-nav";
+import { PartsNav, ProgressLine } from "@/components/cours/chapter-nav";
 import { PageHeader } from "@/components/ui/card";
 import { COURSE } from "@/lib/help/course";
 
@@ -21,8 +21,15 @@ export default function CoursePage() {
       >
         Commencer le cours →
       </Link>
-      <nav aria-label="Chapitres du cours" className="rounded-xl border border-border bg-card p-2">
-        <ChapterNav />
+      <ul className="flex flex-wrap gap-1.5 text-xs" aria-label="Au programme">
+        {["Schémas", "Cartes mémoire", "Cas pratiques", "Quiz"].map((t) => (
+          <li key={t} className="rounded-full border border-border bg-card px-2.5 py-1 font-medium">
+            {t}
+          </li>
+        ))}
+      </ul>
+      <nav aria-label="Chapitres du cours">
+        <PartsNav />
       </nav>
       <p className="text-sm text-muted-foreground">
         Voir aussi le <Link href="/aide#lexique">lexique</Link> et le pas-à-pas de l&apos;<Link href="/aide">aide</Link>.

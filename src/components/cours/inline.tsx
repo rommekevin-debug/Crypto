@@ -1,0 +1,29 @@
+import Link from "next/link";
+import { Term } from "@/components/help/term";
+import { parseInline } from "@/lib/help/course";
+import { GLOSSARY_BY_ID } from "@/lib/help/glossary";
+
+/** Texte du cours avec termes du lexique, liens internes et gras. */
+export function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {parseInline(text).map((x, i) =>
+        x.t === "text" ? (
+          x.v
+        ) : x.t === "bold" ? (
+          <strong key={i} className="font-semibold">
+            {x.v}
+          </strong>
+        ) : x.t === "term" ? (
+          <Term key={i} id={x.id}>
+            {x.v || GLOSSARY_BY_ID[x.id]?.term}
+          </Term>
+        ) : (
+          <Link key={i} href={x.href} className="font-medium text-primary underline underline-offset-2">
+            {x.v}
+          </Link>
+        ),
+      )}
+    </>
+  );
+}

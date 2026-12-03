@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ChapterNav } from "@/components/cours/chapter-nav";
 import { Quiz } from "@/components/cours/quiz";
 import { Blocks } from "@/components/cours/rich";
-import { COURSE, COURSE_BY_SLUG } from "@/lib/help/course";
+import { COURSE, COURSE_BY_SLUG, partOf } from "@/lib/help/course";
 
 export const dynamicParams = false;
 
@@ -24,6 +24,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapit
   const i = COURSE.indexOf(c);
   const prev = COURSE[i - 1];
   const next = COURSE[i + 1];
+  const part = partOf(c.slug);
   return (
     <div className="md:grid md:grid-cols-[15rem_1fr] md:gap-8">
       <aside className="hidden md:block">
@@ -35,7 +36,15 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapit
         </nav>
       </aside>
       <article className="min-w-0 space-y-6">
-        <header className="space-y-1">
+        <header
+          className="space-y-1 rounded-xl border border-border p-4"
+          style={part ? { background: `color-mix(in srgb, ${part.color} 8%, var(--card))`, borderColor: `color-mix(in srgb, ${part.color} 35%, var(--border))` } : undefined}
+        >
+          {part && (
+            <p className="text-xs font-semibold" style={{ color: part.color }}>
+              Partie {part.index + 1} · {part.title}
+            </p>
+          )}
           <p className="eyebrow">
             <Link href="/cours" className="md:hidden">
               Cours
