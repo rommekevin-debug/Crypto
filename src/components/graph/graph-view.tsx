@@ -34,6 +34,7 @@ import type { Flow, Project } from "@/lib/local/model";
 import { addFlows, removeFlow, resetPositions, savePositions, updateFlow } from "@/lib/local/store";
 import { postJson } from "@/lib/ui/api";
 import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, short, utc } from "@/lib/ui/format";
+import { TracePanel } from "./trace-panel";
 
 type Certainty = CertaintyKey;
 const RANK: Record<Certainty, number> = { etabli: 0, probable: 1, hypothese: 2 };
@@ -359,6 +360,7 @@ function FlowItem({ projectId, f }: { projectId: string; f: Flow }) {
             )}
           </p>
           {f.detail && <p className="text-xs text-probable">{f.detail}</p>}
+          <TracePanel flow={f} />
         </>
       ) : (
         <p className="text-xs">Lien posé par l&apos;enquêteur (sans transaction sur la blockchain).</p>
