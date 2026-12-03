@@ -13,6 +13,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 | 2 | Tron (TRX, USDT TRC-20), import des étiquettes (OFAC, listes libres), badges, alerte sanctions, étiquettes du dossier | ✅ |
 | 3 | Graphe des flux, notes et niveaux de certitude sur les flux, aide pour débutants (tutoriel, lexique, explications au toucher) | ✅ |
 | 4 | Rapport PDF et tableau CSV, avec empreinte SHA-256 signée et inscrite au journal | ✅ |
+| 5 | Valeur en euros, gel USDT/USDC, recherche par txid, Litecoin et réseaux compatibles Ethereum, réquisition pré-remplie, points de rupture, suivi automatique, frise et image du graphe, surveillance d'adresses, cours débutant | ✅ |
 
 ---
 
@@ -37,7 +38,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
    | `APP_SECRET` | au moins 32 caractères aléatoires, par exemple générés par un gestionnaire de mots de passe | **obligatoire** |
    | `APP_PASSWORD` | mot de passe d'accès d'au moins 12 caractères | facultatif |
    | `TRONGRID_API_KEY` | votre clé gratuite TronGrid | recommandé |
-   | `BLOCKSCOUT_API_KEY` | clé gratuite (dev.blockscout.com) | facultatif |
+   | `BLOCKSCOUT_API_KEY` | clé gratuite `proapi_…` (dev.blockscout.com) | nécessaire pour Base, Arbitrum et Polygon |
 
    - **Sans `APP_PASSWORD`**, toute personne qui connaît l'adresse du site peut l'utiliser.
    - **Avec `APP_PASSWORD`**, le site demande ce mot de passe une fois par semaine et par appareil. Communiquez-le aux seules personnes autorisées.
@@ -52,7 +53,13 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 
 ## 3. Utilisation
 
-- **Recherche** : collez une adresse. La blockchain est détectée automatiquement (Bitcoin `1…`, `3…`, `bc1…` ; Ethereum `0x…` ; Tron `T…`). La somme de contrôle est vérifiée : une faute de frappe est signalée.
+- **Recherche** : collez une adresse **ou un identifiant de transaction (txid)**. La blockchain est détectée automatiquement (Bitcoin `1…`, `3…`, `bc1…` ; Litecoin `L…`, `M…`, `ltc1…` ; Ethereum et réseaux compatibles `0x…` ; Tron `T…`). La somme de contrôle est vérifiée : une faute de frappe est signalée.
+  - Plusieurs éléments collés d'un coup (séparés par des espaces, virgules ou retours à la ligne) : une liste s'affiche, chaque élément s'ouvre dans un nouvel onglet.
+  - Préfixe de réseau facultatif : `base:0x…`, `arbitrum:0x…`, `polygon:0x…`, `litecoin:3…`. Sur une fiche Ethereum, des boutons permettent de vérifier la même adresse sur les autres réseaux.
+  - Une adresse **Monero** est reconnue, avec l'explication de ce qu'on peut faire (Monero n'est pas traçable sur la blockchain).
+- **Transaction** (txid) : date UTC, bloc, frais, tous les mouvements (ou toutes les entrées et sorties pour Bitcoin et Litecoin), avec « ＋ Graphe » sur chacun. Un txid de 64 caractères sans `0x` est cherché successivement sur Bitcoin, Tron et Litecoin.
+- **Valeur en euros** : chaque montant affiche une estimation « ≈ … € » au cours du jour de la transaction (cours journaliers publics de Kraken ; au-delà de deux ans, cours hebdomadaire signalé par un « s »). Seuls les actifs natifs et les USDT/USDC officiels sont valorisés. Le CSV et le rapport PDF reprennent cette estimation.
+- **Gel USDT / USDC** : sur Ethereum, les réseaux compatibles et Tron, la fiche lit directement dans le contrat si l'adresse est déjà **gelée** par l'émetteur, ou signale « Fonds encore présents · gel possible » avec un lien vers la demande de gel.
 - **Fiche adresse** : solde, nombre de transactions, première et dernière activité, étiquettes connues avec leur source et leur niveau de certitude.
 - **Transactions** : date et heure en **UTC**, montant exact (aucun arrondi), contreparties, txid avec lien vers un explorateur public. Pour Ethereum, choisissez ETH, USDT, USDC ou tous les jetons ERC-20 ; pour Tron, TRX, USDT (TRC-20) ou tous les jetons TRC-20. Disponibles aussi : filtres par période et par montant minimal, et « Charger plus ».
 - **Bitcoin** : chaque transaction montre **toutes** ses entrées et sorties (bouton « Détail »). L'heuristique des entrées communes est seulement proposée, avec la mention **Probable** : aucun regroupement d'adresses n'est fait automatiquement. Les transactions qui ressemblent à un CoinJoin sont écartées de ce calcul.
@@ -75,15 +82,38 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 - Les cases se déplacent au doigt (positions mémorisées) ; « Réorganiser automatiquement » revient à la disposition en colonnes, dans le sens des fonds.
 - Bitcoin : pour une transaction reçue payée par plusieurs adresses, chaque flèche porte le total reçu (on ne peut pas savoir qui a payé quoi), ce que précise une mention.
 - Chaque ajout, modification ou retrait est inscrit au journal du dossier. Le graphe est inclus dans l'export.
+- **Suivi automatique** : sur un flux, « Suivre automatiquement la suite » cherche les sorties qui suivent l'arrivée des fonds (même actif, ordre chronologique, montant), de 1 à 6 sauts. Il s'arrête à une plateforme, un point de rupture (mélangeur, pont, échange décentralisé), une adresse sanctionnée ou des fonds immobiles, et dresse la liste de ces arrêts. Tous les flux ajoutés sont en **Hypothèse** ; chaque consultation est journalisée comme une consultation manuelle.
+- **Frise chronologique** : onglet du menu Graphe, flux jour par jour (heures UTC, montant, valeur en euros, certitude, notes).
+- **Image** : « Image PNG » et « Image SVG » téléchargent le schéma (fond blanc, légende et mention de prudence), pour un PV ou un message.
+
+### Points de rupture
+
+- Étiquettes publiques « Pont entre blockchains » et « Échange décentralisé » (listes Etherscan), en plus des mélangeurs.
+- Sur une transaction : **CoinJoin probable** (au moins 3 entrées et 3 sorties de même montant) et **échange de jetons** (une adresse cède un actif et en reçoit un autre dans la même transaction) sont signalés comme indices calculés.
+- La « Prochaine étape » de la fiche explique quoi faire après un pont ou un échange.
+
+### Réquisition
+
+- Menu **Dossiers → Préparer une réquisition** (ou lien depuis une fiche de plateforme ou un gel possible) : projet de texte en **français ou anglais**, pré-rempli avec les adresses du dossier (celles étiquetées « plateforme » sont cochées d'office) et les transactions du graphe qui y arrivent (txid, date UTC, montant).
+- Deux modèles : identification du client d'une plateforme, ou gel d'USDT/USDC par l'émetteur. Les articles du code de procédure pénale cités (60-1, 77-1-1, 99-3) sont indicatifs : à vérifier avec les modèles de l'unité.
+- Copie en un toucher ou téléchargement en `.txt`. Rien de ce qui est saisi n'est envoyé ni enregistré.
+- **Annuaire** : canaux « forces de l'ordre » publiés par Binance, OKX, Crypto.com, KuCoin, Bitget et MEXC (pages officielles consultées le 3 décembre 2026). Pour les autres (Tether, Circle, Coinbase, Kraken, Bybit…), aucun canal public n'a pu être vérifié : l'outil le dit, sans inventer d'adresse.
+
+### Surveillance d'adresses
+
+- Sur une fiche, « Surveiller cette adresse » l'inscrit dans le dossier ouvert.
+- À chaque ouverture de l'application (au plus toutes les 15 minutes), les adresses surveillées du dossier ouvert (20 au maximum) sont recontrôlées. Si le solde ou le nombre de transactions a changé, un bandeau l'indique en haut de l'écran, et le changement est inscrit au journal.
+- Aucun contrôle n'a lieu quand l'application est fermée (pas de serveur de surveillance ni de notification : contrainte de gratuité).
 
 ### Interface
 
 - Thème sobre clair / sombre (suit le réglage du téléphone), données en police à chasse fixe, liste de transactions compacte.
-- Sur téléphone : barre d'onglets en bas (Recherche, Dossiers, Graphe, Aide). Une fois ajouté à l'écran d'accueil, le site s'ouvre comme une application, avec son icône Kryptoflux.
+- Sur téléphone : barre d'onglets en bas (Recherche, Dossiers, Graphe, Cours, Aide). Le menu Dossiers est organisé en onglets (Dossier ouvert, Reprendre, Nouveau), en colonne à gauche sur ordinateur. Une fois ajouté à l'écran d'accueil, le site s'ouvre comme une application, avec son icône Kryptoflux.
 - Le journal d'audit et le contrôle d'intégrité sont regroupés dans la section repliée **Traçabilité** de chaque dossier ; le journal complet figure aussi dans le rapport PDF.
 
 ### Aide pour débutants
 
+- Menu **Cours** : cours complet pour partir de zéro, en 12 chapitres courts avec quiz (cryptomonnaie, blockchain, principales blockchains, jetons et stablecoins, portefeuilles et phrase de récupération, lire une transaction, méthode de traçage, plateformes et réquisitions, mélangeurs et ponts, escroqueries courantes, outils, bonnes pratiques). La progression est gardée dans le navigateur.
 - Menu **Aide** : tutoriel en 8 étapes, adresses publiques pour s'exercer, bonnes pratiques, questions fréquentes et lexique complet (une quarantaine de termes).
 - Dans tout l'outil, les mots techniques soulignés en pointillés (ou le bouton **?**) ouvrent une explication d'un toucher.
 - Sur chaque fiche : « Que faire ensuite ? » (conseil adapté : plateforme, sanction, mélangeur…) et « Comment lire cette fiche ? ».
@@ -109,9 +139,9 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 
   | Source | Contenu | Licence | Niveau |
   |---|---|---|---|
-  | OFAC, liste SDN (Trésor américain) | 1 016 adresses Bitcoin, Ethereum et Tron (dont USDT) | domaine public | Établi |
+  | OFAC, liste SDN (Trésor américain) | 1 030 adresses Bitcoin, Litecoin, Ethereum et Tron (dont USDT) | domaine public | Établi |
   | dawsbot/eth-labels | 372 adresses de plateformes d'échange et 5 594 adresses d'hameçonnage ou de piratage (Ethereum, 2022) | MIT | Probable |
-  | brianleect/etherscan-labels | 700 adresses de plateformes, mélangeurs (Tornado Cash) et jeux (Ethereum, 2023) | MIT | Probable |
+  | brianleect/etherscan-labels | environ 8 000 adresses de plateformes, mélangeurs (Tornado Cash), ponts, échanges décentralisés et jeux (Ethereum, 2023) | MIT | Probable |
 
 - **Limite** : aucune liste libre ne couvre les plateformes d'échange sur **Tron**. Les adresses de dépôt Tron (Binance, OKX…) doivent être étiquetées dans le dossier, par exemple après réquisition.
 
@@ -148,6 +178,9 @@ Vérifiées le 3 décembre 2026.
 | mempool.space | Bitcoin | aucune | non chiffrées ; erreur 429 en cas d'excès, bannissement possible si l'abus se répète | |
 | Blockscout (eth.blockscout.com) | Ethereum, ERC-20 | facultative, gratuite sans carte (dev.blockscout.com) | avec clé : 100 000 crédits par jour, 5 requêtes par seconde | |
 | TronGrid | Tron | gratuite (facultative ; fonctionne sans, avec des limites plus basses) | quotas non publiés ; erreur 429 ou 403 en cas d'excès, gérée par une attente automatique | |
+| litecoinspace.org | Litecoin | aucune | non chiffrées (API compatible mempool) | |
+| Blockscout PRO (api.blockscout.com) | Base, Arbitrum, Polygon | **obligatoire**, gratuite (`proapi_…`) | selon l'offre gratuite Blockscout | La documentation Blockscout est contradictoire sur Base (peut-être réservé aux offres payantes) : un message clair s'affiche en cas de refus |
+| Kraken (API publique) | cours en euros | aucune | 1 requête par seconde ; résultats gardés 6 heures en mémoire | cours journaliers (720 derniers jours), hebdomadaires au-delà |
 | Liste OFAC SDN | sanctions | aucune | fichier public, environ 30 Mo, téléchargé une fois par semaine par GitHub Actions | |
 | Chainabuse | signalements | — | **désactivé** : 10 appels par mois en gratuit, conditions illisibles | Un accès « forces de l'ordre » se demande sur chainabuse.com/partner-contact |
 
