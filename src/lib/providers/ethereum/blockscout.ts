@@ -6,6 +6,7 @@ import type {
   AddressSummary,
   AssetAmount,
   AssetOption,
+  ChainActivity,
   ChainProvider,
   FreezeStatus,
   Movement,
@@ -276,6 +277,33 @@ export class BlockscoutProvider implements ChainProvider {
     return u.toString();
   }
 
+  private async tokenBalances(address: string, http: HttpGetter): Promise<AssetAmount[]> {
+    const out: AssetAmount[] = [];
+    for (const [symbol, t] of Object.entries(this.tokens)) {
+      const raw = parseLegacyBalance(
+        await http.getJson(this.url("/api", { module: "account", action: "tokenbalance", contractaddress: t.contract, address }), { ttlSeconds: 120, address }),
+        this.sourceName,
+      );
+      out.push({ asset: symbol, contract: t.contract, raw, decimals: t.decimals });
+    }
+    return out;
+  }
+
+  async getActivity(address: string, http: HttpGetter): Promise<ChainActivity> {
+    let balance = "0";
+    let txCount = 0;
+    try {
+      balance = parseBsTags(await http.getJson(this.url(`/api/v2/addresses/${address}`), { ttlSeconds: 120, address }), this.sourceName).balance;
+      const c = parse(bsCountersSchema, await http.getJson(this.url(`/api/v2/addresses/${address}/counters`), { ttlSeconds: 120, address }), this.sourceName);
+      txCount = Number(c.transactions_count) + Number(c.token_transfers_count);
+    } catch (e) {
+      // Adresse jamais utilisée sur ce réseau : Blockscout répond 404.
+      if (!(e instanceof UpstreamNotFoundError)) throw e;
+    }
+    const balances = [{ asset: NATIVE_ASSET[this.chain].symbol, contract: null, raw: balance, decimals: 18 }, ...(await this.tokenBalances(address, http))];
+    return { active: txCount > 0 || balances.some((b) => b.raw !== "0"), balances, txCount };
+  }
+
   async getAddressSummary(address: string, http: HttpGetter): Promise<AddressSummary> {
     const o = { address };
     let info: ReturnType<typeof parseBsTags> = { tags: [], isContract: null, balance: "0" };
@@ -291,17 +319,10 @@ export class BlockscoutProvider implements ChainProvider {
       if (!(e instanceof UpstreamNotFoundError)) throw e;
     }
 
-    const balances: AssetAmount[] = [{ asset: NATIVE_ASSET[this.chain].symbol, contract: null, raw: info.balance, decimals: 18 }];
-    for (const [symbol, t] of Object.entries(this.tokens)) {
-      const raw = parseLegacyBalance(
-        await http.getJson(
-          this.url("/api", { module: "account", action: "tokenbalance", contractaddress: t.contract, address }),
-          { ttlSeconds: 120, ...o },
-        ),
-        this.sourceName,
-      );
-      balances.push({ asset: symbol, contract: t.contract, raw, decimals: t.decimals });
-    }
+    const balances: AssetAmount[] = [
+      { asset: NATIVE_ASSET[this.chain].symbol, contract: null, raw: info.balance, decimals: 18 },
+      ...(await this.tokenBalances(address, http)),
+    ];
 
     let firstSeen: string | null = null;
     let lastSeen: string | null = null;

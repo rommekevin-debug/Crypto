@@ -1,0 +1,142 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Term } from "@/components/help/term";
+import { CHAIN_LABELS, type EvmChain } from "@/lib/chains/types";
+import { consult } from "@/lib/local/consult";
+import type { NetworkScanEntry } from "@/lib/service/lookup";
+import { amount } from "@/lib/ui/format";
+import { cn } from "@/lib/utils";
+
+type Scan = { address: string; networks: NetworkScanEntry[] };
+type Active = Extract<NetworkScanEntry, { status: "actif" | "vide" }>;
+
+/** Réseau à ouvrir d'office : celui qui a le plus d'activité ; à défaut un solde ; à défaut Ethereum. */
+export function pickNetwork(networks: NetworkScanEntry[]): EvmChain {
+  const active = networks.filter((n): n is Active => n.status === "actif");
+  if (active.length === 0) return "ethereum";
+  const score = (n: Active) => (n.txCount ?? 0) * 10 + n.balances.filter((b) => b.raw !== "0").length;
+  return [...active].sort((a, b) => score(b) - score(a) || (a.chain === "ethereum" ? -1 : 0))[0].chain;
+}
+
+/** Toujours préfixé : sans préfixe, l'adresse 0x relance l'analyse et rouvre le réseau choisi d'office. */
+const link = (chain: EvmChain, address: string) => `/adresse#${chain}:${address}`;
+
+function holdings(n: Active): string {
+  // Arrondi à 4 décimales pour ce résumé ; le montant exact figure sur la fiche du réseau.
+  const held = n.balances.filter((b) => b.raw !== "0").map((b) => amount(b.raw, b.decimals, b.asset).replace(/(,\d{4})\d+/, "$1"));
+  const parts = [n.txCount !== null ? `${n.txCount.toLocaleString("fr-FR")} opération${n.txCount > 1 ? "s" : ""}` : null, held.length ? held.join(" · ") : "solde nul"];
+  return parts.filter(Boolean).join(" · ");
+}
+
+/**
+ * Une adresse 0x existe sur tous les réseaux compatibles Ethereum : on les vérifie tous d'un coup,
+ * on ouvre celui où elle a servi et on masque ceux où il n'y a rien.
+ */
+export function NetworkScan({
+  address,
+  current,
+  onResult,
+}: {
+  address: string;
+  current: EvmChain | null;
+  onResult: (chain: EvmChain) => void;
+}) {
+  const [scan, setScan] = useState<Scan | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const r = await consult<Scan>(
+        "/api/adresse/reseaux",
+        { address },
+        { ttlSeconds: 300, chain: "ethereum", address, label: "Analyse multi-réseaux (Ethereum, Base, Arbitrum, Polygon)" },
+      );
+      if (cancelled) return;
+      if (r.ok) {
+        setScan(r.data);
+        onResult(pickNetwork(r.data.networks));
+      } else {
+        setError(r.error);
+        onResult("ethereum");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // onResult est volontairement exclu : l'analyse ne se relance pas à chaque rendu.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address]);
+
+  if (error) return <p className="text-xs text-muted-foreground">Analyse des réseaux impossible ({error}). Affichage d&apos;Ethereum.</p>;
+  if (!scan) return <p className="animate-pulse rounded-xl border border-border bg-card p-3.5 text-sm text-muted-foreground">Recherche de l&apos;adresse sur Ethereum, Base, Arbitrum et Polygon…</p>;
+
+  const active = scan.networks.filter((n): n is Active => n.status === "actif");
+  const empty = scan.networks.filter((n) => n.status === "vide");
+  const unknown = scan.networks.filter((n): n is Extract<NetworkScanEntry, { reason: string }> => n.status === "indisponible" || n.status === "erreur");
+
+  return (
+    <section aria-label="Réseaux" className="rounded-xl border border-border bg-card p-3.5">
+      <p className="eyebrow mb-2">
+        <Term id="reseau-evm">Où se trouve cette adresse</Term>
+      </p>
+      {active.length === 0 ? (
+        <p className="text-sm">Aucune activité trouvée sur les réseaux vérifiés.</p>
+      ) : (
+        <ul className="space-y-1.5">
+          {active.map((n) => {
+            const on = n.chain === current;
+            return (
+              <li key={n.chain}>
+                <a
+                  href={link(n.chain, address)}
+                  aria-current={on ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors",
+                    on ? "border-primary bg-primary/5" : "border-border hover:border-foreground/25",
+                  )}
+                >
+                  <span className="size-2 shrink-0 rounded-full bg-in" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">{CHAIN_LABELS[n.chain]}</span>
+                    <span className="mono block text-xs text-muted-foreground">{holdings(n)}</span>
+                  </span>
+                  {on ? <span className="text-xs font-medium text-primary">affiché</span> : <span className="text-muted-foreground" aria-hidden>›</span>}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {empty.length > 0 && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          Aucune activité :{" "}
+          {empty.map((n, i) => (
+            <span key={n.chain}>
+              {i > 0 && ", "}
+              <a href={link(n.chain, address)} className={cn("underline decoration-border underline-offset-2", n.chain === current && "font-medium text-foreground")}>
+                {CHAIN_LABELS[n.chain]}
+              </a>
+            </span>
+          ))}
+          .
+        </p>
+      )}
+      {unknown.length > 0 && (
+        <details className="plain mt-2 text-xs">
+          <summary className="text-probable">
+            Non vérifié : {unknown.map((n) => CHAIN_LABELS[n.chain]).join(", ")} — ne pas conclure que l&apos;adresse y est vide (détail)
+          </summary>
+          <ul className="mt-1.5 space-y-1 text-muted-foreground">
+            {unknown.map((n) => (
+              <li key={n.chain}>
+                <span className="font-medium text-foreground">{CHAIN_LABELS[n.chain]}</span> : {n.reason}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
+  );
+}

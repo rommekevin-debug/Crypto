@@ -113,6 +113,15 @@ export interface TxDetail {
   btc?: { inputs: BtcIo[]; outputs: BtcIo[]; fee: string };
 }
 
+/** Vue rapide d'une adresse sur un réseau : sert à repérer sur quels réseaux EVM elle a servi. */
+export interface ChainActivity {
+  /** true : au moins une transaction, un transfert de jeton ou un solde non nul. */
+  active: boolean;
+  balances: AssetAmount[];
+  /** Transactions + transferts de jetons, si la source le donne ; null sinon. */
+  txCount: number | null;
+}
+
 /** Interface commune à toutes les sources de données blockchain. */
 export interface ChainProvider {
   readonly id: string; // ex. "mempool.space", "blockscout"
@@ -128,6 +137,8 @@ export interface ChainProvider {
   ): Promise<TransferPage>;
   /** Transaction par identifiant ; null si la source ne la connaît pas. */
   getTransaction?(txid: string, http: HttpGetter): Promise<TxDetail | null>;
+  /** Vue rapide (solde, activité) pour l'analyse multi-réseaux d'une adresse 0x. */
+  getActivity?(address: string, http: HttpGetter): Promise<ChainActivity>;
   /** Liste noire des émetteurs de jetons stables (facultatif selon le réseau). */
   getFreezeStatus?(address: string, http: HttpGetter): Promise<FreezeStatus[]>;
 }

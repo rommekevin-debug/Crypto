@@ -1,14 +1,14 @@
 import "server-only";
 import type { AuditRecord } from "@/lib/audit/record";
 import { detectAddress, detectTxid } from "@/lib/chains/detect";
-import type { Chain } from "@/lib/chains/types";
+import { type Chain, EVM_CHAINS, type EvmChain } from "@/lib/chains/types";
 import { getEnv } from "@/lib/env";
 import { ConsultationCollector } from "@/lib/http/collector";
 import { ValidationError } from "@/lib/http/errors";
 import { createHttpGetter } from "@/lib/http/fetcher";
 import { findLabels, type KnownLabel } from "@/lib/labels/lookup";
 import { chainDisabledReason, getProvider } from "@/lib/providers/registry";
-import type { AddressSummary, AssetOption, FreezeStatus, TxDetail } from "@/lib/providers/types";
+import type { AddressSummary, AssetAmount, AssetOption, FreezeStatus, TxDetail } from "@/lib/providers/types";
 import { collectFiltered, type FilteredResult } from "./filter";
 import type { TransfersInput } from "./schemas";
 
@@ -98,6 +98,37 @@ export async function getAddressSheet(rawAddress: string, includeRaw: boolean): 
   const freeze = provider.getFreezeStatus ? await provider.getFreezeStatus(detected.address, http) : [];
   const labels = findLabels(detected.chain, detected.address);
   return wrap({ summary, freeze, kind: detected.kind, labels, assets: provider.assets, source: provider.sourceName }, collector, includeRaw);
+}
+
+/** Résultat de l'analyse d'une adresse 0x sur un réseau compatible Ethereum. */
+export type NetworkScanEntry =
+  | { chain: EvmChain; status: "actif" | "vide"; balances: AssetAmount[]; txCount: number | null }
+  | { chain: EvmChain; status: "indisponible" | "erreur"; reason: string };
+
+/**
+ * Une adresse 0x existe sur tous les réseaux compatibles Ethereum : on les interroge tous en parallèle
+ * pour dire d'emblée où elle a servi. Un réseau non vérifiable est signalé, jamais compté comme vide.
+ */
+export async function scanEvmNetworks(rawAddress: string, includeRaw: boolean): Promise<WithAudit<{ address: string; networks: NetworkScanEntry[] }>> {
+  const d = detectAddress(rawAddress);
+  if (!d.ok) throw new ValidationError(d.error);
+  if (d.kind !== "evm") throw new ValidationError("L'analyse multi-réseaux ne concerne que les adresses 0x.");
+  const collector = new ConsultationCollector(getEnv().APP_SECRET);
+  const networks = await Promise.all(
+    EVM_CHAINS.map(async (chain): Promise<NetworkScanEntry> => {
+      const disabled = chainDisabledReason(chain);
+      if (disabled) return { chain, status: "indisponible", reason: disabled };
+      const { provider, http } = chainContext(chain, collector);
+      if (!provider.getActivity) return { chain, status: "indisponible", reason: "Analyse rapide non prise en charge par la source." };
+      try {
+        const a = await provider.getActivity(d.address, http);
+        return { chain, status: a.active ? "actif" : "vide", balances: a.balances, txCount: a.txCount };
+      } catch (e) {
+        return { chain, status: "erreur", reason: e instanceof Error ? e.message : "Source injoignable." };
+      }
+    }),
+  );
+  return wrap({ address: d.address, networks }, collector, includeRaw);
 }
 
 /** Étiquette résumée d'une contrepartie (liste des transactions). */

@@ -7,7 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { IconExternal } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
 import { addressRef, detectAddress } from "@/lib/chains/detect";
-import { ADDRESS_KIND_LABELS, type AddressKind, type Chain, CHAIN_LABELS, EVM_CHAINS, isEvm } from "@/lib/chains/types";
+import { ADDRESS_KIND_LABELS, type AddressKind, type Chain, CHAIN_LABELS, type EvmChain, isEvm } from "@/lib/chains/types";
 import type { AddressSheet } from "@/lib/service/lookup";
 import { consult } from "@/lib/local/consult";
 import { ProjectBanner } from "@/components/dossiers/project-banner";
@@ -20,6 +20,7 @@ import { FreezeCard } from "./freeze-card";
 import { todayUtc } from "@/lib/prices/client";
 import { LabelsCard, SanctionAlert } from "./labels-card";
 import { TransferList } from "./transfer-list";
+import { NetworkScan } from "./network-scan";
 
 function readHash(): string {
   if (typeof window === "undefined") return "";
@@ -57,9 +58,32 @@ export function AddressView() {
           <p className="text-sm text-destructive">{address ? detected.error : "Aucune adresse indiquée."}</p>
         </Card>
       ) : (
-        <SheetLoader key={`${detected.chain}:${detected.address}`} chain={detected.chain} address={detected.address} />
+        detected.kind === "evm" ? (
+          <EvmAddress
+            key={detected.address}
+            address={detected.address}
+            explicit={/^[a-z]+:/i.test(address.trim()) && isEvm(detected.chain) ? detected.chain : null}
+          />
+        ) : (
+          <SheetLoader key={`${detected.chain}:${detected.address}`} chain={detected.chain} address={detected.address} />
+        )
       )}
     </div>
+  );
+}
+
+/**
+ * Adresse 0x : analyse de tous les réseaux compatibles Ethereum, puis ouverture du réseau où elle a servi.
+ * Si l'enquêteur a choisi un réseau (lien « réseau:0x… »), il s'affiche sans attendre l'analyse.
+ */
+function EvmAddress({ address, explicit }: { address: string; explicit: EvmChain | null }) {
+  const [picked, setPicked] = useState<EvmChain | null>(null);
+  const chain = explicit ?? picked;
+  return (
+    <>
+      <NetworkScan address={address} current={chain} onResult={setPicked} />
+      {chain && <SheetLoader key={chain} chain={chain} address={address} />}
+    </>
   );
 }
 
@@ -92,7 +116,6 @@ function SheetLoader({ chain, address }: { chain: Chain; address: string }) {
 
   return (
     <>
-      {isEvm(chain) && <NetworkSwitch chain={chain} address={address} />}
       {loading && <p className="animate-pulse text-sm text-muted-foreground">Interrogation des sources… (quelques secondes)</p>}
       {error && (
         <Card className="border-destructive">
@@ -118,29 +141,6 @@ function SheetLoader({ chain, address }: { chain: Chain; address: string }) {
         </>
       )}
     </>
-  );
-}
-
-/** Une adresse 0x existe sur tous les réseaux compatibles Ethereum : l'enquêteur choisit lequel consulter. */
-function NetworkSwitch({ chain, address }: { chain: Chain; address: string }) {
-  return (
-    <nav aria-label="Réseau" className="space-y-1.5">
-      <p className="eyebrow">
-        <Term id="reseau-evm">Réseau</Term>
-      </p>
-      <div className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5">
-        {EVM_CHAINS.map((c) => (
-          <a
-            key={c}
-            href={`/adresse#${addressRef(c, address)}`}
-            aria-current={c === chain ? "page" : undefined}
-            className={`shrink-0 rounded-md px-3 py-1.5 text-[13px] ${c === chain ? "bg-card font-medium shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
-          >
-            {CHAIN_LABELS[c]}
-          </a>
-        ))}
-      </div>
-    </nav>
   );
 }
 

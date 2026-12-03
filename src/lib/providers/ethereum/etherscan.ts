@@ -3,7 +3,7 @@ import { type EvmChain, NATIVE_ASSET } from "@/lib/chains/types";
 import { UpstreamError } from "@/lib/http/errors";
 import { parseBoolResult } from "../tron/trongrid";
 import { EVM_TOKENS, decodeCursor, encodeCursor } from "./blockscout";
-import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, FreezeStatus, HttpGetter, Movement, Transfer, TransferPage, TxDetail } from "../types";
+import type { AddressSummary, AssetAmount, AssetOption, ChainActivity, ChainProvider, FreezeStatus, HttpGetter, Movement, Transfer, TransferPage, TxDetail } from "../types";
 
 /**
  * Source « API V2 d'Etherscan » (un seul point d'accès, réseau choisi par chainid).
@@ -232,7 +232,7 @@ export class EtherscanProvider implements ChainProvider {
     }
   }
 
-  async getAddressSummary(address: string, http: HttpGetter): Promise<AddressSummary> {
+  private async balances(address: string, http: HttpGetter): Promise<AssetAmount[]> {
     const native = unwrapString(await this.call(http, address, 120, { module: "account", action: "balance", address, tag: "latest" }), this.sourceName);
     const balances: AssetAmount[] = [{ asset: NATIVE_ASSET[this.chain].symbol, contract: null, raw: /^\d+$/.test(native) ? native : "0", decimals: 18 }];
     for (const [symbol, t] of Object.entries(this.tokens)) {
@@ -242,6 +242,26 @@ export class EtherscanProvider implements ChainProvider {
       );
       balances.push({ asset: symbol, contract: t.contract, raw: /^\d+$/.test(raw) ? raw : "0", decimals: t.decimals });
     }
+    return balances;
+  }
+
+  private async firstSeen(address: string, http: HttpGetter): Promise<string | null> {
+    const first = async (action: string) => {
+      const items = unwrapList(await this.call(http, address, 86400, { module: "account", action, address, sort: "asc", page: "1", offset: "1" }), this.sourceName);
+      const t = z.object({ timeStamp: z.string() }).passthrough().safeParse(items[0]);
+      return t.success ? secondsToIso(t.data.timeStamp) : null;
+    };
+    return (await Promise.all([first("txlist"), first("tokentx")])).filter((x): x is string => !!x).sort()[0] ?? null;
+  }
+
+  async getActivity(address: string, http: HttpGetter): Promise<ChainActivity> {
+    const balances = await this.balances(address, http);
+    const seen = await this.firstSeen(address, http);
+    return { active: !!seen || balances.some((b) => b.raw !== "0"), balances, txCount: null };
+  }
+
+  async getAddressSummary(address: string, http: HttpGetter): Promise<AddressSummary> {
+    const balances = await this.balances(address, http);
 
     let isContract: boolean | null = null;
     try {
@@ -251,12 +271,7 @@ export class EtherscanProvider implements ChainProvider {
       isContract = null;
     }
 
-    const first = async (action: string) => {
-      const items = unwrapList(await this.call(http, address, 86400, { module: "account", action, address, sort: "asc", page: "1", offset: "1" }), this.sourceName);
-      const t = z.object({ timeStamp: z.string() }).passthrough().safeParse(items[0]);
-      return t.success ? secondsToIso(t.data.timeStamp) : null;
-    };
-    const firstSeen = (await Promise.all([first("txlist"), first("tokentx")])).filter((x): x is string => !!x).sort()[0] ?? null;
+    const firstSeen = await this.firstSeen(address, http);
     let lastSeen: string | null = null;
     if (firstSeen) {
       const [txs, tts] = await Promise.all([
