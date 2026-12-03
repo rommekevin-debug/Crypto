@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardTitle, PageHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { AuditRecord } from "@/lib/audit/record";
 import { CHAIN_LABELS } from "@/lib/chains/types";
@@ -22,6 +22,7 @@ import {
 import { postJson } from "@/lib/ui/api";
 import { type ExportedFile, exportAs } from "@/lib/export/run";
 import { Term } from "@/components/help/term";
+import { IconCheck, IconShield } from "@/components/ui/icons";
 import { CATEGORY_LABELS, CERTAINTY_LABELS, short, utc } from "@/lib/ui/format";
 import { useProjects } from "./use-projects";
 
@@ -78,7 +79,9 @@ export function DossiersView() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Dossiers</h1>
+      <PageHeader eyebrow="Dossiers" title="Vos dossiers">
+        Enregistrés dans cet appareil uniquement.
+      </PageHeader>
       <StorageNotice />
       {error && <Card className="border-destructive text-sm text-destructive">{error}</Card>}
       {ready && active && <ProjectCard project={active} active />}
@@ -124,68 +127,105 @@ function StorageNotice() {
     })();
   }, []);
   return (
-    <p className="rounded-md border border-probable/50 bg-probable/10 p-3 text-xs">
-      Les dossiers sont enregistrés <strong>uniquement dans cet appareil</strong> (navigateur), jamais sur le serveur. Le navigateur
-      peut les effacer (nettoyage, navigation privée ; sur iPhone, après 7 jours sans ouvrir le site s&apos;il n&apos;est pas ajouté à
-      l&apos;écran d&apos;accueil). <strong>Exportez régulièrement le fichier du dossier</strong> : c&apos;est la sauvegarde durable,
-      que l&apos;on peut ré-importer sur n&apos;importe quel appareil.
-      {usage && <span className="mt-1 block text-muted-foreground">Espace utilisé : {usage}{persisted ? " · stockage persistant accordé" : ""}</span>}
-    </p>
+    <details className="rounded-xl border border-probable/30 bg-probable/5 text-xs">
+      <summary className="px-3.5 py-2.5">
+        <span className="size-1.5 shrink-0 rounded-full bg-probable" aria-hidden="true" />
+        <span>
+          <strong className="font-medium">Exportez régulièrement</strong> : le navigateur peut effacer ses données.
+        </span>
+        {usage && <span className="mono ml-auto hidden text-muted-foreground sm:inline">{usage}</span>}
+      </summary>
+      <p className="px-3.5 pb-3 leading-relaxed text-muted-foreground">
+        Les dossiers sont enregistrés uniquement dans ce navigateur, jamais sur le serveur. Ils peuvent être effacés (nettoyage, navigation
+        privée ; sur iPhone, après 7 jours sans visite si le site n&apos;est pas ajouté à l&apos;écran d&apos;accueil). Le fichier de sauvegarde
+        se réimporte sur n&apos;importe quel appareil.
+        {usage && <span className="mt-1 block">Espace utilisé : {usage}{persisted ? " · stockage persistant accordé" : ""}</span>}
+      </p>
+    </details>
   );
 }
 
+const EXPORTS = [
+  { kind: "pdf", title: "Rapport PDF", desc: "Schéma, tableaux, étiquettes — à joindre à la procédure", icon: "PDF" },
+  { kind: "csv", title: "Tableau CSV", desc: "Transactions parcourues, pour un tableur", icon: "CSV" },
+  { kind: "json", title: "Sauvegarde", desc: "Dossier complet, à réimporter", icon: "JSON" },
+] as const;
+
 function ExportPanel({ project }: { project: Project }) {
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<FileOut | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  const [report, setReport] = useState<IntegrityReport | null>(null);
+  const run = async (kind: (typeof EXPORTS)[number]["kind"]) => {
+    setBusy(kind);
+    setMsg(null);
+    try {
+      const r = kind === "json" ? await exportProject(project.id, signExport) : await exportAs(project.id, kind, signExport);
+      setResult(r);
+      if (!(await share(r))) download(r);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Export impossible.");
+    }
+    setBusy(null);
+  };
   return (
     <div className="space-y-2">
-      <p className="text-xs text-muted-foreground">
-        <strong>Sauvegarde</strong> : fichier complet, réimportable. <strong>Rapport PDF</strong> : schéma des flux, tableaux, étiquettes
-        et journal, à joindre à la procédure. <strong>Tableau CSV</strong> : transactions parcourues, à ouvrir dans un tableur.
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          size="sm"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            setMsg(null);
-            try {
-              const r = await exportProject(project.id, signExport);
-              setResult(r);
-              if (!(await share(r))) download(r);
-            } catch (e) {
-              setMsg(e instanceof Error ? e.message : "Export impossible.");
-            }
-            setBusy(false);
-          }}
-        >
-          Exporter le dossier (sauvegarde)
-        </Button>
-        {(["pdf", "csv"] as const).map((kind) => (
-          <Button
-            key={kind}
-            size="sm"
-            variant="outline"
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              setMsg(null);
-              try {
-                const r = await exportAs(project.id, kind, signExport);
-                setResult(r);
-                if (!(await share(r))) download(r);
-              } catch (e) {
-                setMsg(e instanceof Error ? e.message : "Export impossible.");
-              }
-              setBusy(false);
-            }}
+      <p className="eyebrow">Exporter</p>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {EXPORTS.map((x) => (
+          <button
+            key={x.kind}
+            type="button"
+            disabled={busy !== null}
+            onClick={() => void run(x.kind)}
+            className="group flex items-center gap-3 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-foreground/25 hover:bg-muted/50 disabled:opacity-50 sm:flex-col sm:items-start"
           >
-            {kind === "pdf" ? "Rapport PDF" : "Tableau CSV"}
-          </Button>
+            <span className="mono flex h-9 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-[10px] font-semibold tracking-wider text-muted-foreground group-hover:text-foreground">
+              {busy === x.kind ? "…" : x.icon}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-medium">{x.kind === "json" ? "Exporter le dossier (sauvegarde)" : x.title}</span>
+              <span className="block text-xs text-muted-foreground">{x.desc}</span>
+            </span>
+          </button>
         ))}
+      </div>
+      {result && (
+        <div className="rounded-lg border border-in/30 bg-in/5 p-3 text-xs">
+          <p className="flex items-center gap-1.5 font-medium text-in">
+            <IconCheck width={15} height={15} strokeWidth={2.25} /> Fichier produit
+          </p>
+          <p className="mono mt-1 break-all">{result.filename}</p>
+          <p className="mt-2 text-muted-foreground">
+            Empreinte <Term id="sha256">SHA-256</Term> — à noter en procédure, elle prouve que le fichier n&apos;a pas été modifié :
+          </p>
+          <p className="mono mt-0.5 break-all text-foreground">{result.sha256}</p>
+          <Button size="sm" variant="outline" className="mt-2" onClick={() => download(result)}>
+            Télécharger à nouveau
+          </Button>
+        </div>
+      )}
+      {msg && <p className="text-xs text-destructive">{msg}</p>}
+    </div>
+  );
+}
+
+/** Journal d'audit et contrôle d'intégrité, regroupés et repliés : utiles pour la procédure, pas au quotidien. */
+function Traceability({ project }: { project: Project }) {
+  const [busy, setBusy] = useState(false);
+  const [report, setReport] = useState<IntegrityReport | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  return (
+    <details className="rounded-lg border border-border text-sm">
+      <summary className="px-3 py-2.5 text-[13px] text-muted-foreground">
+        <IconShield width={16} height={16} />
+        Traçabilité
+        <span className="mono text-[11px]">· {project.journal.length}</span>
+      </summary>
+      <div className="space-y-3 border-t border-border p-3">
+        <p className="text-xs text-muted-foreground">
+          Chaque consultation est horodatée et signée par le serveur, avec l&apos;empreinte de la réponse reçue. Ce journal figure en entier dans le
+          rapport PDF.
+        </p>
         <Button
           size="sm"
           variant="outline"
@@ -203,27 +243,11 @@ function ExportPanel({ project }: { project: Project }) {
         >
           Vérifier l&apos;intégrité
         </Button>
+        {report && <IntegrityView report={report} />}
+        {msg && <p className="text-xs text-destructive">{msg}</p>}
+        <JournalView project={project} />
       </div>
-      {result && (
-        <div className="rounded-md bg-muted/60 p-2 text-xs">
-          <p>
-            Fichier <span className="mono">{result.filename}</span> ({kb(result.bytes)})
-          </p>
-          <p>
-            Empreinte <Term id="sha256">SHA-256</Term> : <span className="mono break-all">{result.sha256}</span>
-          </p>
-          <p className="text-muted-foreground">
-            Empreinte horodatée et signée par le serveur, inscrite au <Term id="journal">journal</Term> du dossier. Notez-la en procédure :
-            elle permet de prouver que le fichier n&apos;a pas été modifié.
-          </p>
-          <Button size="sm" variant="outline" className="mt-1" onClick={() => download(result)}>
-            Télécharger à nouveau
-          </Button>
-        </div>
-      )}
-      {report && <IntegrityView report={report} />}
-      {msg && <p className="text-xs text-destructive">{msg}</p>}
-    </div>
+    </details>
   );
 }
 
@@ -247,35 +271,47 @@ function IntegrityView({ report }: { report: IntegrityReport }) {
 
 function ProjectCard({ project, active }: { project: Project; active?: boolean }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const signed = project.journal.filter((e) => e.type === "signed").length;
   return (
-    <Card className={active ? "border-primary" : ""}>
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        {active && <Badge variant="etabli">Dossier ouvert</Badge>}
-        <span className="text-xs text-muted-foreground">créé le {utc(project.createdAt)}</span>
+    <Card className="space-y-5">
+      <div>
+        <div className="flex items-center gap-2">
+          {active && <span className="size-2 rounded-full bg-in shadow-[0_0_0_3px] shadow-in/20" aria-hidden="true" />}
+          <p className="eyebrow">{active ? "Dossier ouvert" : "Dossier"}</p>
+          <span className="mono ml-auto text-[11px] text-muted-foreground">créé le {project.createdAt.slice(0, 10)}</span>
+        </div>
+        <h2 className="mt-2 text-xl font-semibold">
+          <span className="mono">{project.procedureNumber}</span>
+          <span className="block text-base font-normal text-muted-foreground">{project.title}</span>
+        </h2>
+        <dl className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-border bg-border text-center">
+          {[
+            ["Adresses", project.addresses.length],
+            ["Flux au graphe", project.flows.length],
+            ["Transactions vues", project.seen.length],
+          ].map(([k, v]) => (
+            <div key={k} className="bg-card px-2 py-2.5">
+              <dd className="mono text-lg font-semibold">{v}</dd>
+              <dt className="text-[11px] text-muted-foreground">{k}</dt>
+            </div>
+          ))}
+        </dl>
       </div>
-      <h2 className="text-lg font-semibold">
-        {project.procedureNumber} — {project.title}
-      </h2>
-      <p className="mb-3 text-xs text-muted-foreground">
-        {project.addresses.length} adresse(s) · {signed} consultation(s) signée(s) · {project.journal.length} entrée(s) au journal
-      </p>
       <ExportPanel project={project} />
       <AddressList project={project} />
-      <JournalView project={project} />
-      <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3">
+      <Traceability project={project} />
+      <div className="flex flex-wrap gap-2 border-t border-border pt-4">
         {active && (
           <Button size="sm" variant="outline" onClick={() => void setActive(null)}>
             Fermer le dossier
           </Button>
         )}
         {!confirmDelete ? (
-          <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setConfirmDelete(true)}>
-            Supprimer de cet appareil…
+          <Button size="sm" variant="ghost" className="ml-auto text-destructive" onClick={() => setConfirmDelete(true)}>
+            Supprimer…
           </Button>
         ) : (
-          <span className="flex flex-wrap items-center gap-2 text-xs">
-            Supprimer définitivement (pensez à exporter avant) ?
+          <span className="flex w-full flex-wrap items-center gap-2 text-xs">
+            Supprimer de cet appareil (pensez à exporter avant) ?
             <Button size="sm" variant="destructive" onClick={() => void deleteProject(project.id)}>
               Oui, supprimer
             </Button>
@@ -290,24 +326,32 @@ function ProjectCard({ project, active }: { project: Project; active?: boolean }
 }
 
 function AddressList({ project }: { project: Project }) {
-  if (project.addresses.length === 0) return <p className="mt-3 text-sm text-muted-foreground">Aucune adresse consultée pour l&apos;instant.</p>;
+  if (project.addresses.length === 0)
+    return (
+      <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+        Aucune adresse consultée pour l&apos;instant.{" "}
+        <a href="/recherche" className="text-foreground underline underline-offset-4">
+          Rechercher
+        </a>
+      </p>
+    );
   return (
-    <details className="mt-3" open>
-      <summary className="cursor-pointer py-1 text-sm font-medium">Adresses ({project.addresses.length})</summary>
-      <ul className="mt-2 space-y-3">
+    <div>
+      <p className="eyebrow mb-2">Adresses consultées</p>
+      <ul className="divide-y divide-border rounded-lg border border-border">
         {project.addresses.map((a) => (
-          <li key={`${a.chain}:${a.address}`} className="text-sm">
+          <li key={`${a.chain}:${a.address}`} className="p-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <Badge>{CHAIN_LABELS[a.chain]}</Badge>
-              <a className="mono text-primary" href={`/adresse#${a.address}`} title={a.address}>
+              <a className="mono text-[13px] font-medium hover:text-primary" href={`/adresse#${a.address}`} title={a.address}>
                 {short(a.address, 10)}
               </a>
-              <span className="text-xs text-muted-foreground">
-                {a.consultations} consult. · dernière {utc(a.lastConsultedAt)}
+              <span className="mono ml-auto text-[11px] text-muted-foreground">
+                {a.consultations}× · {a.lastConsultedAt.slice(0, 10)}
               </span>
             </div>
             {a.labels.length > 0 && (
-              <div className="mt-1 flex flex-wrap gap-1">
+              <div className="mt-1.5 flex flex-wrap gap-1">
                 {a.labels.map((l) => (
                   <Badge key={l.id} variant={l.category === "sanction" ? "danger" : l.certainty} title={`${CATEGORY_LABELS[l.category]} — ${CERTAINTY_LABELS[l.certainty]}${l.basis ? ` — ${l.basis}` : ""}`}>
                     {l.label} · {CERTAINTY_LABELS[l.certainty]}
@@ -319,7 +363,7 @@ function AddressList({ project }: { project: Project }) {
           </li>
         ))}
       </ul>
-    </details>
+    </div>
   );
 }
 
@@ -330,9 +374,9 @@ function NoteField({ projectId, chain, address, initial }: { projectId: string; 
     <label className="mt-1 block text-xs">
       <span className="sr-only">Note</span>
       <textarea
-        className="mt-1 w-full rounded-md border border-border bg-background p-2 text-sm"
-        rows={2}
-        placeholder="Note libre sur cette adresse…"
+        className="mt-1 w-full rounded-md border border-transparent bg-muted/60 p-2 text-[13px] outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary focus:bg-card"
+        rows={1}
+        placeholder="Ajouter une note…"
         value={value}
         onChange={(e) => {
           setValue(e.target.value);
@@ -363,9 +407,9 @@ function JournalView({ project }: { project: Project }) {
   const entries = [...project.journal].reverse();
   const shown = all ? entries : entries.slice(0, 30);
   return (
-    <details className="mt-3">
-      <summary className="cursor-pointer py-1 text-sm font-medium">Journal d&apos;audit ({project.journal.length})</summary>
-      <ol className="mt-2 space-y-2 text-xs">
+    <div>
+      <p className="eyebrow mb-2">Journal d&apos;audit</p>
+      <ol className="space-y-2 text-xs">
         {shown.map((e) =>
           e.type === "signed" ? (
             <li key={e.record.id} className="border-l-2 border-etabli pl-2">
@@ -387,7 +431,7 @@ function JournalView({ project }: { project: Project }) {
           Tout afficher ({entries.length})
         </Button>
       )}
-    </details>
+    </div>
   );
 }
 
@@ -471,12 +515,16 @@ function ImportCard() {
   return (
     <Card>
       <CardTitle>Reprendre un dossier exporté</CardTitle>
-      <p className="mb-2 text-xs text-muted-foreground">Choisissez un fichier « traceur_….json » (depuis ce téléphone, un ordinateur ou une clé).</p>
+      <p className="mb-2 text-xs text-muted-foreground">Choisissez un fichier « kryptoflux_….json » ou « traceur_….json », depuis ce téléphone, un ordinateur ou une clé.</p>
+      <label htmlFor="import-file" className={buttonVariants({ variant: "outline", size: "sm" })}>
+        Choisir un fichier…
+      </label>
       <input
+        id="import-file"
         ref={input}
         type="file"
         accept=".json,application/json"
-        className="block w-full text-sm file:mr-3 file:min-h-11 file:rounded-md file:border file:border-border file:bg-background file:px-3"
+        className="sr-only"
         disabled={busy}
         onChange={async (e) => {
           const f = e.target.files?.[0];

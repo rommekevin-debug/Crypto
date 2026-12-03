@@ -485,10 +485,10 @@ export async function importProject(
   try {
     json = JSON.parse(content);
   } catch {
-    throw new Error("Ce fichier n'est pas un dossier Traceur (JSON illisible).");
+    throw new Error("Ce fichier n'est pas un dossier Kryptoflux (JSON illisible).");
   }
   const parsed = exportFileSchema.safeParse(json);
-  if (!parsed.success) throw new Error("Ce fichier n'est pas un dossier Traceur valide (format inattendu).");
+  if (!parsed.success) throw new Error("Ce fichier n'est pas un dossier Kryptoflux valide (format inattendu).");
   const file = parsed.data;
   const project = projectSchema.parse(file.project);
   const fileSha256 = sha(content);

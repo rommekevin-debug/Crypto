@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHeader } from "@/components/ui/card";
 import { EXAMPLES } from "@/lib/help/examples";
 import { GLOSSARY, GLOSSARY_BY_ID } from "@/lib/help/glossary";
 
-export const metadata: Metadata = { title: "Aide et lexique — Traceur crypto" };
+export const metadata: Metadata = { title: "Aide et lexique — Kryptoflux" };
 
 const STEPS: { title: string; body: React.ReactNode }[] = [
   {
@@ -126,27 +127,33 @@ const FAQ: { q: string; a: string }[] = [
 export default function AidePage() {
   return (
     <div className="space-y-8 text-sm leading-relaxed [&_a]:text-primary [&_a]:underline">
-      <div>
-        <h1 className="text-xl font-semibold">Aide</h1>
-        <nav className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-          <a href="#tutoriel">Tutoriel</a>
-          <a href="#exemples">Exemples</a>
-          <a href="#pratiques">Bonnes pratiques</a>
-          <a href="#faq">Questions</a>
-          <a href="#lexique">Lexique</a>
+      <div className="space-y-3">
+        <PageHeader eyebrow="Aide" title="Prise en main" />
+        <nav className="flex gap-1.5 overflow-x-auto pb-1 [&_a]:no-underline" aria-label="Sections">
+          {[
+            ["#tutoriel", "Tutoriel"],
+            ["#exemples", "Exemples"],
+            ["#pratiques", "Bonnes pratiques"],
+            ["#faq", "Questions"],
+            ["#lexique", "Lexique"],
+          ].map(([h, l]) => (
+            <a key={h} href={h} className="shrink-0 rounded-full border border-border bg-card px-3 py-1.5 text-[13px] text-foreground! hover:bg-muted">
+              {l}
+            </a>
+          ))}
         </nav>
       </div>
 
       <section id="tutoriel" className="scroll-mt-16">
-        <h2 className="mb-2 text-lg font-semibold">Tutoriel : suivre des fonds en 8 étapes</h2>
+        <h2 className="mb-3 text-lg font-semibold">Tutoriel : suivre des fonds en 8 étapes</h2>
         <p className="mb-3 text-muted-foreground">
           Aucune connaissance en cryptomonnaie n&apos;est nécessaire. Les mots soulignés en pointillés dans l&apos;outil s&apos;expliquent
           d&apos;un toucher.
         </p>
         <ol className="space-y-3">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="flex gap-3 rounded-lg border border-border p-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+            <li key={s.title} className="flex gap-3 rounded-xl border border-border bg-card p-3.5">
+              <span className="mono flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-foreground text-xs font-semibold text-background">
                 {i + 1}
               </span>
               <div>
@@ -159,11 +166,11 @@ export default function AidePage() {
       </section>
 
       <section id="exemples" className="scroll-mt-16">
-        <h2 className="mb-2 text-lg font-semibold">S&apos;exercer avec des adresses publiques</h2>
+        <h2 className="mb-3 text-lg font-semibold">S&apos;exercer avec des adresses publiques</h2>
         <p className="mb-2 text-muted-foreground">Adresses célèbres, sans lien avec une affaire. Touchez pour ouvrir leur fiche.</p>
         <ul className="space-y-2">
           {EXAMPLES.map((e) => (
-            <li key={e.address} className="rounded-lg border border-border p-3">
+            <li key={e.address} className="rounded-xl border border-border bg-card p-3.5">
               <span className="font-medium">{e.chain}</span> — {e.note}
               <br />
               <a className="mono break-all" href={`/adresse#${e.address}`}>
@@ -175,7 +182,7 @@ export default function AidePage() {
       </section>
 
       <section id="pratiques" className="scroll-mt-16">
-        <h2 className="mb-2 text-lg font-semibold">Bonnes pratiques</h2>
+        <h2 className="mb-3 text-lg font-semibold">Bonnes pratiques</h2>
         <ul className="list-disc space-y-1 pl-5">
           {PRACTICES.map((p) => (
             <li key={p}>{p}</li>
@@ -184,10 +191,10 @@ export default function AidePage() {
       </section>
 
       <section id="faq" className="scroll-mt-16">
-        <h2 className="mb-2 text-lg font-semibold">Questions fréquentes</h2>
+        <h2 className="mb-3 text-lg font-semibold">Questions fréquentes</h2>
         <div className="space-y-2">
           {FAQ.map((f) => (
-            <details key={f.q} className="rounded-lg border border-border p-3">
+            <details key={f.q} className="rounded-xl border border-border bg-card p-3.5">
               <summary className="cursor-pointer font-medium">{f.q}</summary>
               <p className="mt-2">{f.a}</p>
             </details>
@@ -196,7 +203,7 @@ export default function AidePage() {
       </section>
 
       <section id="lexique" className="scroll-mt-16">
-        <h2 className="mb-2 text-lg font-semibold">Lexique</h2>
+        <h2 className="mb-3 text-lg font-semibold">Lexique</h2>
         <p className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
           {[...GLOSSARY]
             .sort((a, b) => a.term.localeCompare(b.term, "fr"))
@@ -208,7 +215,7 @@ export default function AidePage() {
         </p>
         <dl className="space-y-3">
           {GLOSSARY.map((g) => (
-            <div key={g.id} id={g.id} className="scroll-mt-16 rounded-lg border border-border p-3 target:border-primary target:bg-primary/5">
+            <div key={g.id} id={g.id} className="scroll-mt-16 rounded-xl border border-border bg-card p-3.5 target:border-primary target:ring-4 target:ring-primary/10">
               <dt className="font-semibold">{g.term}</dt>
               <dd>
                 <p>{g.short}</p>

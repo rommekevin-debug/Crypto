@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { GraphView } from "@/components/graph/graph-view";
+import { PageHeader } from "@/components/ui/card";
 
-export const metadata: Metadata = { title: "Graphe des flux — Traceur crypto" };
+export const metadata: Metadata = { title: "Graphe des flux — Kryptoflux" };
 
 export default function GraphePage() {
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Graphe des flux</h1>
+      <PageHeader eyebrow="Graphe" title="Schéma des flux">
+        Chaque case est une adresse, chaque flèche de l&apos;argent qui passe. Ajoutez des transactions avec « ＋ Graphe ».
+      </PageHeader>
       <ProjectBanner />
-      <p className="text-sm text-muted-foreground">
-        Chaque case est une adresse, chaque flèche de l&apos;argent qui passe de l&apos;une à l&apos;autre. Ajoutez des transactions depuis la fiche
-        d&apos;une adresse (bouton « ＋ Graphe »).
-      </p>
       <GraphView />
     </div>
   );

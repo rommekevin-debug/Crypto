@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { IconExternal } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
 import { detectAddress } from "@/lib/chains/detect";
 import { ADDRESS_KIND_LABELS, type AddressKind, CHAIN_LABELS } from "@/lib/chains/types";
 import type { AddressSheet } from "@/lib/service/lookup";
 import { consult } from "@/lib/local/consult";
 import { ProjectBanner } from "@/components/dossiers/project-banner";
-import { amount, utc } from "@/lib/ui/format";
+import { amount } from "@/lib/ui/format";
 import { Term } from "@/components/help/term";
 import { CopyButton } from "./copy-button";
 import { LabelsCard, SanctionAlert } from "./labels-card";
@@ -43,7 +44,7 @@ export function AddressView() {
   const detected = detectAddress(address);
   return (
     <div className="space-y-4">
-      <Link href="/recherche" className="text-sm text-muted-foreground">
+      <Link href="/recherche" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
         ← Nouvelle recherche
       </Link>
       <ProjectBanner />
@@ -113,69 +114,74 @@ function SheetLoader({ address }: { address: string }) {
   );
 }
 
+function Stat({ label, children, note }: { label: React.ReactNode; children: React.ReactNode; note?: React.ReactNode }) {
+  return (
+    <div className="min-w-0 bg-card p-3.5">
+      <dt className="eyebrow">{label}</dt>
+      <dd className="mt-1 text-[15px] font-medium">{children}</dd>
+      {note && <dd className="mt-0.5 text-xs text-muted-foreground">{note}</dd>}
+    </div>
+  );
+}
+
+const dateOnly = (iso: string | null) => (iso ? iso.slice(0, 10) : "—");
+const timeOnly = (iso: string | null) =>
+  iso ? (
+    <>
+      {iso.slice(11, 19)} <Term id="utc">UTC</Term>
+    </>
+  ) : null;
+
 function Summary({ sheet }: { sheet: AddressSheet }) {
   const s = sheet.summary;
   return (
     <>
       <SanctionAlert labels={sheet.labels} />
-      <Card>
-        <div className="mb-2 flex flex-wrap items-center gap-2">
-          <Badge>{CHAIN_LABELS[s.chain]}</Badge>
-          <span className="text-xs text-muted-foreground">{ADDRESS_KIND_LABELS[sheet.kind as AddressKind]}</span>
-          {s.isContract && (
-            <Badge>
-              <Term id="contrat">Contrat</Term>
-            </Badge>
-          )}
-        </div>
-        <p className="mono text-sm">{s.address}</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <CopyButton text={s.address} />
-          <a className="inline-flex min-h-9 items-center rounded-md border border-border px-3 text-xs" href={s.explorerUrl} target="_blank" rel="noreferrer noopener">
-            Explorateur public ↗
-          </a>
-          <Term id="explorateur" icon />
-        </div>
-        <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt className="text-muted-foreground">
-            <Term id="solde">Solde</Term>
-          </dt>
-          <dd className="space-y-0.5">
-            {s.balances.map((b) => (
-              <div key={b.asset} className="mono">
-                {amount(b.raw, b.decimals, b.asset)}
-              </div>
-            ))}
-          </dd>
-          <dt className="text-muted-foreground">
-            <Term id="transaction">Transactions</Term>
-          </dt>
-          <dd>
-            {s.txCount ?? <span className="text-muted-foreground">non communiqué par la source</span>}
-            {s.tokenTransferCount ? (
-              <>
-                {" "}
-                (+ {s.tokenTransferCount} transferts de <Term id="jeton">jetons</Term>)
-              </>
-            ) : (
-              ""
+      <section className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="p-4 sm:p-5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge variant="etabli">{CHAIN_LABELS[s.chain]}</Badge>
+            <span className="text-xs text-muted-foreground">{ADDRESS_KIND_LABELS[sheet.kind as AddressKind]}</span>
+            {s.isContract && (
+              <Badge>
+                <Term id="contrat">Contrat</Term>
+              </Badge>
             )}
-          </dd>
-          <dt className="text-muted-foreground">Première activité</dt>
-          <dd>
-            {s.firstSeen ? utc(s.firstSeen) : "—"}
-            {s.firstSeenNote && <span className="block text-xs text-muted-foreground">{s.firstSeenNote}</span>}
-          </dd>
-          <dt className="text-muted-foreground">Dernière activité</dt>
-          <dd>
-            {s.lastSeen ? utc(s.lastSeen) : "—"} <Term id="utc" icon />
-          </dd>
-          <dt className="text-muted-foreground">Source</dt>
-          <dd>{sheet.source}</dd>
+          </div>
+          <p className="mono mt-3 rounded-lg bg-muted px-3 py-2.5 text-[13px] leading-relaxed sm:text-sm">{s.address}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <CopyButton text={s.address} />
+            <a className={buttonVariants({ size: "sm", variant: "outline" })} href={s.explorerUrl} target="_blank" rel="noreferrer noopener">
+              Explorateur <IconExternal width={14} height={14} />
+            </a>
+            <Term id="explorateur" icon />
+          </div>
+        </div>
+        <dl className="grid grid-cols-2 gap-px border-t border-border bg-border">
+          <Stat label={<Term id="solde">Solde</Term>}>
+            {s.balances.map((b) => (
+              <span key={b.asset} className="mono block truncate" title={amount(b.raw, b.decimals, b.asset)}>
+                {amount(b.raw, b.decimals, b.asset)}
+              </span>
+            ))}
+          </Stat>
+          <Stat
+            label={<Term id="transaction">Transactions</Term>}
+            note={s.tokenTransferCount ? <>+ {s.tokenTransferCount} transferts de <Term id="jeton">jetons</Term></> : undefined}
+          >
+            {s.txCount !== null && s.txCount !== undefined ? <span className="mono">{s.txCount.toLocaleString("fr-FR")}</span> : <span className="text-sm text-muted-foreground">non communiqué</span>}
+          </Stat>
+          <Stat label="Première activité" note={s.firstSeenNote ?? timeOnly(s.firstSeen)}>
+            <span className="mono">{dateOnly(s.firstSeen)}</span>
+          </Stat>
+          <Stat label="Dernière activité" note={timeOnly(s.lastSeen)}>
+            <span className="mono">{dateOnly(s.lastSeen)}</span>
+          </Stat>
         </dl>
-      </Card>
-      <LabelsCard chain={s.chain} address={s.address} labels={sheet.labels} providerTags={s.providerTags} />
+        <p className="eyebrow border-t border-border px-4 py-2 sm:px-5">Source · {sheet.source}</p>
+      </section>
       <Guidance sheet={sheet} />
+      <LabelsCard chain={s.chain} address={s.address} labels={sheet.labels} providerTags={s.providerTags} />
     </>
   );
 }
@@ -218,14 +224,17 @@ function Guidance({ sheet }: { sheet: AddressSheet }) {
       </>
     );
   return (
-    <div className="space-y-2">
-      <div className="rounded-lg border border-primary/40 bg-primary/5 p-3 text-sm">
-        <p className="font-semibold">Que faire ensuite ?</p>
-        <p className="mt-1">{next}</p>
+    <section className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="flex gap-3 p-4">
+        <span className="mt-0.5 w-0.5 shrink-0 self-stretch rounded-full bg-primary" aria-hidden="true" />
+        <div className="text-sm">
+          <p className="eyebrow">Prochaine étape</p>
+          <p className="mt-1 leading-relaxed">{next}</p>
+        </div>
       </div>
-      <details className="rounded-lg border border-border p-3 text-sm">
-        <summary className="cursor-pointer font-medium">Comment lire cette fiche ?</summary>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
+      <details className="border-t border-border text-sm">
+        <summary className="px-4 py-3 text-[13px] text-muted-foreground">Comment lire cette fiche ?</summary>
+        <ul className="list-disc space-y-1.5 px-4 pb-4 pl-9 text-[13px] leading-relaxed text-muted-foreground">
           <li>
             Le <Term id="solde">solde</Term> est ce que l&apos;adresse détient maintenant, pas ce qu&apos;elle a reçu au total.
           </li>
@@ -240,12 +249,9 @@ function Guidance({ sheet }: { sheet: AddressSheet }) {
           <li>
             Les heures sont en <Term id="utc">UTC</Term> : ajoutez 1 h en hiver, 2 h en été pour l&apos;heure française.
           </li>
-          <li>
-            Chaque consultation est inscrite au <Term id="journal">journal</Term> du dossier avec la <Term id="reponse-brute">réponse brute</Term>{" "}
-            de la source.
-          </li>
+          <li>Les montants sont exacts, sans arrondi.</li>
         </ul>
       </details>
-    </div>
+    </section>
   );
 }

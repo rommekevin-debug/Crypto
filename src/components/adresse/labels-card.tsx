@@ -19,8 +19,8 @@ export function SanctionAlert({ labels }: { labels: KnownLabel[] }) {
   const s = labels.filter((l) => l.category === "sanction");
   if (s.length === 0) return null;
   return (
-    <div role="alert" className="rounded-lg border-2 border-destructive bg-destructive/10 p-4 text-destructive">
-      <p className="text-lg font-bold">
+    <div role="alert" className="rounded-xl border border-destructive/50 bg-destructive/10 p-4 text-destructive shadow-[inset_3px_0_0] shadow-destructive">
+      <p className="text-base font-bold tracking-wide">
         ⚠ ADRESSE SANCTIONNÉE <Term id="ofac" icon />
       </p>
       <ul className="mt-1 space-y-1 text-sm">
@@ -55,11 +55,12 @@ export function LabelsCard({ chain, address, labels, providerTags }: { chain: Ch
   };
   return (
     <Card>
-      <CardTitle>
+      <p className="eyebrow">Attribution</p>
+      <CardTitle className="mt-0.5">
         <Term id="etiquette">Étiquettes</Term>
       </CardTitle>
       <DossierLabels chain={chain} address={address} />
-      <h3 className="mt-4 mb-2 text-sm font-semibold">Sources publiques</h3>
+      <h3 className="mt-5 mb-2 text-[13px] font-medium text-muted-foreground">Sources publiques</h3>
       {labels.length === 0 && providerTags.length === 0 && <p className="text-sm text-muted-foreground">Aucune étiquette publique connue.</p>}
       <ul className="space-y-3">
         {labels.map((l) => (
@@ -120,11 +121,11 @@ function DossierLabels({ chain, address }: { chain: Chain; address: string }) {
   const where = working?.kind === "dossier" ? `dossier ${working.procedureNumber}` : "consultation libre";
   return (
     <div>
-      <h3 className="mb-2 text-sm font-semibold">Dans le {where}</h3>
+      <h3 className="mb-2 text-[13px] font-medium text-muted-foreground">Dans le {where}</h3>
       {labels.length === 0 && <p className="text-sm text-muted-foreground">Aucune étiquette posée.</p>}
       <ul className="space-y-2">
         {labels.map((l) => (
-          <li key={l.id} className="rounded-md border border-border p-2 text-sm">
+          <li key={l.id} className="rounded-lg bg-muted/60 p-2.5 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={l.category === "sanction" ? "danger" : "default"}>{CATEGORY_LABELS[l.category] ?? l.category}</Badge>
               <strong className="break-words">{l.label}</strong>
@@ -154,10 +155,10 @@ const CATEGORY_CHOICES: DossierLabel["category"][] = ["plateforme", "suspect", "
 function AddLabelForm({ chain, address, prefill, open }: { chain: Chain; address: string; prefill: Prefill; open: boolean }) {
   const [msg, setMsg] = useState<string | null>(null);
   return (
-    <details className="mt-4 rounded-md border border-border p-2" open={open}>
-      <summary className="min-h-9 cursor-pointer py-1 text-sm font-medium">Ajouter une étiquette au dossier</summary>
+    <details className="mt-5 rounded-lg border border-border" open={open}>
+      <summary className="min-h-11 px-3 text-[13px] font-medium">＋ Ajouter une étiquette au dossier</summary>
       <form
-        className="mt-2 space-y-2"
+        className="space-y-2 border-t border-border p-3"
         onSubmit={async (e) => {
           e.preventDefault();
           const form = e.currentTarget;
@@ -181,14 +182,14 @@ function AddLabelForm({ chain, address, prefill, open }: { chain: Chain; address
       >
         <Input name="label" placeholder="Libellé (ex. Binance — compte de M. X)" defaultValue={prefill?.label ?? ""} maxLength={300} aria-label="Libellé" />
         <div className="grid grid-cols-2 gap-2">
-          <select name="category" defaultValue={prefill?.category ?? "autre"} aria-label="Catégorie" className="min-h-11 rounded-md border border-border bg-background px-2 text-sm">
+          <select name="category" defaultValue={prefill?.category ?? "autre"} aria-label="Catégorie" className="min-h-11 rounded-lg border border-border bg-card px-2 text-sm">
             {CATEGORY_CHOICES.map((c) => (
               <option key={c} value={c}>
                 {CATEGORY_LABELS[c]}
               </option>
             ))}
           </select>
-          <select name="certainty" defaultValue={prefill ? "etabli" : "hypothese"} aria-label="Niveau de certitude" className="min-h-11 rounded-md border border-border bg-background px-2 text-sm">
+          <select name="certainty" defaultValue={prefill ? "etabli" : "hypothese"} aria-label="Niveau de certitude" className="min-h-11 rounded-lg border border-border bg-card px-2 text-sm">
             {(Object.keys(CERTAINTY_LABELS) as CertaintyKey[]).map((c) => (
               <option key={c} value={c}>
                 {CERTAINTY_LABELS[c]}

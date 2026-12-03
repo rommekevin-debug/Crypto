@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { IconCheck, IconSearch } from "@/components/ui/icons";
 import { detectAddress } from "@/lib/chains/detect";
 import { ADDRESS_KIND_LABELS } from "@/lib/chains/types";
 
@@ -24,32 +25,39 @@ export function SearchForm() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3" noValidate>
+    <form onSubmit={submit} noValidate>
       <label htmlFor="q" className="sr-only">
         Adresse
       </label>
-      <Input
-        id="q"
-        name="q"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        placeholder="Coller une adresse (bc1…, 0x…, T…)"
-        autoCapitalize="off"
-        autoCorrect="off"
-        spellCheck={false}
-        autoComplete="off"
-        className="mono"
-        aria-describedby="detect"
-      />
-      <div id="detect" aria-live="polite" className="min-h-5 text-sm">
-        {result?.ok && <span className="text-in">✓ {ADDRESS_KIND_LABELS[result.kind]}</span>}
-        {result && !result.ok && (submitted || value.trim().length >= 25) && (
-          <span className="text-destructive">{result.error}</span>
-        )}
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="relative flex-1">
+          <IconSearch className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            id="q"
+            name="q"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="Coller une adresse"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            autoComplete="off"
+            className="mono min-h-13 pl-11 text-[15px] shadow-sm"
+            aria-describedby="detect"
+          />
+        </div>
+        <Button type="submit" className="min-h-13 px-6">
+          Consulter
+        </Button>
       </div>
-      <Button type="submit" className="w-full">
-        Consulter
-      </Button>
+      <div id="detect" aria-live="polite" className="mt-2 min-h-5 text-[13px]">
+        {result?.ok && (
+          <span className="inline-flex items-center gap-1.5 text-in">
+            <IconCheck width={16} height={16} strokeWidth={2.25} /> {ADDRESS_KIND_LABELS[result.kind]}
+          </span>
+        )}
+        {result && !result.ok && (submitted || value.trim().length >= 25) && <span className="text-destructive">{result.error}</span>}
+      </div>
     </form>
   );
 }

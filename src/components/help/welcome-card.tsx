@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { EXAMPLES } from "@/lib/help/examples";
 
 const KEY = "traceur.bienvenue.masquee";
@@ -36,22 +37,28 @@ export function WelcomeCard() {
     listeners.forEach((l) => l());
   };
   return (
-    <section className="rounded-lg border border-primary/40 bg-primary/5 p-4 text-sm" aria-label="Bienvenue">
-      <p className="text-base font-semibold">Première utilisation ?</p>
-      <p className="mt-1">
-        Cet outil suit l&apos;argent d&apos;une adresse de cryptomonnaie à l&apos;autre, à partir des registres publics. Aucune connaissance
-        technique n&apos;est requise : chaque mot souligné en pointillés s&apos;explique d&apos;un toucher.
+    <section className="relative rounded-xl border border-border bg-card p-4 sm:p-5" aria-label="Bienvenue">
+      <button
+        type="button"
+        onClick={hide}
+        className="absolute top-2 right-2 flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
+        aria-label="Ne plus afficher"
+        title="Ne plus afficher"
+      >
+        ✕
+      </button>
+      <p className="eyebrow">Première utilisation</p>
+      <p className="mt-1 pr-8 text-[15px] font-semibold">Aucune connaissance technique requise.</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Collez l&apos;adresse donnée par la victime, puis suivez les fonds. Chaque mot souligné en pointillés s&apos;explique d&apos;un toucher.
       </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Link href="/aide#tutoriel" className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-primary-foreground">
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link href="/aide#tutoriel" className={buttonVariants({ size: "sm" })}>
           Tutoriel en 8 étapes
         </Link>
-        <a href={`/adresse#${EXAMPLES[0].address}`} className="inline-flex min-h-11 items-center rounded-md border border-border bg-background px-4">
+        <a href={`/adresse#${EXAMPLES[0].address}`} className={buttonVariants({ size: "sm", variant: "outline" })}>
           Essayer avec un exemple
         </a>
-        <button type="button" onClick={hide} className="min-h-11 px-3 text-muted-foreground underline">
-          Ne plus afficher
-        </button>
       </div>
     </section>
   );

@@ -70,8 +70,8 @@ function AddressNode({ data, selected }: NodeProps<Node<AddrData>>) {
   const first = data.mine[0] ?? data.pub.find((l) => l.category !== "sanction");
   return (
     <div
-      className={`w-[200px] rounded-xl border-2 bg-background px-2 py-1.5 text-left text-xs shadow-sm ${
-        sanction ? "border-destructive" : selected ? "border-primary" : "border-border"
+      className={`w-[200px] rounded-lg border bg-card px-2.5 py-2 text-left text-xs shadow-[0_1px_2px_rgb(0_0_0/0.06)] ${
+        sanction ? "border-destructive ring-2 ring-destructive/20" : selected ? "border-primary ring-4 ring-primary/15" : "border-border"
       }`}
     >
       <Handle type="target" position={Position.Left} isConnectable={false} className="!opacity-0" />
@@ -198,7 +198,7 @@ function GraphInner({ project }: { project: Project | null }) {
   return (
     <div className="space-y-3">
       <Legend />
-      <div className="h-[60vh] min-h-[380px] overflow-hidden rounded-lg border border-border bg-muted/20" aria-label="Graphe des flux">
+      <div className="h-[62vh] min-h-[380px] overflow-hidden rounded-xl border border-border bg-card" aria-label="Graphe des flux">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -251,10 +251,10 @@ function GraphInner({ project }: { project: Project | null }) {
 
 function Legend() {
   return (
-    <Card className="p-3 text-xs">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span className="font-medium">
-          Légende <Term id="graphe" icon />
+    <div className="text-xs">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <span className="eyebrow inline-flex items-center gap-1.5">
+          Certitude <Term id="certitude" icon />
         </span>
         {(["etabli", "probable", "hypothese"] as const).map((c) => (
           <span key={c} className="inline-flex items-center gap-1" title={CERTAINTY_HELP[c]}>
@@ -264,9 +264,8 @@ function Legend() {
             {CERTAINTY_LABELS[c]}
           </span>
         ))}
-        <span>Case = adresse · flèche = argent qui passe (touchez-la)</span>
       </div>
-    </Card>
+    </div>
   );
 }
 

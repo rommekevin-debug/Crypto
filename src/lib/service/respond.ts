@@ -17,7 +17,7 @@ export async function requireSession(req?: Request): Promise<void> {
     if (!verifySessionToken(env.APP_SECRET, token)) throw new AuthError();
   }
   const ip = (req?.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "inconnu";
-  if (visitorLimited(ip)) throw new RateLimitedError("Traceur (limite par visiteur)", 60);
+  if (visitorLimited(ip)) throw new RateLimitedError("Kryptoflux (limite par visiteur)", 60);
 }
 
 /** Réponse JSON d'erreur uniforme, avec un message en français. Jamais d'adresse dans les journaux serveur. */

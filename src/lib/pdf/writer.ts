@@ -189,7 +189,7 @@ export class PdfDoc {
     objects[pagesObj - 1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(" ")}] /Count ${kids.length} >>`;
     const d = this.info.createdAt.toISOString();
     const pdfDate = `D:${d.slice(0, 4)}${d.slice(5, 7)}${d.slice(8, 10)}${d.slice(11, 13)}${d.slice(14, 16)}${d.slice(17, 19)}Z`;
-    const infoObj = add(`<< /Title ${pdfString(toWinAnsi(this.info.title))} /Producer (Traceur crypto) /CreationDate (${pdfDate}) >>`);
+    const infoObj = add(`<< /Title ${pdfString(toWinAnsi(this.info.title))} /Producer (Kryptoflux) /CreationDate (${pdfDate}) >>`);
 
     // En-tête binaire recommandé (octets > 127) pour que le fichier soit traité comme binaire.
     let out = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";

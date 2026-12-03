@@ -1,4 +1,4 @@
-# Traceur crypto en sources ouvertes
+# Kryptoflux — traçage de fonds crypto en sources ouvertes
 
 Outil web qui suit des fonds de transaction en transaction à partir d'une adresse de portefeuille. Il n'utilise que des sources ouvertes et gratuites. Il s'utilise **depuis un téléphone ou un ordinateur, avec une simple adresse internet** : rien à installer.
 
@@ -18,7 +18,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 
 ## 1. Principe
 
-- **Pour les utilisateurs** : ils ouvrent l'adresse du site (ex. `https://traceur-xxxx.vercel.app`) sur un téléphone ou un ordinateur. Rien d'autre à faire.
+- **Pour les utilisateurs** : ils ouvrent l'adresse du site (ex. `https://kryptoflux-xxxx.vercel.app`) sur un téléphone ou un ordinateur. Rien d'autre à faire.
 - **Pour le responsable du site** : une mise en ligne **unique** sur Vercel (offre Hobby gratuite, environ 10 minutes, section 2). Ensuite, chaque modification du code est republiée automatiquement.
 - **Aucune base de données.** Les dossiers sont enregistrés **dans l'appareil** de chaque utilisateur (stockage du navigateur). Ils sont sauvegardés et transmis sous forme de **fichier exporté** (section 3).
 - Le serveur Vercel sert à trois choses :
@@ -43,7 +43,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
    - **Avec `APP_PASSWORD`**, le site demande ce mot de passe une fois par semaine et par appareil. Communiquez-le aux seules personnes autorisées.
    - **Ne changez plus `APP_SECRET`** une fois choisi : les journaux déjà signés ne seraient plus vérifiables.
    - Les autres variables sont décrites dans `.env.example`.
-4. Touchez **Deploy**. Après environ une minute, Vercel donne l'adresse du site, du type `https://crypto-xxxx.vercel.app`. **C'est cette adresse qu'il faut partager.** Un nom plus lisible se choisit dans **Settings → Domains**, par exemple `traceur-gend.vercel.app` s'il est libre.
+4. Touchez **Deploy**. Après environ une minute, Vercel donne l'adresse du site, du type `https://crypto-xxxx.vercel.app`. **C'est cette adresse qu'il faut partager.** Un nom plus lisible se choisit dans **Settings → Domains**, par exemple `kryptoflux.vercel.app` s'il est libre.
 5. Facultatif : sur le téléphone, choisissez « Ajouter à l'écran d'accueil ». Le site s'ouvre alors comme une application, et iOS conserve mieux ses données.
 
 **Branche publiée.** Vercel publie la branche principale (`main`). Pour publier une autre branche, fusionnez-la dans `main`, ou changez la branche publiée dans **Settings → Git → Production Branch**.
@@ -75,6 +75,12 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 - Les cases se déplacent au doigt (positions mémorisées) ; « Réorganiser automatiquement » revient à la disposition en colonnes, dans le sens des fonds.
 - Bitcoin : pour une transaction reçue payée par plusieurs adresses, chaque flèche porte le total reçu (on ne peut pas savoir qui a payé quoi), ce que précise une mention.
 - Chaque ajout, modification ou retrait est inscrit au journal du dossier. Le graphe est inclus dans l'export.
+
+### Interface
+
+- Thème sobre clair / sombre (suit le réglage du téléphone), données en police à chasse fixe, liste de transactions compacte.
+- Sur téléphone : barre d'onglets en bas (Recherche, Dossiers, Graphe, Aide). Une fois ajouté à l'écran d'accueil, le site s'ouvre comme une application, avec son icône Kryptoflux.
+- Le journal d'audit et le contrôle d'intégrité sont regroupés dans la section repliée **Traçabilité** de chaque dossier ; le journal complet figure aussi dans le rapport PDF.
 
 ### Aide pour débutants
 

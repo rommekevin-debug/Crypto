@@ -141,5 +141,5 @@ export function exportFileName(p: Project, at: Date, ext: "json" | "csv" | "pdf"
     .replace(/[^A-Za-z0-9-]+/g, "_")
     .replace(/^_+|_+$/g, "")
     .slice(0, 60);
-  return `traceur_${base || "dossier"}_${at.toISOString().slice(0, 19).replace(/[:T]/g, "-")}.${ext}`;
+  return `kryptoflux_${base || "dossier"}_${at.toISOString().slice(0, 19).replace(/[:T]/g, "-")}.${ext}`;
 }

@@ -197,7 +197,7 @@ function drawGraph(w: Writer, flows: Flow[], positions: Project["positions"], pa
 
 export function buildReport({ project: p, publicLabels, generatedAt }: ReportInput): Uint8Array {
   const dossier = p.kind === "dossier" ? `Dossier ${p.procedureNumber} — ${p.title}` : "Consultation libre (sans dossier)";
-  const w = new Writer(`Rapport — ${dossier}`, generatedAt, `Traceur crypto — ${dossier} — rapport généré le ${utc(generatedAt.toISOString())}`);
+  const w = new Writer(`Rapport — ${dossier}`, generatedAt, `Kryptoflux — ${dossier} — rapport généré le ${utc(generatedAt.toISOString())}`);
   const doc = w.doc;
 
   const mine = (chain: Flow["chain"], a: string) => p.addresses.find((x) => x.chain === chain && x.address === a)?.labels ?? [];

@@ -29,7 +29,7 @@ const now = new Date().toISOString();
 
 async function get(url: string): Promise<string> {
   for (let attempt = 1; ; attempt++) {
-    const res = await fetch(url, { headers: { "user-agent": "traceur-crypto-import-labels" }, redirect: "follow" });
+    const res = await fetch(url, { headers: { "user-agent": "kryptoflux-import-labels" }, redirect: "follow" });
     if (res.ok) return res.text();
     if (attempt >= 3) throw new Error(`${url} : HTTP ${res.status}`);
     await new Promise((r) => setTimeout(r, 2000 * attempt));

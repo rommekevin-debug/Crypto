@@ -2,20 +2,23 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
-const badgeVariants = cva("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium", {
-  variants: {
-    variant: {
-      default: "border-border bg-muted text-foreground",
-      in: "border-transparent bg-in/15 text-in",
-      out: "border-transparent bg-out/15 text-out",
-      etabli: "border-transparent bg-etabli/15 text-etabli",
-      probable: "border-transparent bg-probable/15 text-probable",
-      hypothese: "border-transparent bg-hypothese/15 text-hypothese",
-      danger: "border-transparent bg-destructive text-white",
+const badgeVariants = cva(
+  "inline-flex items-center gap-1 rounded-md border px-1.5 py-px text-[11px] font-medium leading-[18px] tracking-[0.01em]",
+  {
+    variants: {
+      variant: {
+        default: "border-border bg-muted text-muted-foreground",
+        in: "border-in/25 bg-in/10 text-in",
+        out: "border-out/25 bg-out/10 text-out",
+        etabli: "border-etabli/25 bg-etabli/10 text-etabli",
+        probable: "border-probable/30 bg-probable/10 text-probable",
+        hypothese: "border-hypothese/25 bg-hypothese/10 text-hypothese",
+        danger: "border-transparent bg-destructive font-semibold text-white",
+      },
     },
+    defaultVariants: { variant: "default" },
   },
-  defaultVariants: { variant: "default" },
-});
+);
 
 export function Badge({ className, variant, ...props }: HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badgeVariants>) {
   return <span className={cn(badgeVariants({ variant }), className)} {...props} />;

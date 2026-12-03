@@ -1,0 +1,91 @@
+import type { SVGProps } from "react";
+
+/** Icônes dessinées pour le projet (traits simples, couleur du texte). Aucune bibliothèque externe. */
+type P = SVGProps<SVGSVGElement>;
+const base = (p: P) => ({
+  width: 20,
+  height: 20,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.75,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+  ...p,
+});
+
+export const IconSearch = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m16 16 4.5 4.5" />
+  </svg>
+);
+export const IconFolder = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" />
+  </svg>
+);
+export const IconGraph = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="5.5" cy="12" r="2.5" />
+    <circle cx="18.5" cy="5.5" r="2.5" />
+    <circle cx="18.5" cy="18.5" r="2.5" />
+    <path d="m7.8 10.9 8.4-4.2M7.8 13.1l8.4 4.2" />
+  </svg>
+);
+export const IconHelp = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.7" />
+    <path d="M12 17h.01" />
+  </svg>
+);
+export const IconArrowIn = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M17 7 7 17M7 9v8h8" />
+  </svg>
+);
+export const IconArrowOut = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M7 17 17 7M9 7h8v8" />
+  </svg>
+);
+export const IconDownload = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19.5h14" />
+  </svg>
+);
+export const IconShield = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6z" />
+    <path d="m9 12 2 2 4-4" />
+  </svg>
+);
+export const IconExternal = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M14 5h5v5M19 5l-8 8M17 14v4a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 18V8.5A1.5 1.5 0 0 1 6.5 7H10" />
+  </svg>
+);
+export const IconPlus = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+export const IconCheck = (p: P) => (
+  <svg {...base(p)}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </svg>
+);
+
+/** Marque Kryptoflux : un K formé d'un jambage et de deux branches reliant trois nœuds (le bleu = point de départ du flux). */
+export const Logo = (p: P) => (
+  <svg width={26} height={26} viewBox="0 0 32 32" aria-hidden="true" {...p}>
+    <rect width="32" height="32" rx="8" fill="currentColor" />
+    <path d="M10 7.5v17" stroke="var(--background)" strokeWidth="2.6" strokeLinecap="round" />
+    <path d="m10.5 17 11-8.5M14.2 14 21.5 23" stroke="var(--background)" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
+    <circle cx="22" cy="8.5" r="2.6" fill="var(--primary)" />
+    <circle cx="22" cy="23.5" r="2.6" fill="var(--background)" />
+    <circle cx="14.2" cy="14" r="1.9" fill="var(--background)" />
+  </svg>
+);

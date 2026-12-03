@@ -11,11 +11,12 @@ import type { AssetOption, BtcIo, Transfer } from "@/lib/providers/types";
 import type { LabelBrief, TransfersResult } from "@/lib/service/lookup";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { consult } from "@/lib/local/consult";
-import { amount, CERTAINTY_HELP, CERTAINTY_LABELS, short, utc } from "@/lib/ui/format";
+import { amount, CERTAINTY_HELP, CERTAINTY_LABELS, short } from "@/lib/ui/format";
 import type { DossierLabel } from "@/lib/local/model";
 import { addFlows, recordSeen } from "@/lib/local/store";
 import { lookalikes, transferToFlows } from "@/lib/graph/flows";
 import { Term } from "@/components/help/term";
+import { IconArrowIn, IconArrowOut, IconExternal } from "@/components/ui/icons";
 
 interface Filters {
   from: string;
@@ -33,19 +34,24 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
   return (
     <div className="space-y-3">
       <Card>
-        <CardTitle>
+        <p className="eyebrow">Historique</p>
+        <CardTitle className="mt-0.5 mb-1">
           <Term id="transaction">Transactions</Term>
         </CardTitle>
-        <p className="mb-2 text-xs text-muted-foreground">
-          Touchez une adresse pour la suivre. « ＋ Graphe » ajoute la transaction au schéma des flux. Les mots soulignés en pointillés
-          s&apos;expliquent d&apos;un toucher.
-        </p>
+        <p className="mb-3 text-[13px] text-muted-foreground">Touchez une adresse pour la suivre ; « ＋ Graphe » ajoute la transaction au schéma.</p>
         {assets.length > 1 && (
-          <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Actif">
+          <div className="mb-2 inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5" role="tablist" aria-label="Actif">
             {assets.map((a) => (
-              <Button key={a.id} size="sm" variant={a.id === asset ? "default" : "outline"} onClick={() => setAsset(a.id)} role="tab" aria-selected={a.id === asset}>
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => setAsset(a.id)}
+                role="tab"
+                aria-selected={a.id === asset}
+                className={`min-h-9 shrink-0 rounded-md px-3 text-[13px] whitespace-nowrap transition-colors ${a.id === asset ? "bg-card font-medium text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              >
                 {a.label}
-              </Button>
+              </button>
             ))}
           </div>
         )}
@@ -56,7 +62,10 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
           </p>
         )}
         <details className="text-sm" open={active}>
-          <summary className="cursor-pointer py-2 font-medium">Filtres{active ? " (actifs)" : ""}</summary>
+          <summary className="py-2 text-[13px] font-medium">
+            Filtres
+            {active && <Badge variant="etabli">actifs</Badge>}
+          </summary>
           <form
             className="grid grid-cols-2 gap-2 pt-2"
             onSubmit={(e) => {
@@ -216,9 +225,13 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
       )}
       {suggestions && suggestions.suggestions.length > 0 && <CommonInputCard s={suggestions} />}
 
-      {items.map((t, i) => (
-        <TransferCard key={`${t.txid}-${t.contract ?? ""}-${i}`} t={t} self={address} />
-      ))}
+      {items.length > 0 && (
+        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+          {items.map((t, i) => (
+            <TransferCard key={`${t.txid}-${t.contract ?? ""}-${i}`} t={t} self={address} />
+          ))}
+        </ul>
+      )}
 
       {!loading && items.length === 0 && !error && <p className="text-sm text-muted-foreground">Aucune transaction{active ? " ne correspond aux filtres" : ""}.</p>}
       {notice && <p className="text-xs text-muted-foreground">{notice}</p>}
@@ -316,14 +329,15 @@ function GraphButton({ t, self }: { t: Transfer; self: string }) {
   if (flows.length === 0) return null;
   if (inGraph.has(`${t.txid}|${t.asset}`))
     return (
-      <a href="/graphe" className="inline-flex min-h-9 items-center rounded-md px-2 text-xs text-etabli">
-        ✓ Dans le graphe
+      <a href="/graphe" className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-medium text-in" title="Déjà dans le graphe — ouvrir le graphe">
+        ✓ Graphe
       </a>
     );
   return (
     <Button
       size="sm"
       variant="outline"
+      className="min-h-8 rounded-full px-2.5 text-xs"
       disabled={state === "busy"}
       title="Ajouter cette transaction au graphe des flux"
       onClick={async () => {
@@ -343,51 +357,67 @@ function GraphButton({ t, self }: { t: Transfer; self: string }) {
 
 function TransferCard({ t, self }: { t: Transfer; self: string }) {
   const d = DIR[t.direction];
+  const Arrow = t.direction === "in" ? IconArrowIn : IconArrowOut;
   return (
-    <Card className="space-y-2 p-3 text-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={d.variant}>
-          <Term id="entrant-sortant">{d.label}</Term>
-        </Badge>
-        {t.status === "failed" && <Badge variant="danger">Échouée</Badge>}
-        {t.status === "pending" && <Badge>Non confirmée</Badge>}
-        <span className="ml-auto text-xs text-muted-foreground">
-          {utc(t.time)} <Term id="utc" icon />
+    <li className="px-3.5 py-3 text-sm sm:px-4">
+      <div className="flex items-start gap-3">
+        <span
+          className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${t.direction === "in" ? "bg-in/10 text-in" : t.direction === "out" ? "bg-out/10 text-out" : "bg-muted text-muted-foreground"}`}
+          title={d.label}
+          aria-label={d.label}
+          role="img"
+        >
+          <Arrow width={16} height={16} strokeWidth={2} />
         </span>
-      </div>
-      <p className="mono text-base font-semibold">
-        {t.direction === "out" ? "−" : "+"}
-        {amount(t.raw, t.decimals, t.asset)}
-      </p>
-      {t.counterparties.length > 0 && (
-        <div>
-          <span className="text-xs text-muted-foreground">{t.direction === "out" ? "Vers" : "Depuis"} : </span>
-          <span className="inline-flex flex-wrap gap-x-3">
-            {t.counterparties.slice(0, 3).map((c) => (
-              <AddressLink key={c} a={c} self={self} />
-            ))}
-            {t.counterparties.length > 3 && <span className="text-xs text-muted-foreground">+ {t.counterparties.length - 3} (voir détail)</span>}
-          </span>
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className={`mono text-[15px] font-semibold ${t.direction === "in" ? "text-in" : ""}`}>
+            {t.direction === "out" ? "−" : "+"}
+            {amount(t.raw, t.decimals, t.asset)}
+          </p>
+          {t.status !== "confirmed" && (
+            <div className="flex gap-1.5">
+              {t.status === "failed" && <Badge variant="danger">Échouée</Badge>}
+              {t.status === "pending" && <Badge>Non confirmée</Badge>}
+            </div>
+          )}
+          {t.counterparties.length > 0 && (
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[13px]">
+              <span className="eyebrow">{t.direction === "out" ? "Vers" : "Depuis"}</span>
+              {t.counterparties.slice(0, 3).map((c) => (
+                <AddressLink key={c} a={c} self={self} />
+              ))}
+              {t.counterparties.length > 3 && <span className="text-xs text-muted-foreground">+ {t.counterparties.length - 3}</span>}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-muted-foreground">
+            <a className="mono inline-flex items-center gap-1 hover:text-foreground" href={t.explorerUrl} target="_blank" rel="noreferrer noopener" title={t.txid}>
+              <Term id="txid">txid</Term> {short(t.txid, 6)}
+              <IconExternal width={12} height={12} />
+            </a>
+            {t.blockHeight !== null && (
+              <span className="mono">
+                <Term id="bloc">bloc</Term> {t.blockHeight}
+              </span>
+            )}
+          </div>
+          {t.btc && <BtcDetails btc={t.btc} self={self} />}
         </div>
-      )}
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-muted-foreground">
-          <Term id="txid">txid</Term>
-        </span>
-        <a className="mono text-primary" href={t.explorerUrl} target="_blank" rel="noreferrer noopener" title={t.txid}>
-          {short(t.txid, 10)} ↗
-        </a>
-        {t.blockHeight !== null && (
-          <span className="text-muted-foreground">
-            <Term id="bloc">bloc</Term> {t.blockHeight}
-          </span>
-        )}
-        <span className="ml-auto">
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          <time className="mono text-right text-[11px] leading-tight text-muted-foreground" dateTime={t.time ?? undefined}>
+            {t.time ? (
+              <>
+                {t.time.slice(0, 10)}
+                <br />
+                {t.time.slice(11, 16)}
+              </>
+            ) : (
+              "—"
+            )}
+          </time>
           <GraphButton t={t} self={self} />
-        </span>
+        </div>
       </div>
-      {t.btc && <BtcDetails btc={t.btc} self={self} />}
-    </Card>
+    </li>
   );
 }
 
@@ -411,16 +441,19 @@ function IoList({ title, ios, self }: { title: string; ios: BtcIo[]; self: strin
 
 function BtcDetails({ btc, self }: { btc: NonNullable<Transfer["btc"]>; self: string }) {
   return (
-    <details className="rounded-md bg-muted/50 p-2 text-xs">
-      <summary className="cursor-pointer py-1">
-        Détail : {btc.inputs.length} entrée(s), {btc.outputs.length} sortie(s), frais {amount(btc.fee, 8, "BTC")}
+    <details className="plain text-xs [&[open]]:-ml-1 [&[open]]:rounded-lg [&[open]]:bg-muted/50 [&[open]]:pl-1">
+      <summary className="py-1 text-[11px] text-muted-foreground underline decoration-dotted underline-offset-[3px]">
+        {btc.inputs.length} entrée{btc.inputs.length > 1 ? "s" : ""} → {btc.outputs.length} sortie{btc.outputs.length > 1 ? "s" : ""}
       </summary>
-      <p className="mt-1 text-muted-foreground">
+      <p className="px-2.5 text-muted-foreground">
         <Term id="entrees-sorties">Entrées et sorties</Term> · <Term id="frais">frais</Term> · <Term id="monnaie-rendue">monnaie rendue</Term>
       </p>
-      <div className="mt-2 space-y-3">
+      <div className="space-y-3 px-2.5 pt-2 pb-2.5">
         <IoList title="Entrées" ios={btc.inputs} self={self} />
         <IoList title="Sorties" ios={btc.outputs} self={self} />
+        <p>
+          <Term id="frais">Frais</Term> : <span className="mono">{amount(btc.fee, 8, "BTC")}</span>
+        </p>
         <p className="text-muted-foreground">Le montant affiché est la variation nette de l&apos;adresse consultée (frais inclus pour une sortie).</p>
       </div>
     </details>
