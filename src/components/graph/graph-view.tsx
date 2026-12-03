@@ -19,7 +19,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from "@xyflow/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -44,7 +44,22 @@ const RANK: Record<Certainty, number> = { etabli: 0, probable: 1, hypothese: 2 }
 const DASH: Record<Certainty, string | undefined> = { etabli: undefined, probable: "8 5", hypothese: "2 4" };
 const COLOR: Record<Certainty, string> = { etabli: "var(--color-etabli)", probable: "var(--color-probable)", hypothese: "var(--color-hypothese)" };
 
+/** Téléphone en portrait : schéma de haut en bas, plus lisible qu'une ligne trop large. */
+const NARROW = "(max-width: 639px)";
+function useNarrow(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(NARROW);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(NARROW).matches,
+    () => false,
+  );
+}
+
 interface AddrData extends Record<string, unknown> {
+  vertical?: boolean;
   chain: Chain;
   address: string;
   mine: { label: string; certainty: Certainty; category: string }[];
@@ -79,7 +94,7 @@ function AddressNode({ data, selected }: NodeProps<Node<AddrData>>) {
         sanction ? "border-destructive ring-2 ring-destructive/20" : selected ? "border-primary ring-4 ring-primary/15" : "border-border"
       }`}
     >
-      <Handle type="target" position={Position.Left} isConnectable={false} className="!opacity-0" />
+      <Handle type="target" position={data.vertical ? Position.Top : Position.Left} isConnectable={false} className="!opacity-0" />
       <div className="flex items-center gap-1">
         <span className="rounded bg-muted px-1 text-[10px]">{CHAIN_LABELS[data.chain]}</span>
         {data.start && <span className="text-[10px] text-muted-foreground">départ</span>}
@@ -91,7 +106,7 @@ function AddressNode({ data, selected }: NodeProps<Node<AddrData>>) {
           {first.label} <span className="text-muted-foreground">· {CERTAINTY_LABELS[first.certainty]}</span>
         </p>
       )}
-      <Handle type="source" position={Position.Right} isConnectable={false} className="!opacity-0" />
+      <Handle type="source" position={data.vertical ? Position.Bottom : Position.Right} isConnectable={false} className="!opacity-0" />
     </div>
   );
 }
@@ -137,8 +152,27 @@ function GraphInner({ project }: { project: Project | null }) {
   const [view, setView] = useState<"schema" | "frise">("schema");
   const rf = useReactFlow();
 
-  const placed = useMemo(() => layout(flows, { ...(project?.positions ?? {}), ...dragged }, 380, 120), [flows, project?.positions, dragged]);
+  const vertical = useNarrow();
+  // Positions déplacées à la main sur téléphone : gardées le temps de la consultation, non enregistrées
+  // (elles n'ont pas de sens dans la disposition horizontale de l'ordinateur et des exports).
+  const [draggedV, setDraggedV] = useState<Record<string, { x: number; y: number }>>({});
+  const placed = useMemo(
+    () =>
+      vertical
+        ? layout(flows, {}, 170, 240).map((n) => ({ ...n, ...(draggedV[n.id] ?? { x: n.y, y: n.x }) }))
+        : layout(flows, { ...(project?.positions ?? {}), ...dragged }, 380, 120),
+    [flows, project?.positions, dragged, draggedV, vertical],
+  );
   const startId = placed[0]?.id;
+
+  // Recadrage quand les adresses arrivent (le dossier se charge après l'affichage) ou que leur nombre change :
+  // sans cela, le schéma reste calé sur un cadre vide et les adresses apparaissent en bas, hors de vue.
+  const count = placed.length;
+  useEffect(() => {
+    if (!count) return;
+    const t = setTimeout(() => void rf.fitView({ padding: 0.2, maxZoom: 1.2 }), 80);
+    return () => clearTimeout(t);
+  }, [count, rf, view, vertical]);
 
   // Étiquettes publiques des adresses du graphe (recherche locale côté serveur, sans appel aux blockchains).
   const key = placed.map((n) => n.id).join(",");
@@ -165,7 +199,7 @@ function GraphInner({ project }: { project: Project | null }) {
     type: "adresse",
     position: { x: n.x, y: n.y },
     selected: sel?.type === "node" && sel.id === n.id,
-    data: { chain: n.chain, address: n.address, mine: mineOf(n.chain, n.address), pub: pub[n.id] ?? [], start: n.id === startId },
+    data: { chain: n.chain, address: n.address, mine: mineOf(n.chain, n.address), pub: pub[n.id] ?? [], start: n.id === startId, vertical },
   }));
 
   const pairs = new Map<string, Flow[]>();
@@ -262,6 +296,10 @@ function GraphInner({ project }: { project: Project | null }) {
               onEdgeClick={(_, e) => setSel({ type: "edge", id: e.id })}
               onPaneClick={() => setSel(null)}
               onNodeDragStop={(_, n) => {
+                if (vertical) {
+                  setDraggedV((d) => ({ ...d, [n.id]: n.position }));
+                  return;
+                }
                 setDragged((d) => ({ ...d, [n.id]: n.position }));
                 void savePositions(project.id, { [n.id]: n.position });
               }}
@@ -279,6 +317,7 @@ function GraphInner({ project }: { project: Project | null }) {
               variant="outline"
               onClick={async () => {
                 setDragged({});
+                setDraggedV({});
                 await resetPositions(project.id);
                 setTimeout(() => void rf.fitView({ padding: 0.2 }), 50);
               }}
