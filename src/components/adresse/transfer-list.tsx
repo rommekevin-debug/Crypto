@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -8,9 +8,11 @@ import { Input } from "@/components/ui/input";
 import type { Chain } from "@/lib/chains/types";
 import { commonInputSuggestions } from "@/lib/providers/bitcoin/mempool";
 import type { AssetOption, BtcIo, Transfer } from "@/lib/providers/types";
-import type { FilteredResult } from "@/lib/service/filter";
+import type { LabelBrief, TransfersResult } from "@/lib/service/lookup";
+import { useProjects } from "@/components/dossiers/use-projects";
 import { consult } from "@/lib/local/consult";
-import { amount, CERTAINTY_HELP, short, utc } from "@/lib/ui/format";
+import { amount, CERTAINTY_HELP, CERTAINTY_LABELS, short, utc } from "@/lib/ui/format";
+import type { DossierLabel } from "@/lib/local/model";
 
 interface Filters {
   from: string;
@@ -84,6 +86,7 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
 
 function Results({ chain, address, asset, filters, active }: { chain: Chain; address: string; asset: string; filters: Filters; active: boolean }) {
   const [items, setItems] = useState<Transfer[]>([]);
+  const [cpLabels, setCpLabels] = useState<Record<string, LabelBrief[]>>({});
   const [request, setRequest] = useState<{ cursor: string | null; n: number }>({ cursor: null, n: 0 });
   const [cursor, setCursor] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -94,7 +97,7 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const r = await consult<FilteredResult>(
+      const r = await consult<TransfersResult>(
         "/api/adresse/transactions",
         {
           address,
@@ -114,6 +117,7 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
       }
       setError(null);
       setItems((prev) => (request.cursor === null ? r.data.items : [...prev, ...r.data.items]));
+      setCpLabels((prev) => (request.cursor === null ? (r.data.counterpartyLabels ?? {}) : { ...prev, ...(r.data.counterpartyLabels ?? {}) }));
       setCursor(r.data.nextCursor);
       setDone(!r.data.nextCursor);
       setNotice(
@@ -135,8 +139,24 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
 
   const suggestions = useMemo(() => (chain === "bitcoin" ? commonInputSuggestions(items, address) : null), [chain, items, address]);
 
+  const { projects, activeId, scratch } = useProjects();
+  const labelsCtx = useMemo(() => {
+    const working = projects.find((p) => p.id === activeId) ?? scratch;
+    const mine: Record<string, DossierLabel[]> = {};
+    for (const a of working?.addresses ?? []) if (a.chain === chain && a.labels.length) mine[a.address] = a.labels;
+    return { public: cpLabels, mine };
+  }, [projects, activeId, scratch, cpLabels, chain]);
+
+  const sanctionedTx = items.filter((t) => t.counterparties.some((c) => cpLabels[c]?.some((l) => l.category === "sanction"))).length;
+
   return (
-    <>
+    <LabelsContext.Provider value={labelsCtx}>
+      {sanctionedTx > 0 && (
+        <div role="alert" className="rounded-lg border-2 border-destructive bg-destructive/10 p-3 text-sm text-destructive">
+          <p className="font-bold">⚠ {sanctionedTx} transaction(s) avec une adresse sanctionnée</p>
+          <p className="text-xs">Les contreparties concernées portent le badge « SANCTION » ci-dessous.</p>
+        </div>
+      )}
       {suggestions && suggestions.suggestions.length > 0 && <CommonInputCard s={suggestions} />}
 
       {items.map((t, i) => (
@@ -160,7 +180,37 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
         </Button>
       )}
       {!loading && done && items.length > 0 && <p className="text-center text-xs text-muted-foreground">Fin de la liste.</p>}
-    </>
+    </LabelsContext.Provider>
+  );
+}
+
+const LabelsContext = createContext<{ public: Record<string, LabelBrief[]>; mine: Record<string, DossierLabel[]> }>({ public: {}, mine: {} });
+
+/** Badges d'une contrepartie : étiquettes publiques (serveur) et étiquettes posées dans le dossier en cours. */
+function AddressBadges({ a }: { a: string }) {
+  const ctx = useContext(LabelsContext);
+  const publicLabels = ctx.public[a] ?? [];
+  const mine = ctx.mine[a] ?? [];
+  const all = [
+    ...mine.map((l) => ({ key: `d-${l.id}`, text: l.label, category: l.category, certainty: l.certainty, title: `Dossier — ${CERTAINTY_LABELS[l.certainty]}` })),
+    ...publicLabels.map((l, i) => ({
+      key: `p-${i}`,
+      text: l.label,
+      category: l.category,
+      certainty: l.certainty,
+      title: `${l.source} — ${CERTAINTY_LABELS[l.certainty]}${l.provenanceVerified ? "" : " (provenance non vérifiée)"}`,
+    })),
+  ];
+  if (all.length === 0) return null;
+  return (
+    <span className="inline-flex flex-wrap gap-1 align-middle">
+      {all.slice(0, 2).map((l) => (
+        <Badge key={l.key} variant={l.category === "sanction" ? "danger" : l.certainty} title={l.title} className="max-w-48 truncate">
+          {l.category === "sanction" ? "SANCTION" : l.text}
+        </Badge>
+      ))}
+      {all.length > 2 && <Badge title={all.slice(2).map((l) => l.text).join(" ; ")}>+{all.length - 2}</Badge>}
+    </span>
   );
 }
 
@@ -174,9 +224,12 @@ function AddressLink({ a, self }: { a: string | null; self: string }) {
   if (!a) return <span className="text-muted-foreground">(sans adresse)</span>;
   if (a === self) return <span className="mono font-semibold" title={a}>{short(a)} (cette adresse)</span>;
   return (
-    <a className="mono text-primary underline-offset-2 hover:underline" href={`/adresse#${a}`} title={a}>
-      {short(a)}
-    </a>
+    <span className="inline-flex flex-wrap items-center gap-1">
+      <a className="mono text-primary underline-offset-2 hover:underline" href={`/adresse#${a}`} title={a}>
+        {short(a)}
+      </a>
+      <AddressBadges a={a} />
+    </span>
   );
 }
 

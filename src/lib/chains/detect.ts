@@ -136,10 +136,8 @@ export function detectAddress(raw: string): DetectResult {
   if (/^[mn2]/.test(input) && decodeBase58check(input)) {
     return { ok: false, error: "Adresse de réseau de test Bitcoin : non prise en charge." };
   }
-  return (
-    detectEvm(input) ??
-    detectBitcoinBech32(input) ??
-    detectTron(input) ??
-    detectBitcoinBase58(input) ?? { ok: false, error: ERR_UNKNOWN }
-  );
+  // Une adresse Tron valide peut commencer par « TB1 » : elle passe avant le test « réseau de test Bitcoin (tb1…) ».
+  const tron = detectTron(input);
+  if (tron?.ok) return tron;
+  return detectEvm(input) ?? detectBitcoinBech32(input) ?? tron ?? detectBitcoinBase58(input) ?? { ok: false, error: ERR_UNKNOWN };
 }

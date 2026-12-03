@@ -8,7 +8,7 @@ export default function RecherchePage() {
       <ProjectBanner />
       <SearchForm />
       <p className="text-xs text-muted-foreground">
-        Blockchains prises en charge : Bitcoin (1…, 3…, bc1…) et Ethereum (0x…). Tron (T…) arrive en phase 2. Les requêtes
+        Blockchains prises en charge : Bitcoin (1…, 3…, bc1…), Ethereum (0x…) et Tron (T…). Les requêtes
         partent du serveur ; chaque consultation est signée et inscrite au journal du dossier ouvert, enregistré dans cet appareil.
       </p>
     </div>

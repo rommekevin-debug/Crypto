@@ -53,7 +53,7 @@ export interface BackoffOptions {
 }
 
 /**
- * Exécute la requête ; en cas de 429 (ou d'erreur réseau / 502-504), attend puis réessaie
+ * Exécute la requête ; en cas de 429 (ou d’erreur réseau / 500, 502-504), attend puis réessaie
  * avec un délai qui double à chaque tentative (1 s, 2 s, 4 s…), en respectant Retry-After.
  */
 export async function fetchWithBackoff(doFetch: () => Promise<Response>, opts: BackoffOptions): Promise<Response> {
@@ -77,7 +77,8 @@ export async function fetchWithBackoff(doFetch: () => Promise<Response>, opts: B
       await sleep(Math.min(ra ?? backoff, maxDelayMs));
       continue;
     }
-    if ([502, 503, 504].includes(res.status) && attempt < maxRetries) {
+    // 500 inclus : certaines sources publiques (ex. Blockscout) renvoient des 500 passagères.
+    if ([500, 502, 503, 504].includes(res.status) && attempt < maxRetries) {
       await sleep(backoff);
       continue;
     }

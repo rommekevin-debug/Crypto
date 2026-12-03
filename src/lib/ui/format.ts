@@ -23,14 +23,18 @@ export const CERTAINTY_LABELS = {
 export type CertaintyKey = keyof typeof CERTAINTY_LABELS;
 
 export const CERTAINTY_HELP: Record<CertaintyKey, string> = {
-  etabli: "Constaté sur la blockchain.",
-  probable: "Déduit d'une étiquette ou d'une heuristique.",
-  hypothese: "Ajouté par l'enquêteur.",
+  etabli: "Constaté sur la blockchain, issu d'une source officielle, ou validé par l'enquêteur (réquisition…).",
+  probable: "Déduit d'une étiquette de provenance non vérifiée ou d'une heuristique : à confirmer.",
+  hypothese: "Piste de travail de l'enquêteur, non confirmée.",
 };
 
 export const CATEGORY_LABELS: Record<string, string> = {
   plateforme: "Plateforme d'échange",
   sanction: "Sanction",
-  arnaque: "Signalement d'arnaque",
+  arnaque: "Fraude / piratage",
+  melangeur: "Mélangeur",
+  jeux: "Jeux d'argent",
+  victime: "Victime",
+  suspect: "Mis en cause",
   autre: "Autre",
 };

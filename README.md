@@ -10,7 +10,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 |---|---|---|
 | 1 | Recherche, fiche adresse, transactions Bitcoin et Ethereum (ETH, USDT, USDC, ERC-20) | ✅ |
 | 1 bis | Dossiers enregistrés dans l'appareil, export et import en fichier, journal signé, accès libre ou par mot de passe | ✅ |
-| 2 | Tron (TRX, USDT TRC-20), import des étiquettes (OFAC, listes libres), badges et alerte sanctions | à venir |
+| 2 | Tron (TRX, USDT TRC-20), import des étiquettes (OFAC, listes libres), badges, alerte sanctions, étiquettes du dossier | ✅ |
 | 3 | Graphe des flux, notes et niveaux de certitude sur les flux | à venir |
 | 4 | Exports CSV et PDF avec empreinte SHA-256 | à venir |
 
@@ -36,6 +36,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
    |---|---|---|
    | `APP_SECRET` | au moins 32 caractères aléatoires, par exemple générés par un gestionnaire de mots de passe | **obligatoire** |
    | `APP_PASSWORD` | mot de passe d'accès d'au moins 12 caractères | facultatif |
+   | `TRONGRID_API_KEY` | votre clé gratuite TronGrid | recommandé |
    | `BLOCKSCOUT_API_KEY` | clé gratuite (dev.blockscout.com) | facultatif |
 
    - **Sans `APP_PASSWORD`**, toute personne qui connaît l'adresse du site peut l'utiliser.
@@ -51,11 +52,43 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 
 ## 3. Utilisation
 
-- **Recherche** : collez une adresse. La blockchain est détectée automatiquement (Bitcoin `1…`, `3…`, `bc1…` ; Ethereum `0x…` ; Tron `T…`, prévu en phase 2). La somme de contrôle est vérifiée : une faute de frappe est signalée.
+- **Recherche** : collez une adresse. La blockchain est détectée automatiquement (Bitcoin `1…`, `3…`, `bc1…` ; Ethereum `0x…` ; Tron `T…`). La somme de contrôle est vérifiée : une faute de frappe est signalée.
 - **Fiche adresse** : solde, nombre de transactions, première et dernière activité, étiquettes connues avec leur source et leur niveau de certitude.
-- **Transactions** : date et heure en **UTC**, montant exact (aucun arrondi), contreparties, txid avec lien vers un explorateur public. Pour Ethereum, choisissez ETH, USDT, USDC ou tous les jetons ERC-20. Disponibles aussi : filtres par période et par montant minimal, et « Charger plus ».
+- **Transactions** : date et heure en **UTC**, montant exact (aucun arrondi), contreparties, txid avec lien vers un explorateur public. Pour Ethereum, choisissez ETH, USDT, USDC ou tous les jetons ERC-20 ; pour Tron, TRX, USDT (TRC-20) ou tous les jetons TRC-20. Disponibles aussi : filtres par période et par montant minimal, et « Charger plus ».
 - **Bitcoin** : chaque transaction montre **toutes** ses entrées et sorties (bouton « Détail »). L'heuristique des entrées communes est seulement proposée, avec la mention **Probable** : aucun regroupement d'adresses n'est fait automatiquement. Les transactions qui ressemblent à un CoinJoin sont écartées de ce calcul.
+- **Tron** :
+  - la liste TRX montre les virements de TRX, y compris les appels de contrat qui transfèrent des TRX ;
+  - les autres opérations (délégation de ressources, jetons TRC-10) n'y figurent pas, car elles ne déplacent pas de TRX ;
+  - les TRX envoyés par un contrat (transferts internes) ne sont pas encore listés ;
+  - TronGrid ne donne pas le nombre total de transactions ;
+  - la « première activité » est la date d'activation du compte.
 - **Suivre les fonds** : touchez une contrepartie pour ouvrir sa fiche.
+
+### Étiquettes et sanctions
+
+- **Alerte sanctions** :
+  - une adresse inscrite sur la liste **OFAC SDN** déclenche une alerte rouge en tête de fiche, avec l'entité, le programme, la référence SDN et la date de la liste ;
+  - dans la liste des transactions, toute contrepartie sanctionnée porte un badge **SANCTION** ;
+  - un bandeau compte les transactions concernées.
+- **Étiquettes publiques** : chaque étiquette indique sa source (avec un lien), sa licence, sa date d'import et son niveau de certitude.
+  - **OFAC** : niveau **Établi**, source officielle.
+  - Listes communautaires reprises d'Etherscan : niveau **Probable**, avec la mention « provenance non vérifiée, à confirmer par réquisition ».
+- **Étiquettes du dossier** (« Ajouter une étiquette au dossier ») : vous posez votre propre étiquette, avec :
+  - une catégorie, dont « Mis en cause » et « Victime » ;
+  - un niveau : **Établi** (confirmé par réquisition, PV…), **Probable** ou **Hypothèse** ;
+  - un fondement.
+
+  Le bouton « Reprendre dans le dossier » part d'une étiquette publique : c'est ainsi que vous la **validez**. Chaque ajout ou retrait est inscrit au journal du dossier, et les étiquettes du dossier apparaissent en badge sur les contreparties.
+- **Mise à jour** : les listes sont réimportées **chaque lundi** par GitHub Actions (onglet Actions, « Mise à jour des étiquettes »). Les tests sont vérifiés avant d'enregistrer, puis Vercel republie le site. Lancement manuel : bouton « Run workflow ».
+- **Sources des étiquettes** (vérifiées le 3 décembre 2026) :
+
+  | Source | Contenu | Licence | Niveau |
+  |---|---|---|---|
+  | OFAC, liste SDN (Trésor américain) | 1 016 adresses Bitcoin, Ethereum et Tron (dont USDT) | domaine public | Établi |
+  | dawsbot/eth-labels | 372 adresses de plateformes d'échange et 5 594 adresses d'hameçonnage ou de piratage (Ethereum, 2022) | MIT | Probable |
+  | brianleect/etherscan-labels | 700 adresses de plateformes, mélangeurs (Tornado Cash) et jeux (Ethereum, 2023) | MIT | Probable |
+
+- **Limite** : aucune liste libre ne couvre les plateformes d'échange sur **Tron**. Les adresses de dépôt Tron (Binance, OKX…) doivent être étiquetées dans le dossier, par exemple après réquisition.
 
 ### Dossiers : enregistrer, reprendre, transmettre
 
@@ -81,14 +114,15 @@ Vérifiées le 3 décembre 2026.
 |---|---|---|---|---|
 | mempool.space | Bitcoin | aucune | non chiffrées ; erreur 429 en cas d'excès, bannissement possible si l'abus se répète | |
 | Blockscout (eth.blockscout.com) | Ethereum, ERC-20 | facultative, gratuite sans carte (dev.blockscout.com) | avec clé : 100 000 crédits par jour, 5 requêtes par seconde | |
-| TronGrid | Tron (phase 2) | gratuite | quotas non publiés ; erreur 429 ou 403 en cas d'excès | |
-| Liste OFAC SDN | sanctions (phase 2) | aucune | fichier public | |
+| TronGrid | Tron | gratuite (facultative ; fonctionne sans, avec des limites plus basses) | quotas non publiés ; erreur 429 ou 403 en cas d'excès, gérée par une attente automatique | |
+| Liste OFAC SDN | sanctions | aucune | fichier public, environ 30 Mo, téléchargé une fois par semaine par GitHub Actions | |
 | Chainabuse | signalements | — | **désactivé** : 10 appels par mois en gratuit, conditions illisibles | Un accès « forces de l'ordre » se demande sur chainabuse.com/partner-contact |
 
 Résultats vérifiés le 3 décembre 2026, en comparant avec des sources indépendantes (script `npm run verify:live`) :
 - `bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq` : 0,18269271 BTC et 130 transactions, identiques sur Blockstream.
 - `1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa` : 57,72252135 BTC et 67 622 transactions, identiques sur Blockstream.
 - `0xd8dA…6045` : 5,801590281237777884 ETH, 337,290488 USDT et 42,19105 USDC, identiques à un nœud Ethereum public interrogé en RPC.
+- `TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81` (adresse inscrite sur la liste OFAC) : 416,036163 TRX et 212 922 804,915554 USDT, identiques à un nœud Tron public indépendant de TronGrid (publicnode.com).
 
 ### Offres gratuites : ce qu'il faut savoir
 
@@ -127,6 +161,7 @@ Résultats vérifiés le 3 décembre 2026, en comparant avec des sources indépe
 Changez uniquement les variables d'environnement, sans toucher au code :
 - Bitcoin : `BTC_API_BASE` pointe vers votre instance mempool ou Esplora (ex. `https://mon-noeud/api`).
 - Ethereum : `ETH_API_BASE` pointe vers votre instance Blockscout.
+- Tron : `TRON_API_BASE` pointe vers un nœud qui expose l'API TronGrid v1.
 
 Un autre type de source s'ajoute dans `src/lib/providers/`, derrière l'interface commune `ChainProvider`.
 
@@ -137,7 +172,8 @@ npm ci
 cp .env.example .env.local   # puis renseigner au moins APP_SECRET
 npm run dev                  # http://localhost:3000
 npm test                     # tests unitaires (réponses d'API enregistrées, dossiers locaux simulés)
-npm run verify:live          # contrôle sur les vraies API publiques
+npm run verify:live          # contrôle sur les vraies API publiques (avec contrôle croisé Tron)
+npx tsx scripts/import-labels.mts   # régénère src/data/labels.json (OFAC + listes libres)
 ```
 
 Les tests tournent aussi automatiquement sur GitHub à chaque envoi de code : onglet **Actions** du dépôt.

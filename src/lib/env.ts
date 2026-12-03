@@ -27,6 +27,13 @@ const schema = z.object({
   ETH_EXPLORER_BASE: url.default("https://eth.blockscout.com"),
   BLOCKSCOUT_API_KEY: optionalSecret,
   ETH_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(250),
+
+  TRON_PROVIDER: z.enum(["trongrid"]).default("trongrid"),
+  TRON_API_BASE: url.default("https://api.trongrid.io"),
+  TRON_EXPLORER_BASE: url.default("https://tronscan.org/#"),
+  /** Clé gratuite TronGrid, envoyée dans l'en-tête TRON-PRO-API-KEY. Sans clé : limites plus basses. */
+  TRONGRID_API_KEY: optionalSecret,
+  TRON_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(350),
 });
 
 export type Env = z.infer<typeof schema>;

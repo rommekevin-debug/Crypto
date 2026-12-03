@@ -4,6 +4,7 @@ import type { AuditRecord } from "@/lib/audit/record";
 import type { Chain } from "@/lib/chains/types";
 import { idbAll, idbDelete, idbGet, idbKeys, idbPut, idbPutMany } from "./idb";
 import {
+  type DossierLabel,
   EXPORT_FORMAT,
   type ExportFile,
   exportFileName,
@@ -120,7 +121,7 @@ function touchAddress(p: Project, chain: Chain, address: string, at: string) {
     a.lastConsultedAt = at;
     a.consultations++;
   } else {
-    p.addresses.push({ chain, address, firstConsultedAt: at, lastConsultedAt: at, consultations: 1, note: "", certainty: "etabli" });
+    p.addresses.push({ chain, address, firstConsultedAt: at, lastConsultedAt: at, consultations: 1, note: "", certainty: "etabli", labels: [] });
   }
 }
 
@@ -164,6 +165,44 @@ export function updateAddressNote(projectId: string, chain: Chain, address: stri
     const a = p?.addresses.find((x) => x.chain === chain && x.address === address);
     if (!p || !a) return;
     a.note = note.slice(0, 20000);
+    await save(p);
+    notify();
+  });
+}
+
+/** Ajoute une étiquette à une adresse du dossier en cours (dossier ouvert, sinon consultation libre). */
+export function addAddressLabel(chain: Chain, address: string, input: Omit<DossierLabel, "id" | "at">): Promise<DossierLabel> {
+  return serial(async () => {
+    const p = await working();
+    let a = p.addresses.find((x) => x.chain === chain && x.address === address);
+    if (!a) {
+      const t = nowIso();
+      a = { chain, address, firstConsultedAt: t, lastConsultedAt: t, consultations: 0, note: "", certainty: "etabli", labels: [] };
+      p.addresses.push(a);
+    }
+    const l: DossierLabel = { ...input, label: input.label.trim(), basis: input.basis.trim(), id: uuid(), at: nowIso() };
+    a.labels.push(l);
+    p.journal.push(
+      localEntry(
+        "etiquette-ajout",
+        `Étiquette « ${l.label} » (${l.category}, ${l.certainty})${l.basis ? ` — fondement : ${l.basis}` : ""}${l.fromSource ? ` — reprise de : ${l.fromSource}` : ""}`,
+        address,
+      ),
+    );
+    await save(p);
+    notify();
+    return l;
+  });
+}
+
+export function removeAddressLabel(projectId: string, chain: Chain, address: string, labelId: string): Promise<void> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    const a = p?.addresses.find((x) => x.chain === chain && x.address === address);
+    const l = a?.labels.find((x) => x.id === labelId);
+    if (!p || !a || !l) return;
+    a.labels = a.labels.filter((x) => x.id !== labelId);
+    p.journal.push(localEntry("etiquette-retrait", `Étiquette retirée : « ${l.label} » (${l.certainty})`, address));
     await save(p);
     notify();
   });

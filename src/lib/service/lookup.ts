@@ -6,7 +6,7 @@ import { getEnv } from "@/lib/env";
 import { ConsultationCollector } from "@/lib/http/collector";
 import { ValidationError } from "@/lib/http/errors";
 import { createHttpGetter } from "@/lib/http/fetcher";
-import { findLabels, type KnownLabel } from "@/lib/labels";
+import { findLabels, type KnownLabel } from "@/lib/labels/lookup";
 import { getProvider, isChainEnabled } from "@/lib/providers/registry";
 import type { AddressSummary, AssetOption } from "@/lib/providers/types";
 import { collectFiltered, type FilteredResult } from "./filter";
@@ -25,15 +25,16 @@ function context(rawAddress: string) {
   const d = detectAddress(rawAddress);
   if (!d.ok) throw new ValidationError(d.error);
   if (!isChainEnabled(d.chain)) {
-    throw new ValidationError(`Adresse ${d.chain} reconnue, mais cette blockchain n'est pas encore prise en charge (prévue en phase 2).`);
+    throw new ValidationError(`Adresse ${d.chain} reconnue, mais cette blockchain n'est pas encore prise en charge (source désactivée).`);
   }
   const collector = new ConsultationCollector(getEnv().APP_SECRET);
-  const { provider, queue, headers } = getProvider(d.chain);
+  const { provider, queue, headers, isRateLimited } = getProvider(d.chain);
   const http = createHttpGetter({
     cache: collector.cache(),
     audit: collector.audit(),
     queue,
     headers,
+    isRateLimited,
     source: provider.sourceName,
     chain: d.chain,
   });
@@ -59,7 +60,15 @@ export async function getAddressSheet(rawAddress: string, includeRaw: boolean): 
   return wrap({ summary, kind: detected.kind, labels, assets: provider.assets, source: provider.sourceName }, collector, includeRaw);
 }
 
-export type TransfersResult = FilteredResult & { chain: Chain; address: string };
+/** Étiquette résumée d'une contrepartie (liste des transactions). */
+export type LabelBrief = Pick<KnownLabel, "label" | "category" | "certainty" | "source" | "provenanceVerified">;
+
+export type TransfersResult = FilteredResult & {
+  chain: Chain;
+  address: string;
+  /** Étiquettes connues des contreparties affichées (adresse → étiquettes). */
+  counterpartyLabels: Record<string, LabelBrief[]>;
+};
 
 export async function getTransfers(input: TransfersInput): Promise<WithAudit<TransfersResult>> {
   const { detected, provider, http, collector } = context(input.address);
@@ -71,5 +80,12 @@ export async function getTransfers(input: TransfersInput): Promise<WithAudit<Tra
     { from: input.from, to: input.to, minAmount: input.minAmount },
     { wanted: 25, maxPages: 4 },
   );
-  return wrap({ ...r, chain: detected.chain, address: detected.address }, collector, input.archiveRaw);
+  const counterpartyLabels: Record<string, LabelBrief[]> = {};
+  for (const cp of new Set(r.items.flatMap((t) => t.counterparties))) {
+    const labels = findLabels(detected.chain, cp);
+    if (labels.length) {
+      counterpartyLabels[cp] = labels.map(({ label, category, certainty, source, provenanceVerified }) => ({ label, category, certainty, source, provenanceVerified }));
+    }
+  }
+  return wrap({ ...r, chain: detected.chain, address: detected.address, counterpartyLabels }, collector, input.archiveRaw);
 }

@@ -66,3 +66,10 @@ describe("détection de la blockchain", () => {
     expect(detectAddress("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4".slice(0, -6) + "xxxxxx").ok).toBe(false);
   });
 });
+
+describe("Tron commençant par « TB1 »", () => {
+  it("n'est pas confondue avec une adresse Bitcoin de test (cas réel de la liste OFAC)", () => {
+    expect(detectAddress("TB1Bcv3x8mg7PVV4nVM48pgHJKcYboTypU")).toMatchObject({ ok: true, chain: "tron" });
+    expect(detectAddress("TB1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KXPJZSX")).toMatchObject({ ok: false });
+  });
+});

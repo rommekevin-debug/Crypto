@@ -21,7 +21,7 @@ import {
   verifyStoredProject,
 } from "@/lib/local/store";
 import { postJson } from "@/lib/ui/api";
-import { short, utc } from "@/lib/ui/format";
+import { CATEGORY_LABELS, CERTAINTY_LABELS, short, utc } from "@/lib/ui/format";
 import { useProjects } from "./use-projects";
 
 /* ---------- Appels serveur : signature d'export et vérification des signatures ---------- */
@@ -274,6 +274,15 @@ function AddressList({ project }: { project: Project }) {
                 {a.consultations} consult. · dernière {utc(a.lastConsultedAt)}
               </span>
             </div>
+            {a.labels.length > 0 && (
+              <div className="mt-1 flex flex-wrap gap-1">
+                {a.labels.map((l) => (
+                  <Badge key={l.id} variant={l.category === "sanction" ? "danger" : l.certainty} title={`${CATEGORY_LABELS[l.category]} — ${CERTAINTY_LABELS[l.certainty]}${l.basis ? ` — ${l.basis}` : ""}`}>
+                    {l.label} · {CERTAINTY_LABELS[l.certainty]}
+                  </Badge>
+                ))}
+              </div>
+            )}
             <NoteField projectId={project.id} chain={a.chain} address={a.address} initial={a.note} />
           </li>
         ))}

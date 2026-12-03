@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { type AuditRecord, signRecord, verifyRecord } from "@/lib/audit/record";
 import { DB_NAME, idbGet, idbKeys, resetDbConnection } from "@/lib/local/idb";
 import {
+  addAddressLabel,
   cacheGet,
   cacheKey,
   cachePut,
@@ -18,6 +19,7 @@ import {
   listProjects,
   recordCacheHit,
   recordConsultations,
+  removeAddressLabel,
   setActive,
   updateAddressNote,
   verifyStoredProject,
@@ -182,5 +184,38 @@ describe("dossiers locaux", () => {
     expect((await cacheGet(k1))?.result).toEqual({ ok: 1 });
     await cachePut(k1, { ok: 1 }, ["r1"], -1);
     expect(await cacheGet(k1)).toBeNull();
+  });
+
+  it("étiquettes du dossier : ajout, journal, export, retrait", async () => {
+    const p = await createProject("2026/9", "Étiquettes");
+    const l = await addAddressLabel("tron", "TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81", {
+      label: " Binance — compte de M. X ",
+      category: "plateforme",
+      certainty: "etabli",
+      basis: "Réquisition Binance du 02/12/2026",
+      fromSource: "dawsbot/eth-labels",
+    });
+    let cur = await getActiveProject();
+    const a = cur?.addresses.find((x) => x.address === "TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81");
+    expect(a?.consultations).toBe(0);
+    expect(a?.labels[0]).toMatchObject({ label: "Binance — compte de M. X", certainty: "etabli" });
+    expect(cur?.journal.at(-1)).toMatchObject({ type: "local", action: "etiquette-ajout" });
+    const ex = await exportProject(p.id, signExport);
+    expect(JSON.parse(ex.content).project.addresses[0].labels).toHaveLength(1);
+    await removeAddressLabel(p.id, "tron", "TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81", l.id);
+    cur = await getActiveProject();
+    expect(cur?.addresses[0].labels).toEqual([]);
+    expect(cur?.journal.some((e) => e.type === "local" && e.action === "etiquette-retrait")).toBe(true);
+  });
+
+  it("un dossier exporté avant l'ajout des étiquettes s'importe toujours", async () => {
+    const p = await createProject("2026/10", "Ancien format");
+    const c = consultation('{"h":1}');
+    await recordConsultations([c.record], c.raw);
+    const ex = await exportProject(p.id, signExport);
+    const f = JSON.parse(ex.content);
+    delete f.project.addresses[0].labels;
+    const imp = await importProject(JSON.stringify(f), verify);
+    expect(imp.project.addresses[0].labels).toEqual([]);
   });
 });

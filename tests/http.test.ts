@@ -61,6 +61,30 @@ describe("temporisation progressive", () => {
     expect(res.status).toBe(200);
   });
 
+  it("erreur 500 passagère (constatée sur Blockscout) : nouvel essai", async () => {
+    let n = 0;
+    const res = await fetchWithBackoff(async () => (++n < 2 ? new Response("Internal server error", { status: 500 }) : new Response("ok")), {
+      source: "t",
+      sleep: noSleep,
+    });
+    expect(res.status).toBe(200);
+  });
+
+  it("erreur 500 persistante : la réponse d'erreur est rendue après les essais", async () => {
+    let n = 0;
+    const res = await fetchWithBackoff(async () => (n++, new Response("", { status: 500 })), { source: "t", sleep: noSleep });
+    expect(res.status).toBe(500);
+    expect(n).toBe(4);
+  });
+
+  it("filtre TronGrid : 403 « frequency limit » = limite, autre 403 = refus", async () => {
+    const isLimited = async (res: Response) => res.status === 403 && /frequency|limit/i.test(await res.clone().text());
+    await expect(fetchWithBackoff(async () => new Response("frequency limit exceeded", { status: 403 }), { source: "TronGrid", sleep: noSleep, isRateLimited: isLimited })).rejects.toBeInstanceOf(RateLimitedError);
+    const r = await fetchWithBackoff(async () => new Response("forbidden", { status: 403 }), { source: "TronGrid", sleep: noSleep, isRateLimited: isLimited });
+    expect(r.status).toBe(403);
+    expect(await r.text()).toBe("forbidden");
+  });
+
   it("Retry-After au format date", () => {
     expect(parseRetryAfter("Thu, 03 Dec 2026 10:00:10 GMT", Date.parse("2026-12-03T10:00:00Z"))).toBe(10000);
     expect(parseRetryAfter(null)).toBeNull();

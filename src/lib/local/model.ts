@@ -6,6 +6,20 @@ import { CHAINS } from "@/lib/chains/types";
 
 export const certaintySchema = z.enum(["etabli", "probable", "hypothese"]);
 
+/** Étiquette posée par l'enquêteur dans son dossier (ou étiquette publique qu'il a reprise / validée). */
+export const dossierLabelSchema = z.object({
+  id: z.string().uuid(),
+  label: z.string().min(1).max(300),
+  category: z.enum(["sanction", "plateforme", "arnaque", "melangeur", "jeux", "victime", "suspect", "autre"]),
+  certainty: certaintySchema,
+  /** Fondement : réquisition, procès-verbal, déduction… */
+  basis: z.string().max(2000),
+  /** Source publique d'origine si l'étiquette a été reprise d'une liste (sinon null). */
+  fromSource: z.string().max(300).nullable(),
+  at: z.string().datetime(),
+});
+export type DossierLabel = z.infer<typeof dossierLabelSchema>;
+
 export const projectAddressSchema = z.object({
   chain: z.enum(CHAINS),
   address: z.string().max(120),
@@ -14,6 +28,7 @@ export const projectAddressSchema = z.object({
   consultations: z.number().int().min(0),
   note: z.string().max(20000).default(""),
   certainty: certaintySchema.default("etabli"),
+  labels: z.array(dossierLabelSchema).max(200).default([]),
 });
 export type ProjectAddress = z.infer<typeof projectAddressSchema>;
 
@@ -24,7 +39,7 @@ export const journalEntrySchema = z.discriminatedUnion("type", [
     type: z.literal("local"),
     id: z.string().uuid(),
     at: z.string().datetime(),
-    action: z.enum(["creation", "cache-local", "import", "conversion"]),
+    action: z.enum(["creation", "cache-local", "import", "conversion", "etiquette-ajout", "etiquette-retrait"]),
     address: z.string().max(120).nullable(),
     detail: z.string().max(2000),
     /** Identifiants des consultations signées d'origine (pour une réponse resservie par le cache). */

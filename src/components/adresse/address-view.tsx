@@ -4,14 +4,15 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { detectAddress } from "@/lib/chains/detect";
 import { ADDRESS_KIND_LABELS, type AddressKind, CHAIN_LABELS } from "@/lib/chains/types";
 import type { AddressSheet } from "@/lib/service/lookup";
 import { consult } from "@/lib/local/consult";
 import { ProjectBanner } from "@/components/dossiers/project-banner";
-import { amount, CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, utc } from "@/lib/ui/format";
+import { amount, utc } from "@/lib/ui/format";
 import { CopyButton } from "./copy-button";
+import { LabelsCard, SanctionAlert } from "./labels-card";
 import { TransferList } from "./transfer-list";
 
 function readHash(): string {
@@ -113,15 +114,9 @@ function SheetLoader({ address }: { address: string }) {
 
 function Summary({ sheet }: { sheet: AddressSheet }) {
   const s = sheet.summary;
-  const sanctioned = sheet.labels.some((l) => l.category === "sanction");
   return (
     <>
-      {sanctioned && (
-        <div role="alert" className="rounded-lg border-2 border-destructive bg-destructive/10 p-4 text-destructive">
-          <p className="font-bold">⚠ ADRESSE SANCTIONNÉE</p>
-          <p className="text-sm">Cette adresse figure sur une liste de sanctions. Voir les étiquettes ci-dessous et leur source.</p>
-        </div>
-      )}
+      <SanctionAlert labels={sheet.labels} />
       <Card>
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <Badge>{CHAIN_LABELS[s.chain]}</Badge>
@@ -146,7 +141,7 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
           </dd>
           <dt className="text-muted-foreground">Transactions</dt>
           <dd>
-            {s.txCount ?? "?"}
+            {s.txCount ?? <span className="text-muted-foreground">non communiqué par la source</span>}
             {s.tokenTransferCount ? ` (+ ${s.tokenTransferCount} transferts de jetons)` : ""}
           </dd>
           <dt className="text-muted-foreground">Première activité</dt>
@@ -160,39 +155,7 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
           <dd>{sheet.source}</dd>
         </dl>
       </Card>
-      <Card>
-        <CardTitle>Étiquettes connues</CardTitle>
-        {sheet.labels.length === 0 && s.providerTags.length === 0 && <p className="text-sm text-muted-foreground">Aucune étiquette connue.</p>}
-        <ul className="space-y-3">
-          {sheet.labels.map((l) => (
-            <li key={`${l.source}-${l.label}`} className="text-sm">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant={l.category === "sanction" ? "danger" : "default"}>{CATEGORY_LABELS[l.category] ?? l.category}</Badge>
-                <strong>{l.label}</strong>
-                <Badge variant={l.certainty} title={CERTAINTY_HELP[l.certainty]}>
-                  {CERTAINTY_LABELS[l.certainty]}
-                </Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Source : {l.source}
-                {l.sourceRef ? ` (${l.sourceRef})` : ""} — importée le {utc(l.importedAt)}
-                {!l.provenanceVerified && " — provenance non vérifiée"}
-              </p>
-            </li>
-          ))}
-          {s.providerTags.map((t) => (
-            <li key={`p-${t.label}`} className="text-sm">
-              <div className="flex flex-wrap items-center gap-2">
-                <strong>{t.label}</strong>
-                <Badge variant="probable" title={CERTAINTY_HELP.probable}>
-                  {CERTAINTY_LABELS.probable}
-                </Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">Source : {t.source}</p>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <LabelsCard chain={s.chain} address={s.address} labels={sheet.labels} providerTags={s.providerTags} />
     </>
   );
 }
