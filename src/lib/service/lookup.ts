@@ -7,7 +7,7 @@ import { ConsultationCollector } from "@/lib/http/collector";
 import { ValidationError } from "@/lib/http/errors";
 import { createHttpGetter } from "@/lib/http/fetcher";
 import { findLabels, type KnownLabel } from "@/lib/labels/lookup";
-import { getProvider, isChainEnabled } from "@/lib/providers/registry";
+import { chainDisabledReason, getProvider } from "@/lib/providers/registry";
 import type { AddressSummary, AssetOption } from "@/lib/providers/types";
 import { collectFiltered, type FilteredResult } from "./filter";
 import type { TransfersInput } from "./schemas";
@@ -24,9 +24,8 @@ export interface WithAudit<T> {
 function context(rawAddress: string) {
   const d = detectAddress(rawAddress);
   if (!d.ok) throw new ValidationError(d.error);
-  if (!isChainEnabled(d.chain)) {
-    throw new ValidationError(`Adresse ${d.chain} reconnue, mais cette blockchain n'est pas encore prise en charge (source désactivée).`);
-  }
+  const disabled = chainDisabledReason(d.chain);
+  if (disabled) throw new ValidationError(disabled);
   const collector = new ConsultationCollector(getEnv().APP_SECRET);
   const { provider, queue, headers, isRateLimited } = getProvider(d.chain);
   const http = createHttpGetter({

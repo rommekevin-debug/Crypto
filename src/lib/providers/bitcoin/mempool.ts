@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { DECIMALS } from "@/lib/amounts";
+import { NATIVE_ASSET } from "@/lib/chains/types";
+
+/** Réseaux à « UTXO » servis par une API mempool/Esplora (mempool.space, litecoinspace.org). */
+export type UtxoChain = "bitcoin" | "litecoin";
 import { UpstreamError } from "@/lib/http/errors";
 import type {
   AddressSummary,
@@ -70,7 +73,7 @@ function parse<T>(schema: z.ZodType<T>, data: unknown, source: string): T {
   return r.data;
 }
 
-export function parseMempoolTx(tx: MempoolTx, address: string, explorerBase: string): Transfer {
+export function parseMempoolTx(tx: MempoolTx, address: string, explorerBase: string, chain: UtxoChain = "bitcoin"): Transfer {
   const inputs: BtcIo[] = tx.vin.map((v) => ({
     address: v.prevout?.scriptpubkey_address ?? null,
     value: String(v.prevout?.value ?? 0),
@@ -108,25 +111,25 @@ export function parseMempoolTx(tx: MempoolTx, address: string, explorerBase: str
   }
 
   return {
-    chain: "bitcoin",
+    chain,
     txid: tx.txid,
     time: tx.status.block_time ? new Date(tx.status.block_time * 1000).toISOString() : null,
     blockHeight: tx.status.block_height ?? null,
     status: tx.status.confirmed ? "confirmed" : "pending",
     direction,
-    asset: "BTC",
+    asset: NATIVE_ASSET[chain].symbol,
     contract: null,
     raw: (raw < BigInt(0) ? -raw : raw).toString(),
-    decimals: DECIMALS.BTC,
+    decimals: 8,
     counterparties,
     explorerUrl: `${explorerBase}/tx/${tx.txid}`,
     btc: { inputs, outputs, fee: String(tx.fee ?? 0) },
   };
 }
 
-export function parseMempoolTxPage(data: unknown, address: string, explorerBase: string, source: string): TransferPage {
+export function parseMempoolTxPage(data: unknown, address: string, explorerBase: string, source: string, chain: UtxoChain = "bitcoin"): TransferPage {
   const txs = parse(txListSchema, data, source);
-  const items = txs.map((t) => parseMempoolTx(t, address, explorerBase));
+  const items = txs.map((t) => parseMempoolTx(t, address, explorerBase, chain));
   const lastConfirmed = [...txs].reverse().find((t) => t.status.confirmed);
   return { items, nextCursor: lastConfirmed ? lastConfirmed.txid : null };
 }
@@ -195,14 +198,16 @@ const MAX_EXTRA_PAGES_FOR_FIRST_SEEN = 4;
 
 export class MempoolProvider implements ChainProvider {
   readonly id = "mempool.space";
-  readonly chain = "bitcoin" as const;
-  readonly assets: AssetOption[] = [{ id: "native", label: "BTC", contract: null, decimals: DECIMALS.BTC }];
+  readonly assets: AssetOption[];
 
   constructor(
     private readonly apiBase: string,
     private readonly explorerBase: string,
     readonly sourceName = "mempool.space",
-  ) {}
+    readonly chain: UtxoChain = "bitcoin",
+  ) {
+    this.assets = [{ id: "native", label: NATIVE_ASSET[chain].symbol, contract: null, decimals: 8 }];
+  }
 
   private url(path: string) {
     return `${this.apiBase}${path}`;
@@ -238,9 +243,9 @@ export class MempoolProvider implements ChainProvider {
     }
 
     return {
-      chain: "bitcoin",
+      chain: this.chain,
       address,
-      balances: [{ asset: "BTC", contract: null, raw: a.balance, decimals: DECIMALS.BTC }],
+      balances: [{ asset: NATIVE_ASSET[this.chain].symbol, contract: null, raw: a.balance, decimals: 8 }],
       txCount: a.txCount,
       tokenTransferCount: null,
       firstSeen,
@@ -265,6 +270,6 @@ export class MempoolProvider implements ChainProvider {
       : `/address/${address}/txs`;
     // Les pages anciennes ne changent plus : cache long. La première page bouge : cache court.
     const data = await http.getJson(this.url(path), { ttlSeconds: opts.cursor ? 86400 : 120, address });
-    return parseMempoolTxPage(data, address, this.explorerBase, this.sourceName);
+    return parseMempoolTxPage(data, address, this.explorerBase, this.sourceName, this.chain);
   }
 }

@@ -66,7 +66,7 @@ const tag = (xml: string, name: string) => {
 };
 
 /** Monnaie déclarée par l'OFAC → blockchain attendue (null : déduite du format de l'adresse). */
-const OFAC_CURRENCY: Record<string, Chain | null> = { XBT: "bitcoin", ETH: "ethereum", TRX: "tron", USDT: null, USDC: null, ARB: null, BSC: null, ETC: null };
+const OFAC_CURRENCY: Record<string, Chain | null> = { XBT: "bitcoin", LTC: "litecoin", ETH: "ethereum", TRX: "tron", USDT: null, USDC: null, ARB: null, BSC: null, ETC: null };
 
 export interface OfacResult {
   publishedAt: string | null;
@@ -97,9 +97,9 @@ export function parseOfacSdn(xml: string): OfacResult {
       if (!cm) continue;
       const currency = cm[1];
       const value = tag(id, "idNumber") ?? "";
-      if (!(currency in OFAC_CURRENCY)) continue; // autres blockchains (LTC, XMR…) : non prises en charge
+      if (!(currency in OFAC_CURRENCY)) continue; // autres blockchains (XMR, ZEC…) : non prises en charge
       const expected = OFAC_CURRENCY[currency] ?? undefined;
-      const n = normalize(value, expected) ?? normalize(value);
+      const n = (expected === "litecoin" ? normalize(`litecoin:${value}`) : normalize(value, expected)) ?? normalize(value);
       if (!n) {
         rejected.push({ currency, value, uid });
         continue;

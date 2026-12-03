@@ -28,6 +28,14 @@ const schema = z.object({
   BLOCKSCOUT_API_KEY: optionalSecret,
   ETH_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(250),
 
+  LTC_API_BASE: url.default("https://litecoinspace.org/api"),
+  LTC_EXPLORER_BASE: url.default("https://litecoinspace.org"),
+  LTC_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(300),
+
+  /** API multi-réseaux de Blockscout (Base, Arbitrum, Polygon) : exige BLOCKSCOUT_API_KEY (gratuite). */
+  BLOCKSCOUT_MULTICHAIN_BASE: url.default("https://api.blockscout.com"),
+  L2_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(250),
+
   TRON_PROVIDER: z.enum(["trongrid"]).default("trongrid"),
   TRON_API_BASE: url.default("https://api.trongrid.io"),
   TRON_EXPLORER_BASE: url.default("https://tronscan.org/#"),

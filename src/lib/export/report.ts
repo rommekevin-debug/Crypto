@@ -1,4 +1,5 @@
 import { formatFr } from "@/lib/amounts";
+import { eurText, PRICE_SOURCE, type PriceTable } from "@/lib/prices/pairs";
 import { CHAIN_LABELS } from "@/lib/chains/types";
 import { layout, nodeId } from "@/lib/graph/flows";
 import type { KnownLabel } from "@/lib/labels/lookup";
@@ -17,6 +18,8 @@ export interface ReportInput {
   /** Étiquettes publiques, clé « blockchain:adresse ». */
   publicLabels: Record<string, Pick<KnownLabel, "label" | "category" | "source" | "sourceRef" | "licence" | "certainty" | "provenanceVerified" | "publishedAt">[]>;
   generatedAt: Date;
+  /** Cours en euros (clé « paire|jour »), pour la valeur estimée des montants. */
+  prices?: PriceTable;
 }
 
 const M = 40; // marge
@@ -195,7 +198,11 @@ function drawGraph(w: Writer, flows: Flow[], positions: Project["positions"], pa
   w.y += bh * s + 12;
 }
 
-export function buildReport({ project: p, publicLabels, generatedAt }: ReportInput): Uint8Array {
+export function buildReport({ project: p, publicLabels, generatedAt, prices }: ReportInput): Uint8Array {
+  const withEur = (amountTxt: string, it: Parameters<typeof eurText>[1]) => {
+    const e = eurText(prices, it);
+    return e ? `${amountTxt}\n≈ ${e}` : amountTxt;
+  };
   const dossier = p.kind === "dossier" ? `Dossier ${p.procedureNumber} — ${p.title}` : "Consultation libre (sans dossier)";
   const w = new Writer(`Rapport — ${dossier}`, generatedAt, `Kryptoflux — ${dossier} — rapport généré le ${utc(generatedAt.toISOString())}`);
   const doc = w.doc;
@@ -224,6 +231,10 @@ export function buildReport({ project: p, publicLabels, generatedAt }: ReportInp
   w.para("Comment lire ce rapport", { size: 10, bold: true });
   w.para("- Toutes les dates et heures sont en temps universel (UTC). Heure légale française = UTC + 1 h en hiver, + 2 h en été.");
   w.para("- Les montants sont exacts, sans arrondi, dans l'unité de l'actif (BTC, ETH, TRX, USDT…).");
+  if (prices)
+    w.para(
+      `- « ≈ … € » : valeur estimée = montant × cours moyen en euros du jour (UTC) de la transaction, source ${PRICE_SOURCE} ; cours de la semaine pour les dates de plus de deux ans. Indicatif : le préjudice se fonde sur les sommes réellement versées par la victime.`,
+    );
   w.para("- Les adresses et identifiants de transaction (txid) sont reproduits en entier ; un txid en bleu est un lien vers un explorateur public.");
   w.para("- Niveaux de certitude :");
   for (const c of ["etabli", "probable", "hypothese"] as const) w.para(`${CERTAINTY_LABELS[c]} : ${CERTAINTY_HELP[c]}`, { indent: 12 });
@@ -259,7 +270,7 @@ export function buildReport({ project: p, publicLabels, generatedAt }: ReportInp
       { title: "Date (UTC)", width: 0.1, get: (r) => (r.f.time ? utc(r.f.time).replace(" UTC", "") : "-") },
       { title: "De", width: 0.16, get: (r) => `${r.f.from} (${CHAIN_LABELS[r.f.chain]})` },
       { title: "Vers", width: 0.16, get: (r) => r.f.to },
-      { title: "Montant", width: 0.12, get: (r) => (r.f.kind === "lien" ? "Lien posé par l'enquêteur" : amountOf(r.f.raw, r.f.decimals, r.f.asset)) },
+      { title: "Montant", width: 0.12, get: (r) => (r.f.kind === "lien" ? "Lien posé par l'enquêteur" : withEur(amountOf(r.f.raw, r.f.decimals, r.f.asset), r.f)) },
       { title: "Certitude", width: 0.08, get: (r) => CERTAINTY_LABELS[r.f.certainty] },
       { title: "Txid", width: 0.16, get: (r) => r.f.txid ?? "-", link: (r) => r.f.explorerUrl },
       { title: "Note / précision", width: 0.16, get: (r) => [r.f.note, r.f.detail].filter(Boolean).join(" — ") || "-" },
@@ -310,7 +321,7 @@ export function buildReport({ project: p, publicLabels, generatedAt }: ReportInp
       { title: "Date (UTC)", width: 0.1, get: (t) => (t.time ? utc(t.time).replace(" UTC", "") : "non confirmée") },
       { title: "Adresse consultée", width: 0.17, get: (t) => `${t.viewed} (${CHAIN_LABELS[t.chain]})` },
       { title: "Sens", width: 0.08, get: (t) => DIRECTION[t.direction] + STATUS[t.status] },
-      { title: "Montant", width: 0.13, get: (t) => amountOf(t.raw, t.decimals, t.asset) },
+      { title: "Montant", width: 0.13, get: (t) => withEur(amountOf(t.raw, t.decimals, t.asset), t) },
       {
         title: "Contrepartie(s)",
         width: 0.22,

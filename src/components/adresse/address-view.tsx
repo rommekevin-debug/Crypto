@@ -6,14 +6,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { IconExternal } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
-import { detectAddress } from "@/lib/chains/detect";
-import { ADDRESS_KIND_LABELS, type AddressKind, CHAIN_LABELS } from "@/lib/chains/types";
+import { addressRef, detectAddress } from "@/lib/chains/detect";
+import { ADDRESS_KIND_LABELS, type AddressKind, type Chain, CHAIN_LABELS, EVM_CHAINS, isEvm } from "@/lib/chains/types";
 import type { AddressSheet } from "@/lib/service/lookup";
 import { consult } from "@/lib/local/consult";
 import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { amount } from "@/lib/ui/format";
 import { Term } from "@/components/help/term";
 import { CopyButton } from "./copy-button";
+import { EurValue } from "./eur-value";
+import { todayUtc } from "@/lib/prices/client";
 import { LabelsCard, SanctionAlert } from "./labels-card";
 import { TransferList } from "./transfer-list";
 
@@ -53,13 +55,13 @@ export function AddressView() {
           <p className="text-sm text-destructive">{address ? detected.error : "Aucune adresse indiquée."}</p>
         </Card>
       ) : (
-        <SheetLoader key={detected.address} address={detected.address} />
+        <SheetLoader key={`${detected.chain}:${detected.address}`} chain={detected.chain} address={detected.address} />
       )}
     </div>
   );
 }
 
-function SheetLoader({ address }: { address: string }) {
+function SheetLoader({ chain, address }: { chain: Chain; address: string }) {
   const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [sheet, setSheet] = useState<AddressSheet | null>(null);
@@ -69,9 +71,11 @@ function SheetLoader({ address }: { address: string }) {
     let cancelled = false;
     window.scrollTo(0, 0);
     void (async () => {
-      const d = detectAddress(address);
-      if (!d.ok) return;
-      const r = await consult<AddressSheet>("/api/adresse/fiche", { address }, { ttlSeconds: 120, chain: d.chain, address, label: "Fiche adresse" });
+      const r = await consult<AddressSheet>(
+        "/api/adresse/fiche",
+        { address: addressRef(chain, address) },
+        { ttlSeconds: 120, chain, address, label: "Fiche adresse" },
+      );
       if (cancelled) return;
       setLoading(false);
       if (r.ok) {
@@ -82,10 +86,11 @@ function SheetLoader({ address }: { address: string }) {
     return () => {
       cancelled = true;
     };
-  }, [address, attempt]);
+  }, [chain, address, attempt]);
 
   return (
     <>
+      {isEvm(chain) && <NetworkSwitch chain={chain} address={address} />}
       {loading && <p className="animate-pulse text-sm text-muted-foreground">Interrogation des sources… (quelques secondes)</p>}
       {error && (
         <Card className="border-destructive">
@@ -111,6 +116,29 @@ function SheetLoader({ address }: { address: string }) {
         </>
       )}
     </>
+  );
+}
+
+/** Une adresse 0x existe sur tous les réseaux compatibles Ethereum : l'enquêteur choisit lequel consulter. */
+function NetworkSwitch({ chain, address }: { chain: Chain; address: string }) {
+  return (
+    <nav aria-label="Réseau" className="space-y-1.5">
+      <p className="eyebrow">
+        <Term id="reseau-evm">Réseau</Term>
+      </p>
+      <div className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5">
+        {EVM_CHAINS.map((c) => (
+          <a
+            key={c}
+            href={`/adresse#${addressRef(c, address)}`}
+            aria-current={c === chain ? "page" : undefined}
+            className={`shrink-0 rounded-md px-3 py-1.5 text-[13px] ${c === chain ? "bg-card font-medium shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            {CHAIN_LABELS[c]}
+          </a>
+        ))}
+      </div>
+    </nav>
   );
 }
 
@@ -160,8 +188,11 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
         <dl className="grid grid-cols-2 gap-px border-t border-border bg-border">
           <Stat label={<Term id="solde">Solde</Term>}>
             {s.balances.map((b) => (
-              <span key={b.asset} className="mono block truncate" title={amount(b.raw, b.decimals, b.asset)}>
-                {amount(b.raw, b.decimals, b.asset)}
+              <span key={b.asset} className="block truncate" title={amount(b.raw, b.decimals, b.asset)}>
+                <span className="mono">{amount(b.raw, b.decimals, b.asset)}</span>
+                {b.raw !== "0" && (
+                  <EurValue chain={s.chain} contract={b.contract} raw={b.raw} decimals={b.decimals} date={todayUtc()} className="ml-1.5 text-xs" />
+                )}
               </span>
             ))}
           </Stat>

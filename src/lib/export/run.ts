@@ -9,6 +9,8 @@ import { getProject, recordExport } from "@/lib/local/store";
 import { postJson } from "@/lib/ui/api";
 import { buildTransfersCsv } from "./csv";
 import { buildReport } from "./report";
+import { fetchPrices } from "@/lib/prices/client";
+import { type PriceTable, priceRequests } from "@/lib/prices/pairs";
 
 export interface ExportedFile {
   filename: string;
@@ -44,15 +46,22 @@ export async function exportAs(
   const filename = exportFileName(p, at, kind);
   let bytes: Uint8Array<ArrayBuffer>;
   let mime: string;
+  // Cours en euros (facultatif : l'export se fait même si la source des cours est indisponible).
+  let prices: PriceTable | undefined;
+  try {
+    prices = await fetchPrices(priceRequests([...p.seen, ...p.flows]));
+  } catch {
+    prices = undefined;
+  }
   if (kind === "csv") {
-    bytes = utf8ToBytes(buildTransfersCsv(p)) as Uint8Array<ArrayBuffer>;
+    bytes = utf8ToBytes(buildTransfersCsv(p, prices)) as Uint8Array<ArrayBuffer>;
     mime = "text/csv;charset=utf-8";
   } else {
     const seen = new Map<string, { chain: string; address: string }>();
     for (const a of p.addresses) seen.set(`${a.chain}:${a.address}`, a);
     for (const f of p.flows) for (const address of [f.from, f.to]) seen.set(`${f.chain}:${address}`, { chain: f.chain, address });
     const publicLabels = await publicLabelsFor([...seen.values()]);
-    bytes = buildReport({ project: p, publicLabels, generatedAt: at }) as Uint8Array<ArrayBuffer>;
+    bytes = buildReport({ project: p, publicLabels, generatedAt: at, prices }) as Uint8Array<ArrayBuffer>;
     mime = "application/pdf";
   }
   const digest = bytesToHex(sha256(bytes));

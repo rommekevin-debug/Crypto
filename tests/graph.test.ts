@@ -51,6 +51,7 @@ describe("disposition du graphe", () => {
     to,
     txid: "t",
     asset: "USDT",
+    contract: null,
     raw: "1",
     decimals: 6,
     time,

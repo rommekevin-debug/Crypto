@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import type { Chain } from "@/lib/chains/types";
+import { type Chain, isUtxo, NATIVE_ASSET } from "@/lib/chains/types";
+import { addressRef } from "@/lib/chains/detect";
 import { commonInputSuggestions } from "@/lib/providers/bitcoin/mempool";
 import type { AssetOption, BtcIo, Transfer } from "@/lib/providers/types";
 import type { LabelBrief, TransfersResult } from "@/lib/service/lookup";
@@ -16,6 +17,7 @@ import type { DossierLabel } from "@/lib/local/model";
 import { addFlows, recordSeen } from "@/lib/local/store";
 import { lookalikes, transferToFlows } from "@/lib/graph/flows";
 import { Term } from "@/components/help/term";
+import { EurValue } from "./eur-value";
 import { IconArrowIn, IconArrowOut, IconExternal } from "@/components/ui/icons";
 
 interface Filters {
@@ -124,7 +126,7 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
       const r = await consult<TransfersResult>(
         "/api/adresse/transactions",
         {
-          address,
+          address: addressRef(chain, address),
           asset,
           cursor: request.cursor,
           from: filters.from || null,
@@ -181,7 +183,7 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
     setRequest((r) => ({ cursor: c, n: r.n + 1 }));
   };
 
-  const suggestions = useMemo(() => (chain === "bitcoin" ? commonInputSuggestions(items, address) : null), [chain, items, address]);
+  const suggestions = useMemo(() => (isUtxo(chain) ? commonInputSuggestions(items, address) : null), [chain, items, address]);
 
   const { projects, activeId, scratch } = useProjects();
   const labelsCtx = useMemo(() => {
@@ -223,7 +225,7 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
           </p>
         </div>
       )}
-      {suggestions && suggestions.suggestions.length > 0 && <CommonInputCard s={suggestions} />}
+      {suggestions && suggestions.suggestions.length > 0 && <CommonInputCard s={suggestions} chain={chain} />}
 
       {items.length > 0 && (
         <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
@@ -296,12 +298,12 @@ const DIR = {
   self: { label: "Vers soi-même", variant: "default" as const },
 };
 
-function AddressLink({ a, self }: { a: string | null; self: string }) {
+function AddressLink({ a, self, chain }: { a: string | null; self: string; chain: Chain }) {
   if (!a) return <span className="text-muted-foreground">(sans adresse)</span>;
   if (a === self) return <span className="mono font-semibold" title={a}>{short(a)} (cette adresse)</span>;
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
-      <a className="mono text-primary underline-offset-2 hover:underline" href={`/adresse#${a}`} title={a}>
+      <a className="mono text-primary underline-offset-2 hover:underline" href={`/adresse#${addressRef(chain, a)}`} title={a}>
         {short(a)}
       </a>
       <TwinBadge a={a} />
@@ -374,6 +376,7 @@ function TransferCard({ t, self }: { t: Transfer; self: string }) {
             {t.direction === "out" ? "−" : "+"}
             {amount(t.raw, t.decimals, t.asset)}
           </p>
+          <EurValue chain={t.chain} contract={t.contract} raw={t.raw} decimals={t.decimals} date={t.time?.slice(0, 10) ?? null} className="block text-xs" />
           {t.status !== "confirmed" && (
             <div className="flex gap-1.5">
               {t.status === "failed" && <Badge variant="danger">Échouée</Badge>}
@@ -384,7 +387,7 @@ function TransferCard({ t, self }: { t: Transfer; self: string }) {
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[13px]">
               <span className="eyebrow">{t.direction === "out" ? "Vers" : "Depuis"}</span>
               {t.counterparties.slice(0, 3).map((c) => (
-                <AddressLink key={c} a={c} self={self} />
+                <AddressLink key={c} a={c} self={self} chain={t.chain} />
               ))}
               {t.counterparties.length > 3 && <span className="text-xs text-muted-foreground">+ {t.counterparties.length - 3}</span>}
             </div>
@@ -400,7 +403,7 @@ function TransferCard({ t, self }: { t: Transfer; self: string }) {
               </span>
             )}
           </div>
-          {t.btc && <BtcDetails btc={t.btc} self={self} />}
+          {t.btc && <BtcDetails btc={t.btc} self={self} chain={t.chain} />}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
           <time className="mono text-right text-[11px] leading-tight text-muted-foreground" dateTime={t.time ?? undefined}>
@@ -421,7 +424,7 @@ function TransferCard({ t, self }: { t: Transfer; self: string }) {
   );
 }
 
-function IoList({ title, ios, self }: { title: string; ios: BtcIo[]; self: string }) {
+function IoList({ title, ios, self, chain }: { title: string; ios: BtcIo[]; self: string; chain: Chain }) {
   return (
     <div>
       <p className="font-medium">
@@ -430,8 +433,8 @@ function IoList({ title, ios, self }: { title: string; ios: BtcIo[]; self: strin
       <ol className="space-y-1">
         {ios.map((io, i) => (
           <li key={i} className="flex flex-wrap justify-between gap-x-2">
-            <AddressLink a={io.address} self={self} />
-            <span className="mono">{amount(io.value, 8, "BTC")}</span>
+            <AddressLink a={io.address} self={self} chain={chain} />
+            <span className="mono">{amount(io.value, 8, NATIVE_ASSET[chain].symbol)}</span>
           </li>
         ))}
       </ol>
@@ -439,7 +442,7 @@ function IoList({ title, ios, self }: { title: string; ios: BtcIo[]; self: strin
   );
 }
 
-function BtcDetails({ btc, self }: { btc: NonNullable<Transfer["btc"]>; self: string }) {
+function BtcDetails({ btc, self, chain }: { btc: NonNullable<Transfer["btc"]>; self: string; chain: Chain }) {
   return (
     <details className="plain text-xs [&[open]]:-ml-1 [&[open]]:rounded-lg [&[open]]:bg-muted/50 [&[open]]:pl-1">
       <summary className="py-1 text-[11px] text-muted-foreground underline decoration-dotted underline-offset-[3px]">
@@ -449,10 +452,10 @@ function BtcDetails({ btc, self }: { btc: NonNullable<Transfer["btc"]>; self: st
         <Term id="entrees-sorties">Entrées et sorties</Term> · <Term id="frais">frais</Term> · <Term id="monnaie-rendue">monnaie rendue</Term>
       </p>
       <div className="space-y-3 px-2.5 pt-2 pb-2.5">
-        <IoList title="Entrées" ios={btc.inputs} self={self} />
-        <IoList title="Sorties" ios={btc.outputs} self={self} />
+        <IoList title="Entrées" ios={btc.inputs} self={self} chain={chain} />
+        <IoList title="Sorties" ios={btc.outputs} self={self} chain={chain} />
         <p>
-          <Term id="frais">Frais</Term> : <span className="mono">{amount(btc.fee, 8, "BTC")}</span>
+          <Term id="frais">Frais</Term> : <span className="mono">{amount(btc.fee, 8, NATIVE_ASSET[chain].symbol)}</span>
         </p>
         <p className="text-muted-foreground">Le montant affiché est la variation nette de l&apos;adresse consultée (frais inclus pour une sortie).</p>
       </div>
@@ -460,7 +463,7 @@ function BtcDetails({ btc, self }: { btc: NonNullable<Transfer["btc"]>; self: st
   );
 }
 
-function CommonInputCard({ s }: { s: ReturnType<typeof commonInputSuggestions> }) {
+function CommonInputCard({ s, chain }: { s: ReturnType<typeof commonInputSuggestions>; chain: Chain }) {
   return (
     <Card className="border-probable/50">
       <div className="mb-2 flex items-center gap-2">
@@ -479,7 +482,7 @@ function CommonInputCard({ s }: { s: ReturnType<typeof commonInputSuggestions> }
       <ul className="space-y-1 text-sm">
         {s.suggestions.slice(0, 20).map((x) => (
           <li key={x.address} className="flex justify-between gap-2">
-            <a className="mono text-primary" href={`/adresse#${x.address}`} title={x.address}>
+            <a className="mono text-primary" href={`/adresse#${addressRef(chain, x.address)}`} title={x.address}>
               {short(x.address)}
             </a>
             <span className="text-xs text-muted-foreground">{x.txids.length} tx</span>

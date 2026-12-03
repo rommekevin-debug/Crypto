@@ -60,6 +60,8 @@ export const flowSchema = z.object({
   to: z.string().max(120),
   txid: z.string().max(200).nullable(),
   asset: z.string().max(40).nullable(),
+  /** Contrat du jeton (null : actif natif ou ancien flux) — sert à la valorisation en euros. */
+  contract: z.string().max(120).nullable().default(null),
   raw: z.string().regex(/^\d+$/).nullable(),
   decimals: z.number().int().min(0).max(40).nullable(),
   time: z.string().datetime().nullable(),

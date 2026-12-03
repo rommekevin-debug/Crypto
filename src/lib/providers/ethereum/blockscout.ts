@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DECIMALS } from "@/lib/amounts";
+import { type EvmChain, NATIVE_ASSET } from "@/lib/chains/types";
 import { UpstreamError, UpstreamNotFoundError } from "@/lib/http/errors";
 import type {
   AddressSummary,
@@ -16,6 +16,25 @@ export const ETH_TOKENS = {
   USDT: { contract: "0xdAC17F958D2ee523a2206206994597C13D831ec7", decimals: 6 },
   USDC: { contract: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", decimals: 6 },
 } as const;
+
+type Tokens = Record<"USDT" | "USDC", { contract: string; decimals: number }>;
+
+/** Jetons stables officiels par réseau (contrats publiés par Tether et Circle). */
+export const EVM_TOKENS: Record<EvmChain, Tokens> = {
+  ethereum: ETH_TOKENS,
+  base: {
+    USDT: { contract: "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2", decimals: 6 },
+    USDC: { contract: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", decimals: 6 },
+  },
+  arbitrum: {
+    USDT: { contract: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9", decimals: 6 },
+    USDC: { contract: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", decimals: 6 },
+  },
+  polygon: {
+    USDT: { contract: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F", decimals: 6 },
+    USDC: { contract: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", decimals: 6 },
+  },
+};
 
 /* ---------- Schémas (API REST v2 de Blockscout) ---------- */
 
@@ -138,7 +157,7 @@ function toIso(ts: string | null): string | null {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
-export function parseBsTxPage(data: unknown, address: string, explorerBase: string, source: string): TransferPage {
+export function parseBsTxPage(data: unknown, address: string, explorerBase: string, source: string, chain: EvmChain = "ethereum"): TransferPage {
   const p = parse(bsTxPageSchema, data, source);
   const items: Transfer[] = p.items.map((t) => {
     const from = t.from?.hash ?? null;
@@ -146,16 +165,16 @@ export function parseBsTxPage(data: unknown, address: string, explorerBase: stri
     const dir = direction(from, to, address);
     const failed = t.status === "error" || (t.result !== undefined && t.result !== null && t.result !== "success" && t.result !== "pending");
     return {
-      chain: "ethereum",
+      chain,
       txid: t.hash,
       time: toIso(t.timestamp),
       blockHeight: t.block_number,
       status: t.block_number === null ? "pending" : failed ? "failed" : "confirmed",
       direction: dir,
-      asset: "ETH",
+      asset: NATIVE_ASSET[chain].symbol,
       contract: null,
       raw: t.value,
-      decimals: DECIMALS.ETH,
+      decimals: 18,
       counterparties: [dir === "out" ? to : from].filter((x): x is string => !!x),
       explorerUrl: `${explorerBase}/tx/${t.hash}`,
     };
@@ -163,7 +182,7 @@ export function parseBsTxPage(data: unknown, address: string, explorerBase: stri
   return { items, nextCursor: encodeCursor(p.next_page_params) };
 }
 
-export function parseBsTokenTransferPage(data: unknown, address: string, explorerBase: string, source: string): TransferPage {
+export function parseBsTokenTransferPage(data: unknown, address: string, explorerBase: string, source: string, chain: EvmChain = "ethereum"): TransferPage {
   const p = parse(bsTokenTransferPageSchema, data, source);
   const items: Transfer[] = p.items.map((t) => {
     const from = t.from?.hash ?? null;
@@ -171,7 +190,7 @@ export function parseBsTokenTransferPage(data: unknown, address: string, explore
     const dir = direction(from, to, address);
     const decimals = Number(t.total?.decimals ?? t.token.decimals ?? "0");
     return {
-      chain: "ethereum",
+      chain,
       txid: t.transaction_hash,
       time: toIso(t.timestamp),
       blockHeight: t.block_number,
@@ -219,20 +238,24 @@ export function parseLegacyBalance(data: unknown, source: string): string {
 
 export class BlockscoutProvider implements ChainProvider {
   readonly id = "blockscout";
-  readonly chain = "ethereum" as const;
-  readonly assets: AssetOption[] = [
-    { id: "native", label: "ETH", contract: null, decimals: DECIMALS.ETH },
-    { id: "USDT", label: "USDT (ERC-20)", contract: ETH_TOKENS.USDT.contract, decimals: 6 },
-    { id: "USDC", label: "USDC (ERC-20)", contract: ETH_TOKENS.USDC.contract, decimals: 6 },
-    { id: "ERC20", label: "Tous les jetons ERC-20", contract: null, decimals: null },
-  ];
+  readonly assets: AssetOption[];
+  private readonly tokens: Tokens;
 
   constructor(
     private readonly apiBase: string,
     private readonly explorerBase: string,
     private readonly apiKey: string | null,
     readonly sourceName = "Blockscout",
-  ) {}
+    readonly chain: EvmChain = "ethereum",
+  ) {
+    this.tokens = EVM_TOKENS[chain];
+    this.assets = [
+      { id: "native", label: NATIVE_ASSET[chain].symbol, contract: null, decimals: 18 },
+      { id: "USDT", label: "USDT (ERC-20)", contract: this.tokens.USDT.contract, decimals: 6 },
+      { id: "USDC", label: "USDC (ERC-20)", contract: this.tokens.USDC.contract, decimals: 6 },
+      { id: "ERC20", label: "Tous les jetons ERC-20", contract: null, decimals: null },
+    ];
+  }
 
   private url(path: string, params: Record<string, string> = {}) {
     const u = new URL(`${this.apiBase}${path}`);
@@ -256,8 +279,8 @@ export class BlockscoutProvider implements ChainProvider {
       if (!(e instanceof UpstreamNotFoundError)) throw e;
     }
 
-    const balances: AssetAmount[] = [{ asset: "ETH", contract: null, raw: info.balance, decimals: DECIMALS.ETH }];
-    for (const [symbol, t] of Object.entries(ETH_TOKENS)) {
+    const balances: AssetAmount[] = [{ asset: NATIVE_ASSET[this.chain].symbol, contract: null, raw: info.balance, decimals: 18 }];
+    for (const [symbol, t] of Object.entries(this.tokens)) {
       const raw = parseLegacyBalance(
         await http.getJson(
           this.url("/api", { module: "account", action: "tokenbalance", contractaddress: t.contract, address }),
@@ -291,7 +314,7 @@ export class BlockscoutProvider implements ChainProvider {
     }
 
     return {
-      chain: "ethereum",
+      chain: this.chain,
       address,
       balances,
       txCount,
@@ -317,12 +340,12 @@ export class BlockscoutProvider implements ChainProvider {
     try {
       if (asset.id === "native") {
         const data = await http.getJson(this.url(`/api/v2/addresses/${address}/transactions`, params), { ttlSeconds, address });
-        return parseBsTxPage(data, address, this.explorerBase, this.sourceName);
+        return parseBsTxPage(data, address, this.explorerBase, this.sourceName, this.chain);
       }
       const q: Record<string, string> = { ...params, type: "ERC-20" };
       if (asset.contract) q.token = asset.contract;
       const data = await http.getJson(this.url(`/api/v2/addresses/${address}/token-transfers`, q), { ttlSeconds, address });
-      return parseBsTokenTransferPage(data, address, this.explorerBase, this.sourceName);
+      return parseBsTokenTransferPage(data, address, this.explorerBase, this.sourceName, this.chain);
     } catch (e) {
       if (e instanceof UpstreamNotFoundError) return { items: [], nextCursor: null };
       throw e;

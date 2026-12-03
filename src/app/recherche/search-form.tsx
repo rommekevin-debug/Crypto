@@ -1,10 +1,10 @@
 "use client";
 
+import { addressRef, detectAddress } from "@/lib/chains/detect";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { IconCheck, IconSearch } from "@/components/ui/icons";
-import { detectAddress } from "@/lib/chains/detect";
 import { ADDRESS_KIND_LABELS } from "@/lib/chains/types";
 
 export function SearchForm() {
@@ -21,7 +21,7 @@ export function SearchForm() {
     setSubmitted(true);
     // Chargement complet volontaire : la page /adresse relit l'adresse après « # » à chaque ouverture.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    if (result?.ok) window.location.assign(`/adresse#${result.address}`);
+    if (result?.ok) window.location.assign(`/adresse#${addressRef(result.chain, result.address)}`);
   }
 
   return (
@@ -54,6 +54,7 @@ export function SearchForm() {
         {result?.ok && (
           <span className="inline-flex items-center gap-1.5 text-in">
             <IconCheck width={16} height={16} strokeWidth={2.25} /> {ADDRESS_KIND_LABELS[result.kind]}
+            {result.kind === "evm" && <span className="text-muted-foreground"> — réseau à choisir sur la fiche</span>}
           </span>
         )}
         {result && !result.ok && (submitted || value.trim().length >= 25) && <span className="text-destructive">{result.error}</span>}

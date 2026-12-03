@@ -2,6 +2,7 @@ import { formatUnits } from "@/lib/amounts";
 import { CHAIN_LABELS } from "@/lib/chains/types";
 import { NOTICE, type Project, type SeenTransfer } from "@/lib/local/model";
 import { CERTAINTY_LABELS } from "@/lib/ui/format";
+import { eurPlain, PRICE_SOURCE, type PriceTable } from "@/lib/prices/pairs";
 
 /**
  * Export CSV des transactions parcourues d'un dossier, prévu pour un tableur réglé en français :
@@ -21,7 +22,7 @@ export function csvCell(v: string | number | null): string {
 
 const decimalFr = (raw: string, decimals: number) => formatUnits(raw, decimals).replace(".", ",");
 
-export function buildTransfersCsv(p: Project): string {
+export function buildTransfersCsv(p: Project, prices?: PriceTable): string {
   // Certitude des flux du graphe correspondant à chaque transaction (la plus faible s'il y en a plusieurs).
   const rank = { etabli: 0, probable: 1, hypothese: 2 } as const;
   const inGraph = new Map<string, keyof typeof rank>();
@@ -45,6 +46,7 @@ export function buildTransfersCsv(p: Project): string {
     "Montant",
     "Montant brut (unités de base)",
     "Décimales",
+    "Valeur estimée (EUR, cours du jour)",
     "Contreparties",
     "Nombre de contreparties",
     "Étiquettes du dossier (contreparties)",
@@ -70,6 +72,7 @@ export function buildTransfersCsv(p: Project): string {
         decimalFr(t.raw, t.decimals),
         t.raw,
         t.decimals,
+        eurPlain(prices, t),
         t.counterparties.join(" | "),
         t.counterpartyCount,
         t.counterparties.map((c) => labels(t.chain, c)).filter(Boolean).join(" | "),
@@ -83,5 +86,6 @@ export function buildTransfersCsv(p: Project): string {
     });
   const lines = [header, ...rows].map((r) => r.map(csvCell).join(";"));
   lines.push("", csvCell(NOTICE));
+  if (prices) lines.push(csvCell(`Valeur estimée : montant × cours moyen en euros du jour UTC de la transaction (${PRICE_SOURCE}) ; cours hebdomadaire pour les dates de plus de deux ans. Indicatif.`));
   return `﻿${lines.join("\r\n")}\r\n`;
 }

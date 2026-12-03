@@ -2,7 +2,7 @@ import { bech32, bech32m, createBase58check } from "@scure/base";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { keccak_256 } from "@noble/hashes/sha3.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import type { AddressKind, Chain } from "./types";
+import { type AddressKind, type Chain, CHAIN_LABELS, CHAINS, isEvm } from "./types";
 
 const base58check = createBase58check(sha256);
 
@@ -11,7 +11,7 @@ export type DetectResult =
   | { ok: false; error: string };
 
 const ERR_UNKNOWN =
-  "Format d'adresse non reconnu. Formats acceptés : Bitcoin (1…, 3…, bc1…), Ethereum (0x suivi de 40 caractères hexadécimaux), Tron (T…, 34 caractères).";
+  "Format d'adresse non reconnu. Formats acceptés : Bitcoin (1…, 3…, bc1…), Litecoin (L…, M…, ltc1…), Ethereum et réseaux compatibles (0x suivi de 40 caractères hexadécimaux), Tron (T…, 34 caractères).";
 
 function decodeBase58check(input: string): Uint8Array | null {
   try {
@@ -128,9 +128,64 @@ function detectBitcoinBech32(input: string): DetectResult | null {
   return { ok: true, chain: "bitcoin", address: lower, kind: "btc-segwit" };
 }
 
-/** Détecte automatiquement la blockchain d'une adresse saisie et la normalise. */
+function detectLitecoin(input: string): DetectResult | null {
+  const lower = input.toLowerCase();
+  if (lower.startsWith("ltc1")) {
+    const invalid: DetectResult = { ok: false, error: "Adresse Litecoin ltc1 invalide : somme de contrôle incorrecte. Vérifiez une faute de frappe." };
+    if (input !== lower && input !== input.toUpperCase()) return invalid;
+    for (const codec of [bech32, bech32m]) {
+      try {
+        const d = codec.decode(lower as `${string}1${string}`, 90);
+        if (d.prefix !== "ltc" || d.words.length < 1) return invalid;
+        const v = d.words[0];
+        if ((v === 0) !== (codec === bech32)) return invalid;
+        const prog = bech32.fromWords(d.words.slice(1));
+        if (prog.length < 2 || prog.length > 40 || (v === 0 && prog.length !== 20 && prog.length !== 32)) return invalid;
+        return { ok: true, chain: "litecoin", address: lower, kind: "ltc-segwit" };
+      } catch {
+        /* essai suivant */
+      }
+    }
+    return invalid;
+  }
+  if (!/^[LM]/.test(input)) return null;
+  const payload = decodeBase58check(input);
+  if (payload && payload.length === 21) {
+    if (payload[0] === 0x30) return { ok: true, chain: "litecoin", address: input, kind: "ltc-p2pkh" };
+    if (payload[0] === 0x32) return { ok: true, chain: "litecoin", address: input, kind: "ltc-p2sh" };
+  }
+  return { ok: false, error: "Adresse Litecoin invalide : format ou somme de contrôle incorrect. Vérifiez une faute de frappe." };
+}
+
+const PREFIX = new RegExp(`^(${CHAINS.join("|")}):(.+)$`, "i");
+
+/**
+ * Détecte automatiquement la blockchain d'une adresse saisie et la normalise.
+ * Un préfixe « réseau: » (ex. « base:0x… », « litecoin:3… ») précise le réseau quand l'adresse seule
+ * ne suffit pas : une adresse 0x existe sur tous les réseaux compatibles Ethereum.
+ */
 export function detectAddress(raw: string): DetectResult {
-  const input = raw.trim().replace(/\s+/g, "");
+  const trimmed = raw.trim().replace(/\s+/g, "");
+  const m = PREFIX.exec(trimmed);
+  if (m) {
+    const chain = m[1].toLowerCase() as Chain;
+    const d = detectPlain(m[2]);
+    if (!d.ok) return d;
+    if (d.chain === chain) return d;
+    if (isEvm(chain) && d.kind === "evm") return { ...d, chain };
+    if (chain === "litecoin" && d.kind === "btc-p2sh") return { ok: true, chain, address: d.address, kind: "ltc-p2sh" };
+    return { ok: false, error: `Cette adresse n'est pas une adresse ${CHAIN_LABELS[chain]}.` };
+  }
+  return detectPlain(trimmed);
+}
+
+/** Référence d'adresse pour l'URL et la saisie : préfixe « réseau: » seulement s'il est nécessaire. */
+export function addressRef(chain: Chain, address: string): string {
+  const d = detectPlain(address);
+  return d.ok && d.chain === chain ? address : `${chain}:${address}`;
+}
+
+function detectPlain(input: string): DetectResult {
   if (!input) return { ok: false, error: "Saisissez une adresse." };
   if (input.length > 100) return { ok: false, error: ERR_UNKNOWN };
   if (/^[mn2]/.test(input) && decodeBase58check(input)) {
@@ -139,5 +194,7 @@ export function detectAddress(raw: string): DetectResult {
   // Une adresse Tron valide peut commencer par « TB1 » : elle passe avant le test « réseau de test Bitcoin (tb1…) ».
   const tron = detectTron(input);
   if (tron?.ok) return tron;
-  return detectEvm(input) ?? detectBitcoinBech32(input) ?? tron ?? detectBitcoinBase58(input) ?? { ok: false, error: ERR_UNKNOWN };
+  return (
+    detectEvm(input) ?? detectBitcoinBech32(input) ?? detectLitecoin(input) ?? tron ?? detectBitcoinBase58(input) ?? { ok: false, error: ERR_UNKNOWN }
+  );
 }

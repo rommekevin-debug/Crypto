@@ -225,7 +225,7 @@ export function removeAddressLabel(projectId: string, chain: Chain, address: str
 const flowKey = (f: Pick<Flow, "chain" | "txid" | "from" | "to" | "asset" | "kind">) =>
   `${f.kind}|${f.chain}|${f.txid ?? ""}|${f.from}|${f.to}|${f.asset ?? ""}`;
 
-export type FlowInput = Omit<Flow, "id" | "addedAt" | "note"> & { note?: string };
+export type FlowInput = Omit<Flow, "id" | "addedAt" | "note" | "contract"> & { note?: string; contract?: string | null };
 
 /** Ajoute des flux au dossier en cours (sans doublon). Renvoie le nombre de flux réellement ajoutés. */
 export function addFlows(inputs: FlowInput[]): Promise<number> {
@@ -236,7 +236,7 @@ export function addFlows(inputs: FlowInput[]): Promise<number> {
     for (const f of inputs) {
       if (existing.has(flowKey(f))) continue;
       existing.add(flowKey(f));
-      p.flows.push({ ...f, note: f.note ?? "", id: uuid(), addedAt: nowIso() });
+      p.flows.push({ ...f, contract: f.contract ?? null, note: f.note ?? "", id: uuid(), addedAt: nowIso() });
       added++;
       p.journal.push(
         localEntry(

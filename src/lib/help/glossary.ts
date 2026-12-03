@@ -101,6 +101,23 @@ export const GLOSSARY: GlossaryEntry[] = [
     see: ["jeton", "erc20"],
   },
   {
+    id: "reseau-evm",
+    term: "Réseaux compatibles Ethereum",
+    short: "Base, Arbitrum et Polygon fonctionnent comme Ethereum : une même adresse 0x existe sur chacun, avec un solde et un historique différents.",
+    long: "Si la victime a payé « sur Base » ou « sur Polygon » (indiqué dans son application ou son relevé de plateforme), choisissez ce réseau en haut de la fiche. En cas de doute, consultez chaque réseau : un historique vide signifie que l'adresse n'y a pas servi.",
+  },
+  {
+    id: "ltc",
+    term: "LTC (Litecoin)",
+    short: "Cryptomonnaie proche du bitcoin, souvent utilisée pour ses frais faibles. Ses adresses commencent par L, M ou ltc1.",
+  },
+  {
+    id: "valeur-euros",
+    term: "Valeur en euros",
+    short: "Estimation : montant × cours moyen en euros du jour (UTC) de la transaction, relevé sur la plateforme Kraken.",
+    long: "Indicatif seulement : le cours varie pendant la journée et d'une plateforme à l'autre. Pour le préjudice, retenez les sommes réellement versées par la victime (relevés bancaires). Pour les dates de plus de deux ans, la moyenne de la semaine est utilisée (marquée « s »). Seuls les actifs natifs et les USDT / USDC officiels sont valorisés : un jeton qui imite leur nom n'a aucune valeur garantie.",
+  },
+  {
     id: "trx",
     term: "Tron (TRX)",
     short: "Blockchain très utilisée pour l'USDT, car les frais y sont faibles. Sa monnaie est le TRX. Adresses en T… (34 caractères).",

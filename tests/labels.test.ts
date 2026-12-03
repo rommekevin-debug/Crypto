@@ -35,8 +35,9 @@ describe("OFAC SDN (extrait réel de la liste du 2026-12-02)", () => {
   it("Ethereum : adresses en minuscules normalisées", () => {
     expect(find(toEip55("252a8bd2319d8a555b872990601221b3a2053bce"))).toHaveLength(1);
   });
-  it("blockchains non prises en charge (LTC) ignorées, entrées sans adresse ignorées", () => {
-    expect(r.rows.some((x) => x[1].startsWith("L"))).toBe(false);
+  it("Litecoin retenu (avec le bon réseau), entrées sans adresse ignorées", () => {
+    expect(r.rows.filter((x) => x[1].startsWith("L")).every((x) => x[0] === "litecoin")).toBe(true);
+    expect(r.rows.some((x) => x[0] === "litecoin")).toBe(true);
     expect(r.rows.some((x) => /AEROCARIBBEAN/.test(x[2]))).toBe(false);
     expect(r.rejected).toEqual([]);
   });

@@ -1,4 +1,4 @@
-import type { Chain } from "@/lib/chains/types";
+import { type Chain, isUtxo } from "@/lib/chains/types";
 import type { Flow } from "@/lib/local/model";
 import type { FlowInput } from "@/lib/local/store";
 import type { Transfer } from "@/lib/providers/types";
@@ -16,6 +16,7 @@ export function transferToFlows(t: Transfer, self: string): FlowInput[] {
     chain: t.chain,
     txid: t.txid,
     asset: t.asset,
+    contract: t.contract,
     decimals: t.decimals,
     time: t.time,
     explorerUrl: t.explorerUrl,
@@ -23,7 +24,7 @@ export function transferToFlows(t: Transfer, self: string): FlowInput[] {
   };
   if (t.status === "failed") return [];
 
-  if (t.chain === "bitcoin" && t.btc) {
+  if (isUtxo(t.chain) && t.btc) {
     if (t.direction === "out") {
       return t.btc.outputs
         .filter((o) => o.address && o.address !== self)

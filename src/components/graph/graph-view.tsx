@@ -1,5 +1,6 @@
 "use client";
 
+import { addressRef } from "@/lib/chains/detect";
 import "@xyflow/react/style.css";
 import {
   BaseEdge,
@@ -301,7 +302,7 @@ function NodePanel({ data, onClose }: { data: AddrData; onClose: () => void }) {
       </div>
       <p className="mono break-all text-sm">{data.address}</p>
       <div className="flex flex-wrap gap-2">
-        <a href={`/adresse#${data.address}`} className="inline-flex min-h-9 items-center rounded-md bg-primary px-3 text-xs text-primary-foreground">
+        <a href={`/adresse#${addressRef(data.chain, data.address)}`} className="inline-flex min-h-9 items-center rounded-md bg-primary px-3 text-xs text-primary-foreground">
           Ouvrir la fiche (transactions)
         </a>
         <CopyButton text={data.address} />

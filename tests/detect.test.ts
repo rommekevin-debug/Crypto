@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectAddress, toEip55 } from "@/lib/chains/detect";
+import { addressRef, detectAddress, toEip55 } from "@/lib/chains/detect";
 
 describe("détection de la blockchain", () => {
   it.each([
@@ -71,5 +71,25 @@ describe("Tron commençant par « TB1 »", () => {
   it("n'est pas confondue avec une adresse Bitcoin de test (cas réel de la liste OFAC)", () => {
     expect(detectAddress("TB1Bcv3x8mg7PVV4nVM48pgHJKcYboTypU")).toMatchObject({ ok: true, chain: "tron" });
     expect(detectAddress("TB1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KXPJZSX")).toMatchObject({ ok: false });
+  });
+});
+
+describe("Litecoin et préfixe de réseau", () => {
+  it("Litecoin : L…, M…, ltc1…", () => {
+    const l = detectAddress("LYhttvnKawAv6RcHQ4eBkNtifuiEA99PFe");
+    expect(l.ok && l.chain).toBe("litecoin");
+    const s = detectAddress("ltc1q8ddf0v7yapj2d79t568c3706gy48murpkkv8hc");
+    expect(s.ok && s.kind).toBe("ltc-segwit");
+    expect(detectAddress("ltc1q8ddf0v7yapj2d79t568c3706gy48murpkkv8hd").ok).toBe(false);
+  });
+  it("préfixe « réseau: » pour les adresses 0x et les P2SH Litecoin", () => {
+    const a = "0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe";
+    const b = detectAddress(`base:${a}`);
+    expect(b.ok && b.chain).toBe("base");
+    expect(detectAddress(`polygon:${a.toLowerCase()}`)).toMatchObject({ ok: true, chain: "polygon", address: a });
+    expect(detectAddress(`tron:${a}`).ok).toBe(false);
+    expect(detectAddress("litecoin:3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy")).toMatchObject({ ok: true, chain: "litecoin", kind: "ltc-p2sh" });
+    expect(addressRef("base", a)).toBe(`base:${a}`);
+    expect(addressRef("ethereum", a)).toBe(a);
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { addressRef } from "@/lib/chains/detect";
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -343,7 +344,7 @@ function AddressList({ project }: { project: Project }) {
           <li key={`${a.chain}:${a.address}`} className="p-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <Badge>{CHAIN_LABELS[a.chain]}</Badge>
-              <a className="mono text-[13px] font-medium hover:text-primary" href={`/adresse#${a.address}`} title={a.address}>
+              <a className="mono text-[13px] font-medium hover:text-primary" href={`/adresse#${addressRef(a.chain, a.address)}`} title={a.address}>
                 {short(a.address, 10)}
               </a>
               <span className="mono ml-auto text-[11px] text-muted-foreground">
