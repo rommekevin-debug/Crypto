@@ -137,7 +137,7 @@ function touchAddress(p: Project, chain: Chain, address: string, at: string) {
     a.lastConsultedAt = at;
     a.consultations++;
   } else {
-    p.addresses.push({ chain, address, firstConsultedAt: at, lastConsultedAt: at, consultations: 1, note: "", certainty: "etabli", labels: [] });
+    p.addresses.push({ chain, address, firstConsultedAt: at, lastConsultedAt: at, consultations: 1, note: "", certainty: "etabli", labels: [], watch: null });
   }
 }
 
@@ -193,7 +193,7 @@ export function addAddressLabel(chain: Chain, address: string, input: Omit<Dossi
     let a = p.addresses.find((x) => x.chain === chain && x.address === address);
     if (!a) {
       const t = nowIso();
-      a = { chain, address, firstConsultedAt: t, lastConsultedAt: t, consultations: 0, note: "", certainty: "etabli", labels: [] };
+      a = { chain, address, firstConsultedAt: t, lastConsultedAt: t, consultations: 0, note: "", certainty: "etabli", labels: [], watch: null };
       p.addresses.push(a);
     }
     const l: DossierLabel = { ...input, label: input.label.trim(), basis: input.basis.trim(), id: uuid(), at: nowIso() };
@@ -219,6 +219,49 @@ export function removeAddressLabel(projectId: string, chain: Chain, address: str
     if (!p || !a || !l) return;
     a.labels = a.labels.filter((x) => x.id !== labelId);
     p.journal.push(localEntry("etiquette-retrait", `Étiquette retirée : « ${l.label} » (${l.certainty})`, address));
+    await save(p);
+    notify();
+  });
+}
+
+/* ------------------------- Surveillance ------------------------- */
+
+/** Active ou arrête la surveillance d'une adresse dans le dossier en cours. */
+export function setWatch(chain: Chain, address: string, on: boolean): Promise<void> {
+  return serial(async () => {
+    const p = await working();
+    let a = p.addresses.find((x) => x.chain === chain && x.address === address);
+    if (!a) {
+      const t = nowIso();
+      a = { chain, address, firstConsultedAt: t, lastConsultedAt: t, consultations: 0, note: "", certainty: "etabli", labels: [], watch: null };
+      p.addresses.push(a);
+    }
+    if (on === !!a.watch) return;
+    a.watch = on ? { since: nowIso(), checkedAt: null, fingerprint: null, alert: null } : null;
+    p.journal.push(localEntry("surveillance", on ? "Surveillance de l'adresse activée" : "Surveillance de l'adresse arrêtée", address));
+    await save(p);
+    notify();
+  });
+}
+
+/** Enregistre le résultat d'un contrôle ; une alerte est posée si l'état a changé depuis le contrôle précédent. */
+export function recordWatchCheck(projectId: string, chain: Chain, address: string, fingerprint: string, change: string | null): Promise<void> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    const a = p?.addresses.find((x) => x.chain === chain && x.address === address);
+    if (!p || !a?.watch) return;
+    a.watch = { ...a.watch, checkedAt: nowIso(), fingerprint, alert: change ?? a.watch.alert };
+    if (change) p.journal.push(localEntry("surveillance", `Mouvement détecté : ${change}`, address));
+    await save(p);
+    notify();
+  });
+}
+
+export function clearWatchAlerts(projectId: string): Promise<void> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    if (!p) return;
+    for (const a of p.addresses) if (a.watch?.alert) a.watch = { ...a.watch, alert: null };
     await save(p);
     notify();
   });

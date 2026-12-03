@@ -15,6 +15,7 @@ import { amount } from "@/lib/ui/format";
 import { Term } from "@/components/help/term";
 import { CopyButton } from "./copy-button";
 import { EurValue } from "./eur-value";
+import { WatchToggle } from "@/components/watch/watch";
 import { FreezeCard } from "./freeze-card";
 import { todayUtc } from "@/lib/prices/client";
 import { LabelsCard, SanctionAlert } from "./labels-card";
@@ -213,6 +214,10 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
         </dl>
         <p className="eyebrow border-t border-border px-4 py-2 sm:px-5">Source · {sheet.source}</p>
       </section>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <span className="text-xs text-muted-foreground">Être alerté si l&apos;adresse bouge :</span>
+        <WatchToggle chain={s.chain} address={s.address} sheet={sheet} />
+      </div>
       <Guidance sheet={sheet} />
       <LabelsCard chain={s.chain} address={s.address} labels={sheet.labels} providerTags={s.providerTags} />
     </>

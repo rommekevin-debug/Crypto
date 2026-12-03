@@ -29,6 +29,16 @@ export const projectAddressSchema = z.object({
   note: z.string().max(20000).default(""),
   certainty: certaintySchema.default("etabli"),
   labels: z.array(dossierLabelSchema).max(200).default([]),
+  /** Surveillance : empreinte de l'état de l'adresse au dernier contrôle, et alerte en attente. */
+  watch: z
+    .object({
+      since: z.string().datetime(),
+      checkedAt: z.string().datetime().nullable(),
+      fingerprint: z.string().max(4000).nullable(),
+      alert: z.string().max(1000).nullable(),
+    })
+    .nullable()
+    .default(null),
 });
 export type ProjectAddress = z.infer<typeof projectAddressSchema>;
 
@@ -39,7 +49,7 @@ export const journalEntrySchema = z.discriminatedUnion("type", [
     type: z.literal("local"),
     id: z.string().uuid(),
     at: z.string().datetime(),
-    action: z.enum(["creation", "cache-local", "import", "conversion", "etiquette-ajout", "etiquette-retrait", "flux-ajout", "flux-modif", "flux-retrait"]),
+    action: z.enum(["creation", "cache-local", "import", "conversion", "etiquette-ajout", "etiquette-retrait", "flux-ajout", "flux-modif", "flux-retrait", "surveillance"]),
     address: z.string().max(120).nullable(),
     detail: z.string().max(2000),
     /** Identifiants des consultations signées d'origine (pour une réponse resservie par le cache). */

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { logout } from "./connexion/actions";
 import { TabBar, TopNav } from "@/components/shell/nav";
+import { WatchBanner } from "@/components/watch/watch";
 import { Logo } from "@/components/ui/icons";
 import "./globals.css";
 
@@ -45,7 +46,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             )}
           </div>
         </header>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-5 pb-28 sm:pb-10">{children}</main>
+        <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-5 pb-28 sm:pb-10">
+          <WatchBanner />
+          {children}
+        </main>
         <footer className="mx-auto w-full max-w-4xl px-4 pb-28 text-[11px] leading-relaxed text-muted-foreground sm:pb-8">
           <div className="border-t border-border pt-4">
             Document d&apos;aide à l&apos;analyse établi à partir de sources ouvertes. Les attributions sont indicatives et doivent être
