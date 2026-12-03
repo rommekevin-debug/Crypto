@@ -32,9 +32,14 @@ const schema = z.object({
   LTC_EXPLORER_BASE: url.default("https://litecoinspace.org"),
   LTC_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(300),
 
-  /** API multi-réseaux de Blockscout (Base, Arbitrum, Polygon) : exige BLOCKSCOUT_API_KEY (gratuite). */
+  /** API multi-réseaux de Blockscout (Base, Arbitrum ; Polygon sans clé Etherscan) : exige BLOCKSCOUT_API_KEY. */
   BLOCKSCOUT_MULTICHAIN_BASE: url.default("https://api.blockscout.com"),
   L2_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(250),
+  /** API V2 d'Etherscan : sert pour Polygon (gratuit chez Etherscan, payant chez Blockscout). Clé gratuite. */
+  ETHERSCAN_API_KEY: optionalSecret,
+  ETHERSCAN_API_BASE: url.default("https://api.etherscan.io"),
+  /** Offre gratuite : 3 appels par seconde. */
+  ETHERSCAN_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(400),
 
   TRON_PROVIDER: z.enum(["trongrid"]).default("trongrid"),
   TRON_API_BASE: url.default("https://api.trongrid.io"),

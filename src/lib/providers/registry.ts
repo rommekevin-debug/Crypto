@@ -4,6 +4,7 @@ import { getEnv } from "@/lib/env";
 import { ProviderQueue } from "@/lib/http/ratelimit";
 import { MempoolProvider } from "./bitcoin/mempool";
 import { BlockscoutProvider } from "./ethereum/blockscout";
+import { EtherscanProvider } from "./ethereum/etherscan";
 import { TronGridProvider } from "./tron/trongrid";
 import type { ChainProvider } from "./types";
 
@@ -58,9 +59,22 @@ export function getProvider(chain: Chain): Entry {
         headers: {},
       };
       break;
+    case "polygon":
+      // Polygon est réservé aux offres payantes chez Blockscout, mais gratuit chez Etherscan.
+      if (env.ETHERSCAN_API_KEY) {
+        entry = {
+          provider: new EtherscanProvider(env.ETHERSCAN_API_BASE, L2.polygon.chainId, "https://polygonscan.com", env.ETHERSCAN_API_KEY, "Etherscan (Polygon)", "polygon"),
+          queue: new ProviderQueue(env.ETHERSCAN_MIN_INTERVAL_MS),
+          headers: {},
+          // Etherscan signale un dépassement par une réponse 200 « rate limit reached ».
+          isRateLimited: async (res) => res.ok && /rate limit reached/i.test(await res.clone().text()),
+        };
+        break;
+      }
+    // Sans clé Etherscan : Blockscout (offre payante nécessaire).
+    // falls through
     case "base":
-    case "arbitrum":
-    case "polygon": {
+    case "arbitrum": {
       const l2 = L2[chain];
       entry = {
         provider: new BlockscoutProvider(
@@ -97,7 +111,11 @@ const L2 = {
 
 /** Raison pour laquelle un réseau est indisponible, ou null s'il est disponible. */
 export function chainDisabledReason(chain: Chain): string | null {
-  if ((chain === "base" || chain === "arbitrum" || chain === "polygon") && !getEnv().BLOCKSCOUT_API_KEY) {
+  const env = getEnv();
+  if (chain === "polygon" && !env.ETHERSCAN_API_KEY && !env.BLOCKSCOUT_API_KEY) {
+    return "Le réseau Polygon nécessite une clé gratuite Etherscan (variable ETHERSCAN_API_KEY, voir le README).";
+  }
+  if ((chain === "base" || chain === "arbitrum") && !env.BLOCKSCOUT_API_KEY) {
     return `Le réseau ${CHAIN_LABELS[chain]} nécessite une clé gratuite Blockscout (variable BLOCKSCOUT_API_KEY, voir le README).`;
   }
   return null;

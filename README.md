@@ -38,7 +38,8 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
    | `APP_SECRET` | au moins 32 caractères aléatoires, par exemple générés par un gestionnaire de mots de passe | **obligatoire** |
    | `APP_PASSWORD` | mot de passe d'accès d'au moins 12 caractères | facultatif |
    | `TRONGRID_API_KEY` | votre clé gratuite TronGrid | recommandé |
-   | `BLOCKSCOUT_API_KEY` | clé gratuite `proapi_…` (dev.blockscout.com) | nécessaire pour Base, Arbitrum et Polygon |
+   | `BLOCKSCOUT_API_KEY` | clé gratuite `proapi_…` (dev.blockscout.com) | nécessaire pour Arbitrum ; Base n'est accessible qu'avec une offre payante Blockscout |
+   | `ETHERSCAN_API_KEY` | clé gratuite (compte sur etherscan.io, rubrique API Keys) | nécessaire pour Polygon |
 
    - **Sans `APP_PASSWORD`**, toute personne qui connaît l'adresse du site peut l'utiliser.
    - **Avec `APP_PASSWORD`**, le site demande ce mot de passe une fois par semaine et par appareil. Communiquez-le aux seules personnes autorisées.
