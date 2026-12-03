@@ -166,7 +166,7 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
   return (
     <>
       <SanctionAlert labels={sheet.labels} />
-      <FreezeCard chain={s.chain} freeze={sheet.freeze ?? []} balances={s.balances} />
+      <FreezeCard chain={s.chain} address={s.address} freeze={sheet.freeze ?? []} balances={s.balances} />
       <section className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -237,7 +237,10 @@ function Guidance({ sheet }: { sheet: AddressSheet }) {
       <>
         Adresse attribuée à une <Term id="plateforme">plateforme</Term> : le traçage sur la blockchain s&apos;arrête ici en général.
         Vérifiez l&apos;attribution, puis adressez une <Term id="requisition">réquisition</Term> à la plateforme avec l&apos;adresse, le{" "}
-        <Term id="txid">txid</Term> et la date UTC des dépôts.
+        <Term id="txid">txid</Term> et la date UTC des dépôts.{" "}
+        <Link href="/requisition" className="font-medium text-primary underline underline-offset-2">
+          Préparer la réquisition →
+        </Link>
       </>
     );
   else if (cats.has("melangeur"))

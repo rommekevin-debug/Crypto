@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Term } from "@/components/help/term";
+import { addressRef } from "@/lib/chains/detect";
 import type { Chain } from "@/lib/chains/types";
 import type { AssetAmount, FreezeStatus } from "@/lib/providers/types";
 import { amount } from "@/lib/ui/format";
@@ -12,7 +13,7 @@ import { EurValue } from "./eur-value";
  * Jetons stables gelables : Tether (USDT) et Circle (USDC) peuvent bloquer une adresse à la demande d'une autorité.
  * Si des fonds dorment encore à l'adresse, l'enquêteur doit le savoir tout de suite.
  */
-export function FreezeCard({ chain, freeze, balances }: { chain: Chain; freeze: FreezeStatus[]; balances: AssetAmount[] }) {
+export function FreezeCard({ chain, address, freeze, balances }: { chain: Chain; address: string; freeze: FreezeStatus[]; balances: AssetAmount[] }) {
   const rows = freeze
     .map((f) => ({ f, bal: balances.find((b) => b.contract?.toLowerCase() === f.contract.toLowerCase()) ?? null }))
     .filter(({ f, bal }) => f.frozen === true || (bal && bal.raw !== "0"));
@@ -57,7 +58,7 @@ export function FreezeCard({ chain, freeze, balances }: { chain: Chain; freeze: 
                 ? `L'adresse n'est pas bloquée. ${f.issuer} peut geler ces ${f.asset} sur demande d'une autorité : agissez vite, ils peuvent être déplacés à tout moment.`
                 : `Vérification du gel impossible pour le moment. ${f.issuer} peut geler ces ${f.asset} sur demande d'une autorité.`}
             </p>
-            <Link href="/requisition" className="mt-2 inline-block text-sm font-medium text-primary underline underline-offset-2">
+            <Link href={`/requisition#gel:${f.asset}:${addressRef(chain, address)}`} className="mt-2 inline-block text-sm font-medium text-primary underline underline-offset-2">
               Préparer la demande de gel →
             </Link>
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { addressRef } from "@/lib/chains/detect";
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -270,6 +271,9 @@ function ExportPanel({ project }: { project: Project }) {
           </button>
         ))}
       </div>
+      <Link href="/requisition" className="inline-block pt-1 text-sm font-medium text-primary">
+        Préparer une réquisition à partir de ce dossier →
+      </Link>
       {result && (
         <div className="rounded-lg border border-in/30 bg-in/5 p-3 text-xs">
           <p className="flex items-center gap-1.5 font-medium text-in">

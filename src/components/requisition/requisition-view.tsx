@@ -1,0 +1,257 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useProjects } from "@/components/dossiers/use-projects";
+import { Button } from "@/components/ui/button";
+import { Card, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { addressRef, detectAddress } from "@/lib/chains/detect";
+import { CHAIN_LABELS } from "@/lib/chains/types";
+import { NO_CHANNEL_ADVICE, PLATFORMS, PLATFORMS_CHECKED_AT } from "@/lib/help/platforms";
+import type { Project } from "@/lib/local/model";
+import { buildRequest, candidates, FRAMES, type Frame, type RequestInput } from "@/lib/requisition/build";
+import { short } from "@/lib/ui/format";
+
+const FIELD = "block space-y-1 text-sm";
+const SELECT =
+  "min-h-11 w-full rounded-lg border border-border bg-card px-3 text-base outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15";
+
+/** Lecture du fragment « #gel:USDT:réseau:adresse » posé par la carte « gel possible » d'une fiche. */
+function readHash(): { asset: "USDT" | "USDC"; ref: string } | null {
+  const m = /^#gel:(USDT|USDC):(.+)$/.exec(decodeURIComponent(window.location.hash));
+  if (!m) return null;
+  const d = detectAddress(m[2]);
+  return d.ok ? { asset: m[1] as "USDT" | "USDC", ref: addressRef(d.chain, d.address) } : null;
+}
+
+export function RequisitionView() {
+  const { ready, projects, activeId, scratch } = useProjects();
+  const project: Project | null = projects.find((p) => p.id === activeId) ?? scratch ?? null;
+  const [fromHash, setFromHash] = useState<ReturnType<typeof readHash>>(null);
+  useEffect(() => {
+    const t = setTimeout(() => setFromHash(readHash()), 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  const list = useMemo(() => candidates(project, fromHash?.ref ?? null), [project, fromHash]);
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  const selected = picked ?? new Set(list.filter((c) => c.suggested).map((c) => c.ref));
+
+  const [kind, setKind] = useState<RequestInput["kind"] | null>(null);
+  const effectiveKind = kind ?? (fromHash ? "gel" : "plateforme");
+  const [asset, setAsset] = useState<"USDT" | "USDC" | null>(null);
+  const effectiveAsset = asset ?? fromHash?.asset ?? "USDT";
+  const [lang, setLang] = useState<"fr" | "en">("fr");
+  const [frame, setFrame] = useState<Frame>("preliminaire");
+  const [f, setF] = useState({ recipient: "", unit: "", officer: "", offence: "" });
+  const [copied, setCopied] = useState(false);
+
+  const text = buildRequest({
+    kind: effectiveKind,
+    lang,
+    frame,
+    asset: effectiveAsset,
+    recipient: f.recipient || (effectiveKind === "gel" ? (effectiveAsset === "USDT" ? "Tether" : "Circle") : ""),
+    unit: f.unit,
+    officer: f.officer,
+    offence: f.offence,
+    procedure: project?.kind === "dossier" ? project.procedureNumber : "",
+    date: new Date().toISOString().slice(0, 10),
+    items: list.filter((c) => selected.has(c.ref)).map((c) => c.item),
+  });
+
+  function toggle(ref: string) {
+    const next = new Set(selected);
+    if (next.has(ref)) next.delete(ref);
+    else next.add(ref);
+    setPicked(next);
+  }
+
+  function download() {
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `requisition-${effectiveKind}-${new Date().toISOString().slice(0, 10)}.txt`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  return (
+    <div className="space-y-5">
+      <Card>
+        <CardTitle>Quelle demande ?</CardTitle>
+        <div role="radiogroup" aria-label="Type de demande" className="grid gap-2 sm:grid-cols-2">
+          {(
+            [
+              ["plateforme", "Identifier le client d'une plateforme", "Les fonds sont arrivés sur une adresse de dépôt (Binance, OKX…) : la plateforme connaît son titulaire."],
+              ["gel", "Faire geler des USDT / USDC", "Les jetons sont encore sur l'adresse : Tether ou Circle peuvent les bloquer."],
+            ] as const
+          ).map(([k, title, hint]) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={effectiveKind === k}
+              onClick={() => setKind(k)}
+              className={`rounded-lg border p-3 text-left transition-colors ${effectiveKind === k ? "border-primary bg-primary/5" : "border-border hover:bg-muted"}`}
+            >
+              <span className="block text-sm font-medium">{title}</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>
+            </button>
+          ))}
+        </div>
+        {effectiveKind === "gel" && (
+          <label className={`${FIELD} mt-3`}>
+            <span>Jeton à geler</span>
+            <select className={SELECT} value={effectiveAsset} onChange={(e) => setAsset(e.target.value as "USDT" | "USDC")}>
+              <option value="USDT">USDT (Tether)</option>
+              <option value="USDC">USDC (Circle)</option>
+            </select>
+          </label>
+        )}
+      </Card>
+
+      <Card>
+        <CardTitle>Adresses visées</CardTitle>
+        {!ready ? (
+          <p className="text-sm text-muted-foreground">Chargement du dossier…</p>
+        ) : list.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Aucune adresse dans le dossier ouvert. Consultez les adresses depuis la <Link href="/recherche">recherche</Link> : elles
+            apparaîtront ici, avec les transactions ajoutées au graphe.
+          </p>
+        ) : (
+          <>
+            <p className="mb-2 text-xs text-muted-foreground">
+              Cochées d&apos;office : adresses étiquetées « plateforme » dans le dossier{fromHash ? " et l'adresse d'où vous venez" : ""}. Les
+              transactions listées sous chaque adresse sont celles du graphe qui y arrivent.
+            </p>
+            <ul className="divide-y divide-border rounded-lg border border-border">
+              {list.map((c) => (
+                <li key={c.ref}>
+                  <label className="flex cursor-pointer items-start gap-3 px-3 py-2.5 text-sm">
+                    <input type="checkbox" className="mt-1 size-4" checked={selected.has(c.ref)} onChange={() => toggle(c.ref)} />
+                    <span className="min-w-0 flex-1">
+                      <span className="mono block truncate" title={c.item.address}>
+                        {short(c.item.address, 10)}
+                      </span>
+                      <span className="block text-xs text-muted-foreground">
+                        {CHAIN_LABELS[c.item.chain]}
+                        {c.label ? ` · ${c.label}` : ""} · {c.item.movements.length} transaction{c.item.movements.length > 1 ? "s" : ""}
+                      </span>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Card>
+
+      <Card>
+        <CardTitle>Rédaction</CardTitle>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className={FIELD}>
+            <span>Destinataire</span>
+            <Input
+              value={f.recipient}
+              onChange={(e) => setF({ ...f, recipient: e.target.value })}
+              placeholder={effectiveKind === "gel" ? (effectiveAsset === "USDT" ? "Tether" : "Circle") : "ex. Binance"}
+              list="platform-names"
+            />
+            <datalist id="platform-names">
+              {PLATFORMS.map((p) => (
+                <option key={p.name} value={p.name} />
+              ))}
+            </datalist>
+          </label>
+          <label className={FIELD}>
+            <span>Cadre</span>
+            <select className={SELECT} value={frame} onChange={(e) => setFrame(e.target.value as Frame)}>
+              {(Object.keys(FRAMES) as Frame[]).map((k) => (
+                <option key={k} value={k}>
+                  {FRAMES[k].label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={FIELD}>
+            <span>Unité</span>
+            <Input value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })} placeholder="Brigade, adresse, courriel" />
+          </label>
+          <label className={FIELD}>
+            <span>Officier de police judiciaire</span>
+            <Input value={f.officer} onChange={(e) => setF({ ...f, officer: e.target.value })} placeholder="Grade, nom" />
+          </label>
+          <label className={`${FIELD} sm:col-span-2`}>
+            <span>Infraction</span>
+            <Input value={f.offence} onChange={(e) => setF({ ...f, offence: e.target.value })} placeholder="ex. escroquerie en bande organisée" />
+          </label>
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Les articles cités sont indicatifs : vérifiez-les avec vos modèles et votre magistrat. Rien de ce que vous saisissez ici n&apos;est
+          envoyé ni enregistré.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div role="radiogroup" aria-label="Langue" className="inline-flex rounded-lg border border-border p-0.5">
+            {(["fr", "en"] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                role="radio"
+                aria-checked={lang === l}
+                onClick={() => setLang(l)}
+                className={`rounded-md px-3 py-1.5 text-sm ${lang === l ? "bg-muted font-medium" : "text-muted-foreground"}`}
+              >
+                {l === "fr" ? "Français" : "Anglais"}
+              </button>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={async () => {
+              await navigator.clipboard.writeText(text);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            }}
+          >
+            {copied ? "Copié ✓" : "Copier"}
+          </Button>
+          <Button variant="outline" size="sm" onClick={download}>
+            Télécharger (.txt)
+          </Button>
+        </div>
+        <pre aria-label="Projet de réquisition" className="mono mt-3 max-h-[28rem] overflow-auto rounded-lg border border-border bg-muted/40 p-3 text-xs whitespace-pre-wrap">
+          {text}
+        </pre>
+      </Card>
+
+      <Card id="annuaire">
+        <CardTitle>Où envoyer ?</CardTitle>
+        <p className="mb-3 text-xs text-muted-foreground">
+          Canaux publiés par les plateformes elles-mêmes, vérifiés le {PLATFORMS_CHECKED_AT}. Ces pages changent : contrôlez-les avant envoi.
+        </p>
+        <ul className="divide-y divide-border">
+          {PLATFORMS.map((p) => (
+            <li key={p.name} className="py-2.5 text-sm">
+              <p className="font-medium">
+                {p.name}
+                {!p.url && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[11px] font-normal text-muted-foreground">canal non vérifié</span>}
+              </p>
+              <p className="text-muted-foreground">{p.channel}</p>
+              {p.freeze && <p className="text-xs text-muted-foreground">Gel : {p.freeze}</p>}
+              {p.url && (
+                <a href={p.url} target="_blank" rel="noopener noreferrer" className="text-[13px] font-medium text-primary break-all">
+                  Page officielle ↗
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs text-muted-foreground">{NO_CHANNEL_ADVICE}</p>
+      </Card>
+    </div>
+  );
+}
