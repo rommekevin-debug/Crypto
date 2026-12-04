@@ -23,13 +23,6 @@ export default function CoursePage() {
       <Link href="/cours/evaluation" className="ml-2 inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium hover:border-foreground/40">
         Évaluation finale
       </Link>
-      <ul className="flex flex-wrap gap-1.5 text-xs" aria-label="Au programme">
-        {["Schémas", "Vidéos animées", "Cartes mémoire", "Cas pratiques", "Quiz", "Évaluation finale"].map((t) => (
-          <li key={t} className="rounded-full border border-border bg-card px-2.5 py-1 font-medium">
-            {t}
-          </li>
-        ))}
-      </ul>
       <nav aria-label="Chapitres du cours">
         <PartsNav />
       </nav>
