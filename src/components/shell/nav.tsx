@@ -45,7 +45,7 @@ export function TopNav() {
   const isActive = useActive();
   const alerts = useWatchAlerts();
   return (
-    <nav aria-label="Navigation principale" className="hidden items-center gap-1 sm:flex">
+    <nav aria-label="Navigation principale" data-tour="menu" className="hidden items-center gap-1 sm:flex">
       {ITEMS.map((i) => {
         const on = isActive(i.match);
         return (
@@ -157,6 +157,7 @@ export function TabBar() {
         </ul>
         <button
           type="button"
+          data-tour="menu"
           aria-expanded={shown}
           aria-controls="eventail"
           aria-label={shown ? "Fermer le menu" : `Menu${current ? ` (page actuelle : ${current.label})` : ""}`}

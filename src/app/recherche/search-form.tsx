@@ -83,6 +83,7 @@ export function SearchForm() {
             type="button"
             onClick={() => setScanning(true)}
             className="absolute top-1.5 right-1.5 flex size-10 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted"
+            data-tour="qr"
             aria-label="Lire un QR code"
             title="Lire un QR code"
           >

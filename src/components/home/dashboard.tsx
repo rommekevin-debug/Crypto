@@ -46,7 +46,7 @@ export function Dashboard() {
   const dash = ready ? undefined : "…";
 
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-3" data-tour="tableau">
       <Tile title="Recherche" icon={IconSearch} tone="var(--etabli)" href="/#recherche" n={dash ?? consulted.length} label="adresse(s) consultée(s)">
         {consulted[0] ? <span className="mono block truncate">{short(consulted[0].address, 6)}</span> : "Collez une adresse"}
       </Tile>

@@ -48,8 +48,17 @@ import { postJson } from "@/lib/ui/api";
 import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, short, utc } from "@/lib/ui/format";
 import { buildGraphSvg } from "@/lib/graph/svg";
 import { NOTICE } from "@/lib/local/model";
+import { Tour, type TourStep } from "@/components/help/tour";
 import { Timeline } from "./timeline";
 import { arrivalOf, TracePanel } from "./trace-panel";
+
+const VISITE_GRAPHE: TourStep[] = [
+  { target: '[data-tour="schema"]', title: "Le schéma des flux", text: "Chaque case est une adresse, chaque flèche de l'argent qui circule. Touchez une case ou une flèche pour le détail ; déplacez les cases du doigt." },
+  { target: '[data-tour="relier"]', title: "Relier deux adresses", text: "Pour noter un lien sans transaction (même propriétaire supposé…), passez en mode « Relier deux adresses »." },
+  { target: '[data-tour="affichage"]', title: "Frise chronologique", text: "Les mêmes flux, rangés dans l'ordre des dates." },
+  { target: '[data-tour="suivi"]', title: "Suivre la suite", text: "Adresses où l'argent est arrivé sans suite connue : « Suivre la suite » enchaîne les sauts tout seul." },
+  { target: '[data-tour="export"]', title: "Exporter", text: "Le schéma en PDF ou en image, pour la procédure." },
+];
 
 type Certainty = CertaintyKey;
 const RANK: Record<Certainty, number> = { etabli: 0, probable: 1, hypothese: 2 };
@@ -364,7 +373,8 @@ function GraphInner({ project }: { project: Project | null }) {
 
   return (
     <div className="space-y-3">
-      <div role="tablist" aria-label="Affichage" className="inline-flex rounded-lg bg-muted p-0.5">
+      <Tour id="graphe" steps={VISITE_GRAPHE} />
+      <div role="tablist" aria-label="Affichage" data-tour="affichage" className="inline-flex rounded-lg bg-muted p-0.5">
         {(
           [
             ["schema", "Schéma"],
@@ -389,7 +399,7 @@ function GraphInner({ project }: { project: Project | null }) {
         <>
           <GraphGuide />
           <div className="flex flex-wrap items-center gap-2">
-            <div role="radiogroup" aria-label="Que fait un toucher sur une adresse ?" className="inline-flex rounded-lg border border-border bg-card p-0.5">
+            <div role="radiogroup" aria-label="Que fait un toucher sur une adresse ?" data-tour="relier" className="inline-flex rounded-lg border border-border bg-card p-0.5">
               {(
                 [
                   ["choisir", "Déplacer, choisir"],
@@ -426,7 +436,7 @@ function GraphInner({ project }: { project: Project | null }) {
               </button>
             </p>
           )}
-          <div className="relative h-[62vh] min-h-[380px] overflow-hidden rounded-xl border border-border bg-card" aria-label="Graphe des flux">
+          <div className="relative h-[62vh] min-h-[380px] overflow-hidden rounded-xl border border-border bg-card" aria-label="Graphe des flux" data-tour="schema">
             <ReactFlow
               nodes={nodes}
               edges={edges}
@@ -485,7 +495,7 @@ function GraphInner({ project }: { project: Project | null }) {
               Réorganiser automatiquement
             </Button>
           </div>
-          <Card className="space-y-2">
+          <Card className="space-y-2" data-tour="export">
             <CardTitle className="mb-0">Exporter le graphe</CardTitle>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="accent" onClick={() => void exportPdf()}>
@@ -545,7 +555,7 @@ function GraphGuide() {
 /** Bouts de piste : adresses où l'argent est arrivé et dont la suite n'est pas encore dans le graphe. */
 function LooseEnds({ ends }: { ends: Flow[] }) {
   return (
-    <Card className="space-y-3">
+    <Card className="space-y-3" data-tour="suivi">
       <CardTitle className="mb-0">
         Suivi automatique des fonds
       </CardTitle>

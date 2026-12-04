@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import { ProjectBanner } from "@/components/dossiers/project-banner";
+import { Tour, type TourStep } from "@/components/help/tour";
 import { WelcomeCard } from "@/components/help/welcome-card";
 import { Dashboard } from "@/components/home/dashboard";
 import { FlowIllustration } from "@/components/home/flow-illustration";
@@ -18,9 +19,18 @@ const PARCOURS: Step[] = [
   { n: 4, title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF signé.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)" },
 ];
 
+const VISITE: TourStep[] = [
+  { target: '[data-tour="recherche"]', title: "Rechercher une adresse", text: "Collez ici l'adresse ou le numéro de transaction (txid) donné par la victime. Le réseau est reconnu tout seul." },
+  { target: '[data-tour="qr"]', title: "Photo, capture ou QR code", text: "Touchez cette icône pour lire un QR code ou une adresse écrite sur une photo. La lecture se fait dans le téléphone." },
+  { target: '[data-tour="tableau"]', title: "Votre tableau de bord", text: "Dernières recherches, adresses surveillées, dossiers et progression du cours, d'un coup d'œil." },
+  { target: '[data-tour="procedure"]', title: "Aide à la procédure", text: "Trames de PV pré-remplies avec les adresses du dossier, ou vierges." },
+  { target: '[data-tour="menu"]', title: "Toutes les rubriques", text: "Ce menu mène aux dossiers, au graphe, à la surveillance, à la procédure, au cours et à l'aide." },
+];
+
 export default function Home() {
   return (
     <div className="space-y-6">
+      <Tour id="accueil" steps={VISITE} />
       <section className="space-y-4 border-b border-rule pb-6">
         <div className="grid items-center gap-4 sm:grid-cols-[1.1fr_1fr]">
           <div>
@@ -33,7 +43,7 @@ export default function Home() {
           </div>
           <FlowIllustration className="mx-auto w-full max-w-[360px]" />
         </div>
-        <div id="recherche" className="scroll-mt-20">
+        <div id="recherche" data-tour="recherche" className="scroll-mt-20">
           <SearchForm />
         </div>
         <div>
@@ -53,7 +63,7 @@ export default function Home() {
 
       <Dashboard />
 
-      <Link href="/procedure" className="-mt-3 flex items-center gap-3 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-foreground/40">
+      <Link href="/procedure" data-tour="procedure" className="-mt-3 flex items-center gap-3 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-foreground/40">
         <span
           className="flex size-10 shrink-0 items-center justify-center rounded-[10px] border"
           style={{ color: "var(--out)", background: "color-mix(in srgb, var(--out) 12%, var(--card))", borderColor: "color-mix(in srgb, var(--out) 30%, transparent)" }}

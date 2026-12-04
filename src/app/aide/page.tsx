@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/card";
+import { ReplayTour } from "@/components/help/tour";
 import { EXAMPLES } from "@/lib/help/examples";
 import { GLOSSARY, GLOSSARY_BY_ID } from "@/lib/help/glossary";
 
@@ -129,6 +130,7 @@ export default function AidePage() {
     <div className="space-y-8 text-sm leading-relaxed [&_a]:text-primary [&_a]:underline">
       <div className="space-y-3">
         <PageHeader eyebrow="Aide" title="Prise en main" />
+        <ReplayTour />
         <Link
           href="/cours"
           className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 no-underline transition-colors hover:bg-muted"

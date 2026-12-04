@@ -102,6 +102,10 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 - Copie en un toucher ou téléchargement en `.txt`. Rien de ce qui est saisi n'est envoyé ni enregistré.
 - **Annuaire** : canaux « forces de l'ordre » publiés par Binance, OKX, Crypto.com, KuCoin, Bitget et MEXC (pages officielles consultées le 3 décembre 2026). Pour les autres (Tether, Circle, Coinbase, Kraken, Bybit…), aucun canal public n'a pu être vérifié : l'outil le dit, sans inventer d'adresse.
 
+### Visite guidée
+
+Au premier lancement, une visite guidée met en lumière, une à une, les zones de l'accueil (recherche, lecteur de photo et QR code, tableau de bord, aide à la procédure, menu), puis celles du graphe à sa première ouverture avec des flux (schéma, liaison de deux adresses, frise, suivi automatique, export). Elle ne s'affiche qu'une fois par appareil (mémoire locale du navigateur) ; « Revoir la visite guidée » dans l'aide la relance. Échap ou « Passer » la ferme.
+
 ### Lecture d'un QR code
 
 Icône QR code dans le champ de recherche : la caméra arrière s'ouvre et lit le QR code (adresse seule, `bitcoin:…?amount=…`, `tron:…`, `ethereum:…`, y compris le destinataire d'un transfert de jeton `ethereum:0xCONTRAT/transfer?address=…`), puis ouvre la fiche. Sans caméra (refusée, ordinateur), le bouton « Photo ou capture d'écran » lit une image de la galerie. Tout se passe dans le téléphone : aucune image n'est envoyée. L'en-tête `Permissions-Policy` autorise la caméra pour le site lui-même seulement (`camera=(self)`).
