@@ -8,7 +8,7 @@ import { exportFileName } from "@/lib/local/model";
 import { getProject, recordExport } from "@/lib/local/store";
 import { postJson } from "@/lib/ui/api";
 import { buildTransfersCsv } from "./csv";
-import { buildReport } from "./report";
+import { buildGraphPdf, buildReport } from "./report";
 import { fetchPrices } from "@/lib/prices/client";
 import { type PriceTable, priceRequests } from "@/lib/prices/pairs";
 
@@ -37,13 +37,13 @@ async function publicLabelsFor(items: { chain: string; address: string }[]): Pro
  */
 export async function exportAs(
   projectId: string,
-  kind: "csv" | "pdf",
+  kind: "csv" | "pdf" | "graphe",
   signExport: (sha256: string, label: string) => Promise<AuditRecord>,
 ): Promise<ExportedFile> {
   const p = await getProject(projectId);
   if (!p) throw new Error("Dossier introuvable.");
   const at = new Date();
-  const filename = exportFileName(p, at, kind);
+  const filename = kind === "graphe" ? exportFileName(p, at, "pdf").replace(/^kryptoflux_/, "kryptoflux_graphe_") : exportFileName(p, at, kind);
   let bytes: Uint8Array<ArrayBuffer>;
   let mime: string;
   // Cours en euros (facultatif : l'export se fait même si la source des cours est indisponible).
@@ -61,11 +61,12 @@ export async function exportAs(
     for (const a of p.addresses) seen.set(`${a.chain}:${a.address}`, a);
     for (const f of p.flows) for (const address of [f.from, f.to]) seen.set(`${f.chain}:${address}`, { chain: f.chain, address });
     const publicLabels = await publicLabelsFor([...seen.values()]);
-    bytes = buildReport({ project: p, publicLabels, generatedAt: at, prices }) as Uint8Array<ArrayBuffer>;
+    const input = { project: p, publicLabels, generatedAt: at, prices };
+    bytes = (kind === "graphe" ? buildGraphPdf(input) : buildReport(input)) as Uint8Array<ArrayBuffer>;
     mime = "application/pdf";
   }
   const digest = bytesToHex(sha256(bytes));
-  const record = await signExport(digest, `Export ${kind.toUpperCase()} du fichier ${filename}`);
+  const record = await signExport(digest, `Export ${kind === "graphe" ? "PDF du graphe" : kind.toUpperCase()} du fichier ${filename}`);
   await recordExport(projectId, record);
   return { filename, content: bytes, mime, sha256: digest, bytes: bytes.length };
 }

@@ -130,3 +130,20 @@ export function lookalikes(addresses: Iterable<string>, reference: Iterable<stri
   }
   return out;
 }
+
+/**
+ * « Bouts de piste » : flux dont l'adresse d'arrivée n'a encore aucune sortie dans le graphe.
+ * Ce sont les points de départ naturels du suivi automatique (une entrée par adresse, la plus récente).
+ */
+export function looseEnds(flows: Flow[]): Flow[] {
+  const hasOut = new Set(flows.map((f) => nodeId(f.chain, f.from)));
+  const best = new Map<string, Flow>();
+  for (const f of flows) {
+    if (f.kind !== "transaction" || !f.raw || !f.time || f.decimals === null || !f.asset) continue;
+    const k = nodeId(f.chain, f.to);
+    if (hasOut.has(k)) continue;
+    const cur = best.get(k);
+    if (!cur || (cur.time ?? "") < f.time) best.set(k, f);
+  }
+  return [...best.values()].sort((a, b) => (b.time ?? "").localeCompare(a.time ?? ""));
+}

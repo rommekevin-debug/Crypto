@@ -6,43 +6,56 @@ import { Term } from "@/components/help/term";
 import { Button } from "@/components/ui/button";
 import { addressRef } from "@/lib/chains/detect";
 import type { Flow } from "@/lib/local/model";
+import { addFlows, type FlowInput } from "@/lib/local/store";
+import type { Arrival } from "@/lib/trace/plan";
 import { runTrace, type TraceReport } from "@/lib/trace/run";
 import { short } from "@/lib/ui/format";
 
-/** Lancement du suivi automatique à partir d'un flux du graphe (fonds arrivés à l'adresse de destination). */
-export function TracePanel({ flow }: { flow: Flow }) {
-  const [open, setOpen] = useState(false);
+/** Point de départ du suivi pour un flux du graphe : les fonds arrivés à l'adresse de destination. */
+export function arrivalOf(flow: Flow): Arrival | null {
+  if (flow.kind !== "transaction" || !flow.raw || !flow.time || flow.decimals === null || !flow.asset) return null;
+  return { chain: flow.chain, address: flow.to, time: flow.time, raw: flow.raw, decimals: flow.decimals, asset: flow.asset, contract: flow.contract };
+}
+
+/** Lancement du suivi automatique à partir d'un flux du graphe. */
+export function TracePanel({ flow, defaultOpen }: { flow: Flow; defaultOpen?: boolean }) {
+  const start = arrivalOf(flow);
+  if (!start) return null;
+  return <TraceRunner start={start} defaultOpen={defaultOpen} />;
+}
+
+/**
+ * Suivi automatique des fonds à partir d'une arrivée. `before` : flux à ajouter au graphe avant de partir
+ * (la transaction de départ, depuis une fiche d'adresse).
+ */
+export function TraceRunner({ start, before, defaultOpen, cta = "Suivre automatiquement la suite" }: { start: Arrival; before?: FlowInput[]; defaultOpen?: boolean; cta?: string }) {
+  const [open, setOpen] = useState(!!defaultOpen);
   const [hops, setHops] = useState(3);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [report, setReport] = useState<TraceReport | null>(null);
   const abort = useRef<AbortController | null>(null);
-  if (flow.kind !== "transaction" || !flow.raw || !flow.time || flow.decimals === null || !flow.asset) return null;
 
-  async function start() {
+  async function begin() {
     setBusy(true);
     setReport(null);
     abort.current = new AbortController();
-    const r = await runTrace(
-      { chain: flow.chain, address: flow.to, time: flow.time!, raw: flow.raw!, decimals: flow.decimals!, asset: flow.asset!, contract: flow.contract },
-      { maxHops: hops, maxFlows: 25, maxBranches: 3 },
-      setProgress,
-      abort.current.signal,
-    );
-    setReport(r);
+    const pre = before?.length ? await addFlows(before) : 0;
+    const r = await runTrace(start, { maxHops: hops, maxFlows: 25, maxBranches: 3 }, setProgress, abort.current.signal);
+    setReport({ ...r, added: r.added + pre });
     setBusy(false);
   }
 
   if (!open)
     return (
-      <button type="button" className="text-xs font-medium text-primary underline underline-offset-2" onClick={() => setOpen(true)}>
-        Suivre automatiquement la suite →
-      </button>
+      <Button size="sm" variant="accent" onClick={() => setOpen(true)}>
+        ⇢ {cta}
+      </Button>
     );
 
   return (
     <div className="space-y-2 rounded-md border border-primary/30 bg-primary/5 p-2.5 text-xs">
-      <p className="font-medium">Suivi automatique depuis {short(flow.to)}</p>
+      <p className="font-medium">Suivi automatique depuis {short(start.address)}</p>
       <p className="text-muted-foreground">
         L&apos;outil cherche les sorties qui suivent l&apos;arrivée des fonds (même actif, ordre chronologique, montant), saut après saut. Il
         s&apos;arrête à une plateforme, un <Term id="point-rupture">point de rupture</Term> ou des fonds immobiles. Les flux ajoutés sont tous
@@ -60,7 +73,7 @@ export function TracePanel({ flow }: { flow: Flow }) {
       </label>
       <div className="flex gap-2">
         {!busy ? (
-          <Button size="sm" variant="accent" onClick={() => void start()}>
+          <Button size="sm" variant="accent" onClick={() => void begin()}>
             Lancer
           </Button>
         ) : (
@@ -82,6 +95,10 @@ export function TracePanel({ flow }: { flow: Flow }) {
           <p className="font-medium">
             {report.added} flux ajouté{report.added > 1 ? "s" : ""} au graphe
             {report.proposed > report.added ? ` (${report.proposed - report.added} déjà présents)` : ""}.
+            {" "}
+            <Link href="/graphe" className="text-primary underline underline-offset-2">
+              Voir le graphe →
+            </Link>
           </p>
           {report.stops.length > 0 && (
             <ul className="space-y-1">

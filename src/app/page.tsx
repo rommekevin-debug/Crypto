@@ -2,125 +2,89 @@ import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { WelcomeCard } from "@/components/help/welcome-card";
-import { FlowIllustration } from "@/components/home/flow-illustration";
-import { IconBook, IconFolder, IconGraph, IconHelp, IconSearch, IconShield } from "@/components/ui/icons";
+import { Dashboard } from "@/components/home/dashboard";
+import { IconEye, IconGraph, IconSearch, IconShield } from "@/components/ui/icons";
 import { CHAIN_CHIPS } from "@/lib/chains-display";
 import { SearchForm } from "./recherche/search-form";
 
-type Tile = { href: string; title: string; text: string; icon: ComponentType<SVGProps<SVGSVGElement>>; tone: string };
+type Step = { n: number; title: string; text: string; href: string; link: string; icon: ComponentType<SVGProps<SVGSVGElement>>; tone: string };
 
-const TILES: Tile[] = [
-  { href: "/recherche", title: "Rechercher", text: "Une adresse ou une transaction", icon: IconSearch, tone: "var(--primary)" },
-  { href: "/dossiers", title: "Dossiers", text: "Consultations, journal, export", icon: IconFolder, tone: "var(--in)" },
-  { href: "/graphe", title: "Graphe", text: "Schéma et frise des flux", icon: IconGraph, tone: "var(--hypothese)" },
-  { href: "/requisition", title: "Réquisition", text: "Projet de demande à une plateforme", icon: IconShield, tone: "var(--out)" },
-  { href: "/cours", title: "Cours", text: "La crypto expliquée pas à pas", icon: IconBook, tone: "var(--probable)" },
-  { href: "/aide", title: "Aide", text: "Tutoriel, lexique, annuaire", icon: IconHelp, tone: "var(--muted-foreground)" },
-];
-
-const STEPS = [
-  { n: "1", title: "Coller une adresse", text: "Le réseau est reconnu automatiquement : solde, historique, étiquettes et alertes (sanctions, mélangeurs)." },
-  { n: "2", title: "Suivre les fonds", text: "Ajoutez les flux au dossier ou lancez le traçage automatique, saut après saut, jusqu'à un point de rupture." },
-  { n: "3", title: "Requérir la plateforme", text: "Quand les fonds arrivent sur une plateforme, l'outil prépare la réquisition (FR / EN) et l'export du dossier." },
+/** Le parcours type d'une enquête, de la première adresse à la réquisition. */
+const PARCOURS: Step[] = [
+  { n: 1, title: "Coller une adresse", text: "Le réseau est reconnu tout seul : solde, historique, étiquettes, alertes.", href: "/recherche", link: "Rechercher", icon: IconSearch, tone: "var(--primary)" },
+  { n: 2, title: "Suivre l'argent", text: "« Suivre ⇢ » sur une transaction : l'outil enchaîne les sauts et dessine le graphe.", href: "/graphe", link: "Voir le graphe", icon: IconGraph, tone: "var(--hypothese)" },
+  { n: 3, title: "Surveiller", text: "Les fonds dorment encore ? Soyez prévenu dès qu'ils bougent.", href: "/surveillance", link: "Surveillance", icon: IconEye, tone: "var(--in)" },
+  { n: 4, title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF signé.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--out)" },
 ];
 
 export default function Home() {
   return (
-    <div className="space-y-6">
-      <section className="relative -mx-4 -mt-5 overflow-hidden border-b border-border bg-card px-4 pt-8 pb-6 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:border sm:px-8 sm:pt-10 sm:pb-8">
-        <div className="dot-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden />
-        <div
-          className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full opacity-[0.12] blur-3xl"
-          style={{ background: "radial-gradient(circle, var(--primary), var(--accent-2) 60%, transparent 70%)" }}
-          aria-hidden
-        />
-        <div className="relative grid items-center gap-6 sm:grid-cols-[1.15fr_1fr]">
-          <div>
-            <p className="eyebrow !text-primary">Analyse de flux · sources ouvertes</p>
-            <h1 className="mt-1.5 text-[28px] leading-tight font-semibold sm:text-4xl">
-              Suivre l&apos;argent,
-              <br />
-              <span className="accent-text">adresse après adresse.</span>
-            </h1>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-              Collez une adresse ou une transaction : Kryptoflux affiche l&apos;historique, signale les adresses connues et vous guide
-              jusqu&apos;à la plateforme à requérir.
-            </p>
+    <div className="space-y-5">
+      <section className="relative -mx-4 -mt-5 overflow-hidden border-b border-border bg-card px-4 pt-6 pb-5 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:border sm:px-6 sm:pt-7">
+        <div className="dot-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden />
+        <div className="relative">
+          <p className="eyebrow !text-primary">Tableau de bord</p>
+          <h1 className="mt-1 text-2xl leading-tight font-semibold sm:text-3xl">
+            Suivre l&apos;argent, <span className="accent-text">adresse après adresse.</span>
+          </h1>
+          <div className="mt-4">
+            <SearchForm />
           </div>
-          <FlowIllustration className="mx-auto w-full max-w-[360px]" />
+          <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1" aria-label="Réseaux pris en charge">
+            {CHAIN_CHIPS.map((c) => (
+              <li key={c.name} className="flex items-center gap-1.5 text-xs">
+                <span className="size-2 rounded-full" style={{ background: c.color }} aria-hidden />
+                {c.name}
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="relative mt-6">
-          <SearchForm />
-        </div>
-        <ul className="relative mt-4 flex flex-wrap gap-1.5" aria-label="Réseaux pris en charge">
-          {CHAIN_CHIPS.map((c) => (
-            <li key={c.name} className="flex items-center gap-1.5 rounded-full border border-border bg-background/70 px-2.5 py-1 text-xs">
-              <span className="size-2 rounded-full" style={{ background: c.color }} aria-hidden />
-              <span className="font-medium">{c.name}</span>
-              <span className="mono hidden text-muted-foreground sm:inline">{c.hint}</span>
-            </li>
-          ))}
-          <li className="flex items-center gap-1.5 rounded-full border border-dashed border-border px-2.5 py-1 text-xs text-muted-foreground">
-            <span className="size-2 rounded-full bg-[#ff6600]" aria-hidden />
-            Monero reconnu (non traçable)
-          </li>
-        </ul>
       </section>
 
       <ProjectBanner />
 
-      <section aria-labelledby="acces">
-        <h2 id="acces" className="eyebrow mb-2.5">
-          Accès rapide
+      <Dashboard />
+
+      <section aria-labelledby="parcours" className="rounded-xl border border-border bg-card p-4 sm:p-5">
+        <h2 id="parcours" className="flex items-center gap-2 text-[15px] font-semibold">
+          <span className="accent-line h-3.5 w-1 rounded-full" aria-hidden />
+          Comment ça marche : le parcours d&apos;une enquête
         </h2>
-        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-          {TILES.map((t) => {
-            const Icon = t.icon;
+        <ol className="relative mt-4 grid gap-0 sm:grid-cols-4 sm:gap-3">
+          {PARCOURS.map((s, i) => {
+            const Icon = s.icon;
             return (
-              <li key={t.href}>
-                <Link
-                  href={t.href}
-                  className="group flex h-full flex-col gap-2.5 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-[color:var(--tone)]"
-                  style={{ "--tone": t.tone } as React.CSSProperties}
-                >
+              <li key={s.n} className="relative flex gap-3 pb-5 sm:flex-col sm:pb-0">
+                {i < PARCOURS.length - 1 && (
                   <span
-                    className="flex size-9 items-center justify-center rounded-lg"
-                    style={{ color: t.tone, background: `color-mix(in srgb, ${t.tone} 13%, transparent)` }}
-                  >
-                    <Icon width={19} height={19} />
+                    aria-hidden
+                    className="absolute top-10 bottom-0 left-[19px] w-0.5 bg-border sm:top-[19px] sm:right-[-12px] sm:bottom-auto sm:left-12 sm:h-0.5 sm:w-auto"
+                  />
+                )}
+                <span
+                  className="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 bg-card"
+                  style={{ borderColor: s.tone, color: s.tone }}
+                >
+                  <Icon width={18} height={18} />
+                </span>
+                <span className="min-w-0">
+                  <span className="eyebrow block" style={{ color: s.tone }}>
+                    Étape {s.n}
                   </span>
-                  <span>
-                    <span className="flex items-center justify-between text-sm font-semibold">
-                      {t.title}
-                      <span className="text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden>
-                        ›
-                      </span>
-                    </span>
-                    <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{t.text}</span>
-                  </span>
-                </Link>
+                  <span className="block text-sm font-semibold">{s.title}</span>
+                  <span className="mt-0.5 block text-[13px] leading-relaxed text-muted-foreground">{s.text}</span>
+                  <Link href={s.href} className="mt-1 inline-block text-[13px] font-medium" style={{ color: s.tone }}>
+                    {s.link} →
+                  </Link>
+                </span>
               </li>
             );
           })}
-        </ul>
-      </section>
-
-      <section aria-labelledby="etapes" className="rounded-xl border border-border bg-card p-4 sm:p-5">
-        <h2 id="etapes" className="mb-4 flex items-center gap-2 text-[15px] font-semibold">
-          <span className="accent-line h-3.5 w-1 rounded-full" aria-hidden />
-          Comment ça marche
-        </h2>
-        <ol className="grid gap-4 sm:grid-cols-3">
-          {STEPS.map((s) => (
-            <li key={s.n} className="flex gap-3 sm:flex-col sm:gap-2">
-              <span className="accent-line flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white">{s.n}</span>
-              <span>
-                <span className="block text-sm font-semibold">{s.title}</span>
-                <span className="mt-0.5 block text-[13px] leading-relaxed text-muted-foreground">{s.text}</span>
-              </span>
-            </li>
-          ))}
         </ol>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Débutant ? Le <Link href="/cours" className="text-primary underline underline-offset-2">cours</Link> explique tout depuis zéro, et l&apos;
+          <Link href="/aide" className="text-primary underline underline-offset-2">aide</Link> propose un tutoriel pas à pas et un lexique.
+        </p>
       </section>
 
       <WelcomeCard />

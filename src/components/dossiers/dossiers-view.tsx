@@ -23,18 +23,13 @@ import {
 } from "@/lib/local/store";
 import { postJson } from "@/lib/ui/api";
 import { type ExportedFile, exportAs } from "@/lib/export/run";
+import { download, share, signExport } from "@/lib/export/deliver";
 import { Term } from "@/components/help/term";
 import { IconCheck, IconDownload, IconFolder, IconPlus, IconShield } from "@/components/ui/icons";
 import { CATEGORY_LABELS, CERTAINTY_LABELS, short, utc } from "@/lib/ui/format";
 import { useProjects } from "./use-projects";
 
 /* ---------- Appels serveur : signature d'export et vérification des signatures ---------- */
-
-async function signExport(sha256: string, label: string): Promise<AuditRecord> {
-  const r = await postJson<AuditRecord>("/api/journal/signer-export", { sha256, label });
-  if (!r.ok) throw new Error(r.error);
-  return r.data;
-}
 
 async function verify(records: AuditRecord[]): Promise<{ total: number; valid: number }> {
   const r = await postJson<{ total: number; valid: number }>("/api/journal/verifier", { records });
@@ -43,32 +38,6 @@ async function verify(records: AuditRecord[]): Promise<{ total: number; valid: n
 }
 
 type FileOut = Pick<ExportedFile, "filename" | "content" | "sha256" | "bytes"> & { mime?: string };
-
-function download(e: FileOut) {
-  const blob = new Blob([e.content], { type: e.mime ?? "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = e.filename;
-  a.rel = "noopener";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
-async function share(e: FileOut): Promise<boolean> {
-  const file = new File([e.content], e.filename, { type: e.mime ?? "application/json" });
-  if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: e.filename });
-      return true;
-    } catch {
-      return false;
-    }
-  }
-  return false;
-}
 
 const kb = (n: number) => (n < 1024 * 1024 ? `${Math.ceil(n / 1024)} Ko` : `${(n / 1024 / 1024).toFixed(1)} Mo`);
 

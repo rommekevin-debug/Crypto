@@ -19,7 +19,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from "@xyflow/react";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -28,20 +28,39 @@ import { useProjects } from "@/components/dossiers/use-projects";
 import { CopyButton } from "@/components/adresse/copy-button";
 import { formatFr } from "@/lib/amounts";
 import { CHAIN_LABELS, type Chain } from "@/lib/chains/types";
-import { layout, nodeId } from "@/lib/graph/flows";
+import { layout, type LayoutNode, looseEnds, nodeId } from "@/lib/graph/flows";
 import type { KnownLabel } from "@/lib/labels/lookup";
-import type { Flow, Project } from "@/lib/local/model";
-import { addFlows, removeFlow, resetPositions, savePositions, updateFlow } from "@/lib/local/store";
+import { type Flow, HIGHLIGHTS, type Highlight, type Project } from "@/lib/local/model";
+import {
+  addFlows,
+  removeAddressFromGraph,
+  removeFlow,
+  resetPositions,
+  savePositions,
+  setAddressHighlight,
+  setWatch,
+  updateAddressNote,
+  updateFlow,
+} from "@/lib/local/store";
+import { exportAs } from "@/lib/export/run";
+import { deliver, signExport } from "@/lib/export/deliver";
 import { postJson } from "@/lib/ui/api";
 import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, short, utc } from "@/lib/ui/format";
 import { buildGraphSvg } from "@/lib/graph/svg";
 import { NOTICE } from "@/lib/local/model";
 import { Timeline } from "./timeline";
-import { TracePanel } from "./trace-panel";
+import { arrivalOf, TracePanel } from "./trace-panel";
 
 type Certainty = CertaintyKey;
 const RANK: Record<Certainty, number> = { etabli: 0, probable: 1, hypothese: 2 };
 const DASH: Record<Certainty, string | undefined> = { etabli: undefined, probable: "8 5", hypothese: "2 4" };
+export const HL_COLOR: Record<Highlight, string> = {
+  rouge: "var(--destructive)",
+  orange: "var(--probable)",
+  vert: "var(--in)",
+  bleu: "var(--primary)",
+  violet: "var(--hypothese)",
+};
 const COLOR: Record<Certainty, string> = { etabli: "var(--color-etabli)", probable: "var(--color-probable)", hypothese: "var(--color-hypothese)" };
 
 /** Téléphone en portrait : schéma de haut en bas, plus lisible qu'une ligne trop large. */
@@ -65,11 +84,18 @@ interface AddrData extends Record<string, unknown> {
   mine: { label: string; certainty: Certainty; category: string }[];
   pub: KnownLabel[];
   start: boolean;
+  highlight: Highlight | null;
+  note: string;
+  watched: boolean;
+  /** Adresse de départ choisie en mode « Relier ». */
+  linkSource: boolean;
+  linking: boolean;
 }
 interface PairData extends Record<string, unknown> {
   flows: Flow[];
   certainty: Certainty;
   summary: string;
+  highlight: boolean;
 }
 
 /** Somme exacte des montants par actif (entiers, sans arrondi). */
@@ -88,22 +114,40 @@ function totals(flows: Flow[]): string {
 function AddressNode({ data, selected }: NodeProps<Node<AddrData>>) {
   const sanction = data.pub.some((l) => l.category === "sanction") || data.mine.some((l) => l.category === "sanction");
   const first = data.mine[0] ?? data.pub.find((l) => l.category !== "sanction");
+  const hl = data.highlight ? HL_COLOR[data.highlight] : null;
   return (
     <div
       className={`w-[200px] rounded-lg border bg-card px-2.5 py-2 text-left text-xs shadow-[0_1px_2px_rgb(0_0_0/0.06)] ${
-        sanction ? "border-destructive ring-2 ring-destructive/20" : selected ? "border-primary ring-4 ring-primary/15" : "border-border"
-      }`}
+        data.linkSource
+          ? "border-primary ring-4 ring-primary/40"
+          : sanction
+            ? "border-destructive ring-2 ring-destructive/20"
+            : selected
+              ? "border-primary ring-4 ring-primary/15"
+              : "border-border"
+      } ${data.linking && !data.linkSource ? "cursor-crosshair" : ""}`}
+      style={hl && !sanction ? { borderColor: hl, borderWidth: 2, background: `color-mix(in srgb, ${hl} 9%, var(--card))` } : undefined}
     >
       <Handle type="target" position={data.vertical ? Position.Top : Position.Left} isConnectable={false} className="!opacity-0" />
       <div className="flex items-center gap-1">
         <span className="rounded bg-muted px-1 text-[10px]">{CHAIN_LABELS[data.chain]}</span>
         {data.start && <span className="text-[10px] text-muted-foreground">départ</span>}
+        {data.watched && (
+          <span className="ml-auto text-[10px] text-primary" title="Adresse surveillée">
+            ● surveillée
+          </span>
+        )}
       </div>
       <p className="mono mt-0.5 text-[12px] font-semibold">{short(data.address, 6)}</p>
       {sanction && <p className="mt-0.5 rounded bg-destructive px-1 text-[10px] font-bold text-white">SANCTION</p>}
       {first && (
         <p className="mt-0.5 truncate text-[11px]" title={first.label}>
           {first.label} <span className="text-muted-foreground">· {CERTAINTY_LABELS[first.certainty]}</span>
+        </p>
+      )}
+      {data.note && (
+        <p className="mt-0.5 truncate text-[10.5px] text-muted-foreground italic" title={data.note}>
+          ✎ {data.note}
         </p>
       )}
       <Handle type="source" position={data.vertical ? Position.Bottom : Position.Right} isConnectable={false} className="!opacity-0" />
@@ -116,10 +160,16 @@ function PairEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targ
   const c = data?.certainty ?? "etabli";
   return (
     <>
-      <BaseEdge id={id} path={path} markerEnd={markerEnd} interactionWidth={28} style={{ stroke: COLOR[c], strokeWidth: selected ? 3.5 : 2, strokeDasharray: DASH[c] }} />
+      <BaseEdge id={id} path={path} markerEnd={markerEnd} interactionWidth={28} style={{
+          stroke: COLOR[c],
+          strokeWidth: data?.highlight ? 5 : selected ? 3.5 : 2,
+          strokeDasharray: DASH[c],
+          filter: data?.highlight ? `drop-shadow(0 0 3px ${COLOR[c]})` : undefined,
+        }}
+      />
       <EdgeLabelRenderer>
         <div
-          className="nodrag nopan pointer-events-none absolute max-w-[180px] rounded bg-background/95 px-1 text-center text-[10px] leading-tight shadow-sm"
+          className={`nodrag nopan pointer-events-none absolute max-w-[180px] rounded bg-background/95 px-1 text-center text-[10px] leading-tight shadow-sm ${data?.highlight ? "font-bold" : ""}`}
           style={{ transform: `translate(-50%, -50%) translate(${lx}px, ${ly}px)` }}
         >
           {data?.summary}
@@ -144,26 +194,37 @@ export function GraphView() {
   );
 }
 
+type Mode = "choisir" | "relier";
+
 function GraphInner({ project }: { project: Project | null }) {
   const flows = useMemo(() => project?.flows ?? [], [project]);
   const [pub, setPub] = useState<Record<string, KnownLabel[]>>({});
   const [sel, setSel] = useState<{ type: "node" | "edge"; id: string } | null>(null);
   const [dragged, setDragged] = useState<Record<string, { x: number; y: number }>>({});
   const [view, setView] = useState<"schema" | "frise">("schema");
+  const [mode, setMode] = useState<Mode>("choisir");
+  const [linkFrom, setLinkFrom] = useState<string | null>(null);
+  const [pendingLink, setPendingLink] = useState<{ from: string; to: string } | null>(null);
+  const [exportMsg, setExportMsg] = useState<string | null>(null);
   const rf = useReactFlow();
 
   const vertical = useNarrow();
-  // Positions déplacées à la main sur téléphone : gardées le temps de la consultation, non enregistrées
-  // (elles n'ont pas de sens dans la disposition horizontale de l'ordinateur et des exports).
-  const [draggedV, setDraggedV] = useState<Record<string, { x: number; y: number }>>({});
+  // Positions déplacées à la main : clé « blockchain:adresse » pour l'ordinateur (reprises dans les exports),
+  // clé « v|blockchain:adresse » pour la disposition verticale du téléphone.
+  const vPositions = useMemo(() => {
+    const out: Record<string, { x: number; y: number }> = {};
+    for (const [k, v] of Object.entries(project?.positions ?? {})) if (k.startsWith("v|")) out[k.slice(2)] = v;
+    return out;
+  }, [project?.positions]);
   const placed = useMemo(
     () =>
       vertical
-        ? layout(flows, {}, 170, 240).map((n) => ({ ...n, ...(draggedV[n.id] ?? { x: n.y, y: n.x }) }))
+        ? layout(flows, {}, 170, 240).map((n) => ({ ...n, ...(dragged[n.id] ?? vPositions[n.id] ?? { x: n.y, y: n.x }) }))
         : layout(flows, { ...(project?.positions ?? {}), ...dragged }, 380, 120),
-    [flows, project?.positions, dragged, draggedV, vertical],
+    [flows, project?.positions, dragged, vPositions, vertical],
   );
   const startId = placed[0]?.id;
+  const nodeById = useMemo(() => new Map(placed.map((n) => [n.id, n])), [placed]);
 
   // Recadrage quand les adresses arrivent (le dossier se charge après l'affichage) ou que leur nombre change :
   // sans cela, le schéma reste calé sur un cadre vide et les adresses apparaissent en bas, hors de vue.
@@ -191,16 +252,32 @@ function GraphInner({ project }: { project: Project | null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- la clé résume la liste des adresses
   }, [key]);
 
+  const entryOf = (chain: Chain, address: string) => project?.addresses.find((a) => a.chain === chain && a.address === address);
   const mineOf = (chain: Chain, address: string) =>
-    project?.addresses.find((a) => a.chain === chain && a.address === address)?.labels.map((l) => ({ label: l.label, certainty: l.certainty, category: l.category })) ?? [];
+    entryOf(chain, address)?.labels.map((l) => ({ label: l.label, certainty: l.certainty, category: l.category })) ?? [];
 
-  const nodes: Node<AddrData>[] = placed.map((n) => ({
-    id: n.id,
-    type: "adresse",
-    position: { x: n.x, y: n.y },
-    selected: sel?.type === "node" && sel.id === n.id,
-    data: { chain: n.chain, address: n.address, mine: mineOf(n.chain, n.address), pub: pub[n.id] ?? [], start: n.id === startId, vertical },
-  }));
+  const nodes: Node<AddrData>[] = placed.map((n) => {
+    const e = entryOf(n.chain, n.address);
+    return {
+      id: n.id,
+      type: "adresse",
+      position: { x: n.x, y: n.y },
+      selected: sel?.type === "node" && sel.id === n.id,
+      data: {
+        chain: n.chain,
+        address: n.address,
+        mine: mineOf(n.chain, n.address),
+        pub: pub[n.id] ?? [],
+        start: n.id === startId,
+        vertical,
+        highlight: e?.highlight ?? null,
+        note: e?.note ?? "",
+        watched: !!e?.watch,
+        linkSource: linkFrom === n.id,
+        linking: mode === "relier",
+      },
+    };
+  });
 
   const pairs = new Map<string, Flow[]>();
   for (const f of flows) {
@@ -226,7 +303,7 @@ function GraphInner({ project }: { project: Project | null }) {
       type: "paire",
       selected: sel?.type === "edge" && sel.id === k,
       markerEnd: { type: MarkerType.ArrowClosed, color: COLOR[certainty], width: 18, height: 18 },
-      data: { flows: list, certainty, summary },
+      data: { flows: list, certainty, summary, highlight: list.some((f) => f.highlight) },
     };
   });
 
@@ -245,7 +322,7 @@ function GraphInner({ project }: { project: Project | null }) {
     void downloadGraph(
       buildGraphSvg({
         flows,
-        positions: { ...project.positions, ...dragged },
+        positions: { ...project.positions, ...(vertical ? {} : dragged) },
         title: project.kind === "dossier" ? `Dossier ${project.procedureNumber}${project.title ? ` — ${project.title}` : ""}` : "Consultation libre",
         labelOf,
         notice: NOTICE,
@@ -253,6 +330,37 @@ function GraphInner({ project }: { project: Project | null }) {
       format,
       `graphe-${(project.procedureNumber || "consultation").replace(/[^\w-]+/g, "_")}`,
     );
+  const exportPdf = async () => {
+    setExportMsg("Préparation du PDF…");
+    try {
+      const r = await exportAs(project.id, "graphe", signExport);
+      await deliver(r);
+      setExportMsg(`PDF du graphe exporté (${r.filename}). Empreinte SHA-256 inscrite au journal : ${r.sha256.slice(0, 16)}…`);
+    } catch (e) {
+      setExportMsg(e instanceof Error ? e.message : "Export impossible.");
+    }
+  };
+
+  const switchMode = (m: Mode) => {
+    setMode(m);
+    setLinkFrom(null);
+    setPendingLink(null);
+    if (m === "relier") setSel(null);
+  };
+  const onNodeTap = (id: string) => {
+    if (mode !== "relier") return setSel({ type: "node", id });
+    if (!linkFrom) return setLinkFrom(id);
+    if (linkFrom === id) return setLinkFrom(null);
+    setPendingLink({ from: linkFrom, to: id });
+    setLinkFrom(null);
+  };
+  const startLinkFrom = (id: string) => {
+    setSel(null);
+    setMode("relier");
+    setPendingLink(null);
+    setLinkFrom(id);
+  };
+  const ends = looseEnds(flows);
 
   return (
     <div className="space-y-3">
@@ -279,8 +387,46 @@ function GraphInner({ project }: { project: Project | null }) {
         <Timeline flows={flows} />
       ) : (
         <>
-          <Legend />
-          <div className="h-[62vh] min-h-[380px] overflow-hidden rounded-xl border border-border bg-card" aria-label="Graphe des flux">
+          <GraphGuide />
+          <div className="flex flex-wrap items-center gap-2">
+            <div role="radiogroup" aria-label="Que fait un toucher sur une adresse ?" className="inline-flex rounded-lg border border-border bg-card p-0.5">
+              {(
+                [
+                  ["choisir", "✋ Déplacer, choisir"],
+                  ["relier", "🔗 Relier deux adresses"],
+                ] as const
+              ).map(([k, l]) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="radio"
+                  aria-checked={mode === k}
+                  onClick={() => switchMode(k)}
+                  className={`min-h-9 rounded-md px-3 text-[13px] ${mode === k ? "bg-primary font-medium text-primary-foreground" : "text-muted-foreground"}`}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+            <Legend />
+          </div>
+          {mode === "relier" && !pendingLink && (
+            <p role="status" className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-sm">
+              {linkFrom ? (
+                <>
+                  <strong>2.</strong> Touchez maintenant l&apos;adresse <strong>d&apos;arrivée</strong> (départ : <span className="mono">{short(nodeById.get(linkFrom)?.address ?? "", 6)}</span>).
+                </>
+              ) : (
+                <>
+                  <strong>1.</strong> Touchez l&apos;adresse <strong>de départ</strong> du lien.
+                </>
+              )}{" "}
+              <button type="button" className="ml-1 underline" onClick={() => switchMode("choisir")}>
+                Annuler
+              </button>
+            </p>
+          )}
+          <div className="relative h-[62vh] min-h-[380px] overflow-hidden rounded-xl border border-border bg-card" aria-label="Graphe des flux">
             <ReactFlow
               nodes={nodes}
               edges={edges}
@@ -291,23 +437,38 @@ function GraphInner({ project }: { project: Project | null }) {
               minZoom={0.15}
               maxZoom={2.5}
               nodesConnectable={false}
+              nodesDraggable={mode === "choisir"}
               proOptions={{ hideAttribution: true }}
-              onNodeClick={(_, n) => setSel({ type: "node", id: n.id })}
-              onEdgeClick={(_, e) => setSel({ type: "edge", id: e.id })}
+              onNodeClick={(_, n) => onNodeTap(n.id)}
+              onEdgeClick={(_, e) => mode === "choisir" && setSel({ type: "edge", id: e.id })}
               onPaneClick={() => setSel(null)}
               onNodeDragStop={(_, n) => {
-                if (vertical) {
-                  setDraggedV((d) => ({ ...d, [n.id]: n.position }));
-                  return;
-                }
                 setDragged((d) => ({ ...d, [n.id]: n.position }));
-                void savePositions(project.id, { [n.id]: n.position });
+                void savePositions(project.id, { [vertical ? `v|${n.id}` : n.id]: n.position });
               }}
             >
               <Background gap={24} />
               <Controls showInteractive={false} />
             </ReactFlow>
           </div>
+          {pendingLink && (
+            <LinkDialog
+              from={nodeById.get(pendingLink.from)!}
+              to={nodeById.get(pendingLink.to)!}
+              onDone={() => switchMode("choisir")}
+              onCancel={() => setPendingLink(null)}
+            />
+          )}
+          {selectedNode && (
+            <NodePanel
+              project={project}
+              data={selectedNode.data}
+              arrival={lastArrival(flows, selectedNode.data.chain, selectedNode.data.address)}
+              onLink={() => startLinkFrom(selectedNode.id)}
+              onClose={() => setSel(null)}
+            />
+          )}
+          {selectedEdge?.data && <EdgePanel project={project} flows={selectedEdge.data.flows} onClose={() => setSel(null)} />}
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={() => void rf.fitView({ padding: 0.2 })}>
               Tout afficher
@@ -317,30 +478,108 @@ function GraphInner({ project }: { project: Project | null }) {
               variant="outline"
               onClick={async () => {
                 setDragged({});
-                setDraggedV({});
                 await resetPositions(project.id);
                 setTimeout(() => void rf.fitView({ padding: 0.2 }), 50);
               }}
             >
               Réorganiser automatiquement
             </Button>
-            <Button size="sm" variant="outline" onClick={() => exportImage("png")}>
-              Image PNG
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => exportImage("svg")}>
-              Image SVG
-            </Button>
-            <LinkForm project={project} nodes={placed.map((n) => ({ id: n.id, chain: n.chain, address: n.address }))} defaultFrom={selectedNode?.id} />
           </div>
-          {selectedNode && <NodePanel data={selectedNode.data} onClose={() => setSel(null)} />}
-          {selectedEdge?.data && <EdgePanel project={project} flows={selectedEdge.data.flows} onClose={() => setSel(null)} />}
-          <p className="text-xs text-muted-foreground">
-            Astuce : déplacez une adresse avec le doigt pour clarifier le schéma ; pincez pour zoomer. Touchez une flèche pour régler sa certitude ou
-            ajouter une note, une adresse pour ouvrir sa fiche.
-          </p>
+          <Card className="space-y-2">
+            <CardTitle className="mb-0">Exporter le graphe</CardTitle>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="accent" onClick={() => void exportPdf()}>
+                PDF (schéma + détail des flèches)
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => exportImage("png")}>
+                Image PNG
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => exportImage("svg")}>
+                Image SVG
+              </Button>
+            </div>
+            {exportMsg && (
+              <p role="status" className="text-xs text-muted-foreground">
+                {exportMsg}
+              </p>
+            )}
+          </Card>
+          <LooseEnds ends={ends} />
         </>
       )}
     </div>
+  );
+}
+
+/** Dernière arrivée de fonds sur une adresse du graphe : point de départ du suivi automatique. */
+function lastArrival(flows: Flow[], chain: Chain, address: string): Flow | null {
+  return (
+    flows
+      .filter((f) => f.chain === chain && f.to === address && arrivalOf(f))
+      .sort((a, b) => (b.time ?? "").localeCompare(a.time ?? ""))[0] ?? null
+  );
+}
+
+/** Mode d'emploi du graphe en trois gestes, pour un premier usage. */
+function GraphGuide() {
+  return (
+    <details className="group rounded-xl border border-border bg-card text-sm" open>
+      <summary className="flex cursor-pointer list-none items-center justify-between px-3.5 py-2.5 font-medium">
+        <span>Mode d&apos;emploi du graphe</span>
+        <span className="text-xs text-muted-foreground group-open:hidden">afficher</span>
+        <span className="hidden text-xs text-muted-foreground group-open:inline">masquer</span>
+      </summary>
+      <ul className="grid gap-2 border-t border-border px-3.5 py-3 text-[13px] sm:grid-cols-4">
+        <li>
+          <strong>Toucher une adresse</strong> : ses options (fiche, note, couleur, surveiller, suivre les fonds, retirer).
+        </li>
+        <li>
+          <strong>Toucher une flèche</strong> : montant, date, certitude et note du flux.
+        </li>
+        <li>
+          <strong>Glisser une adresse</strong> : la déplacer. Sa place est enregistrée.
+        </li>
+        <li>
+          <strong>🔗 Relier</strong> : touchez une adresse, puis une autre, pour poser un lien.
+        </li>
+      </ul>
+    </details>
+  );
+}
+
+/** Bouts de piste : adresses où l'argent est arrivé et dont la suite n'est pas encore dans le graphe. */
+function LooseEnds({ ends }: { ends: Flow[] }) {
+  return (
+    <Card className="space-y-3 border-primary/30">
+      <CardTitle className="mb-0">
+        <span aria-hidden>⇢</span> Suivi automatique des fonds
+      </CardTitle>
+      {ends.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          Toutes les adresses du graphe ont déjà une suite. Pour suivre une autre piste, touchez une adresse puis « Suivre les fonds ».
+        </p>
+      ) : (
+        <>
+          <p className="text-sm text-muted-foreground">
+            Ces adresses ont reçu de l&apos;argent, mais on ne sait pas encore où il est allé. L&apos;outil peut chercher la suite à votre place,
+            saut après saut, jusqu&apos;à une plateforme ou un point de rupture.
+          </p>
+          <ul className="space-y-2">
+            {ends.slice(0, 5).map((f) => (
+              <li key={f.id} className="space-y-1.5 rounded-lg border border-border p-2.5">
+                <p className="text-sm">
+                  <span className="mono font-medium">{short(f.to, 6)}</span> a reçu{" "}
+                  <strong>{f.raw !== null && f.decimals !== null ? `${formatFr(f.raw, f.decimals)} ${f.asset}` : "des fonds"}</strong>
+                  {f.time ? ` le ${f.time.slice(0, 10)}` : ""}
+                </p>
+                <TracePanel flow={f} />
+              </li>
+            ))}
+          </ul>
+          {ends.length > 5 && <p className="text-xs text-muted-foreground">+ {ends.length - 5} autre(s) : touchez l&apos;adresse dans le schéma.</p>}
+        </>
+      )}
+    </Card>
   );
 }
 
@@ -404,11 +643,12 @@ function EmptyGraph() {
     <Card>
       <CardTitle>Le graphe est vide</CardTitle>
       <ol className="list-decimal space-y-1 pl-5 text-sm">
-        <li>Recherchez une adresse (menu Recherche).</li>
+        <li>Recherchez une adresse (depuis l&apos;accueil).</li>
         <li>
-          Dans la liste des transactions, touchez <strong>« ＋ Graphe »</strong> sur une transaction intéressante.
+          Dans la liste des transactions, touchez <strong>« ＋ Graphe »</strong> pour ajouter une transaction, ou <strong>« Suivre ⇢ »</strong>{" "}
+          pour que l&apos;outil suive l&apos;argent tout seul, saut après saut.
         </li>
-        <li>Ouvrez l&apos;adresse « Vers » pour suivre l&apos;argent, et recommencez.</li>
+        <li>Revenez ici : touchez une adresse pour ses options, glissez-la pour la déplacer, « 🔗 Relier » pour poser un lien.</li>
       </ol>
       <p className="mt-2 text-xs text-muted-foreground">
         Le graphe appartient au dossier ouvert (ou à la consultation libre). Il est enregistré dans cet appareil et inclus dans l&apos;export.
@@ -420,33 +660,133 @@ function EmptyGraph() {
   );
 }
 
-function NodePanel({ data, onClose }: { data: AddrData; onClose: () => void }) {
+const HL_LABEL: Record<Highlight, string> = { rouge: "Rouge", orange: "Orange", vert: "Vert", bleu: "Bleu", violet: "Violet" };
+
+/** Options d'une adresse touchée dans le graphe. */
+function NodePanel({ project, data, arrival, onLink, onClose }: { project: Project; data: AddrData; arrival: Flow | null; onLink: () => void; onClose: () => void }) {
+  const [note, setNote] = useState(data.note);
+  const [confirm, setConfirm] = useState(false);
+  const [follow, setFollow] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [data.address]);
   return (
-    <Card className="space-y-2">
-      <div className="flex items-start justify-between gap-2">
-        <CardTitle>Adresse {CHAIN_LABELS[data.chain]}</CardTitle>
-        <button className="min-h-9 px-2 text-sm text-muted-foreground" onClick={onClose} aria-label="Fermer">
-          ✕
-        </button>
-      </div>
-      <p className="mono break-all text-sm">{data.address}</p>
-      <div className="flex flex-wrap gap-2">
-        <a href={`/adresse#${addressRef(data.chain, data.address)}`} className="inline-flex min-h-9 items-center rounded-md bg-primary px-3 text-xs text-primary-foreground">
-          Ouvrir la fiche (transactions)
-        </a>
-        <CopyButton text={data.address} />
-      </div>
-      {[...data.mine.map((l) => ({ ...l, from: "dossier" })), ...data.pub.map((l) => ({ label: l.label, certainty: l.certainty, category: l.category, from: l.source }))].map((l, i) => (
-        <div key={i} className="flex flex-wrap items-center gap-1 text-xs">
-          <Badge variant={l.category === "sanction" ? "danger" : "default"}>{CATEGORY_LABELS[l.category] ?? l.category}</Badge>
-          <span>{l.label}</span>
-          <Badge variant={l.certainty}>{CERTAINTY_LABELS[l.certainty]}</Badge>
-          <span className="text-muted-foreground">({l.from})</span>
+    <div ref={ref}>
+      <Card className="space-y-3 border-primary/40">
+        <div className="flex items-start justify-between gap-2">
+          <CardTitle className="mb-0">Adresse {CHAIN_LABELS[data.chain]}</CardTitle>
+          <button className="min-h-9 px-2 text-sm text-muted-foreground" onClick={onClose} aria-label="Fermer">
+            ✕
+          </button>
         </div>
-      ))}
-    </Card>
+        <p className="mono break-all text-sm">{data.address}</p>
+        {[...data.mine.map((l) => ({ ...l, from: "dossier" })), ...data.pub.map((l) => ({ label: l.label, certainty: l.certainty, category: l.category, from: l.source }))].map((l, i) => (
+          <div key={i} className="flex flex-wrap items-center gap-1 text-xs">
+            <Badge variant={l.category === "sanction" ? "danger" : "default"}>{CATEGORY_LABELS[l.category] ?? l.category}</Badge>
+            <span>{l.label}</span>
+            <Badge variant={l.certainty}>{CERTAINTY_LABELS[l.certainty]}</Badge>
+            <span className="text-muted-foreground">({l.from})</span>
+          </div>
+        ))}
+
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <a href={`/adresse#${addressRef(data.chain, data.address)}`} className={actionCls}>
+            <span aria-hidden>📄</span> Ouvrir la fiche
+          </a>
+          <button type="button" className={actionCls} onClick={onLink}>
+            <span aria-hidden>🔗</span> Relier à…
+          </button>
+          <button type="button" className={actionCls} onClick={() => void setWatch(data.chain, data.address, !data.watched)}>
+            <span aria-hidden>👁</span> {data.watched ? "Ne plus surveiller" : "Surveiller"}
+          </button>
+          <CopyButton text={data.address} />
+        </div>
+
+        {arrival && (
+          <div className="space-y-2 rounded-lg border border-primary/30 bg-primary/5 p-2.5">
+            <p className="text-sm">
+              <strong>Où est parti l&apos;argent ?</strong>{" "}
+              <span className="text-muted-foreground">
+                Dernière arrivée : {arrival.raw !== null && arrival.decimals !== null ? `${formatFr(arrival.raw, arrival.decimals)} ${arrival.asset}` : ""}{" "}
+                {arrival.time ? `le ${arrival.time.slice(0, 10)}` : ""}.
+              </span>
+            </p>
+            {follow ? <TracePanel flow={arrival} defaultOpen /> : (
+              <Button size="sm" variant="accent" onClick={() => setFollow(true)}>
+                ⇢ Suivre les fonds
+              </Button>
+            )}
+          </div>
+        )}
+
+        <fieldset className="space-y-1.5">
+          <legend className="text-xs font-medium">Mettre en évidence</legend>
+          <div className="flex flex-wrap items-center gap-2">
+            {HIGHLIGHTS.map((h) => (
+              <button
+                key={h}
+                type="button"
+                aria-pressed={data.highlight === h}
+                aria-label={HL_LABEL[h]}
+                title={HL_LABEL[h]}
+                onClick={() => void setAddressHighlight(project.id, data.chain, data.address, data.highlight === h ? null : h)}
+                className={`size-9 rounded-full border-2 ${data.highlight === h ? "ring-2 ring-foreground ring-offset-2 ring-offset-card" : ""}`}
+                style={{ background: HL_COLOR[h], borderColor: HL_COLOR[h] }}
+              />
+            ))}
+            {data.highlight && (
+              <button type="button" className="text-xs underline" onClick={() => void setAddressHighlight(project.id, data.chain, data.address, null)}>
+                Retirer la couleur
+              </button>
+            )}
+          </div>
+        </fieldset>
+
+        <label className="block space-y-1 text-xs font-medium">
+          Note sur cette adresse
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            onBlur={() => void updateAddressNote(project.id, data.chain, data.address, note)}
+            placeholder="Ex. « portefeuille du suspect, PV n° … », « compte Binance identifié par réquisition »"
+            rows={2}
+            className="w-full rounded-md border border-border bg-background p-2 text-sm font-normal"
+          />
+          <span className="block font-normal text-muted-foreground">Enregistrée en quittant le champ ; visible sur la case du graphe et dans le rapport.</span>
+        </label>
+
+        {!confirm ? (
+          <button className="text-xs text-destructive underline" onClick={() => setConfirm(true)}>
+            Retirer cette adresse du graphe
+          </button>
+        ) : (
+          <div className="space-y-2 rounded-md border border-destructive/40 p-2 text-xs">
+            <p>L&apos;adresse et toutes ses flèches quittent le graphe. Les consultations et le journal restent.</p>
+            <span className="flex gap-2">
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={async () => {
+                  await removeAddressFromGraph(project.id, data.chain, data.address);
+                  onClose();
+                }}
+              >
+                Confirmer le retrait
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setConfirm(false)}>
+                Annuler
+              </Button>
+            </span>
+          </div>
+        )}
+      </Card>
+    </div>
   );
 }
+
+const actionCls =
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2 text-center text-[13px] font-medium transition-colors hover:bg-muted";
 
 function EdgePanel({ project, flows, onClose }: { project: Project; flows: Flow[]; onClose: () => void }) {
   const f0 = flows[0];
@@ -509,6 +849,10 @@ function FlowItem({ projectId, f }: { projectId: string; f: Flow }) {
           ))}
         </select>
       </label>
+      <label className="flex items-center gap-2 text-xs">
+        <input type="checkbox" className="size-4" checked={f.highlight} onChange={(e) => void updateFlow(projectId, f.id, { highlight: e.target.checked })} />
+        Mettre cette flèche en évidence (trait épais)
+      </label>
       <textarea
         value={note}
         onChange={(e) => setNote(e.target.value)}
@@ -535,83 +879,94 @@ function FlowItem({ projectId, f }: { projectId: string; f: Flow }) {
   );
 }
 
-/** Lien d'hypothèse entre deux adresses (ex. « même personne », « échange hors blockchain »). */
-function LinkForm({ project, nodes, defaultFrom }: { project: Project; nodes: { id: string; chain: Chain; address: string }[]; defaultFrom?: string }) {
-  const [open, setOpen] = useState(false);
+/** Lien posé par l'enquêteur entre deux adresses touchées dans le graphe (ex. « même personne », « échange hors blockchain »). */
+function LinkDialog({ from, to, onDone, onCancel }: { from: LayoutNode; to: LayoutNode; onDone: () => void; onCancel: () => void }) {
+  const [certainty, setCertainty] = useState<Certainty>("hypothese");
+  const [note, setNote] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
-  if (!open)
-    return (
-      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-        ＋ Lien d&apos;hypothèse
-      </Button>
-    );
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, []);
+  const sameChain = from.chain === to.chain;
   return (
-    <Card className="w-full space-y-2">
-      <CardTitle>Ajouter un lien d&apos;hypothèse</CardTitle>
-      <p className="text-xs text-muted-foreground">
-        Pour relier deux adresses sans transaction directe (ex. « probablement la même personne », « passage par une plateforme »). Le lien
-        apparaît en pointillés.
-      </p>
-      <form
-        className="space-y-2"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.currentTarget);
-          const from = nodes.find((n) => n.id === fd.get("from"));
-          const to = nodes.find((n) => n.id === fd.get("to"));
-          if (!from || !to || from.id === to.id) return setMsg("Choisissez deux adresses différentes.");
-          if (from.chain !== to.chain) return setMsg("Les deux adresses doivent être sur la même blockchain.");
-          await addFlows([
-            {
-              kind: "lien",
-              chain: from.chain,
-              from: from.address,
-              to: to.address,
-              txid: null,
-              asset: null,
-              raw: null,
-              decimals: null,
-              time: null,
-              explorerUrl: null,
-              detail: "",
-              certainty: String(fd.get("certainty")) as Certainty,
-              note: String(fd.get("note") ?? ""),
-            },
-          ]);
-          setOpen(false);
-        }}
-      >
-        {(["from", "to"] as const).map((k) => (
-          <label key={k} className="block text-xs">
-            {k === "from" ? "De" : "Vers"}
-            <select name={k} defaultValue={k === "from" ? defaultFrom : undefined} className="mt-1 block min-h-11 w-full rounded-md border border-border bg-background px-2 text-sm">
-              {nodes.map((n) => (
-                <option key={n.id} value={n.id}>
-                  {CHAIN_LABELS[n.chain]} {short(n.address, 8)}
-                </option>
+    <div ref={ref}>
+      <Card className="space-y-3 border-primary/40">
+        <CardTitle className="mb-0">Relier deux adresses</CardTitle>
+        <p className="text-sm">
+          <span className="mono">{short(from.address, 6)}</span> <span aria-hidden>→</span> <span className="mono">{short(to.address, 6)}</span>
+        </p>
+        {!sameChain ? (
+          <p className="text-sm text-destructive">
+            Ces adresses sont sur deux blockchains différentes ({CHAIN_LABELS[from.chain]}, {CHAIN_LABELS[to.chain]}) : un lien ne peut relier que deux
+            adresses d&apos;un même réseau. Pour un passage d&apos;un réseau à l&apos;autre (pont), notez-le sur chaque adresse.
+          </p>
+        ) : (
+          <form
+            className="space-y-3"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!note.trim()) return setMsg("Écrivez en une phrase pourquoi vous reliez ces adresses : c'est ce qui permettra de relire le dossier.");
+              await addFlows([
+                {
+                  kind: "lien",
+                  chain: from.chain,
+                  from: from.address,
+                  to: to.address,
+                  txid: null,
+                  asset: null,
+                  raw: null,
+                  decimals: null,
+                  time: null,
+                  explorerUrl: null,
+                  detail: "",
+                  certainty,
+                  note: note.trim(),
+                },
+              ]);
+              onDone();
+            }}
+          >
+            <fieldset className="space-y-1.5">
+              <legend className="text-xs font-medium">
+                Ce lien est… <Term id="certitude" icon />
+              </legend>
+              {(["etabli", "probable", "hypothese"] as const).map((c) => (
+                <label key={c} className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2 text-sm ${certainty === c ? "border-primary bg-primary/5" : "border-border"}`}>
+                  <input type="radio" name="certainty" className="mt-1" checked={certainty === c} onChange={() => setCertainty(c)} />
+                  <span>
+                    <strong>{CERTAINTY_LABELS[c]}</strong> <span className="text-xs text-muted-foreground">— {CERTAINTY_HELP[c]}</span>
+                  </span>
+                </label>
               ))}
-            </select>
-          </label>
-        ))}
-        <select name="certainty" defaultValue="hypothese" aria-label="Certitude" className="block min-h-11 w-full rounded-md border border-border bg-background px-2 text-sm">
-          {(Object.keys(CERTAINTY_LABELS) as Certainty[]).map((c) => (
-            <option key={c} value={c}>
-              {CERTAINTY_LABELS[c]}
-            </option>
-          ))}
-        </select>
-        <textarea name="note" rows={2} placeholder="Justification (obligatoire pour la relecture)" required className="w-full rounded-md border border-border bg-background p-2 text-sm" />
-        <div className="flex gap-2">
-          <Button type="submit" size="sm">
-            Ajouter le lien
+            </fieldset>
+            <label className="block space-y-1 text-xs font-medium">
+              Pourquoi ? (obligatoire)
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                rows={2}
+                placeholder="Ex. « même personne : réquisition Binance du 12/03 », « remise d'espèces selon l'audition de la victime »"
+                className="w-full rounded-md border border-border bg-background p-2 text-sm font-normal"
+              />
+            </label>
+            {msg && <p className="text-xs text-destructive">{msg}</p>}
+            <div className="flex gap-2">
+              <Button type="submit" size="sm" variant="accent">
+                Ajouter le lien
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={onCancel}>
+                Annuler
+              </Button>
+            </div>
+          </form>
+        )}
+        {!sameChain && (
+          <Button size="sm" variant="outline" onClick={onCancel}>
+            Choisir une autre adresse
           </Button>
-          <Button type="button" size="sm" variant="outline" onClick={() => setOpen(false)}>
-            Annuler
-          </Button>
-        </div>
-        {msg && <p className="text-xs text-destructive">{msg}</p>}
-        <p className="text-xs text-muted-foreground">Dossier : {project.kind === "dossier" ? project.procedureNumber : "consultation libre"}</p>
-      </form>
-    </Card>
+        )}
+      </Card>
+    </div>
   );
 }

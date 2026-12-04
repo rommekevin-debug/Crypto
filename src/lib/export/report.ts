@@ -135,7 +135,16 @@ class Writer {
 }
 
 /** Schéma des flux : cases (adresses) et flèches (flux regroupés par paire), mis à l'échelle de la page. */
-function drawGraph(w: Writer, flows: Flow[], positions: Project["positions"], pairRef: Map<string, string>, labelOf: (chain: Flow["chain"], a: string) => { text: string; sanction: boolean } | null) {
+const HL_RGB: Record<string, Rgb> = { rouge: [0.8, 0.12, 0.12], orange: [0.85, 0.5, 0.05], vert: [0.1, 0.55, 0.3], bleu: [0.15, 0.3, 0.8], violet: [0.5, 0.2, 0.8] };
+
+function drawGraph(
+  w: Writer,
+  flows: Flow[],
+  positions: Project["positions"],
+  pairRef: Map<string, string>,
+  labelOf: (chain: Flow["chain"], a: string) => { text: string; sanction: boolean } | null,
+  styleOf: (chain: Flow["chain"], a: string) => { highlight: string | null; note: string } = () => ({ highlight: null, note: "" }),
+) {
   const nodes = layout(flows, positions, 300, 90);
   const NW = 190;
   const NH = 50;
@@ -165,7 +174,7 @@ function drawGraph(w: Writer, flows: Flow[], positions: Project["positions"], pa
     const x2 = forward ? pb.x : pb.x + nw;
     const y1 = pa.y + nh / 2;
     const y2 = pb.y + nh / 2;
-    doc.line(x1, y1, x2, y2, { color: COLOR[c], width: 1.1, dash: DASH[c] });
+    doc.line(x1, y1, x2, y2, { color: COLOR[c], width: list.some((f) => f.highlight) ? 2.6 : 1.1, dash: DASH[c] });
     const ang = Math.atan2(y2 - y1, x2 - x1);
     const L = 7;
     doc.polygon(
@@ -186,13 +195,19 @@ function drawGraph(w: Writer, flows: Flow[], positions: Project["positions"], pa
   const fs = Math.max(4.5, 7.5 * s);
   for (const { x, y, n } of pos.values()) {
     const l = labelOf(n.chain, n.address);
-    doc.rect(x, y, nw, nh, { fill: [1, 1, 1], stroke: l?.sanction ? RED : BORDER, width: l?.sanction ? 1.4 : 0.7 });
+    const st = styleOf(n.chain, n.address);
+    const hl = st.highlight ? HL_RGB[st.highlight] : null;
+    doc.rect(x, y, nw, nh, { fill: [1, 1, 1], stroke: l?.sanction ? RED : (hl ?? BORDER), width: l?.sanction || hl ? 1.6 : 0.7 });
     const a = n.address;
     doc.text(x + 3, y + 3, CHAIN_LABELS[n.chain], { size: fs * 0.85, color: GREY });
     doc.text(x + 3, y + 3 + fs * 1.2, a.length > 22 ? `${a.slice(0, 10)}...${a.slice(-8)}` : a, { size: fs, bold: true });
     if (l) {
       const [first] = wrapText(l.text, nw - 6, fs * 0.9);
       doc.text(x + 3, y + 3 + fs * 2.5, first ?? "", { size: fs * 0.9, color: l.sanction ? RED : [0.1, 0.1, 0.1] });
+    }
+    if (st.note) {
+      const [n1] = wrapText(`Note : ${st.note}`, nw - 6, fs * 0.8);
+      doc.text(x + 3, y + 3 + fs * (l ? 3.7 : 2.5), n1 ?? "", { size: fs * 0.8, color: GREY });
     }
   }
   w.y += bh * s + 12;
@@ -259,7 +274,7 @@ export function buildReport({ project: p, publicLabels, generatedAt, prices }: R
   else {
     w.para("Chaque case est une adresse, chaque flèche un ou plusieurs flux (repère L1, L2… détaillé au tableau suivant). Trait plein : établi ; tirets : probable ; pointillés : hypothèse (la certitude la plus faible des flux regroupés). Cadre rouge : adresse sanctionnée.", { size: 8, color: GREY });
     w.gap(4);
-    drawGraph(w, p.flows, p.positions, pairRef, labelOf);
+    drawGraph(w, p.flows, p.positions, pairRef, labelOf, styleFinder(p));
   }
 
   /* ---- Flux ---- */
@@ -356,7 +371,12 @@ export function buildReport({ project: p, publicLabels, generatedAt, prices }: R
     { size: 8, color: GREY },
   );
 
-  /* ---- Pied de page sur chaque page ---- */
+  footers(doc);
+  return doc.output();
+}
+
+/** Pied de page sur chaque page : mention obligatoire et numéro de page. */
+function footers(doc: PdfDoc) {
   const n = doc.pageCount;
   const footer = wrapText(NOTICE, W - 60, 7);
   for (let i = 0; i < n; i++) {
@@ -364,5 +384,75 @@ export function buildReport({ project: p, publicLabels, generatedAt, prices }: R
     const pg = `Page ${i + 1} / ${n}`;
     doc.text(M + W - textWidth(pg, 7), A4.h - 44, pg, { size: 7, color: GREY }, i);
   }
-  return doc.output();
+}
+
+type PublicLabels = ReportInput["publicLabels"];
+
+function styleFinder(p: Project) {
+  return (chain: Flow["chain"], a: string) => {
+    const e = p.addresses.find((x) => x.chain === chain && x.address === a);
+    return { highlight: e?.highlight ?? null, note: e?.note ?? "" };
+  };
+}
+
+function labelFinder(p: Project, publicLabels: PublicLabels) {
+  return (chain: Flow["chain"], a: string) => {
+    const pl = publicLabels[`${chain}:${a}`] ?? [];
+    const ml = p.addresses.find((x) => x.chain === chain && x.address === a)?.labels ?? [];
+    const sanction = pl.some((l) => l.category === "sanction") || ml.some((l) => l.category === "sanction");
+    const first = ml[0]?.label ?? pl[0]?.label;
+    return first ? { text: sanction ? `SANCTION — ${first}` : first, sanction } : null;
+  };
+}
+
+/**
+ * PDF du graphe seul : le schéma sur une page, puis la liste des flèches (repères L1, L2…) avec montants,
+ * dates, certitude et notes. Pour joindre le schéma à une procédure sans le rapport complet.
+ */
+export function buildGraphPdf({ project: p, publicLabels, generatedAt, prices }: ReportInput): Uint8Array {
+  const dossier = p.kind === "dossier" ? `Dossier ${p.procedureNumber} — ${p.title}` : "Consultation libre (sans dossier)";
+  const w = new Writer(`Graphe — ${dossier}`, generatedAt, `Kryptoflux — ${dossier} — graphe exporté le ${utc(generatedAt.toISOString())}`);
+  const labelOf = labelFinder(p, publicLabels);
+  w.doc.text(M, w.y, "Schéma des flux de cryptoactifs", { size: 15, bold: true });
+  w.y += 22;
+  w.para(dossier, { size: 10, bold: true });
+  w.para(
+    "Chaque case est une adresse, chaque flèche un ou plusieurs flux (repère L1, L2… détaillé ci-dessous). Trait plein : établi ; tirets : probable ; pointillés : hypothèse. Cadre rouge : adresse sanctionnée. Dates en temps universel (UTC).",
+    { size: 8, color: GREY },
+  );
+  w.gap(6);
+  const pairRef = new Map<string, string>();
+  const rows: { ref: string; f: Flow }[] = [];
+  for (const f of [...p.flows].sort((a, b) => (a.time ?? "9999").localeCompare(b.time ?? "9999"))) {
+    const k = `${nodeId(f.chain, f.from)}>${nodeId(f.chain, f.to)}`;
+    if (!pairRef.has(k)) pairRef.set(k, `L${pairRef.size + 1}`);
+    rows.push({ ref: pairRef.get(k)!, f });
+  }
+  if (p.flows.length === 0) w.para("Aucun flux dans le graphe.", { color: GREY });
+  else drawGraph(w, p.flows, p.positions, pairRef, labelOf, styleFinder(p));
+  w.heading("Détail des flèches");
+  w.table<{ ref: string; f: Flow }>(
+    [
+      { title: "Repère", width: 0.07, get: (r) => r.ref },
+      { title: "Date (UTC)", width: 0.12, get: (r) => (r.f.time ? utc(r.f.time).replace(" UTC", "") : "-") },
+      { title: "De", width: 0.2, get: (r) => `${r.f.from} (${CHAIN_LABELS[r.f.chain]})` },
+      { title: "Vers", width: 0.2, get: (r) => r.f.to },
+      {
+        title: "Montant",
+        width: 0.15,
+        get: (r) => {
+          if (r.f.kind === "lien") return "Lien posé par l'enquêteur";
+          const a = amountOf(r.f.raw, r.f.decimals, r.f.asset);
+          const e = eurText(prices, r.f);
+          return e ? `${a}\n≈ ${e}` : a;
+        },
+      },
+      { title: "Certitude", width: 0.09, get: (r) => CERTAINTY_LABELS[r.f.certainty] },
+      { title: "Note", width: 0.17, get: (r) => [r.f.note, r.f.detail].filter(Boolean).join(" — ") || "-", link: (r) => r.f.explorerUrl },
+    ],
+    rows,
+    "Aucun flux.",
+  );
+  footers(w.doc);
+  return w.doc.output();
 }

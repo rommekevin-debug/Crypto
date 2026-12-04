@@ -1,52 +1,60 @@
 @import "tailwindcss";
 
 /*
- * Thème « graphite » : neutres froids, un seul accent (bleu signal), données en police à chasse fixe.
+ * Thème « noir et orange » : bandeaux noirs, fond graphite, cartes claires, un accent orange vif.
+ * Les couleurs de sens (établi bleu, probable ambre, hypothèse violet, entrant vert, sortant rose) restent distinctes de l'accent.
  * Polices du système uniquement : aucune police chargée depuis un service externe.
  */
 :root {
-  --background: #f4f6fb;
-  --foreground: #0b0d12;
+  --background: #d5d8de;
+  --foreground: #0a0a0b;
   --card: #ffffff;
-  --card-foreground: #0b0d12;
-  --muted: #eceff5;
-  --muted-foreground: #5a6272;
-  --border: #d3d9e4;
-  --accent-2: #7a3de0;
-  --shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.04);
-  --primary: #2459e8;
+  --card-foreground: #0a0a0b;
+  --muted: #eef0f3;
+  --muted-foreground: #4f5560;
+  --border: #c3c8d0;
+  --accent-2: #ffb020;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 3px 10px rgb(0 0 0 / 0.07);
+  --primary: #e8590c;
   --primary-foreground: #ffffff;
-  --ring: #2459e8;
+  --ring: #e8590c;
   --destructive: #c8222a;
   --in: #0f8a4f;
-  --out: #b6560a;
+  --out: #c2255c;
   --etabli: #2459e8;
   --probable: #a76a00;
   --hypothese: #7a3de0;
-  --grid: rgb(11 13 18 / 0.06);
+  --grid: rgb(10 10 11 / 0.07);
+  /* Bandeaux (en-tête, barre d'onglets) : noirs dans les deux modes. */
+  --chrome: #0b0b0c;
+  --chrome-foreground: #f5f5f5;
+  --chrome-muted: #a1a1a6;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #07080c;
-    --foreground: #eceef2;
-    --card: #10131a;
-    --card-foreground: #eceef2;
-    --muted: #181c25;
-    --muted-foreground: #8d95a4;
-    --border: #2b3140;
-    --accent-2: #b99bff;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
-    --primary: #5b8cff;
-    --primary-foreground: #ffffff;
-    --ring: #5b8cff;
+    --background: #000000;
+    --foreground: #ededed;
+    --card: #151517;
+    --card-foreground: #ededed;
+    --muted: #1f1f22;
+    --muted-foreground: #9a9aa2;
+    --border: #2e2e33;
+    --accent-2: #ffc247;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+    --primary: #ff7a1a;
+    --primary-foreground: #0b0b0c;
+    --ring: #ff7a1a;
     --destructive: #f0484f;
     --in: #34d399;
-    --out: #f5a524;
+    --out: #f0609a;
     --etabli: #6f9bff;
     --probable: #f2c14e;
     --hypothese: #b99bff;
-    --grid: rgb(236 238 242 / 0.05);
+    --grid: rgb(237 237 237 / 0.05);
+    --chrome: #0b0b0c;
+    --chrome-foreground: #f5f5f5;
+    --chrome-muted: #9a9aa2;
   }
 }
 
@@ -68,6 +76,9 @@
   --color-probable: var(--probable);
   --color-hypothese: var(--hypothese);
   --color-accent-2: var(--accent-2);
+  --color-chrome: var(--chrome);
+  --color-chrome-foreground: var(--chrome-foreground);
+  --color-chrome-muted: var(--chrome-muted);
   --shadow-card: var(--shadow);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -115,7 +126,7 @@ h3 {
   box-shadow: var(--shadow);
 }
 
-/* Filet de couleur (bleu → violet) : en-tête du site et accents. */
+/* Filet de couleur (orange → ambre) : en-tête du site et accents. */
 .accent-line {
   background: linear-gradient(90deg, var(--primary), var(--accent-2));
 }

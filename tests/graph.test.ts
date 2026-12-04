@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layout, lookalikes, transferToFlows } from "@/lib/graph/flows";
+import { layout, lookalikes, looseEnds, transferToFlows } from "@/lib/graph/flows";
 import type { Flow } from "@/lib/local/model";
 import { parseMempoolTxPage } from "@/lib/providers/bitcoin/mempool";
 import { parseTgTrc20Page } from "@/lib/providers/tron/trongrid";
@@ -46,6 +46,7 @@ describe("disposition du graphe", () => {
   const f = (from: string, to: string, time: string): Flow => ({
     id: crypto.randomUUID(),
     kind: "transaction",
+    highlight: false,
     chain: "tron",
     from,
     to,
@@ -85,5 +86,31 @@ describe("adresses sosies (empoisonnement d'adresse)", () => {
     const m = lookalikes([fake], [TRX]);
     expect(m.get(fake)).toBe(TRX);
     expect(m.has(TRX)).toBe(false);
+  });
+});
+
+describe("bouts de piste (suivi automatique)", () => {
+  const g = (from: string, to: string, time: string): Flow => ({
+    id: crypto.randomUUID(),
+    kind: "transaction",
+    highlight: false,
+    chain: "tron",
+    from,
+    to,
+    txid: "x",
+    asset: "USDT",
+    contract: null,
+    raw: "1000000",
+    decimals: 6,
+    time,
+    explorerUrl: null,
+    detail: "",
+    certainty: "etabli",
+    note: "",
+    addedAt: time,
+  });
+  it("ne garde que les adresses sans sortie, la plus récente d'abord", () => {
+    const ends = looseEnds([g("A", "B", "2026-01-01T00:00:00Z"), g("B", "C", "2026-01-02T00:00:00Z"), g("B", "D", "2026-01-03T00:00:00Z"), g("A", "C", "2026-01-04T00:00:00Z")]);
+    expect(ends.map((f) => f.to)).toEqual(["C", "D"]);
   });
 });

@@ -78,14 +78,16 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 - Sur chaque transaction, le bouton **« ＋ Graphe »** l'ajoute au graphe du dossier ouvert (ou de la consultation libre).
 - Menu **Graphe** : chaque case est une adresse, chaque flèche de l'argent qui passe. Les flèches d'une même paire d'adresses sont regroupées (montant total exact par actif, nombre de flux).
 - Style de la flèche selon la certitude la plus faible de ses flux : **trait plein** = établi, **tirets** = probable, **pointillés** = hypothèse.
-- Toucher une flèche : liste des flux (date UTC, montant, txid), réglage de la certitude, note, retrait. Toucher une adresse : adresse complète, étiquettes, lien vers sa fiche.
-- **Lien d'hypothèse** : relie deux adresses sans transaction directe (ex. « même personne »), avec une justification obligatoire.
-- Les cases se déplacent au doigt (positions mémorisées) ; « Réorganiser automatiquement » revient à la disposition en colonnes, dans le sens des fonds.
+- Un mode d'emploi en quatre gestes est affiché au-dessus du schéma (masquable).
+- Toucher une flèche : liste des flux (date UTC, montant, txid), réglage de la certitude, note, mise en évidence (trait épais), retrait.
+- Toucher une adresse : fiche d'options — ouvrir la fiche, relier à une autre adresse, surveiller, copier, **suivre les fonds** depuis la dernière arrivée, **mettre en évidence** (5 couleurs), **note** (visible sur la case et dans le PDF), retrait de l'adresse et de ses flèches.
+- **Relier deux adresses** : mode « 🔗 Relier », puis toucher l'adresse de départ et celle d'arrivée ; on choisit la certitude et on écrit la justification (obligatoire). Le lien apparaît selon sa certitude.
+- Les cases se déplacent au doigt en mode « Déplacer, choisir » (positions mémorisées, séparément pour le téléphone et l'ordinateur) ; « Réorganiser automatiquement » revient à la disposition en colonnes, dans le sens des fonds.
 - Bitcoin : pour une transaction reçue payée par plusieurs adresses, chaque flèche porte le total reçu (on ne peut pas savoir qui a payé quoi), ce que précise une mention.
 - Chaque ajout, modification ou retrait est inscrit au journal du dossier. Le graphe est inclus dans l'export.
-- **Suivi automatique** : sur un flux, « Suivre automatiquement la suite » cherche les sorties qui suivent l'arrivée des fonds (même actif, ordre chronologique, montant), de 1 à 6 sauts. Il s'arrête à une plateforme, un point de rupture (mélangeur, pont, échange décentralisé), une adresse sanctionnée ou des fonds immobiles, et dresse la liste de ces arrêts. Tous les flux ajoutés sont en **Hypothèse** ; chaque consultation est journalisée comme une consultation manuelle.
+- **Suivi automatique** : depuis une transaction de la fiche d'adresse (« Suivre ⇢ »), depuis une adresse ou une flèche du graphe, ou depuis la carte « Suivi automatique des fonds » sous le schéma, qui liste les **bouts de piste** (adresses ayant reçu des fonds sans suite connue). L'outil cherche les sorties qui suivent l'arrivée des fonds (même actif, ordre chronologique, montant), de 1 à 6 sauts. Il s'arrête à une plateforme, un point de rupture (mélangeur, pont, échange décentralisé), une adresse sanctionnée ou des fonds immobiles, et dresse la liste de ces arrêts. Tous les flux ajoutés sont en **Hypothèse** ; chaque consultation est journalisée comme une consultation manuelle.
 - **Frise chronologique** : onglet du menu Graphe, flux jour par jour (heures UTC, montant, valeur en euros, certitude, notes).
-- **Image** : « Image PNG » et « Image SVG » téléchargent le schéma (fond blanc, légende et mention de prudence), pour un PV ou un message.
+- **Export** : « PDF » produit le schéma seul (couleurs et notes comprises) suivi du détail de chaque flèche ; son empreinte SHA-256 est signée et inscrite au journal. « Image PNG » et « Image SVG » téléchargent le schéma (fond blanc, légende et mention de prudence).
 
 ### Points de rupture
 
@@ -102,14 +104,15 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 
 ### Surveillance d'adresses
 
-- Sur une fiche, « Surveiller cette adresse » l'inscrit dans le dossier ouvert.
+- Sur une fiche, « Surveiller cette adresse » l'inscrit dans le dossier ouvert. Onglet **Surveillance** : liste des adresses surveillées (mouvements en tête), ajout direct d'une adresse, « Contrôler » tout de suite, « J'ai pris connaissance », arrêt ; adresses surveillées des autres dossiers. Une pastille sur l'onglet signale les mouvements à lire.
 - À chaque ouverture de l'application (au plus toutes les 15 minutes), les adresses surveillées du dossier ouvert (20 au maximum) sont recontrôlées. Si le solde ou le nombre de transactions a changé, un bandeau l'indique en haut de l'écran, et le changement est inscrit au journal.
 - Aucun contrôle n'a lieu quand l'application est fermée (pas de serveur de surveillance ni de notification : contrainte de gratuité).
 
 ### Interface
 
-- Thème sobre clair / sombre (suit le réglage du téléphone), données en police à chasse fixe, liste de transactions compacte.
-- Sur téléphone : barre d'onglets en bas (Recherche, Dossiers, Graphe, Cours, Aide). Le menu Dossiers est organisé en onglets (Dossier ouvert, Reprendre, Nouveau), en colonne à gauche sur ordinateur. Une fois ajouté à l'écran d'accueil, le site s'ouvre comme une application, avec son icône Kryptoflux.
+- Thème noir et orange contrasté : bandeaux noirs, fond graphite, cartes claires (sombre : fond noir) ; suit le réglage du téléphone. Données en police à chasse fixe.
+- **Accueil = tableau de bord** : champ de recherche, puis quatre cartes (dernières adresses consultées, surveillance, dossier et graphe avec pistes à suivre, progression du cours) et le parcours d'une enquête en quatre étapes.
+- Sur téléphone : barre d'onglets en bas (Accueil, Dossiers, Graphe, Surveillance, Cours, Aide). Le menu Dossiers est organisé en onglets (Dossier ouvert, Reprendre, Nouveau), en colonne à gauche sur ordinateur. Une fois ajouté à l'écran d'accueil, le site s'ouvre comme une application, avec son icône Kryptoflux.
 - Le journal d'audit et le contrôle d'intégrité sont regroupés dans la section repliée **Traçabilité** de chaque dossier ; le journal complet figure aussi dans le rapport PDF.
 
 ### Aide pour débutants

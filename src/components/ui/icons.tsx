@@ -47,6 +47,17 @@ export const IconBook = (p: P) => (
     <path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15.5h5.5A1.5 1.5 0 0 0 20 18z" />
   </svg>
 );
+export const IconHome = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z" />
+  </svg>
+);
+export const IconEye = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" />
+    <circle cx="12" cy="12" r="2.8" />
+  </svg>
+);
 export const IconArrowIn = (p: P) => (
   <svg {...base(p)}>
     <path d="M17 7 7 17M7 9v8h8" />
@@ -88,10 +99,10 @@ export const IconCheck = (p: P) => (
 export const Logo = (p: P) => (
   <svg width={26} height={26} viewBox="0 0 32 32" aria-hidden="true" {...p}>
     <rect width="32" height="32" rx="8" fill="currentColor" />
-    <path d="M10 7.5v17" stroke="var(--background)" strokeWidth="2.6" strokeLinecap="round" />
-    <path d="m10.5 17 11-8.5M14.2 14 21.5 23" stroke="var(--background)" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
-    <circle cx="22" cy="8.5" r="2.6" fill="var(--primary)" />
-    <circle cx="22" cy="23.5" r="2.6" fill="var(--background)" />
-    <circle cx="14.2" cy="14" r="1.9" fill="var(--background)" />
+    <path d="M10 7.5v17" stroke="var(--chrome)" strokeWidth="2.6" strokeLinecap="round" />
+    <path d="m10.5 17 11-8.5M14.2 14 21.5 23" stroke="var(--chrome)" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
+    <circle cx="22" cy="8.5" r="2.6" fill="var(--chrome-foreground)" />
+    <circle cx="22" cy="23.5" r="2.6" fill="var(--chrome)" />
+    <circle cx="14.2" cy="14" r="1.9" fill="var(--chrome)" />
   </svg>
 );

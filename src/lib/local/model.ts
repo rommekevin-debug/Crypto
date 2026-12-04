@@ -20,6 +20,9 @@ export const dossierLabelSchema = z.object({
 });
 export type DossierLabel = z.infer<typeof dossierLabelSchema>;
 
+export const HIGHLIGHTS = ["rouge", "orange", "vert", "bleu", "violet"] as const;
+export type Highlight = (typeof HIGHLIGHTS)[number];
+
 export const projectAddressSchema = z.object({
   chain: z.enum(CHAINS),
   address: z.string().max(120),
@@ -39,6 +42,8 @@ export const projectAddressSchema = z.object({
     })
     .nullable()
     .default(null),
+  /** Mise en évidence dans le graphe (couleur choisie par l'enquêteur). */
+  highlight: z.enum(HIGHLIGHTS).nullable().default(null),
 });
 export type ProjectAddress = z.infer<typeof projectAddressSchema>;
 
@@ -80,6 +85,8 @@ export const flowSchema = z.object({
   detail: z.string().max(500).default(""),
   certainty: certaintySchema,
   note: z.string().max(20000).default(""),
+  /** Flux mis en évidence dans le graphe (trait épais). */
+  highlight: z.boolean().default(false),
   addedAt: z.string().datetime(),
 });
 export type Flow = z.infer<typeof flowSchema>;

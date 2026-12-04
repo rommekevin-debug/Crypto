@@ -19,6 +19,8 @@ import { lookalikes, transferToFlows } from "@/lib/graph/flows";
 import { Term } from "@/components/help/term";
 import { coinJoinInfo } from "@/lib/breaks";
 import { EurValue } from "./eur-value";
+import { TraceRunner } from "@/components/graph/trace-panel";
+import type { Arrival } from "@/lib/trace/plan";
 import { IconArrowIn, IconArrowOut, IconExternal } from "@/components/ui/icons";
 
 interface Filters {
@@ -229,6 +231,12 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
       {suggestions && suggestions.suggestions.length > 0 && <CommonInputCard s={suggestions} chain={chain} />}
 
       {items.length > 0 && (
+        <p className="rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-xs leading-relaxed">
+          <span className="font-semibold text-primary">Suivi automatique des fonds :</span> touchez « Suivre ⇢ » sur une transaction. L&apos;outil
+          enchaîne les sauts jusqu&apos;à une plateforme ou un point de rupture et dessine le parcours dans le graphe (en « hypothèse », à vérifier).
+        </p>
+      )}
+      {items.length > 0 && (
         <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {items.map((t, i) => (
             <TransferCard key={`${t.txid}-${t.contract ?? ""}-${i}`} t={t} self={address} />
@@ -358,8 +366,21 @@ function GraphButton({ t, self }: { t: Transfer; self: string }) {
   );
 }
 
+/** Point de départ du suivi : fonds reçus par l'adresse consultée, ou fonds arrivés chez le principal destinataire. */
+function arrivalFor(t: Transfer, self: string): { start: Arrival; before: ReturnType<typeof transferToFlows> } | null {
+  if (t.status !== "confirmed" || !t.time || t.direction === "self") return null;
+  const flows = transferToFlows(t, self);
+  if (flows.length === 0) return null;
+  const base = { chain: t.chain, time: t.time, decimals: t.decimals, asset: t.asset, contract: t.contract };
+  if (t.direction === "in") return { start: { ...base, address: self, raw: t.raw }, before: flows };
+  const main = flows.reduce((m, f) => (BigInt(f.raw ?? "0") > BigInt(m.raw ?? "0") ? f : m));
+  return { start: { ...base, address: main.to, raw: main.raw ?? t.raw }, before: flows };
+}
+
 function TransferCard({ t, self }: { t: Transfer; self: string }) {
   const d = DIR[t.direction];
+  const [follow, setFollow] = useState(false);
+  const trace = arrivalFor(t, self);
   const Arrow = t.direction === "in" ? IconArrowIn : IconArrowOut;
   return (
     <li className="px-3.5 py-3 text-sm sm:px-4">
@@ -419,8 +440,29 @@ function TransferCard({ t, self }: { t: Transfer; self: string }) {
             )}
           </time>
           <GraphButton t={t} self={self} />
+          {trace && !follow && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="min-h-8 rounded-full border-primary/40 px-2.5 text-xs text-primary"
+              title={t.direction === "in" ? "Suivre ces fonds après leur arrivée sur cette adresse" : "Suivre ces fonds chez le destinataire"}
+              onClick={() => setFollow(true)}
+            >
+              Suivre ⇢
+            </Button>
+          )}
         </div>
       </div>
+      {trace && follow && (
+        <div className="mt-2.5">
+          <TraceRunner
+            start={trace.start}
+            before={trace.before}
+            defaultOpen
+            cta="Suivre"
+          />
+        </div>
+      )}
     </li>
   );
 }

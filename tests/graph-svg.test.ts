@@ -5,6 +5,7 @@ import type { Flow } from "@/lib/local/model";
 const f = (from: string, to: string, certainty: Flow["certainty"]): Flow => ({
   id: crypto.randomUUID(),
   kind: "transaction",
+  highlight: false,
   chain: "tron",
   from,
   to,

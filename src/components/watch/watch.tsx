@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { addressRef } from "@/lib/chains/detect";
 import type { Chain } from "@/lib/chains/types";
-import { consult } from "@/lib/local/consult";
 import { clearWatchAlerts, getActiveProject, getScratch, recordWatchCheck, setWatch } from "@/lib/local/store";
 import type { AddressSheet } from "@/lib/service/lookup";
-import { describeChange, fingerprintOf, watchState } from "@/lib/watch/fingerprint";
+import { checkWatched } from "@/lib/watch/check";
+import { fingerprintOf, watchState } from "@/lib/watch/fingerprint";
 import { short } from "@/lib/ui/format";
 
 /** Intervalle minimal entre deux contrôles automatiques (à l'ouverture de l'application). */
@@ -77,14 +77,7 @@ export function WatchBanner() {
       setChecking(true);
       for (const a of list) {
         if (cancelled) break;
-        const r = await consult<AddressSheet>(
-          "/api/adresse/fiche",
-          { address: addressRef(a.chain, a.address) },
-          { ttlSeconds: 60, chain: a.chain, address: a.address, label: "Surveillance" },
-        );
-        if (!r.ok) continue;
-        const st = watchState(r.data.summary);
-        await recordWatchCheck(project.id, a.chain, a.address, fingerprintOf(st), describeChange(a.watch?.fingerprint ?? null, st));
+        await checkWatched(project.id, a);
       }
       if (!cancelled) setChecking(false);
     }, 1500);
@@ -115,9 +108,14 @@ export function WatchBanner() {
           </li>
         ))}
       </ul>
-      <button type="button" className="mt-2 text-sm font-medium underline underline-offset-2" onClick={() => void clearWatchAlerts(project.id)}>
-        J&apos;ai pris connaissance
-      </button>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+        <button type="button" className="underline underline-offset-2" onClick={() => void clearWatchAlerts(project.id)}>
+          J&apos;ai pris connaissance
+        </button>
+        <a href="/surveillance" className="text-primary">
+          Voir la surveillance →
+        </a>
+      </div>
     </section>
   );
 }

@@ -19,8 +19,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f6fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#07080c" },
+    { media: "(prefers-color-scheme: light)", color: "#0b0b0c" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
   ],
 };
 
@@ -29,18 +29,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
-        <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur-xl">
+        <header className="sticky top-0 z-20 bg-chrome text-chrome-foreground">
           <div className="accent-line h-0.5" aria-hidden />
           <div className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4">
             <Link href="/" className="mr-auto flex items-center gap-2.5" aria-label="Kryptoflux — accueil">
-              <Logo className="text-foreground" />
+              <Logo className="text-primary" />
               <span className="text-[15px] font-semibold tracking-[-0.02em]">Kryptoflux</span>
-              <span className="eyebrow hidden rounded border border-border px-1.5 py-px sm:inline">sources ouvertes</span>
+              <span className="eyebrow hidden rounded border border-white/20 px-1.5 py-px !text-chrome-muted sm:inline">sources ouvertes</span>
             </Link>
             <TopNav />
             {protectedAccess && (
               <form action={logout}>
-                <button className="rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:text-foreground" type="submit" title="Déconnexion">
+                <button className="rounded-md px-2 py-1.5 text-sm text-chrome-muted hover:text-chrome-foreground" type="submit" title="Déconnexion">
                   Quitter
                 </button>
               </form>

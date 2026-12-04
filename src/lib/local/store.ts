@@ -5,6 +5,8 @@ import type { Chain } from "@/lib/chains/types";
 import { idbAll, idbDelete, idbGet, idbKeys, idbPut, idbPutMany } from "./idb";
 import {
   type DossierLabel,
+  type Highlight,
+  type ProjectAddress,
   type Flow,
   EXPORT_FORMAT,
   type ExportFile,
@@ -137,7 +139,7 @@ function touchAddress(p: Project, chain: Chain, address: string, at: string) {
     a.lastConsultedAt = at;
     a.consultations++;
   } else {
-    p.addresses.push({ chain, address, firstConsultedAt: at, lastConsultedAt: at, consultations: 1, note: "", certainty: "etabli", labels: [], watch: null });
+    p.addresses.push({ chain, address, firstConsultedAt: at, lastConsultedAt: at, consultations: 1, note: "", certainty: "etabli", labels: [], watch: null, highlight: null });
   }
 }
 
@@ -175,14 +177,52 @@ export function recordCacheHit(chain: Chain, address: string, refs: string[], de
   });
 }
 
+/** Adresse du dossier, créée si besoin (adresse apparue dans le graphe sans avoir été consultée). */
+function ensureAddress(p: Project, chain: Chain, address: string): ProjectAddress {
+  let a = p.addresses.find((x) => x.chain === chain && x.address === address);
+  if (!a) {
+    const t = nowIso();
+    a = { chain, address, firstConsultedAt: t, lastConsultedAt: t, consultations: 0, note: "", certainty: "etabli", labels: [], watch: null, highlight: null };
+    p.addresses.push(a);
+  }
+  return a;
+}
+
 export function updateAddressNote(projectId: string, chain: Chain, address: string, note: string): Promise<void> {
   return serial(async () => {
     const p = await getProject(projectId);
-    const a = p?.addresses.find((x) => x.chain === chain && x.address === address);
-    if (!p || !a) return;
+    if (!p) return;
+    const a = ensureAddress(p, chain, address);
+    if (a.note === note) return;
     a.note = note.slice(0, 20000);
     await save(p);
     notify();
+  });
+}
+
+/** Couleur de mise en évidence d'une adresse dans le graphe (null : aucune). */
+export function setAddressHighlight(projectId: string, chain: Chain, address: string, highlight: Highlight | null): Promise<void> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    if (!p) return;
+    ensureAddress(p, chain, address).highlight = highlight;
+    await save(p);
+    notify();
+  });
+}
+
+/** Retire du graphe une adresse et tous les flux qui la touchent (les consultations et le journal restent). */
+export function removeAddressFromGraph(projectId: string, chain: Chain, address: string): Promise<number> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    if (!p) return 0;
+    const gone = p.flows.filter((f) => f.chain === chain && (f.from === address || f.to === address));
+    if (!gone.length) return 0;
+    p.flows = p.flows.filter((f) => !gone.includes(f));
+    p.journal.push(localEntry("flux-retrait", `Adresse retirée du graphe avec ses ${gone.length} flux`, address));
+    await save(p);
+    notify();
+    return gone.length;
   });
 }
 
@@ -193,7 +233,7 @@ export function addAddressLabel(chain: Chain, address: string, input: Omit<Dossi
     let a = p.addresses.find((x) => x.chain === chain && x.address === address);
     if (!a) {
       const t = nowIso();
-      a = { chain, address, firstConsultedAt: t, lastConsultedAt: t, consultations: 0, note: "", certainty: "etabli", labels: [], watch: null };
+      a = { chain, address, firstConsultedAt: t, lastConsultedAt: t, consultations: 0, note: "", certainty: "etabli", labels: [], watch: null, highlight: null };
       p.addresses.push(a);
     }
     const l: DossierLabel = { ...input, label: input.label.trim(), basis: input.basis.trim(), id: uuid(), at: nowIso() };
@@ -233,7 +273,7 @@ export function setWatch(chain: Chain, address: string, on: boolean): Promise<vo
     let a = p.addresses.find((x) => x.chain === chain && x.address === address);
     if (!a) {
       const t = nowIso();
-      a = { chain, address, firstConsultedAt: t, lastConsultedAt: t, consultations: 0, note: "", certainty: "etabli", labels: [], watch: null };
+      a = { chain, address, firstConsultedAt: t, lastConsultedAt: t, consultations: 0, note: "", certainty: "etabli", labels: [], watch: null, highlight: null };
       p.addresses.push(a);
     }
     if (on === !!a.watch) return;
@@ -257,6 +297,18 @@ export function recordWatchCheck(projectId: string, chain: Chain, address: strin
   });
 }
 
+/** Efface l'alerte d'une seule adresse (vue « Surveillance »). */
+export function clearWatchAlert(projectId: string, chain: Chain, address: string): Promise<void> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    const a = p?.addresses.find((x) => x.chain === chain && x.address === address);
+    if (!p || !a?.watch?.alert) return;
+    a.watch = { ...a.watch, alert: null };
+    await save(p);
+    notify();
+  });
+}
+
 export function clearWatchAlerts(projectId: string): Promise<void> {
   return serial(async () => {
     const p = await getProject(projectId);
@@ -272,7 +324,7 @@ export function clearWatchAlerts(projectId: string): Promise<void> {
 const flowKey = (f: Pick<Flow, "chain" | "txid" | "from" | "to" | "asset" | "kind">) =>
   `${f.kind}|${f.chain}|${f.txid ?? ""}|${f.from}|${f.to}|${f.asset ?? ""}`;
 
-export type FlowInput = Omit<Flow, "id" | "addedAt" | "note" | "contract"> & { note?: string; contract?: string | null };
+export type FlowInput = Omit<Flow, "id" | "addedAt" | "note" | "contract" | "highlight"> & { note?: string; contract?: string | null; highlight?: boolean };
 
 /** Ajoute des flux au dossier en cours (sans doublon). Renvoie le nombre de flux réellement ajoutés. */
 export function addFlows(inputs: FlowInput[]): Promise<number> {
@@ -283,7 +335,7 @@ export function addFlows(inputs: FlowInput[]): Promise<number> {
     for (const f of inputs) {
       if (existing.has(flowKey(f))) continue;
       existing.add(flowKey(f));
-      p.flows.push({ ...f, contract: f.contract ?? null, note: f.note ?? "", id: uuid(), addedAt: nowIso() });
+      p.flows.push({ ...f, contract: f.contract ?? null, note: f.note ?? "", highlight: f.highlight ?? false, id: uuid(), addedAt: nowIso() });
       added++;
       p.journal.push(
         localEntry(
@@ -303,7 +355,7 @@ export function addFlows(inputs: FlowInput[]): Promise<number> {
   });
 }
 
-export function updateFlow(projectId: string, flowId: string, patch: Partial<Pick<Flow, "certainty" | "note">>): Promise<void> {
+export function updateFlow(projectId: string, flowId: string, patch: Partial<Pick<Flow, "certainty" | "note" | "highlight">>): Promise<void> {
   return serial(async () => {
     const p = await getProject(projectId);
     const f = p?.flows.find((x) => x.id === flowId);
@@ -316,6 +368,10 @@ export function updateFlow(projectId: string, flowId: string, patch: Partial<Pic
     if (patch.note !== undefined && patch.note !== f.note) {
       changes.push("note modifiée");
       f.note = patch.note.slice(0, 20000);
+    }
+    if (patch.highlight !== undefined && patch.highlight !== f.highlight) {
+      changes.push(patch.highlight ? "mis en évidence" : "mise en évidence retirée");
+      f.highlight = patch.highlight;
     }
     if (!changes.length) return;
     p.journal.push(localEntry("flux-modif", `Flux ${f.from} → ${f.to}${f.txid ? ` (transaction ${f.txid})` : ""} : ${changes.join(", ")}`, f.from));
