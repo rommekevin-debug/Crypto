@@ -224,7 +224,7 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
 
   return {
     header: {
-      compagnie: v(i.compagnie, 26),
+      compagnie: blank || !i.compagnie.trim() ? "Compagnie ou escadron" : i.compagnie.trim(),
       cadre: "COMMISSION ROGATOIRE",
       title: TEMPLATES[id].title,
       codeUnite: blank ? "" : i.codeUnite.trim(),

@@ -3,22 +3,35 @@ import type { Block, PvDoc } from "./doc";
 
 /** Rendu PDF d'un PV (impression, ou version vierge à remplir à la main). */
 
-const M = 42;
+/** Mise en page des trames : marges 1,2 cm (gauche/droite), 1 cm en haut, cartouche de 18,6 cm. */
+const CM = 72 / 2.54;
+const M = 1.2 * CM;
+const TOP = 1 * CM;
 const W = A4.w - 2 * M;
-const BOTTOM = A4.h - 46;
+const BOTTOM = A4.h - 1.8 * CM;
 const SIZE = 10;
 const LH = 13.2;
 const BLACK = [0, 0, 0] as const;
-const GREY = [0.35, 0.35, 0.35] as const;
 
 export function buildPvPdf(d: PvDoc, createdAt: Date): Uint8Array {
   const doc = new PdfDoc({ title: d.header.title, createdAt });
-  let y = M;
+  let y = TOP;
   doc.addPage();
-  const need = (h: number) => {
-    if (y + h > BOTTOM) {
+  const h = d.header;
+  /** Pages suivantes : bandeau « PV n° | Pièce n° | Feuillet n° » souligné, comme les trames. */
+  const BAND = [
+    [0.041, 4.622],
+    [4.622, 13.383],
+    [13.383, 18.56],
+  ] as const;
+  const need = (hh: number) => {
+    if (y + hh > BOTTOM) {
       doc.addPage();
-      y = M;
+      const by = TOP;
+      centered(doc, X(BAND[0][0]), X(BAND[0][1]), by, `PV n° ${h.numPv}`, 10);
+      centered(doc, X(BAND[1][0]), X(BAND[1][1]), by, `Pièce n° ${h.piece}`, 10);
+      doc.line(X(0.041), by + 13, X(18.56), by + 13, { width: 0.5 });
+      y = by + 13 + 0.3 * CM;
     }
   };
   const para = (s: string, o: { bold?: boolean; x?: number; w?: number; align?: "right" | "center"; size?: number } = {}) => {
@@ -34,35 +47,55 @@ export function buildPvPdf(d: PvDoc, createdAt: Date): Uint8Array {
     }
   };
 
-  // Cartouche.
-  const h = d.header;
-  doc.text(M, y, "GENDARMERIE NATIONALE", { size: 10, bold: true });
-  rightText(doc, M + W, y, h.cadre, 10, true);
-  y += 14;
-  doc.text(M, y, h.compagnie, { size: 9.5 });
-  const titleLines = wrapText(h.title, W * 0.55, 10, true);
-  titleLines.forEach((l, i) => rightText(doc, M + W, y + i * 13, l, 10, true));
-  y += Math.max(14, titleLines.length * 13) + 4;
-  const labels = ["Code unité", "N° P.V.", "Année", "N° dossier justice", "N° pièce", "N° feuillet"];
-  const values = [h.codeUnite, h.numPv, h.annee, h.dossierJustice, h.piece, ""];
-  const cw = W / 6;
-  labels.forEach((l, i) => {
-    doc.rect(M + i * cw, y, cw, 14, { stroke: BLACK, width: 0.5 });
-    doc.text(M + i * cw + 3, y + 3.5, l, { size: 7, color: GREY });
-    doc.rect(M + i * cw, y + 14, cw, 16, { stroke: BLACK, width: 0.5 });
-    doc.text(M + i * cw + 3, y + 18, values[i], { size: 9 });
-  });
-  y += 42;
+  // Cartouche, reproduit d'après les trames (positions des colonnes en cm depuis la marge gauche).
+  const X = (cm: number) => M + cm * CM;
+  const RH = 0.46 * CM; // hauteur d'une ligne du cartouche
+  const y0 = y;
+  const yRow = (k: number) => y0 + k * RH; // haut de la ligne k (0 à 7)
+  const line = (x1: number, y1: number, x2: number, y2: number) => doc.line(x1, y1, x2, y2, { width: 0.5 });
+  // Bloc gauche : bandeau grisé « GENDARMERIE NATIONALE », compagnie, cadre fermé en bas.
+  doc.rect(X(0.035), yRow(0), X(7.39) - X(0.035), RH, { fill: [0.902, 0.902, 0.902] });
+  line(X(0.035), yRow(0), X(7.39), yRow(0));
+  line(X(0.035), yRow(0), X(0.035), yRow(7));
+  line(X(0.035), yRow(5), X(7.39), yRow(5));
+  centered(doc, X(0.035), X(7.39), yRow(0) + 2.5, "GENDARMERIE NATIONALE", 10, true);
+  doc.text(X(0.084), yRow(1) + 2.5, h.compagnie, { size: 10 });
+  // Bloc central : cadre d'enquête et titre du procès-verbal.
+  line(X(7.425), yRow(0), X(7.425), yRow(7));
+  doc.text(X(7.624), yRow(1) + 2.5, h.cadre, { size: 10, bold: true });
+  wrapText(h.title, X(14.047) - X(7.624) - 4, 10, true)
+    .slice(0, 2)
+    .forEach((l, i) => doc.text(X(7.624), yRow(3) + 2.5 + i * 12, l, { size: 10, bold: true }));
+  line(X(7.425), yRow(7), X(14.047), yRow(7));
+  // Intitulés (italique 8 pt) et valeurs (gras 10 pt).
+  const boxes: [number, number, string, string][] = [
+    [0.035, 1.647, "Code unité", h.codeUnite],
+    [1.682, 3.651, "Nmr P.V.", h.numPv],
+    [3.686, 4.85, "Année", h.annee],
+    [4.885, 7.39, "Nmr dossier justice", h.dossierJustice],
+    [14.082, 16.051, "Nmr pièce", h.piece],
+    [16.086, 18.557, "N° feuillet", ""],
+  ];
+  for (const [a, b, lab, val] of boxes) {
+    line(X(a), yRow(5), X(a), yRow(7));
+    line(X(a), yRow(7), X(b), yRow(7));
+    if (a > 7) line(X(a), yRow(5), X(b), yRow(5));
+    centered(doc, X(a), X(b), yRow(5) + 3.5, lab, 8, false, true);
+    if (val) centered(doc, X(a), X(b), yRow(6) + 2.5, val, 10, true);
+  }
+  line(X(1.647), yRow(7), X(1.682), yRow(7));
+  line(X(3.651), yRow(5), X(3.686), yRow(5));
+  line(X(4.85), yRow(5), X(4.885), yRow(5));
+  line(X(16.051), yRow(5), X(16.086), yRow(5));
+  line(X(18.557), yRow(5), X(18.557), yRow(7));
+  y = yRow(7) + 0.1 * CM + 4;
 
   for (const b of d.blocks) render(b);
 
-  // Numéros de feuillet (cartouche + pied de page).
+  // Numéros de feuillet : dans le cartouche (page 1), dans le bandeau (pages suivantes).
   const n = doc.pageCount;
-  doc.text(M + 5 * cw + 3, M + 14 + Math.max(14, titleLines.length * 13) + 4 + 18, `1 / ${n}`, { size: 9 }, 0);
-  for (let i = 0; i < n; i++) {
-    const s = `Feuillet ${i + 1} / ${n}`;
-    doc.text(M + (W - textW(s, 8)) / 2, A4.h - 30, s, { size: 8, color: GREY }, i);
-  }
+  centered(doc, X(16.086), X(18.557), yRow(6) + 2.5, `1 / ${n}`, 10, true, false, 0);
+  for (let i = 1; i < n; i++) centered(doc, X(BAND[2][0]), X(BAND[2][1]), TOP, `Feuillet n° ${i + 1} / ${n}`, 10, false, false, i);
   return doc.output();
 
   function render(b: Block) {
@@ -121,7 +154,6 @@ export function buildPvPdf(d: PvDoc, createdAt: Date): Uint8Array {
   }
 }
 
-
-function rightText(doc: PdfDoc, right: number, y: number, s: string, size: number, bold = false) {
-  doc.text(right - textW(s, size, bold), y, s, { size, bold });
+function centered(doc: PdfDoc, x1: number, x2: number, y: number, s: string, size: number, bold = false, italic = false, page?: number) {
+  doc.text(x1 + (x2 - x1 - textW(s, size, bold)) / 2, y, s, { size, bold, italic }, page);
 }

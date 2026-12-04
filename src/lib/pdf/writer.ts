@@ -13,6 +13,8 @@ export type Rgb = readonly [number, number, number];
 export interface TextOpts {
   size?: number;
   bold?: boolean;
+  /** Helvetica-Oblique (même chasse que Helvetica). */
+  italic?: boolean;
   color?: Rgb;
 }
 export interface LineOpts {
@@ -127,7 +129,7 @@ export class PdfDoc {
     const size = o.size ?? 10;
     const base = A4.h - y - size * 0.8;
     this.page(pageIndex).ops.push(
-      `BT ${rgb(o.color ?? [0, 0, 0])} rg /${o.bold ? "F2" : "F1"} ${num(size)} Tf ${num(x)} ${num(base)} Td ${pdfString(toWinAnsi(s))} Tj ET`,
+      `BT ${rgb(o.color ?? [0, 0, 0])} rg /${o.bold ? "F2" : o.italic ? "F3" : "F1"} ${num(size)} Tf ${num(x)} ${num(base)} Td ${pdfString(toWinAnsi(s))} Tj ET`,
     );
   }
 
@@ -168,6 +170,7 @@ export class PdfDoc {
     const pagesObj = add("");
     const f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
     const f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+    const f3 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>");
     const kids: number[] = [];
     for (const p of this.pages) {
       const content = p.ops.join("\n");
@@ -179,7 +182,7 @@ export class PdfDoc {
       );
       kids.push(
         add(
-          `<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${A4.w} ${A4.h}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${contentObj} 0 R${
+          `<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${A4.w} ${A4.h}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >> >> /Contents ${contentObj} 0 R${
             annots.length ? ` /Annots [${annots.map((a) => `${a} 0 R`).join(" ")}]` : ""
           } >>`,
         ),
