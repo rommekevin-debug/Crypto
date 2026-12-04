@@ -229,3 +229,24 @@ details > summary::-webkit-details-marker {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+
+/* Lecteur de QR code : ligne de balayage. */
+@keyframes qr-sweep {
+  0%,
+  100% {
+    top: 12%;
+  }
+  50% {
+    top: 86%;
+  }
+}
+.qr-sweep {
+  top: 12%;
+  animation: qr-sweep 2.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qr-sweep {
+    animation: none;
+    top: 50%;
+  }
+}

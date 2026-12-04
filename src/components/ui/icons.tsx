@@ -90,6 +90,12 @@ export const IconScale = (p: P) => (
     <path d="M5 7.5 2.5 13a2.5 2.5 0 0 0 5 0zM19 7.5 16.5 13a2.5 2.5 0 0 0 5 0z" />
   </svg>
 );
+export const IconQr = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z" />
+    <path d="M7 7h.01M17 7h.01M7 17h.01M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v1M14 19v1" />
+  </svg>
+);
 export const IconShield = (p: P) => (
   <svg {...base(p)}>
     <path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6z" />

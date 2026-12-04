@@ -102,6 +102,10 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 - Copie en un toucher ou téléchargement en `.txt`. Rien de ce qui est saisi n'est envoyé ni enregistré.
 - **Annuaire** : canaux « forces de l'ordre » publiés par Binance, OKX, Crypto.com, KuCoin, Bitget et MEXC (pages officielles consultées le 3 décembre 2026). Pour les autres (Tether, Circle, Coinbase, Kraken, Bybit…), aucun canal public n'a pu être vérifié : l'outil le dit, sans inventer d'adresse.
 
+### Lecture d'un QR code
+
+Icône QR code dans le champ de recherche : la caméra arrière s'ouvre et lit le QR code (adresse seule, `bitcoin:…?amount=…`, `tron:…`, `ethereum:…`, y compris le destinataire d'un transfert de jeton `ethereum:0xCONTRAT/transfer?address=…`), puis ouvre la fiche. Sans caméra (refusée, ordinateur), le bouton « Depuis une photo ou une capture d'écran » lit une image de la galerie. Tout se passe dans le téléphone : aucune image n'est envoyée. L'en-tête `Permissions-Policy` autorise la caméra pour le site lui-même seulement (`camera=(self)`).
+
 ### Aide à la procédure
 
 Page `/procedure` (menu « Procédure » sur ordinateur ; carte sur l'accueil et lien dans l'aide sur téléphone). Quatre trames de PV « cryptoactifs » en commission rogatoire, reprises des modèles d'unité :
@@ -273,7 +277,7 @@ Les tests tournent aussi automatiquement sur GitHub à chaque envoi de code : on
 
 Bibliothèques utilisées, toutes libres :
 - licence MIT : Next.js, React, @xyflow/react (graphe) et ses dépendances zustand, classcat et react-compiler-runtime, zod, @noble/hashes, @scure/base, clsx, tailwind-merge, Tailwind CSS, Vitest ;
-- licence Apache-2.0 : class-variance-authority, fake-indexeddb (tests uniquement).
+- licence Apache-2.0 : class-variance-authority, jsQR (lecture des QR codes, chargée seulement à l'ouverture du lecteur), fake-indexeddb (tests uniquement).
 
 Les composants d'interface reprennent le style de shadcn/ui (MIT) et sont écrits dans le dépôt.
 

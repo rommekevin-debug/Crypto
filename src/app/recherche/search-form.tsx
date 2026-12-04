@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { QrScanner } from "@/components/recherche/qr-scanner";
 import { Button } from "@/components/ui/button";
-import { IconCheck, IconSearch } from "@/components/ui/icons";
+import { IconCheck, IconQr, IconSearch } from "@/components/ui/icons";
 import { addressRef, detectAddress, detectTxid } from "@/lib/chains/detect";
 import { ADDRESS_KIND_LABELS, CHAIN_LABELS } from "@/lib/chains/types";
 import { short } from "@/lib/ui/format";
@@ -30,6 +31,7 @@ export const splitItems = (value: string) => [...new Set(value.split(/[\s,;]+/).
 export function SearchForm() {
   const [value, setValue] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const tokens = useMemo(() => splitItems(value), [value]);
   const items = useMemo(() => tokens.map(classify), [tokens]);
   const single = items.length === 1 ? items[0] : null;
@@ -69,14 +71,23 @@ export function SearchForm() {
                 e.currentTarget.form?.requestSubmit();
               }
             }}
-            placeholder="Coller une adresse ou un txid"
+            placeholder="Coller une adresse ou txid"
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
             autoComplete="off"
-            className="mono block min-h-13 w-full resize-none rounded-lg border border-border bg-card py-3.5 pr-3 pl-11 text-[15px] outline-none transition-colors placeholder:text-muted-foreground/70 hover:border-foreground/40 focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground"
+            className="mono block min-h-13 w-full resize-none rounded-lg border border-border bg-card py-3.5 pr-14 pl-11 text-[15px] outline-none transition-colors placeholder:text-muted-foreground/70 hover:border-foreground/40 focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground"
             aria-describedby="detect"
           />
+          <button
+            type="button"
+            onClick={() => setScanning(true)}
+            className="absolute top-1.5 right-1.5 flex size-10 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted"
+            aria-label="Lire un QR code"
+            title="Lire un QR code"
+          >
+            <IconQr width={22} height={22} />
+          </button>
         </div>
         <Button type="submit" className="min-h-13 px-6">
           Consulter
@@ -114,6 +125,15 @@ export function SearchForm() {
             ))}
           </ul>
         </div>
+      )}
+      {scanning && (
+        <QrScanner
+          onClose={() => setScanning(false)}
+          onResult={(found) => {
+            setScanning(false);
+            go(found);
+          }}
+        />
       )}
     </form>
   );
