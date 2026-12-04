@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useProjects } from "@/components/dossiers/use-projects";
-import { IconBook, IconEye, IconFolder, IconGraph, IconHelp, IconHome } from "@/components/ui/icons";
+import { IconBook, IconDoc, IconEye, IconFolder, IconGraph, IconHelp, IconHome } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/dossiers", label: "Dossiers", icon: IconFolder, match: ["/dossiers", "/requisition"] },
   { href: "/graphe", label: "Graphe", icon: IconGraph, match: ["/graphe"] },
   { href: "/surveillance", label: "Surveillance", icon: IconEye, match: ["/surveillance"] },
+  { href: "/procedure", label: "Procédure", icon: IconDoc, match: ["/procedure"], desktopOnly: true },
   { href: "/cours", label: "Cours", icon: IconBook, match: ["/cours"] },
   { href: "/aide", label: "Aide", icon: IconHelp, match: ["/aide"] },
 ];
@@ -74,7 +75,7 @@ export function TabBar() {
       className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-chrome sm:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-6">
-        {ITEMS.map((i) => {
+        {ITEMS.filter((i) => !("desktopOnly" in i)).map((i) => {
           const on = isActive(i.match);
           const Icon = i.icon;
           return (

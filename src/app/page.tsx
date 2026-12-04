@@ -4,7 +4,7 @@ import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { WelcomeCard } from "@/components/help/welcome-card";
 import { Dashboard } from "@/components/home/dashboard";
 import { FlowIllustration } from "@/components/home/flow-illustration";
-import { IconEye, IconGraph, IconSearch, IconShield } from "@/components/ui/icons";
+import { IconDoc, IconEye, IconGraph, IconSearch, IconShield } from "@/components/ui/icons";
 import { CHAIN_CHIPS } from "@/lib/chains-display";
 import { SearchForm } from "./recherche/search-form";
 
@@ -50,6 +50,21 @@ export default function Home() {
       <ProjectBanner />
 
       <Dashboard />
+
+      <Link href="/procedure" className="-mt-3 flex items-center gap-3 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-foreground/40">
+        <span
+          className="flex size-10 shrink-0 items-center justify-center rounded-[10px] border"
+          style={{ color: "var(--out)", background: "color-mix(in srgb, var(--out) 12%, var(--card))", borderColor: "color-mix(in srgb, var(--out) 30%, transparent)" }}
+          aria-hidden
+        >
+          <IconDoc width={20} height={20} strokeWidth={1.7} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold">Aide à la procédure</span>
+          <span className="block text-xs text-muted-foreground">Trames de PV pré-remplies ou vierges</span>
+        </span>
+        <span aria-hidden>→</span>
+      </Link>
 
       <section aria-labelledby="parcours" className="rounded-xl border border-border bg-card p-4 sm:p-5">
         <h2 id="parcours" className="text-[15px] font-semibold">

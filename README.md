@@ -102,6 +102,17 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 - Copie en un toucher ou téléchargement en `.txt`. Rien de ce qui est saisi n'est envoyé ni enregistré.
 - **Annuaire** : canaux « forces de l'ordre » publiés par Binance, OKX, Crypto.com, KuCoin, Bitget et MEXC (pages officielles consultées le 3 décembre 2026). Pour les autres (Tether, Circle, Coinbase, Kraken, Bybit…), aucun canal public n'a pu être vérifié : l'outil le dit, sans inventer d'adresse.
 
+### Aide à la procédure
+
+Page `/procedure` (menu « Procédure » sur ordinateur ; carte sur l'accueil et lien dans l'aide sur téléphone). Quatre trames de PV « cryptoactifs » en commission rogatoire, reprises des modèles d'unité :
+
+- PV de réquisition à une plateforme (mission à cocher, personne requise et modalité d'envoi pour Binance et Coinbase) ;
+- PV d'investigations (exploitation d'un retour de réquisition : objet, identification du compte, flux entrants et sortants tirés du graphe, conclusion) ;
+- PV d'investigations / motivation d'ordonnance de saisie (art. 706-153 CPP) ;
+- PV de transfert d'actifs numériques vers l'AGRASC (un tableau par saisie, frais).
+
+Chaque trame s'exporte **pré-remplie** (enquêteur, cadre de la commission rogatoire, adresses et flux du dossier ouvert) ou **vierge** (trame seule, pointillés, aucune valeur ni exemple), au format OpenDocument `.odt` (LibreOffice, Word) ou PDF. Les fichiers sont produits dans le navigateur : rien n'est envoyé au serveur. L'identité de l'enquêteur et le cadre de chaque dossier sont mémorisés dans l'appareil seulement. Ce sont des projets à reprendre dans le logiciel de rédaction des procédures.
+
 ### Surveillance d'adresses
 
 - Sur une fiche, « Surveiller cette adresse » l'inscrit dans le dossier ouvert. Onglet **Surveillance** : liste des adresses surveillées (mouvements en tête), ajout direct d'une adresse, « Contrôler » tout de suite, « J'ai pris connaissance », arrêt ; adresses surveillées des autres dossiers. Une pastille sur l'onglet signale les mouvements à lire.

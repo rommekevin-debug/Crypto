@@ -141,6 +141,16 @@ export default function AidePage() {
           </span>
           <span className="shrink-0 text-sm font-medium text-primary">Cours →</span>
         </Link>
+        <Link
+          href="/procedure"
+          className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 no-underline transition-colors hover:bg-muted"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-foreground">Aide à la procédure</span>
+            <span className="block text-sm text-muted-foreground">Trames de PV (réquisition, investigations, motivation de saisie, transfert AGRASC), pré-remplies ou vierges.</span>
+          </span>
+          <span className="shrink-0 text-sm font-medium text-primary">Trames →</span>
+        </Link>
         <nav className="flex gap-1.5 overflow-x-auto pb-1 [&_a]:no-underline" aria-label="Sections">
           {[
             ["#tutoriel", "Tutoriel"],

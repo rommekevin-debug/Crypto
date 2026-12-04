@@ -19,7 +19,8 @@ export const PLATFORMS: PlatformEntry[] = [
     name: "Binance",
     kind: "plateforme",
     url: "https://www.binance.com/en/support/law-enforcement",
-    channel: "Portail en ligne (Kodex) réservé aux autorités, demande d'inscription du service. Requêtes urgentes : case « Exigent ».",
+    channel:
+      "Portail en ligne (Kodex) réservé aux autorités, demande d'inscription du service. Requêtes urgentes : case « Exigent ». Personne requise : « société BINANCE FRANCE SAS (905 060 109 R.C.S. Nanterre) ». Saisies pénales et demandes urgentes : investigationsfr@binance.com (fiche d'unité du 12/07/2023).",
     freeze: null,
   },
   {

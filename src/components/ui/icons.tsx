@@ -73,6 +73,23 @@ export const IconDownload = (p: P) => (
     <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19.5h14" />
   </svg>
 );
+export const IconDoc = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M7 3.5h7l4 4v13H7a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 7 3.5Z" />
+    <path d="M14 3.5v4h4M9 12h6M9 15.5h6M9 8.5h2.5" />
+  </svg>
+);
+export const IconTransfer = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5" />
+  </svg>
+);
+export const IconScale = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 4v16M8 20h8M5 7.5h14M12 4.5 5 7.5M12 4.5l7 3" />
+    <path d="M5 7.5 2.5 13a2.5 2.5 0 0 0 5 0zM19 7.5 16.5 13a2.5 2.5 0 0 0 5 0z" />
+  </svg>
+);
 export const IconShield = (p: P) => (
   <svg {...base(p)}>
     <path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6z" />
