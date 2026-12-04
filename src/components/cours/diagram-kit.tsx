@@ -8,7 +8,7 @@ export const C = {
   line: "var(--border)",
   card: "var(--card)",
   soft: "var(--muted)",
-  primary: "var(--primary)",
+  primary: "var(--foreground)",
   in: "var(--in)",
   out: "var(--out)",
   probable: "var(--probable)",

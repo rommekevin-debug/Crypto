@@ -15,10 +15,13 @@
   --border: #d2cfc6;
   --rule: #111111;
   --accent-2: #111111;
-  --shadow: none;
-  --primary: #111111;
-  --primary-foreground: #fbfbf9;
-  --ring: #111111;
+  --shadow: 0 1px 2px rgb(17 17 17 / 0.06), 0 2px 6px rgb(17 17 17 / 0.05);
+  --shadow-press: 0 0 0 rgb(17 17 17 / 0);
+  /* Couleur d'accent : réservée à ce qui se touche (boutons, liens, onglets actifs, sélection). */
+  --primary: #2346c4;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e6ebfa;
+  --ring: #2346c4;
   --destructive: #9b1c1c;
   --in: #1e6b45;
   --out: #8d3a2a;
@@ -42,10 +45,12 @@
     --border: #33322f;
     --rule: #eeede8;
     --accent-2: #eeede8;
-    --shadow: none;
-    --primary: #eeede8;
-    --primary-foreground: #111111;
-    --ring: #eeede8;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.35);
+    --shadow-press: 0 0 0 rgb(0 0 0 / 0);
+    --primary: #8eaaff;
+    --primary-foreground: #0f0f0f;
+    --primary-soft: #1c2338;
+    --ring: #8eaaff;
     --destructive: #e26464;
     --in: #6fbf94;
     --out: #d98a74;
@@ -69,6 +74,7 @@
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-in: var(--in);
@@ -142,10 +148,119 @@ a.text-primary:not([class*="bg-"]):not([class*="border"]) {
   color: var(--muted-foreground);
 }
 
-/* Blocs : contour net, sans ombre. */
-.bg-card.border,
-.bg-card[class*="border-"] {
+/* Blocs d'information : contour net, sans ombre. Les blocs cliquables (.tap-card) ont une ombre. */
+.bg-card.border:not(.tap-card),
+.bg-card[class*="border-"]:not(.tap-card) {
   box-shadow: none;
+}
+
+/*
+ * Carte cliquable : ombre légère, chevron, effet d'appui. On la distingue ainsi d'un simple bloc d'information.
+ */
+.tap-card {
+  position: relative;
+  box-shadow: var(--shadow);
+  transition:
+    transform 150ms ease-out,
+    box-shadow 150ms ease-out,
+    border-color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+.tap-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+}
+.tap-card:active {
+  transform: scale(0.985);
+  box-shadow: var(--shadow-press);
+  background-color: color-mix(in srgb, var(--primary) 5%, var(--card));
+}
+.chevron {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--primary);
+  border-top: 2px solid var(--primary);
+  transform: rotate(45deg);
+  margin-right: 0.25rem;
+}
+
+/* Retour au toucher sur tout élément cliquable (liens et boutons sans style propre). */
+a,
+button,
+summary,
+[role="button"],
+label:has(> input[type="radio"]),
+label:has(> input[type="checkbox"]) {
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+@media (hover: none) {
+  .press:active {
+    transform: scale(0.97);
+  }
+}
+.press {
+  transition: transform 150ms ease-out;
+}
+
+/* Squelettes de chargement : blocs gris qui scintillent pendant la lecture. */
+.skeleton {
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--muted) 0%, color-mix(in srgb, var(--muted) 45%, var(--card)) 50%, var(--muted) 100%);
+  background-size: 200% 100%;
+  animation: skeleton 1.3s ease-in-out infinite;
+}
+@keyframes skeleton {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Apparition douce des blocs et des messages. */
+.fade-in {
+  animation: fade-in 150ms ease-out;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.toast-in {
+  animation: toast-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+@keyframes match-flash {
+  0%,
+  60% {
+    background-color: color-mix(in srgb, var(--probable) 22%, var(--card));
+  }
+}
+.match-flash {
+  animation: match-flash 2.4s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .fade-in,
+  .toast-in,
+  .match-flash {
+    animation: none;
+  }
+  .tap-card,
+  .press {
+    transition: none;
+  }
+  .tap-card:active,
+  .press:active {
+    transform: none;
+  }
 }
 
 /* Filet d'encre (anciennement dégradé) et texte d'accent : sobres. */
@@ -228,6 +343,17 @@ details > summary::-webkit-details-marker {
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* Transitions douces (150 ms) par défaut sur les éléments interactifs. */
+a,
+button,
+summary,
+input,
+select,
+textarea {
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
 }
 
 /* Lecteur de QR code : ligne de balayage. */

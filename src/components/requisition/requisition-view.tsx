@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { Button } from "@/components/ui/button";
+import { IconDoc, IconGlobe, IconTag, IconWallet } from "@/components/ui/icons";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { detectAddress } from "@/lib/chains/detect";
@@ -15,7 +16,7 @@ import { short } from "@/lib/ui/format";
 
 const FIELD = "block space-y-1 text-sm";
 const SELECT =
-  "min-h-11 w-full rounded-lg border border-border bg-card px-3 text-base outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15";
+  "min-h-12 w-full rounded-lg px-3 text-base border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20";
 
 /** Lecture du fragment « #gel:USDT:réseau:adresse » posé par la carte « gel possible » d'une fiche. */
 function readHash(): { asset: "USDT" | "USDC"; chain: Chain; address: string } | null {
@@ -80,7 +81,7 @@ export function RequisitionView() {
   return (
     <div className="space-y-5">
       <Card>
-        <CardTitle>Quelle demande ?</CardTitle>
+        <CardTitle icon={IconDoc}>Quelle demande ?</CardTitle>
         <div role="radiogroup" aria-label="Type de demande" className="grid gap-2 sm:grid-cols-2">
           {(
             [
@@ -113,7 +114,7 @@ export function RequisitionView() {
       </Card>
 
       <Card>
-        <CardTitle>Adresses visées</CardTitle>
+        <CardTitle icon={IconWallet}>Adresses visées</CardTitle>
         {!ready ? (
           <p className="text-sm text-muted-foreground">Chargement du dossier…</p>
         ) : list.length === 0 && !fromHash ? (
@@ -150,7 +151,7 @@ export function RequisitionView() {
       </Card>
 
       <Card>
-        <CardTitle>Rédaction</CardTitle>
+        <CardTitle icon={IconTag}>Rédaction</CardTitle>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className={FIELD}>
             <span>Destinataire</span>
@@ -229,7 +230,7 @@ export function RequisitionView() {
       </Card>
 
       <Card id="annuaire">
-        <CardTitle>Où envoyer ?</CardTitle>
+        <CardTitle icon={IconGlobe}>Où envoyer ?</CardTitle>
         <p className="mb-3 text-xs text-muted-foreground">
           Canaux publiés par les plateformes elles-mêmes, vérifiés le {PLATFORMS_CHECKED_AT}. Ces pages changent : contrôlez-les avant envoi.
         </p>

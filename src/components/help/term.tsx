@@ -2,7 +2,9 @@
 
 import { type ReactNode, useEffect, useState } from "react";
 import { SourceList } from "@/components/cours/sources";
+import { buttonVariants } from "@/components/ui/button";
 import { GLOSSARY_BY_ID } from "@/lib/help/glossary";
+import { GrabHandle, useSwipeDown } from "@/components/ui/swipe";
 
 /**
  * Terme technique cliquable : souligné en pointillés, il ouvre une bulle d'explication
@@ -11,6 +13,7 @@ import { GLOSSARY_BY_ID } from "@/lib/help/glossary";
 export function Term({ id, children, icon = false }: { id: string; children?: ReactNode; icon?: boolean }) {
   const [open, setOpen] = useState(false);
   const entry = GLOSSARY_BY_ID[id];
+  const swipe = useSwipeDown(() => setOpen(false));
 
   useEffect(() => {
     if (!open) return;
@@ -45,9 +48,12 @@ export function Term({ id, children, icon = false }: { id: string; children?: Re
             role="dialog"
             aria-modal="true"
             aria-label={entry.term}
-            className="w-full max-w-lg rounded-t-2xl border border-border bg-card p-5 pb-8 text-left text-sm text-foreground shadow-2xl normal-case tracking-normal [font-family:var(--font-sans)] sm:rounded-2xl sm:pb-5"
+            className="fade-in max-h-[85vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-2xl border border-border bg-card p-5 pb-8 text-left text-sm text-foreground shadow-2xl normal-case tracking-normal [font-family:var(--font-sans)] sm:rounded-2xl sm:pb-5"
             onClick={(e) => e.stopPropagation()}
+            style={swipe.style}
+            {...swipe.bind}
           >
+            <GrabHandle />
             <p className="eyebrow mb-1">Lexique</p>
             <p className="mb-1.5 text-base font-semibold">{entry.term}</p>
             <p>{entry.short}</p>
@@ -63,7 +69,7 @@ export function Term({ id, children, icon = false }: { id: string; children?: Re
               <a href={`/aide#${entry.id}`} className="text-primary underline">
                 Lexique complet
               </a>
-              <button type="button" className="min-h-11 rounded-lg bg-foreground px-5 text-sm font-medium text-background" onClick={() => setOpen(false)} autoFocus>
+              <button type="button" className={buttonVariants({ size: "sm" })} onClick={() => setOpen(false)} autoFocus>
                 Compris
               </button>
             </div>

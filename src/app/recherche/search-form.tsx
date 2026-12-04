@@ -76,13 +76,13 @@ export function SearchForm() {
             autoCorrect="off"
             spellCheck={false}
             autoComplete="off"
-            className="mono block min-h-13 w-full resize-none rounded-lg border border-border bg-card py-3.5 pr-14 pl-11 text-[15px] outline-none transition-colors placeholder:text-muted-foreground/70 hover:border-foreground/40 focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground"
+            className="mono block min-h-13 w-full resize-none rounded-lg py-3.5 pr-14 pl-11 text-[15px] placeholder:text-muted-foreground/75 border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20"
             aria-describedby="detect"
           />
           <button
             type="button"
             onClick={() => setScanning(true)}
-            className="absolute top-1.5 right-1.5 flex size-10 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted"
+            className="absolute top-1.5 right-1.5 flex size-10 items-center justify-center rounded-md text-primary transition-[background-color,scale] duration-150 hover:bg-primary-soft active:scale-95"
             data-tour="qr"
             aria-label="Lire un QR code"
             title="Lire un QR code"
@@ -91,6 +91,7 @@ export function SearchForm() {
           </button>
         </div>
         <Button type="submit" className="min-h-13 px-6">
+          <IconSearch width={18} height={18} strokeWidth={2.1} />
           Consulter
         </Button>
       </div>

@@ -35,7 +35,12 @@ export async function collectFiltered(
   fetchPage: (cursor: string | null) => Promise<TransferPage>,
   startCursor: string | null,
   f: TransferFilter,
-  opts: { wanted: number; maxPages: number },
+  opts: {
+    wanted: number;
+    maxPages: number;
+    /** Appelé après chaque page lue, avec les transactions retenues de cette page. */
+    onPage?: (p: { page: number; maxPages: number; matched: Transfer[]; scannedItems: number }) => void;
+  },
 ): Promise<FilteredResult> {
   const items: Transfer[] = [];
   let cursor = startCursor;
@@ -48,10 +53,13 @@ export async function collectFiltered(
     pages++;
     scanned += page.items.length;
     let reachedOlder = false;
+    const matched: Transfer[] = [];
     for (const t of page.items) {
       if (f.from && t.time && Date.parse(t.time) < fromMs(f.from)) reachedOlder = true;
-      if (matches(t, f)) items.push(t);
+      if (matches(t, f)) matched.push(t);
     }
+    items.push(...matched);
+    opts.onPage?.({ page: pages, maxPages: opts.maxPages, matched, scannedItems: scanned });
     // Une page vide après filtrage par la source (ex. jeton précis) n'est pas la fin de l'historique.
     cursor = reachedOlder ? null : page.nextCursor;
     if (!cursor) return { items, nextCursor: null, scannedPages: pages, scannedItems: scanned, truncated: false };

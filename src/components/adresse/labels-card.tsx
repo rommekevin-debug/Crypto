@@ -13,7 +13,7 @@ import type { KnownLabel } from "@/lib/labels/lookup";
 import type { DossierLabel } from "@/lib/local/model";
 import { addAddressLabel, removeAddressLabel } from "@/lib/local/store";
 import type { ProviderTag } from "@/lib/providers/types";
-import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, utc } from "@/lib/ui/format";
+import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, utcParis } from "@/lib/ui/format";
 
 /** Alerte forte : l'adresse figure sur une liste de sanctions. */
 export function SanctionAlert({ labels }: { labels: KnownLabel[] }) {
@@ -75,7 +75,7 @@ export function LabelsCard({ chain, address, labels, providerTags }: { chain: Ch
               <a className="underline" href={l.sourceUrl} target="_blank" rel="noreferrer noopener">
                 {l.source}
               </a>
-              {l.sourceRef ? ` (${l.sourceRef})` : ""} — licence {l.licence} — importée le {utc(l.importedAt)}
+              {l.sourceRef ? ` (${l.sourceRef})` : ""} — licence {l.licence} — importée le {utcParis(l.importedAt)}
               {l.publishedAt ? ` — données de ${l.publishedAt}` : ""}
             </p>
             {!l.provenanceVerified && <p className="text-xs text-probable">Provenance non vérifiée : {l.note}</p>}
@@ -132,7 +132,7 @@ function DossierLabels({ chain, address }: { chain: Chain; address: string }) {
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
-              Posée le {utc(l.at)}
+              Posée le {utcParis(l.at)}
               {l.basis ? ` — fondement : ${l.basis}` : ""}
               {l.fromSource ? ` — reprise de : ${l.fromSource}` : ""}
             </p>
@@ -180,14 +180,14 @@ function AddLabelForm({ chain, address, prefill, open }: { chain: Chain; address
       >
         <Input name="label" placeholder="Libellé (ex. Binance — compte de M. X)" defaultValue={prefill?.label ?? ""} maxLength={300} aria-label="Libellé" />
         <div className="grid grid-cols-2 gap-2">
-          <select name="category" defaultValue={prefill?.category ?? "autre"} aria-label="Catégorie" className="min-h-11 rounded-lg border border-border bg-card px-2 text-sm">
+          <select name="category" defaultValue={prefill?.category ?? "autre"} aria-label="Catégorie" className="min-h-12 rounded-lg px-2 text-sm border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20">
             {CATEGORY_CHOICES.map((c) => (
               <option key={c} value={c}>
                 {CATEGORY_LABELS[c]}
               </option>
             ))}
           </select>
-          <select name="certainty" defaultValue={prefill ? "etabli" : "hypothese"} aria-label="Niveau de certitude" className="min-h-11 rounded-lg border border-border bg-card px-2 text-sm">
+          <select name="certainty" defaultValue={prefill ? "etabli" : "hypothese"} aria-label="Niveau de certitude" className="min-h-12 rounded-lg px-2 text-sm border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20">
             {(Object.keys(CERTAINTY_LABELS) as CertaintyKey[]).map((c) => (
               <option key={c} value={c}>
                 {CERTAINTY_LABELS[c]}

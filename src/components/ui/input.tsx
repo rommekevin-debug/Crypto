@@ -1,14 +1,10 @@
 import type { InputHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
+/** Classes communes des champs de saisie : contour marqué, fond net, halo de la couleur d'accent au focus. */
+export const fieldClass =
+  "min-h-12 w-full rounded-lg border-[1.5px] border-foreground/25 bg-card px-3 text-base shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/75 hover:border-foreground/45 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20";
+
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <input
-      className={cn(
-        "min-h-11 w-full rounded-lg border border-border bg-card px-3 text-base outline-none transition-colors placeholder:text-muted-foreground/70 hover:border-foreground/40 focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground",
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <input className={cn(fieldClass, className)} {...props} />;
 }

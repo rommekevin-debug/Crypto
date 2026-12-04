@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { IconBook, IconDoc, IconEye, IconFolder, IconGraph, IconHelp, IconHome } from "@/components/ui/icons";
+import { type BarAction, useBarActions } from "./action-bar";
 import { cn } from "@/lib/utils";
 
 /** Rubriques ; sur téléphone, toutes sont déployées en éventail depuis le bouton flottant. */
@@ -89,6 +90,8 @@ export function TabBar() {
   const current = ITEMS.find((i) => isActive(i.match));
   const CurrentIcon = current?.icon;
   const shown = open && openedOn === path; // fermé dès qu'on change de page
+  const bar = useBarActions();
+  const hidden = useHideOnScroll() && !shown;
 
   useEffect(() => {
     if (!shown) return;
@@ -113,7 +116,15 @@ export function TabBar() {
           shown ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
-      <nav aria-label="Navigation principale" className="fixed left-1/2 z-30 -translate-x-1/2" style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 22px)" }}>
+      {bar.length > 0 && <ActionBar actions={bar} hidden={hidden} />}
+      <nav
+        aria-label="Navigation principale"
+        className={cn(
+          "fixed left-1/2 z-30 -translate-x-1/2 transition-[translate,opacity] duration-200 ease-out motion-reduce:transition-none",
+          hidden ? "pointer-events-none translate-y-[140%] opacity-0" : "",
+        )}
+        style={{ bottom: `calc(env(safe-area-inset-bottom, 0px) + ${bar.length ? 14 : 22}px)` }}
+      >
         <ul id="eventail" className="absolute top-1/2 left-1/2">
           {ITEMS.map((i, k) => {
             const Icon = i.icon;
@@ -167,7 +178,7 @@ export function TabBar() {
           }}
           className="relative flex size-16 items-center justify-center rounded-full bg-foreground text-background shadow-xl ring-4 ring-background/80 transition-transform duration-200 active:scale-95 motion-reduce:transition-none"
         >
-          <span className={cn("absolute transition-[opacity,transform] duration-300 motion-reduce:transition-none", shown ? "scale-50 opacity-0" : "opacity-100")}>
+          <span className={cn("absolute transition-[opacity,transform,scale] duration-300 motion-reduce:transition-none", shown ? "scale-50 opacity-0" : "opacity-100")}>
             {CurrentIcon ? <CurrentIcon width={24} height={24} strokeWidth={1.8} /> : null}
           </span>
           <svg
@@ -179,13 +190,89 @@ export function TabBar() {
             strokeWidth="2.2"
             strokeLinecap="round"
             aria-hidden
-            className={cn("absolute transition-[opacity,transform] duration-300 motion-reduce:transition-none", shown ? "rotate-0 opacity-100" : "-rotate-90 opacity-0")}
+            className={cn("absolute transition-[opacity,transform,scale] duration-300 motion-reduce:transition-none", shown ? "rotate-0 opacity-100" : "-rotate-90 opacity-0")}
           >
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
           {!shown && alerts > 0 && <span className="absolute top-0.5 right-0.5 size-3 rounded-full bg-destructive ring-2 ring-foreground" aria-hidden />}
         </button>
       </nav>
+    </div>
+  );
+}
+
+/**
+ * Bouton flottant discret : il se cache quand on fait défiler vers le bas (lecture) et revient dès qu'on
+ * remonte, ou en bas de page.
+ */
+function useHideOnScroll(): boolean {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 40;
+        if (y < 80 || atBottom) setHidden(false);
+        else if (y > last + 6) setHidden(true);
+        else if (y < last - 6) setHidden(false);
+        last = y;
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return hidden;
+}
+
+/** Barre d'actions clés de la page, de part et d'autre du bouton de navigation. */
+function ActionBar({ actions, hidden }: { actions: BarAction[]; hidden: boolean }) {
+  const half = Math.ceil(actions.length / 2);
+  const left = actions.slice(0, half);
+  const right = actions.slice(half);
+  const item = (a: BarAction) => {
+    const Icon = a.icon;
+    const inner = (
+      <>
+        <Icon width={20} height={20} strokeWidth={1.9} />
+        <span className="max-w-full truncate text-[10.5px] leading-tight font-semibold">{a.label}</span>
+      </>
+    );
+    const cls =
+      "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-primary transition-[background-color,transform,scale] duration-150 active:scale-95 active:bg-primary-soft";
+    return a.href && a.external ? (
+      <a key={a.label} href={a.href} className={cls} target="_blank" rel="noreferrer noopener">
+        {inner}
+      </a>
+    ) : a.href ? (
+      <Link key={a.label} href={a.href} className={cls}>
+        {inner}
+      </Link>
+    ) : (
+      <button key={a.label} type="button" className={cls} onClick={a.onClick}>
+        {inner}
+      </button>
+    );
+  };
+  return (
+    <div
+      aria-label="Actions de la page"
+      role="toolbar"
+      className={cn(
+        "fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 px-2 pt-1 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] backdrop-blur transition-[translate] duration-200 ease-out motion-reduce:transition-none",
+        hidden && "translate-y-full",
+      )}
+      style={{ paddingBottom: "max(0.25rem, env(safe-area-inset-bottom))" }}
+    >
+      <div className="mx-auto flex max-w-md items-stretch gap-1">
+        <div className="flex flex-1 gap-1">{left.map(item)}</div>
+        <div className="w-20 shrink-0" aria-hidden />
+        <div className="flex flex-1 gap-1">{right.map(item)}</div>
+      </div>
     </div>
   );
 }

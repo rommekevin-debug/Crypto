@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
-import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { Tour, type TourStep } from "@/components/help/tour";
 import { Welcome } from "@/components/help/welcome";
 import { Dashboard } from "@/components/home/dashboard";
 import { FlowIllustration } from "@/components/home/flow-illustration";
+import { Resume } from "@/components/home/resume";
 import { IconDoc, IconEye, IconGraph, IconSearch, IconShield } from "@/components/ui/icons";
 import { CHAIN_CHIPS } from "@/lib/chains-display";
 import { SearchForm } from "./recherche/search-form";
@@ -29,7 +29,7 @@ const VISITE: TourStep[] = [
 
 export default function Home() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <Welcome />
       <Tour id="accueil" steps={VISITE} />
       <section className="space-y-4 border-b border-rule pb-6">
@@ -60,11 +60,11 @@ export default function Home() {
         </div>
       </section>
 
-      <ProjectBanner />
+      <Resume />
 
       <Dashboard />
 
-      <Link href="/procedure" data-tour="procedure" className="-mt-3 flex items-center gap-3 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-foreground/40">
+      <Link href="/procedure" data-tour="procedure" className="tap-card -mt-3 flex items-center gap-3 rounded-xl border border-border bg-card p-3.5">
         <span
           className="flex size-10 shrink-0 items-center justify-center rounded-[10px] border"
           style={{ color: "var(--out)", background: "color-mix(in srgb, var(--out) 12%, var(--card))", borderColor: "color-mix(in srgb, var(--out) 30%, transparent)" }}
@@ -76,7 +76,7 @@ export default function Home() {
           <span className="block text-[15px] font-semibold">Aide à la procédure</span>
           <span className="block text-xs text-muted-foreground">Trames de PV pré-remplies ou vierges</span>
         </span>
-        <span aria-hidden>→</span>
+        <span className="chevron" aria-hidden />
       </Link>
 
       <section aria-labelledby="parcours" className="rounded-xl border border-border bg-card p-4 sm:p-5">

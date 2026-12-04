@@ -4,7 +4,7 @@
  */
 export function FlowIllustration({ className }: { className?: string }) {
   const nodes = [
-    { x: 40, y: 110, r: 15, c: "var(--primary)", label: "Départ" },
+    { x: 40, y: 110, r: 15, c: "var(--foreground)", label: "Départ" },
     { x: 150, y: 52, r: 10, c: "var(--out)" },
     { x: 150, y: 168, r: 10, c: "var(--out)" },
     { x: 255, y: 30, r: 8, c: "var(--hypothese)" },
@@ -25,8 +25,8 @@ export function FlowIllustration({ className }: { className?: string }) {
     <svg viewBox="0 0 390 220" className={className} role="img" aria-label="Schéma : des fonds suivis d'adresse en adresse jusqu'à une plateforme">
       <defs>
         <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
+          <stop offset="0%" stopColor="var(--foreground)" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="var(--foreground)" stopOpacity="0" />
         </radialGradient>
       </defs>
       <circle cx="350" cy="110" r="52" fill="url(#halo)" className="node-pulse" />
@@ -55,7 +55,7 @@ export function FlowIllustration({ className }: { className?: string }) {
         </g>
       ))}
       {/* Pictogrammes : portefeuille au départ, bâtiment à l'arrivée. */}
-      <path d="M33 104h14v12H33z M41 110h6" fill="none" stroke="var(--primary)" strokeWidth="1.75" strokeLinejoin="round" />
+      <path d="M33 104h14v12H33z M41 110h6" fill="none" stroke="var(--foreground)" strokeWidth="1.75" strokeLinejoin="round" />
       <path d="M341 117h18 M343 115v-8 M350 115v-8 M357 115v-8 M340 106l10-6 10 6z" fill="none" stroke="var(--in)" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
   );

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Graphe des flux — Kryptoflux" };
 
 export default function GraphePage() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader eyebrow="Graphe" title="Schéma des flux">
         Une case = une adresse. Une flèche = de l&apos;argent qui passe.
       </PageHeader>

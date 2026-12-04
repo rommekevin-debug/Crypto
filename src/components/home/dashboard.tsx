@@ -16,10 +16,13 @@ const Logo = ToneLogo;
 /** Carte du tableau de bord (2 × 2) : toute la carte est cliquable. */
 function Tile({ title, icon, tone, href, n, label, alert, children }: { title: string; icon: Icon; tone: string; href: string; n: ReactNode; label: string; alert?: boolean; children?: ReactNode }) {
   return (
-    <Link href={href} className="relative flex flex-col gap-3 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-foreground/40 sm:p-4">
+    <Link href={href} className="tap-card flex flex-col gap-3 rounded-xl border border-border bg-card p-3.5 sm:p-4">
       <span className="flex items-start justify-between gap-2">
         <Logo icon={icon} tone={tone} />
-        {alert && <span className="mt-1 size-2.5 rounded-full bg-destructive" aria-label="Mouvement à lire" />}
+        <span className="flex items-center gap-2">
+          {alert && <span className="size-2.5 rounded-full bg-destructive" aria-label="Mouvement à lire" />}
+          <span className="chevron mt-0.5" aria-hidden />
+        </span>
       </span>
       <span className="block">
         <span className="block text-[15px] font-semibold">{title}</span>

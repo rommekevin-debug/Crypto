@@ -122,6 +122,9 @@ export interface ChainActivity {
   txCount: number | null;
 }
 
+/** Progression d'une lecture en plusieurs appels : `done` éléments lus sur `total` prévus. */
+export type ProgressFn = (done: number, total: number) => void;
+
 /** Interface commune à toutes les sources de données blockchain. */
 export interface ChainProvider {
   readonly id: string; // ex. "mempool.space", "blockscout"
@@ -132,7 +135,7 @@ export interface ChainProvider {
   getAddressSummary(address: string, http: HttpGetter): Promise<AddressSummary>;
   getTransfers(
     address: string,
-    opts: { asset: string; cursor: string | null },
+    opts: { asset: string; cursor: string | null; onProgress?: ProgressFn },
     http: HttpGetter,
   ): Promise<TransferPage>;
   /** Transaction par identifiant ; null si la source ne la connaît pas. */

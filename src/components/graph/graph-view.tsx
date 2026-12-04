@@ -21,11 +21,17 @@ import {
 } from "@xyflow/react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import Link from "next/link";
+import { tabClass, tabListClass } from "@/components/ui/tabs";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Term } from "@/components/help/term";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { CopyButton } from "@/components/adresse/copy-button";
+import { IconDownload, IconGraph, IconList, IconRoute, IconSearch, IconWallet } from "@/components/ui/icons";
+import { EmptyState } from "@/components/ui/empty-state";
+import { toast } from "@/components/ui/toast";
+import { GrabHandle, useSwipeDown } from "@/components/ui/swipe";
 import { formatFr } from "@/lib/amounts";
 import { CHAIN_LABELS, type Chain } from "@/lib/chains/types";
 import { layout, type LayoutNode, looseEnds, nodeId } from "@/lib/graph/flows";
@@ -35,6 +41,7 @@ import {
   addFlows,
   removeAddressFromGraph,
   removeFlow,
+  restoreFlows,
   resetPositions,
   savePositions,
   setAddressHighlight,
@@ -45,7 +52,7 @@ import {
 import { exportAs } from "@/lib/export/run";
 import { deliver, signExport } from "@/lib/export/deliver";
 import { postJson } from "@/lib/ui/api";
-import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, short, utc, pl } from "@/lib/ui/format";
+import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, short, utcParis, pl } from "@/lib/ui/format";
 import { buildGraphSvg } from "@/lib/graph/svg";
 import { NOTICE } from "@/lib/local/model";
 import { Tour, type TourStep } from "@/components/help/tour";
@@ -374,7 +381,7 @@ function GraphInner({ project }: { project: Project | null }) {
   return (
     <div className="space-y-3">
       <Tour id="graphe" steps={VISITE_GRAPHE} />
-      <div role="tablist" aria-label="Affichage" data-tour="affichage" className="inline-flex rounded-lg bg-muted p-0.5">
+      <div role="tablist" aria-label="Affichage" data-tour="affichage" className={tabListClass}>
         {(
           [
             ["schema", "Schéma"],
@@ -387,7 +394,7 @@ function GraphInner({ project }: { project: Project | null }) {
             role="tab"
             aria-selected={view === k}
             onClick={() => setView(k)}
-            className={`rounded-md px-3 py-1.5 text-sm ${view === k ? "bg-card font-medium shadow-sm" : "text-muted-foreground"}`}
+            className={tabClass(view === k, "text-sm")}
           >
             {l}
           </button>
@@ -496,7 +503,7 @@ function GraphInner({ project }: { project: Project | null }) {
             </Button>
           </div>
           <Card className="space-y-2" data-tour="export">
-            <CardTitle className="mb-0">Exporter le graphe</CardTitle>
+            <CardTitle icon={IconDownload} className="mb-0">Exporter le graphe</CardTitle>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="accent" onClick={() => void exportPdf()}>
                 PDF (schéma + détail des flèches)
@@ -642,8 +649,22 @@ function Legend() {
 
 function EmptyGraph() {
   return (
+    <div className="space-y-3">
+      <EmptyState
+        icon={IconGraph}
+        tone="var(--hypothese)"
+        title="Le graphe est vide"
+        action={
+          <Link href="/#recherche" className={buttonVariants()}>
+            <IconSearch width={18} height={18} strokeWidth={2.1} />
+            Rechercher une adresse
+          </Link>
+        }
+      >
+        Ajoutez une première transaction depuis une fiche d&apos;adresse : le parcours de l&apos;argent se dessine ici.
+      </EmptyState>
     <Card>
-      <CardTitle>Le graphe est vide</CardTitle>
+      <CardTitle icon={IconList}>Comment le remplir</CardTitle>
       <ol className="list-decimal space-y-1 pl-5 text-sm">
         <li>Recherchez une adresse (depuis l&apos;accueil).</li>
         <li>
@@ -659,6 +680,7 @@ function EmptyGraph() {
         Voir le tutoriel pas à pas
       </a>
     </Card>
+    </div>
   );
 }
 
@@ -667,17 +689,18 @@ const HL_LABEL: Record<Highlight, string> = { rouge: "Rouge", orange: "Orange", 
 /** Options d'une adresse touchée dans le graphe. */
 function NodePanel({ project, data, arrival, onLink, onClose }: { project: Project; data: AddrData; arrival: Flow | null; onLink: () => void; onClose: () => void }) {
   const [note, setNote] = useState(data.note);
-  const [confirm, setConfirm] = useState(false);
   const [follow, setFollow] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [data.address]);
+  const swipe = useSwipeDown(onClose);
   return (
     <div ref={ref}>
-      <Card className="space-y-3 border-primary/40">
+      <Card className="fade-in space-y-3 border-primary/40 shadow-[var(--shadow)]" style={swipe.style}>
+        <GrabHandle {...swipe.bind} />
         <div className="flex items-start justify-between gap-2">
-          <CardTitle className="mb-0">Adresse {CHAIN_LABELS[data.chain]}</CardTitle>
+          <CardTitle icon={IconWallet} className="mb-0">Adresse {CHAIN_LABELS[data.chain]}</CardTitle>
           <button className="min-h-9 px-2 text-sm text-muted-foreground" onClick={onClose} aria-label="Fermer">
             ✕
           </button>
@@ -702,7 +725,7 @@ function NodePanel({ project, data, arrival, onLink, onClose }: { project: Proje
           <button type="button" className={actionCls} onClick={() => void setWatch(data.chain, data.address, !data.watched)}>
             {data.watched ? "Ne plus surveiller" : "Surveiller"}
           </button>
-          <CopyButton text={data.address} />
+          <CopyButton text={data.address} what="Adresse" />
         </div>
 
         {arrival && (
@@ -753,35 +776,26 @@ function NodePanel({ project, data, arrival, onLink, onClose }: { project: Proje
             onBlur={() => void updateAddressNote(project.id, data.chain, data.address, note)}
             placeholder="Ex. « portefeuille du suspect, PV n° … », « compte Binance identifié par réquisition »"
             rows={2}
-            className="w-full rounded-md border border-border bg-background p-2 text-sm font-normal"
+            className="w-full rounded-md p-2 text-sm font-normal border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20"
           />
           
         </label>
 
-        {!confirm ? (
-          <button className="text-xs text-destructive underline" onClick={() => setConfirm(true)}>
-            Retirer cette adresse du graphe
-          </button>
-        ) : (
-          <div className="space-y-2 rounded-md border border-destructive/40 p-2 text-xs">
-            <p>L&apos;adresse et toutes ses flèches quittent le graphe. Les consultations et le journal restent.</p>
-            <span className="flex gap-2">
-              <Button
-                size="sm"
-                variant="destructive"
-                onClick={async () => {
-                  await removeAddressFromGraph(project.id, data.chain, data.address);
-                  onClose();
-                }}
-              >
-                Confirmer le retrait
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => setConfirm(false)}>
-                Annuler
-              </Button>
-            </span>
-          </div>
-        )}
+        <button
+          type="button"
+          className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-destructive underline underline-offset-4"
+          onClick={async () => {
+            const gone = await removeAddressFromGraph(project.id, data.chain, data.address);
+            onClose();
+            if (gone.length)
+              toast({
+                message: `Adresse retirée du graphe avec ${gone.length} flux.`,
+                action: { label: "Annuler", onClick: () => void restoreFlows(project.id, gone) },
+              });
+          }}
+        >
+          Retirer cette adresse du graphe
+        </button>
       </Card>
     </div>
   );
@@ -792,8 +806,10 @@ const actionCls =
 
 function EdgePanel({ project, flows, onClose }: { project: Project; flows: Flow[]; onClose: () => void }) {
   const f0 = flows[0];
+  const swipe = useSwipeDown(onClose);
   return (
-    <Card className="space-y-3">
+    <Card className="fade-in space-y-3 shadow-[var(--shadow)]" style={swipe.style}>
+      <GrabHandle {...swipe.bind} />
       <div className="flex items-start justify-between gap-2">
         <CardTitle>
           {flows.length} flux de {short(f0.from, 6)} vers {short(f0.to, 6)}
@@ -811,7 +827,6 @@ function EdgePanel({ project, flows, onClose }: { project: Project; flows: Flow[
 
 function FlowItem({ projectId, f }: { projectId: string; f: Flow }) {
   const [note, setNote] = useState(f.note);
-  const [confirm, setConfirm] = useState(false);
   return (
     <div className="space-y-1 rounded-md border border-border p-2 text-sm">
       {f.kind === "transaction" ? (
@@ -820,7 +835,7 @@ function FlowItem({ projectId, f }: { projectId: string; f: Flow }) {
             {f.raw !== null && f.decimals !== null ? `${formatFr(f.raw, f.decimals)} ${f.asset}` : "montant inconnu"}
           </p>
           <p className="text-xs text-muted-foreground">
-            {utc(f.time)} · <Term id="txid">txid</Term>{" "}
+            {utcParis(f.time)} · <Term id="txid">txid</Term>{" "}
             {f.explorerUrl ? (
               <a className="mono text-primary" href={f.explorerUrl} target="_blank" rel="noreferrer noopener">
                 {short(f.txid ?? "", 8)} ↗
@@ -842,7 +857,7 @@ function FlowItem({ projectId, f }: { projectId: string; f: Flow }) {
         <select
           value={f.certainty}
           onChange={(e) => void updateFlow(projectId, f.id, { certainty: e.target.value as Certainty })}
-          className="min-h-9 rounded-md border border-border bg-background px-2"
+          className="min-h-10 rounded-md px-2 border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20"
         >
           {(Object.keys(CERTAINTY_LABELS) as Certainty[]).map((c) => (
             <option key={c} value={c}>
@@ -861,22 +876,22 @@ function FlowItem({ projectId, f }: { projectId: string; f: Flow }) {
         onBlur={() => void updateFlow(projectId, f.id, { note })}
         placeholder="Note sur ce flux (ex. « versement de la victime, PV n° … »)"
         rows={2}
-        className="w-full rounded-md border border-border bg-background p-2 text-sm"
+        className="w-full rounded-md p-2 text-sm border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20"
       />
-      {!confirm ? (
-        <button className="text-xs text-destructive underline" onClick={() => setConfirm(true)}>
-          Retirer ce flux du graphe
-        </button>
-      ) : (
-        <span className="flex gap-2">
-          <Button size="sm" variant="destructive" onClick={() => void removeFlow(projectId, f.id)}>
-            Confirmer le retrait
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setConfirm(false)}>
-            Annuler
-          </Button>
-        </span>
-      )}
+      <button
+        type="button"
+        className="inline-flex min-h-9 items-center text-xs font-medium text-destructive underline underline-offset-4"
+        onClick={async () => {
+          const gone = await removeFlow(projectId, f.id);
+          if (gone)
+            toast({
+              message: "Flux retiré du graphe.",
+              action: { label: "Annuler", onClick: () => void restoreFlows(projectId, [gone]) },
+            });
+        }}
+      >
+        Retirer ce flux du graphe
+      </button>
     </div>
   );
 }
@@ -894,7 +909,7 @@ function LinkDialog({ from, to, onDone, onCancel }: { from: LayoutNode; to: Layo
   return (
     <div ref={ref}>
       <Card className="space-y-3 border-primary/40">
-        <CardTitle className="mb-0">Relier deux adresses</CardTitle>
+        <CardTitle icon={IconRoute} className="mb-0">Relier deux adresses</CardTitle>
         <p className="text-sm">
           <span className="mono">{short(from.address, 6)}</span> <span aria-hidden>→</span> <span className="mono">{short(to.address, 6)}</span>
         </p>
@@ -949,7 +964,7 @@ function LinkDialog({ from, to, onDone, onCancel }: { from: LayoutNode; to: Layo
                 onChange={(e) => setNote(e.target.value)}
                 rows={2}
                 placeholder="Ex. « même personne : réquisition Binance du 12/03 », « remise d'espèces selon l'audition de la victime »"
-                className="w-full rounded-md border border-border bg-background p-2 text-sm font-normal"
+                className="w-full rounded-md p-2 text-sm font-normal border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20"
               />
             </label>
             {msg && <p className="text-xs text-destructive">{msg}</p>}

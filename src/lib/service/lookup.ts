@@ -8,7 +8,7 @@ import { AppError, ValidationError } from "@/lib/http/errors";
 import { createHttpGetter } from "@/lib/http/fetcher";
 import { findLabels, type KnownLabel } from "@/lib/labels/lookup";
 import { chainDisabledReason, getProvider } from "@/lib/providers/registry";
-import type { AddressSummary, AssetAmount, AssetOption, FreezeStatus, TxDetail } from "@/lib/providers/types";
+import type { AddressSummary, AssetAmount, AssetOption, FreezeStatus, Transfer, TxDetail } from "@/lib/providers/types";
 import { collectFiltered, type FilteredResult } from "./filter";
 import type { TransfersInput } from "./schemas";
 
@@ -142,15 +142,38 @@ export type TransfersResult = FilteredResult & {
   counterpartyLabels: Record<string, LabelBrief[]>;
 };
 
-export async function getTransfers(input: TransfersInput): Promise<WithAudit<TransfersResult>> {
+/** Événements de progression d'une lecture de transactions (affichés pendant le chargement). */
+export type TransfersEvent =
+  | { type: "progress"; page: number; maxPages: number; done: number; total: number }
+  | { type: "page"; page: number; maxPages: number; items: Transfer[]; scannedItems: number };
+
+export async function getTransfers(input: TransfersInput, onEvent?: (e: TransfersEvent) => void): Promise<WithAudit<TransfersResult>> {
   const { detected, provider, http, collector } = context(input.address);
   if (!provider.assets.some((a) => a.id === input.asset)) throw new ValidationError("Actif non proposé pour cette blockchain.");
   if (input.from && input.to && input.from > input.to) throw new ValidationError("La date de début est postérieure à la date de fin.");
+  const MAX_PAGES = 4;
+  let page = 0; // pages déjà lues
   const r = await collectFiltered(
-    (cursor) => provider.getTransfers(detected.address, { asset: input.asset, cursor }, http),
+    (cursor) =>
+      provider.getTransfers(
+        detected.address,
+        {
+          asset: input.asset,
+          cursor,
+          onProgress: onEvent ? (done, total) => onEvent({ type: "progress", page: page + 1, maxPages: MAX_PAGES, done, total }) : undefined,
+        },
+        http,
+      ),
     input.cursor,
     { from: input.from, to: input.to, minAmount: input.minAmount },
-    { wanted: 25, maxPages: 4 },
+    {
+      wanted: 25,
+      maxPages: MAX_PAGES,
+      onPage: (p) => {
+        page = p.page;
+        onEvent?.({ type: "page", page: p.page, maxPages: p.maxPages, items: p.matched, scannedItems: p.scannedItems });
+      },
+    },
   );
   const counterpartyLabels: Record<string, LabelBrief[]> = {};
   for (const cp of new Set(r.items.flatMap((t) => t.counterparties))) {

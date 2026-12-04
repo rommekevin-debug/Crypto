@@ -3,6 +3,8 @@ import Link from "next/link";
 import { logout } from "./connexion/actions";
 import { TabBar, TopNav } from "@/components/shell/nav";
 import { WatchBanner } from "@/components/watch/watch";
+import { Toaster } from "@/components/ui/toast";
+import { OfflineSupport } from "@/components/shell/offline";
 import { Logo } from "@/components/ui/icons";
 import "./globals.css";
 
@@ -46,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
         <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-5 pb-28 sm:pb-10">
+          <OfflineSupport />
           <WatchBanner />
           {children}
         </main>
@@ -56,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </footer>
         <TabBar />
+        <Toaster />
       </body>
     </html>
   );

@@ -12,7 +12,7 @@ export function ProjectBanner() {
   return (
     <Link
       href="/dossiers"
-      className="flex items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 text-[13px] transition-colors hover:border-foreground/20"
+      className="tap-card flex min-h-14 items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 text-[13px]"
     >
       <span className={`size-2 shrink-0 rounded-full ${active ? "bg-in shadow-[0_0_0_3px] shadow-in/20" : "bg-muted-foreground/40"}`} aria-hidden="true" />
       <span className="min-w-0 flex-1">
@@ -30,9 +30,7 @@ export function ProjectBanner() {
           </>
         )}
       </span>
-      <span className="text-muted-foreground" aria-hidden="true">
-        ›
-      </span>
+      <span className="chevron" aria-hidden="true" />
     </Link>
   );
 }

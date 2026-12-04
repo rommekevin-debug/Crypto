@@ -9,6 +9,7 @@ import { consult } from "@/lib/local/consult";
 import type { NetworkScanEntry } from "@/lib/service/lookup";
 import { amount } from "@/lib/ui/format";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type Scan = { address: string; networks: NetworkScanEntry[] };
 type Active = Extract<NetworkScanEntry, { status: "actif" | "vide" }>;
@@ -72,7 +73,17 @@ export function NetworkScan({
   }, [address]);
 
   if (error) return <p className="text-xs text-muted-foreground">Analyse des réseaux impossible ({error}). Affichage d&apos;Ethereum.</p>;
-  if (!scan) return <p className="animate-pulse rounded-xl border border-border bg-card p-3.5 text-sm text-muted-foreground">Recherche de l&apos;adresse sur Ethereum, Base, Arbitrum, Polygon et BNB Chain…</p>;
+  if (!scan)
+    return (
+      <section aria-busy="true" className="space-y-2 rounded-xl border border-border bg-card p-3.5">
+        <p role="status" className="text-sm text-muted-foreground">
+          Recherche de l&apos;adresse sur Ethereum, Base, Arbitrum, Polygon et BNB Chain…
+        </p>
+        {[0, 1].map((i) => (
+          <Skeleton key={i} className="h-12 w-full rounded-lg" />
+        ))}
+      </section>
+    );
 
   const active = scan.networks.filter((n): n is Active => n.status === "actif");
   const empty = scan.networks.filter((n) => n.status === "vide");
@@ -97,8 +108,8 @@ export function NetworkScan({
                   href={link(n.chain, address)}
                   aria-current={on ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors",
-                    on ? "border-primary bg-primary/5" : "border-border hover:border-foreground/25",
+                    "flex min-h-12 items-center gap-2.5 rounded-lg border px-3 py-2 text-sm",
+                    on ? "border-[1.5px] border-primary bg-primary-soft" : "tap-card border-border bg-card",
                   )}
                 >
                   <span className="size-2 shrink-0 rounded-full bg-in" aria-hidden />
@@ -106,7 +117,7 @@ export function NetworkScan({
                     <span className="block font-medium">{CHAIN_LABELS[n.chain]}</span>
                     <span className="mono block text-xs text-muted-foreground">{holdings(n)}</span>
                   </span>
-                  {on ? <span className="text-xs font-medium text-primary">affiché</span> : <span className="text-muted-foreground" aria-hidden>›</span>}
+                  {on ? <span className="text-xs font-semibold text-primary">affiché</span> : <span className="chevron" aria-hidden />}
                 </a>
               </li>
             );

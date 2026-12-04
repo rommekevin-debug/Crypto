@@ -6,9 +6,10 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn("rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-5", className)} {...props} />;
 }
 
-export function CardTitle({ className, children, ...props }: HTMLAttributes<HTMLHeadingElement>) {
+export function CardTitle({ className, children, icon: I, ...props }: HTMLAttributes<HTMLHeadingElement> & { icon?: ToneIcon }) {
   return (
     <h2 className={cn("mb-3 flex items-center gap-2 text-[15px] font-semibold", className)} {...props}>
+      {I && <I width={18} height={18} strokeWidth={1.8} className="shrink-0 text-muted-foreground" />}
       {children}
     </h2>
   );

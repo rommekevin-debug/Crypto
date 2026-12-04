@@ -146,6 +146,14 @@ Chaque trame s'exporte **pré-remplie** (enquêteur, cadre de la commission roga
 - **Accueil = tableau de bord** : champ de recherche, puis quatre cartes (dernières adresses consultées, surveillance, dossier et graphe avec pistes à suivre, progression du cours) et le parcours d'une enquête en quatre étapes.
 - Sur téléphone : un bouton rond flottant en bas, à l'icône de la rubrique en cours, déploie toutes les rubriques en éventail animé (Accueil, Dossiers, Graphe, Surveillance, Procédure, Cours, Aide) ; animation coupée si le téléphone limite les animations. Le menu Dossiers est organisé en onglets (Dossier ouvert, Reprendre, Nouveau), en colonne à gauche sur ordinateur. Une fois ajouté à l'écran d'accueil, le site s'ouvre comme une application, avec son icône Kryptoflux.
 - Même style sur tous les écrans : chaque carte (tableau de bord, fiche adresse, transaction, dossiers, préjudice) porte un pictogramme dans un carré teinté de la couleur de sa rubrique.
+- **Hiérarchie des boutons** : une seule couleur d'accent (bleu) pour tout ce qui se touche. Bouton principal plein et plus haut (un par écran), bouton secondaire à contour épais, action discrète en lien souligné. Les cartes cliquables ont une ombre, un chevron › et s'enfoncent légèrement au toucher ; les blocs d'information restent à plat. Onglet actif plein, champs de saisie au contour marqué avec halo au focus, transitions de 150 ms.
+- **Retours immédiats** : messages en bas d'écran après chaque action (copie, ajout au graphe…), avec un bouton d'action quand c'est utile. Un appui sur une adresse ou un txid affiché en entier le copie (« Copié »).
+- **Chargement visible** : squelettes gris à la place des fiches, puis « Lecture des transactions : 6 sur 15 » et les lignes qui apparaissent au fur et à mesure (réponse du serveur envoyée par morceaux).
+- **Heures** : chaque heure est donnée en UTC (référence des blockchains et des exports) avec l'heure de Paris à côté, été comme hiver.
+- **Liste des transactions** : liseré vert (entrant) ou brun (sortant) et flèche sur chaque ligne ; montant en grand, symbole en petit, euros en gris. « Retrouver un paiement » : montant et jour déclarés par la victime, écart toléré au choix ; la liste se limite à la veille, au jour et au lendemain et surligne les paiements proches. Après « + Graphe », le message propose « Suivre la suite » (suivi automatique lancé aussitôt).
+- **Graphe** : retirer une adresse ou un flux se fait sans fenêtre de confirmation ; le message « Annuler » le remet pendant 10 secondes (retrait et annulation restent au journal). Fiches de détail et fenêtres du lexique : glisser vers le bas pour fermer.
+- **Accueil** : carte « Reprendre où vous en étiez » (dernière fiche ouverte, dossier, graphe). Sur une fiche, barre d'actions en bas (Copier, Explorateur, Liste, Graphe) de part et d'autre du bouton de navigation ; bouton et barre se cachent quand on fait défiler vers le bas et reviennent dès qu'on remonte. États vides illustrés avec une action claire.
+- **Hors ligne** : un service worker (servi par le site lui-même, aucun tiers) garde une copie des pages visitées. Sans réseau, un bandeau l'indique ; les pages déjà ouvertes, les fiches déjà consultées (cache du téléphone) et les dossiers restent lisibles. Les appels à l'API ne sont jamais mis en cache par le service worker. Les copies sont effacées à l'affichage de la page de connexion (« Quitter »).
 - Le journal d'audit et le contrôle d'intégrité sont regroupés dans la section repliée **Traçabilité** de chaque dossier ; le journal complet figure aussi dans le rapport PDF.
 
 ### Aide pour débutants
@@ -261,6 +269,7 @@ Résultats vérifiés le 3 décembre 2026, en comparant avec des sources indépe
   - chaque consultation (réseau ou cache) est horodatée et signée par le serveur (HMAC-SHA256 avec `APP_SECRET`) ;
   - elle comprend l'adresse, la source, l'URL interrogée (clé masquée) et l'empreinte SHA-256 de la réponse ;
   - modifier un enregistrement, même dans le fichier exporté, rend sa signature invalide.
+- **Mode hors ligne** : le service worker (`public/sw.js`) ne traite que les requêtes vers le site lui-même, ne met jamais en cache les appels à l'API (POST) et range les pages sans leur fragment `#` : aucune adresse n'y est enregistrée. La dernière fiche ouverte (pour « Reprendre ») est gardée dans le navigateur, comme les dossiers.
 - **Clés d'API** : uniquement dans les variables d'environnement Vercel, jamais envoyées au navigateur.
 - **Accès** :
   - libre, ou protégé par `APP_PASSWORD` (cookie signé, valable 7 jours) ;

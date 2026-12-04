@@ -5,7 +5,7 @@ import { z } from "zod";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
-import { IconDoc, IconScale, IconSearch, IconTransfer } from "@/components/ui/icons";
+import { IconDoc, IconDownload, IconScale, IconSearch, IconTransfer } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { CHAIN_LABELS } from "@/lib/chains/types";
 import { deliver } from "@/lib/export/deliver";
@@ -320,7 +320,7 @@ export function ProcedureView() {
                       onChange={(e) => setS("requerons", e.target.value)}
                       rows={3}
                       maxLength={1500}
-                      className="block w-full rounded-lg border border-border bg-card px-3 py-2 text-base outline-none focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground"
+                      className="block w-full rounded-lg px-3 py-2 text-base border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20"
                     />
                   </label>
                 </>
@@ -353,7 +353,7 @@ export function ProcedureView() {
                   <label key={m} className="flex items-start gap-2.5 text-sm">
                     <input
                       type="checkbox"
-                      className="mt-0.5 size-4 accent-foreground"
+                      className="mt-0.5 size-4 accent-[var(--primary)]"
                       checked={mission.includes(m)}
                       onChange={(e) => setMission((cur) => (e.target.checked ? MISSION_ITEMS.filter((x) => x === m || cur.includes(x)) : cur.filter((x) => x !== m)))}
                     />
@@ -375,7 +375,7 @@ export function ProcedureView() {
                 {list.slice(0, 40).map((c) => (
                   <li key={c.ref} className="space-y-1.5 py-2">
                     <label className="flex items-center gap-2.5 text-sm">
-                      <input type="checkbox" className="size-4 accent-foreground" checked={selected.has(c.ref)} onChange={() => toggle(c.ref)} />
+                      <input type="checkbox" className="size-4 accent-[var(--primary)]" checked={selected.has(c.ref)} onChange={() => toggle(c.ref)} />
                       <span className="mono min-w-0 flex-1 truncate">{short(c.item.address, 8)}</span>
                       <span className="shrink-0 text-xs text-muted-foreground">{c.label ?? CHAIN_LABELS[c.item.chain]}</span>
                     </label>
@@ -399,7 +399,7 @@ export function ProcedureView() {
       )}
 
       <Card className="space-y-3">
-        <CardTitle className="mb-0">Exporter</CardTitle>
+        <CardTitle icon={IconDownload} className="mb-0">Exporter</CardTitle>
         <div className="grid grid-cols-2 gap-2">
           <Button variant="accent" onClick={() => void exportAs("odt")} disabled={busy !== null}>
             {busy === "odt" ? "…" : "LibreOffice / Word"}

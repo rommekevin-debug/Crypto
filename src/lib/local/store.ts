@@ -212,17 +212,36 @@ export function setAddressHighlight(projectId: string, chain: Chain, address: st
 }
 
 /** Retire du graphe une adresse et tous les flux qui la touchent (les consultations et le journal restent). */
-export function removeAddressFromGraph(projectId: string, chain: Chain, address: string): Promise<number> {
+export function removeAddressFromGraph(projectId: string, chain: Chain, address: string): Promise<Flow[]> {
   return serial(async () => {
     const p = await getProject(projectId);
-    if (!p) return 0;
+    if (!p) return [];
     const gone = p.flows.filter((f) => f.chain === chain && (f.from === address || f.to === address));
-    if (!gone.length) return 0;
+    if (!gone.length) return [];
     p.flows = p.flows.filter((f) => !gone.includes(f));
     p.journal.push(localEntry("flux-retrait", `Adresse retirée du graphe avec ses ${gone.length} flux`, address));
     await save(p);
     notify();
-    return gone.length;
+    return gone;
+  });
+}
+
+/**
+ * Annulation d'un retrait (« Annuler » du message en bas d'écran) : les flux retirés reviennent tels quels.
+ * Le retrait et son annulation restent tous deux inscrits au journal.
+ */
+export function restoreFlows(projectId: string, flows: Flow[]): Promise<number> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    if (!p || !flows.length) return 0;
+    const have = new Set(p.flows.map((f) => f.id));
+    const back = flows.filter((f) => !have.has(f.id));
+    if (!back.length) return 0;
+    p.flows.push(...back);
+    p.journal.push(localEntry("flux-ajout", `Retrait annulé : ${back.length} flux remis dans le graphe`, back[0].from));
+    await save(p);
+    notify();
+    return back.length;
   });
 }
 
@@ -380,15 +399,16 @@ export function updateFlow(projectId: string, flowId: string, patch: Partial<Pic
   });
 }
 
-export function removeFlow(projectId: string, flowId: string): Promise<void> {
+export function removeFlow(projectId: string, flowId: string): Promise<Flow | null> {
   return serial(async () => {
     const p = await getProject(projectId);
     const f = p?.flows.find((x) => x.id === flowId);
-    if (!p || !f) return;
+    if (!p || !f) return null;
     p.flows = p.flows.filter((x) => x.id !== flowId);
     p.journal.push(localEntry("flux-retrait", `Flux retiré du graphe : ${f.from} → ${f.to}${f.txid ? ` (transaction ${f.txid})` : ""}`, f.from));
     await save(p);
     notify();
+    return f;
   });
 }
 

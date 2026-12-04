@@ -5,11 +5,15 @@ import { useProjects } from "@/components/dossiers/use-projects";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
+import { fieldClass } from "@/components/ui/input";
+import { EmptyState } from "@/components/ui/empty-state";
+import { IconEye } from "@/components/ui/icons";
+import { cn } from "@/lib/utils";
 import { addressRef, detectAddress } from "@/lib/chains/detect";
 import { CHAIN_LABELS } from "@/lib/chains/types";
 import type { Project, ProjectAddress } from "@/lib/local/model";
 import { clearWatchAlert, getActiveProject, getScratch, setActive, setWatch } from "@/lib/local/store";
-import { CATEGORY_LABELS, short, utc } from "@/lib/ui/format";
+import { CATEGORY_LABELS, short, utcParis } from "@/lib/ui/format";
 import { checkWatched } from "@/lib/watch/check";
 
 const projectName = (p: Project) => (p.kind === "dossier" ? `Dossier ${p.procedureNumber}${p.title ? ` — ${p.title}` : ""}` : "Consultation libre");
@@ -25,7 +29,7 @@ export function WatchCenter() {
   const alerts = watched.filter((a) => a.watch?.alert).length;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <ul className="grid grid-cols-3 gap-2" aria-label="Résumé">
         <Stat value={watched.length} label={watched.length > 1 ? "surveillées dans ce dossier" : "surveillée dans ce dossier"} />
         <Stat value={alerts} label={alerts > 1 ? "mouvements à lire" : "mouvement à lire"} tone={alerts ? "var(--probable)" : undefined} />
@@ -36,10 +40,10 @@ export function WatchCenter() {
         <CardTitle className="mb-0">{current ? projectName(current) : "Aucun dossier ouvert"}</CardTitle>
         {current && <AddWatch />}
         {watched.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Aucune adresse surveillée. Collez une adresse ci-dessus, ou touchez « Surveiller cette adresse » sur une fiche d&apos;adresse : utile pour
-            un portefeuille d&apos;escroc encore approvisionné, ou des fonds immobiles qui pourraient partir.
-          </p>
+          <EmptyState icon={IconEye} tone="var(--probable)" title="Aucune adresse surveillée" className="py-5">
+            Collez une adresse ci-dessus, ou touchez « Surveiller cette adresse » sur une fiche d&apos;adresse : utile pour un portefeuille
+            d&apos;escroc encore approvisionné, ou des fonds immobiles qui pourraient partir.
+          </EmptyState>
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border">
             {watched
@@ -114,7 +118,7 @@ function WatchRow({ project, a }: { project: Project; a: ProjectAddress }) {
         <p className="text-xs text-muted-foreground">Aucun mouvement depuis le dernier contrôle.</p>
       )}
       <p className="text-[11px] text-muted-foreground">
-        Surveillée depuis le {utc(a.watch?.since ?? null)} · dernier contrôle : {a.watch?.checkedAt ? utc(a.watch.checkedAt) : "jamais"}
+        Surveillée depuis le {utcParis(a.watch?.since ?? null)} · dernier contrôle : {a.watch?.checkedAt ? utcParis(a.watch.checkedAt) : "jamais"}
       </p>
       {a.note && <p className="text-xs italic text-muted-foreground">{a.note}</p>}
       <div className="flex flex-wrap gap-2 pt-0.5">
@@ -180,7 +184,7 @@ function AddWatch() {
         placeholder="Adresse à surveiller (bc1…, 0x…, T…)"
         autoComplete="off"
         spellCheck={false}
-        className="mono min-h-11 flex-1 rounded-lg border border-border bg-background px-3 text-sm"
+        className={cn(fieldClass, "mono flex-1 text-sm")}
       />
       <Button type="submit" variant="accent" disabled={state.busy || !value.trim()}>
         {state.busy ? "Ajout…" : "Surveiller"}

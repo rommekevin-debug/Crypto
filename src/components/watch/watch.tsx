@@ -1,5 +1,7 @@
 "use client";
 
+import { buttonVariants } from "@/components/ui/button";
+import { IconEye } from "@/components/ui/icons";
 import { useEffect, useState } from "react";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { addressRef } from "@/lib/chains/detect";
@@ -35,12 +37,11 @@ export function WatchToggle({ chain, address, sheet }: { chain: Chain; address: 
         }
         setBusy(false);
       }}
-      className={`inline-flex min-h-9 items-center gap-1.5 rounded-md border px-3 text-[13px] font-medium transition-colors ${
-        watched ? "border-primary bg-primary/10 text-primary" : "border-border bg-card hover:bg-muted"
-      }`}
+      className={buttonVariants({ size: "sm", variant: watched ? "default" : "outline" })}
       title="Contrôle automatique à chaque ouverture de l'application (au plus toutes les 15 minutes)"
     >
-      {watched ? "Surveillée" : "Surveiller cette adresse"}
+      <IconEye width={16} height={16} strokeWidth={2} />
+      {watched ? "Surveillée ✓" : "Surveiller cette adresse"}
     </button>
   );
 }

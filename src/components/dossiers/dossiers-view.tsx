@@ -27,8 +27,9 @@ import { type ExportedFile, exportAs } from "@/lib/export/run";
 import { download, share, signExport } from "@/lib/export/deliver";
 import { Term } from "@/components/help/term";
 import { IconCheck, IconDoc, IconDownload, IconFolder, IconPlus, IconSearch, IconShield, IconWallet } from "@/components/ui/icons";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ToneLogo } from "@/components/ui/tone-logo";
-import { CATEGORY_LABELS, CERTAINTY_LABELS, short, utc, pl } from "@/lib/ui/format";
+import { CATEGORY_LABELS, CERTAINTY_LABELS, short, utcParis, pl } from "@/lib/ui/format";
 import { useProjects } from "./use-projects";
 
 /* ---------- Appels serveur : signature d'export et vérification des signatures ---------- */
@@ -73,7 +74,7 @@ export function DossiersView() {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader eyebrow="Dossiers" title="Vos dossiers">
         Enregistrés dans cet appareil uniquement.
       </PageHeader>
@@ -82,7 +83,7 @@ export function DossiersView() {
           aria-label="Sections des dossiers"
           role="tablist"
           aria-orientation="vertical"
-          className="flex gap-1 overflow-x-auto rounded-xl bg-muted p-1 md:sticky md:top-20 md:flex-col md:overflow-visible"
+          className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-muted p-1 md:sticky md:top-20 md:flex-col md:overflow-visible"
         >
           {tabs.map((t) => (
             <button
@@ -90,8 +91,8 @@ export function DossiersView() {
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => go(t.id)}
-              className={`flex min-h-11 flex-1 shrink-0 items-center justify-center gap-2.5 rounded-lg px-3 py-2 text-left md:justify-start text-[13px] transition-colors md:flex-none ${
-                tab === t.id ? "bg-card font-medium text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              className={`flex min-h-11 flex-1 shrink-0 items-center justify-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] transition-[background-color,color,transform,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 md:flex-none md:justify-start ${
+                tab === t.id ? "bg-primary font-semibold text-primary-foreground shadow-sm [&_.mono]:text-primary-foreground/80" : "font-medium text-foreground/80 hover:bg-card hover:text-foreground"
               }`}
             >
               <span className="hidden md:inline">{t.icon}</span>
@@ -113,17 +114,24 @@ export function DossiersView() {
             ) : hasScratch && scratch ? (
               <ScratchCard scratch={scratch} />
             ) : (
-              <Card className="space-y-3 text-sm">
-                <p>Aucun dossier ouvert : les consultations se font en « consultation libre ».</p>
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" onClick={() => go("nouveau")}>
-                    Créer un dossier
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => go("reprendre")}>
-                    Reprendre un dossier
-                  </Button>
-                </div>
-              </Card>
+              <EmptyState
+                icon={IconFolder}
+                tone="var(--in)"
+                title="Aucun dossier ouvert"
+                action={
+                  <>
+                    <Button size="sm" onClick={() => go("nouveau")}>
+                      <IconPlus width={16} height={16} strokeWidth={2.1} />
+                      Créer un dossier
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => go("reprendre")}>
+                      Reprendre un dossier
+                    </Button>
+                  </>
+                }
+              >
+                Les consultations se font en « consultation libre ». Ouvrez un dossier pour les rattacher à une procédure.
+              </EmptyState>
             ))}
           {tab === "reprendre" && (
             <>
@@ -136,7 +144,7 @@ export function DossiersView() {
                         <span className="mr-auto min-w-0">
                           <span className="mono font-semibold">{p.procedureNumber}</span> — {p.title}
                           <span className="block text-xs text-muted-foreground">
-                            {p.addresses.length} {pl(p.addresses.length, "adresse", "adresses")} · modifié le {utc(p.updatedAt)}
+                            {p.addresses.length} {pl(p.addresses.length, "adresse", "adresses")} · modifié le {utcParis(p.updatedAt)}
                           </span>
                         </span>
                         <Button
@@ -391,12 +399,18 @@ function ProjectCard({ project, active }: { project: Project; active?: boolean }
 function AddressList({ project }: { project: Project }) {
   if (project.addresses.length === 0)
     return (
-      <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-        Aucune adresse consultée pour l&apos;instant.{" "}
-        <Link href="/" className="text-foreground underline underline-offset-4">
-          Rechercher
-        </Link>
-      </p>
+      <EmptyState
+        icon={IconWallet}
+        tone="var(--etabli)"
+        title="Aucune adresse consultée"
+        action={
+          <Link href="/#recherche" className={buttonVariants({ size: "sm" })}>
+            Rechercher une adresse
+          </Link>
+        }
+      >
+        Chaque adresse ouverte pendant que ce dossier est ouvert s&apos;inscrit ici, avec son journal.
+      </EmptyState>
     );
   return (
     <div>
@@ -441,7 +455,7 @@ function NoteField({ projectId, chain, address, initial }: { projectId: string; 
     <label className="mt-1 block text-xs">
       <span className="sr-only">Note</span>
       <textarea
-        className="mt-1 w-full rounded-md border border-transparent bg-muted/60 p-2 text-[13px] outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary focus:bg-card"
+        className="mt-1 w-full rounded-md border-[1.5px] border-foreground/15 bg-muted/60 p-2 text-[13px] outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-muted-foreground/75 focus:border-primary focus:bg-card focus:ring-4 focus:ring-primary/20"
         rows={1}
         placeholder="Ajouter une note…"
         value={value}
@@ -480,7 +494,7 @@ function JournalView({ project }: { project: Project }) {
         {shown.map((e) =>
           e.type === "signed" ? (
             <li key={e.record.id} className="border-l-2 border-etabli pl-2">
-              <span className="font-medium">{ACTION_LABELS[e.record.action]}</span> · {utc(e.record.at)} · {e.record.source}
+              <span className="font-medium">{ACTION_LABELS[e.record.action]}</span> · {utcParis(e.record.at)} · {e.record.source}
               {e.record.fromCache && " (cache serveur)"}
               {e.record.address && <span className="mono block">{short(e.record.address, 10)}</span>}
               {e.record.requestUrl && <span className="mono block break-all text-muted-foreground">{e.record.requestUrl}</span>}
@@ -488,7 +502,7 @@ function JournalView({ project }: { project: Project }) {
             </li>
           ) : (
             <li key={e.id} className="border-l-2 border-border pl-2">
-              <span className="font-medium">{ACTION_LABELS[e.action]}</span> · {utc(e.at)} · {e.detail}
+              <span className="font-medium">{ACTION_LABELS[e.action]}</span> · {utcParis(e.at)} · {e.detail}
             </li>
           ),
         )}

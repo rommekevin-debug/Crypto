@@ -42,8 +42,9 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     title: "Repérer le versement de la victime",
     body: (
       <>
-        Dans la liste des transactions, filtrez par date et montant (bouton « Filtres »). Vérifiez la date en heure{" "}
-        <a href="#utc">UTC</a> (en hiver, heure française = UTC + 1 ; en été, UTC + 2).
+        Dans la liste des transactions, touchez « Retrouver un paiement » : indiquez le montant et le jour déclarés par la victime. La
+        liste se limite à la veille, au jour et au lendemain, et les paiements proches sont surlignés. Chaque heure est donnée en{" "}
+        <a href="#utc">UTC</a> avec l&apos;heure de Paris à côté.
       </>
     ),
   },
@@ -91,7 +92,7 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
 const PRACTICES = [
   "Une étiquette publique n'est pas une preuve : confirmez toute attribution par réquisition avant de l'écrire dans un PV.",
   "Copiez-collez les adresses, ne les recopiez jamais à la main, et comparez-les en entier (début, milieu et fin) : des escrocs créent des adresses « sosies » qui ne diffèrent qu'au milieu.",
-  "Toutes les dates sont en UTC. Convertissez en heure française avant de les comparer aux déclarations de la victime.",
+  "Les dates de référence sont en UTC (heure de Paris affichée à côté). Écrivez l'heure UTC dans les PV et réquisitions, comme les plateformes.",
   "N'envoyez jamais de fonds vers une adresse pour « tester » : c'est irréversible et cela peut alerter le mis en cause.",
   "Bitcoin : une transaction a souvent plusieurs entrées et sorties. Une sortie peut être la monnaie rendue à l'expéditeur, pas un paiement.",
   "Passage par un mélangeur ou un CoinJoin : le suivi devient incertain ; marquez les flux suivants en « hypothèse ».",

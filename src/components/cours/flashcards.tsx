@@ -23,7 +23,7 @@ export function Flashcards({ items }: { items: { front: string; back: string }[]
     });
   return (
     <section aria-label="Cartes à retourner" className="space-y-2">
-      <p className="eyebrow !text-primary">
+      <p className="eyebrow !text-foreground">
         Cartes mémoire · touchez pour retourner ({open.size}/{items.length})
       </p>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">

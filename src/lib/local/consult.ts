@@ -2,7 +2,7 @@
 
 import type { AuditRecord } from "@/lib/audit/record";
 import type { Chain } from "@/lib/chains/types";
-import { type ApiResult, postJson } from "@/lib/ui/api";
+import { type ApiResult, postJson, postStream } from "@/lib/ui/api";
 import { cacheGet, cacheKey, cachePut, recordCacheHit, recordConsultations } from "./store";
 
 interface WithAudit<T> {
@@ -20,7 +20,14 @@ interface WithAudit<T> {
 export async function consult<T>(
   endpoint: string,
   body: Record<string, unknown>,
-  opts: { ttlSeconds: number; chain: Chain; address: string; label: string },
+  opts: {
+    ttlSeconds: number;
+    chain: Chain;
+    address: string;
+    label: string;
+    /** Si présent, la réponse est demandée en flux et chaque événement intermédiaire est transmis ici. */
+    onEvent?: (e: { type: string } & Record<string, unknown>) => void;
+  },
 ): Promise<ApiResult<T> & { fromLocalCache?: boolean; storageError?: string }> {
   const key = cacheKey(endpoint, body);
   try {
@@ -32,7 +39,9 @@ export async function consult<T>(
   } catch {
     /* stockage local indisponible : on continue sans cache */
   }
-  const r = await postJson<WithAudit<T>>(endpoint, { ...body, archiveRaw: true });
+  const r = opts.onEvent
+    ? await postStream<WithAudit<T>>(endpoint, { ...body, archiveRaw: true, stream: true }, opts.onEvent)
+    : await postJson<WithAudit<T>>(endpoint, { ...body, archiveRaw: true });
   if (!r.ok) return r;
   let storageError: string | undefined;
   try {

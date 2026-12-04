@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { EurValue } from "@/components/adresse/eur-value";
-import { CopyButton } from "@/components/adresse/copy-button";
+import { copy, CopyText } from "@/components/adresse/copy-button";
+import { useActionBar } from "@/components/shell/action-bar";
+import { rememberSheet } from "@/lib/local/recent";
+import { SheetSkeleton } from "@/components/ui/skeleton";
 import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { Term } from "@/components/help/term";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, SectionHead } from "@/components/ui/card";
-import { IconArrowIn, IconArrowOut, IconExternal, IconTransfer } from "@/components/ui/icons";
+import { IconArrowIn, IconArrowOut, IconCopy, IconExternal, IconGraph, IconHome, IconTransfer } from "@/components/ui/icons";
 import { ToneLogo } from "@/components/ui/tone-logo";
 import { coinJoinInfo, isBreakCategory, swapInfo } from "@/lib/breaks";
 import { addressRef, detectTxid } from "@/lib/chains/detect";
@@ -18,7 +21,7 @@ import { consult } from "@/lib/local/consult";
 import { addFlows, type FlowInput } from "@/lib/local/store";
 import type { BtcIo, Movement, TxDetail } from "@/lib/providers/types";
 import type { LabelBrief, TransactionResult } from "@/lib/service/lookup";
-import { amount, CATEGORY_LABELS, short, utc } from "@/lib/ui/format";
+import { amount, CATEGORY_LABELS, short, timeUtcParis } from "@/lib/ui/format";
 
 function readHash(): string {
   try {
@@ -42,7 +45,7 @@ export function TransactionView() {
   if (ref === null) return null;
   const d = detectTxid(ref);
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Link href="/" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
         ← Nouvelle recherche
       </Link>
@@ -98,7 +101,7 @@ function TxLoader({ reference, txid, candidates }: { reference: string; txid: st
           </div>
         </nav>
       )}
-      {state.loading && <p className="animate-pulse text-sm text-muted-foreground">Recherche de la transaction… (quelques secondes)</p>}
+      {state.loading && <SheetSkeleton label="Recherche de la transaction… (quelques secondes)" />}
       {state.error && (
         <Card className="border-destructive">
           <p className="text-sm text-destructive">{state.error}</p>
@@ -124,6 +127,17 @@ function TxLoader({ reference, txid, candidates }: { reference: string; txid: st
 const STATUS = { confirmed: null, pending: "Non confirmée", failed: "Échouée" } as const;
 
 function TxSheet({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelBrief[]> }) {
+  const ref = `${tx.chain}:${tx.txid}`;
+  useEffect(() => rememberSheet({ kind: "transaction", chain: tx.chain, id: tx.txid, ref }), [tx.chain, tx.txid, ref]);
+  useActionBar(
+    [
+      { label: "Copier", icon: IconCopy, onClick: () => void copy(tx.txid, "Txid") },
+      { label: "Explorateur", icon: IconExternal, href: tx.explorerUrl, external: true },
+      { label: "Accueil", icon: IconHome, href: "/" },
+      { label: "Graphe", icon: IconGraph, href: "/graphe" },
+    ],
+    `tx:${ref}`,
+  );
   return (
     <>
       <section className="overflow-hidden rounded-xl border border-border bg-card">
@@ -138,9 +152,8 @@ function TxSheet({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelBri
             </span>
             {STATUS[tx.status] && <Badge variant={tx.status === "failed" ? "danger" : "default"}>{STATUS[tx.status]}</Badge>}
           </div>
-          <p className="mono mt-3 rounded-lg bg-muted px-3 py-2.5 text-[13px] leading-relaxed break-all sm:text-sm">{tx.txid}</p>
+          <CopyText text={tx.txid} what="Txid" className="mt-3 break-all" />
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <CopyButton text={tx.txid} />
             <a className={buttonVariants({ size: "sm", variant: "outline" })} href={tx.explorerUrl} target="_blank" rel="noreferrer noopener">
               Explorateur <IconExternal width={14} height={14} />
             </a>
@@ -150,7 +163,7 @@ function TxSheet({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelBri
           <div className="bg-card p-3.5">
             <dt className="eyebrow">Date</dt>
             <dd className="mono mt-1">{tx.time ? tx.time.slice(0, 10) : "—"}</dd>
-            <dd className="mt-0.5 text-xs text-muted-foreground">{tx.time ? utc(tx.time).slice(11) : "non confirmée"}</dd>
+            <dd className="mt-0.5 text-xs text-muted-foreground">{tx.time ? timeUtcParis(tx.time) : "non confirmée"}</dd>
           </div>
           <div className="bg-card p-3.5">
             <dt className="eyebrow">

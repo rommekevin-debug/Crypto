@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { IconExternal, IconGraph, IconWallet } from "@/components/ui/icons";
+import { IconCopy, IconExternal, IconGraph, IconList, IconWallet } from "@/components/ui/icons";
+import { useActionBar } from "@/components/shell/action-bar";
+import { rememberSheet } from "@/lib/local/recent";
 import { ToneLogo } from "@/components/ui/tone-logo";
 import { Card } from "@/components/ui/card";
 import { addressRef, detectAddress } from "@/lib/chains/detect";
@@ -12,9 +14,11 @@ import { ADDRESS_KIND_LABELS, type AddressKind, type Chain, CHAIN_LABELS, type E
 import type { AddressSheet } from "@/lib/service/lookup";
 import { consult } from "@/lib/local/consult";
 import { ProjectBanner } from "@/components/dossiers/project-banner";
-import { amount } from "@/lib/ui/format";
+import { paris } from "@/lib/ui/format";
+import { Amount } from "@/components/ui/amount";
+import { SheetSkeleton } from "@/components/ui/skeleton";
 import { Term } from "@/components/help/term";
-import { CopyButton } from "./copy-button";
+import { copy, CopyText } from "./copy-button";
 import { EurValue } from "./eur-value";
 import { WatchToggle } from "@/components/watch/watch";
 import { FreezeCard } from "./freeze-card";
@@ -49,7 +53,7 @@ export function AddressView() {
   if (address === null) return null;
   const detected = detectAddress(address);
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Link href="/" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
         ← Nouvelle recherche
       </Link>
@@ -117,7 +121,7 @@ function SheetLoader({ chain, address }: { chain: Chain; address: string }) {
 
   return (
     <>
-      {loading && <p className="animate-pulse text-sm text-muted-foreground">Interrogation des sources… (quelques secondes)</p>}
+      {loading && <SheetSkeleton label="Interrogation des sources… (quelques secondes)" />}
       {error && (
         <Card className="border-destructive">
           <p className="text-sm text-destructive">{error}</p>
@@ -160,11 +164,23 @@ const timeOnly = (iso: string | null) =>
   iso ? (
     <>
       {iso.slice(11, 19)} <Term id="utc">UTC</Term>
+      <span className="block">{paris(iso)}</span>
     </>
   ) : null;
 
 function Summary({ sheet }: { sheet: AddressSheet }) {
   const s = sheet.summary;
+  const ref = addressRef(s.chain, s.address);
+  useEffect(() => rememberSheet({ kind: "adresse", chain: s.chain, id: s.address, ref }), [s.chain, s.address, ref]);
+  useActionBar(
+    [
+      { label: "Copier", icon: IconCopy, onClick: () => void copy(s.address, "Adresse") },
+      { label: "Explorateur", icon: IconExternal, href: s.explorerUrl, external: true },
+      { label: "Liste", icon: IconList, onClick: () => document.getElementById("transactions")?.scrollIntoView({ behavior: "smooth", block: "start" }) },
+      { label: "Graphe", icon: IconGraph, href: "/graphe" },
+    ],
+    `adresse:${ref}`,
+  );
   return (
     <>
       <SanctionAlert labels={sheet.labels} />
@@ -182,9 +198,8 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
               </Badge>
             )}
           </div>
-          <p className="mono mt-3 rounded-lg bg-muted px-3 py-2.5 text-[13px] leading-relaxed sm:text-sm">{s.address}</p>
+          <CopyText text={s.address} what="Adresse" className="mt-3" />
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <CopyButton text={s.address} />
             <a className={buttonVariants({ size: "sm", variant: "outline" })} href={s.explorerUrl} target="_blank" rel="noreferrer noopener">
               Explorateur <IconExternal width={14} height={14} />
             </a>
@@ -194,8 +209,8 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
         <dl className="grid grid-cols-2 gap-px border-t border-border bg-border">
           <Stat label={<Term id="solde">Solde</Term>}>
             {s.balances.map((b) => (
-              <span key={b.asset} className="block" title={amount(b.raw, b.decimals, b.asset)}>
-                <span className="mono block truncate">{amount(b.raw, b.decimals, b.asset)}</span>
+              <span key={b.asset} className="block">
+                <Amount raw={b.raw} decimals={b.decimals} asset={b.asset} size="sm" className="max-w-full" />
                 {b.raw !== "0" && (
                   <EurValue chain={s.chain} contract={b.contract} raw={b.raw} decimals={b.decimals} date={todayUtc()} className="block text-xs font-normal" />
                 )}
@@ -280,7 +295,7 @@ function Guidance({ sheet }: { sheet: AddressSheet }) {
   else
     next = (
       <>
-        Cherchez dans la liste ci-dessous la transaction qui vous intéresse (filtres par date et montant), touchez « + Graphe », puis
+        Cherchez dans la liste ci-dessous la transaction qui vous intéresse (« Retrouver un paiement » : montant et jour), touchez « + Graphe », puis
         l&apos;adresse « Vers » pour suivre l&apos;argent. Arrêtez-vous à une plateforme : c&apos;est là qu&apos;une réquisition identifie
         le titulaire.
       </>
@@ -309,7 +324,7 @@ function Guidance({ sheet }: { sheet: AddressSheet }) {
             la <Term id="contrepartie">contrepartie</Term>.
           </li>
           <li>
-            Les heures sont en <Term id="utc">UTC</Term> : ajoutez 1 h en hiver, 2 h en été pour l&apos;heure française.
+            Les heures sont données en <Term id="utc">UTC</Term>, la référence des blockchains, avec l&apos;heure de Paris à côté.
           </li>
           <li>Les montants sont exacts, sans arrondi.</li>
         </ul>

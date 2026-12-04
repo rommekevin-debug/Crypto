@@ -86,7 +86,7 @@ export const PARTS = [
 ] as const;
 
 export const PART_COLOR = {
-  primary: "var(--primary)",
+  primary: "var(--foreground)",
   probable: "var(--probable)",
   hypothese: "var(--hypothese)",
   out: "var(--out)",

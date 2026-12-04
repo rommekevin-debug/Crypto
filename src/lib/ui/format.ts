@@ -6,6 +6,42 @@ export function utc(iso: string | null): string {
   return `${iso.replace("T", " ").slice(0, 19)} UTC`;
 }
 
+const PARIS = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/**
+ * Heure de Paris d'un instant UTC : « 15:32 heure de Paris », ou « 30/11 à 00:32 heure de Paris »
+ * quand le jour diffère du jour UTC (heure d'été et d'hiver gérées par le navigateur).
+ */
+export function paris(iso: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const parts = Object.fromEntries(PARIS.formatToParts(d).map((p) => [p.type, p.value]));
+  const hm = `${parts.hour}:${parts.minute}`;
+  const sameDay = `${parts.year}-${parts.month}-${parts.day}` === d.toISOString().slice(0, 10);
+  return sameDay ? `${hm} heure de Paris` : `${parts.day}/${parts.month} à ${hm} heure de Paris`;
+}
+
+/** « 2026-11-29 20:11:35 UTC · 21:11 heure de Paris » : pour l'écran (les exports restent en UTC seul). */
+export function utcParis(iso: string | null): string {
+  if (!iso) return "non confirmée";
+  return `${utc(iso)} · ${paris(iso)}`;
+}
+
+/** Heure seule : « 20:11:35 UTC · 21:11 heure de Paris ». */
+export function timeUtcParis(iso: string | null): string {
+  if (!iso) return "non confirmée";
+  return `${iso.slice(11, 19)} UTC · ${paris(iso)}`;
+}
+
 export function amount(raw: string, decimals: number, asset: string): string {
   return `${formatFr(raw, decimals)} ${asset}`;
 }

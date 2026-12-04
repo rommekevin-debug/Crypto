@@ -2,7 +2,7 @@ import { z } from "zod";
 import { NATIVE_ASSET } from "@/lib/chains/types";
 import { UpstreamError } from "@/lib/http/errors";
 import { decodeCursor, encodeCursor } from "../ethereum/blockscout";
-import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, FreezeStatus, HttpGetter, Movement, Transfer, TransferPage, TxDetail } from "../types";
+import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, FreezeStatus, HttpGetter, Movement, ProgressFn, Transfer, TransferPage, TxDetail } from "../types";
 
 /**
  * Solana : nœud public officiel (JSON-RPC, sans clé ni compte).
@@ -420,7 +420,7 @@ export class SolanaRpcProvider implements ChainProvider {
     };
   }
 
-  async getTransfers(address: string, opts: { asset: string; cursor: string | null }, http: HttpGetter): Promise<TransferPage> {
+  async getTransfers(address: string, opts: { asset: string; cursor: string | null; onProgress?: ProgressFn }, http: HttpGetter): Promise<TransferPage> {
     const asset = this.assets.find((a) => a.id === opts.asset);
     if (!asset) throw new UpstreamError(this.sourceName, null, `actif inconnu « ${opts.asset} »`);
 
@@ -445,9 +445,11 @@ export class SolanaRpcProvider implements ChainProvider {
 
     const filter = asset.id === "native" ? "native" : (asset.contract ?? "SPL");
     const items: Transfer[] = [];
-    for (const s of sigs) {
+    opts.onProgress?.(0, sigs.length);
+    for (const [k, s] of sigs.entries()) {
       const tx = await this.transaction(http, s.signature, address);
       if (tx) items.push(...txToTransfers(tx, s.signature, address, filter, this.explorerBase));
+      opts.onProgress?.(k + 1, sigs.length);
     }
 
     const more = done.some((d) => !d);

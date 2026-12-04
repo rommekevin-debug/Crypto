@@ -156,3 +156,46 @@ export const IconGlobe = (p: P) => (
     <path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z" />
   </svg>
 );
+export const IconCopy = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="8.5" y="8.5" width="11" height="11" rx="2" />
+    <path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" />
+  </svg>
+);
+export const IconFilter = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 5.5h16l-6.2 7.3v5.2l-3.6 1.8v-7z" />
+  </svg>
+);
+export const IconTarget = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="12" cy="12" r="0.8" fill="currentColor" />
+  </svg>
+);
+export const IconUndo = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M9 14 4.5 9.5 9 5" />
+    <path d="M4.5 9.5h9.5a5.5 5.5 0 0 1 0 11H11" />
+  </svg>
+);
+export const IconClock = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8" />
+    <path d="M12 7.5V12l3 2" />
+  </svg>
+);
+export const IconOffline = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3 9.2a13 13 0 0 1 5-2.9M21 9.2a13 13 0 0 0-8.5-3.2M6.3 12.6a8 8 0 0 1 3.4-1.9M17.7 12.6a8 8 0 0 0-2.2-1.4M9.7 16a3.6 3.6 0 0 1 4.6 0" />
+    <path d="M12 19.5h.01M3.5 3.5l17 17" />
+  </svg>
+);
+export const IconRoute = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="6" cy="18" r="2.2" />
+    <circle cx="18" cy="6" r="2.2" />
+    <path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8" />
+  </svg>
+);

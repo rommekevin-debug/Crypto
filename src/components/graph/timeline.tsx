@@ -6,7 +6,7 @@ import { formatFr } from "@/lib/amounts";
 import { addressRef } from "@/lib/chains/detect";
 import { CHAIN_LABELS } from "@/lib/chains/types";
 import type { Flow } from "@/lib/local/model";
-import { CERTAINTY_LABELS, short } from "@/lib/ui/format";
+import { CERTAINTY_LABELS, short, timeUtcParis } from "@/lib/ui/format";
 
 /** Frise chronologique des flux du dossier, jour par jour (heures UTC). */
 export function Timeline({ flows }: { flows: Flow[] }) {
@@ -30,7 +30,7 @@ export function Timeline({ flows }: { flows: Flow[] }) {
                   aria-hidden
                 />
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="mono text-xs text-muted-foreground">{f.time ? `${f.time.slice(11, 19)} UTC` : "—"}</span>
+                  <span className="mono text-xs text-muted-foreground">{f.time ? timeUtcParis(f.time) : "—"}</span>
                   <Badge variant={f.certainty}>{CERTAINTY_LABELS[f.certainty]}</Badge>
                   <span className="text-xs text-muted-foreground">{CHAIN_LABELS[f.chain]}</span>
                 </div>

@@ -9,7 +9,7 @@ import { VideoDiagram } from "./videos";
 export { Rich };
 
 const TONES = {
-  retenir: "border-primary/30 bg-primary/5 shadow-primary",
+  retenir: "border-foreground/30 bg-foreground/[0.04]",
   terrain: "border-in/30 bg-in/5 shadow-in",
   attention: "border-probable/40 bg-probable/10 shadow-probable",
 } as const;

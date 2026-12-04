@@ -93,3 +93,23 @@ describe("validation des entrées (zod)", () => {
     expect(() => transfersInput.parse({ address: "x", asset: "../x" })).toThrow();
   });
 });
+
+describe("progression page par page", () => {
+  it("signale chaque page lue avec les transactions retenues", async () => {
+    const pages: Record<string, TransferPage> = {
+      start: { items: [t("2026-11-20T00:00:00Z", "5"), t("2026-11-19T00:00:00Z", "1")], nextCursor: "p2" },
+      p2: { items: [t("2026-11-18T00:00:00Z", "7")], nextCursor: null },
+    };
+    const seen: { page: number; n: number; scanned: number }[] = [];
+    const r = await collectFiltered((c) => Promise.resolve(pages[c ?? "start"]), null, { from: null, to: null, minAmount: "0.00000004" }, {
+      wanted: 25,
+      maxPages: 4,
+      onPage: (p) => seen.push({ page: p.page, n: p.matched.length, scanned: p.scannedItems }),
+    });
+    expect(r.items).toHaveLength(2);
+    expect(seen).toEqual([
+      { page: 1, n: 1, scanned: 2 },
+      { page: 2, n: 1, scanned: 3 },
+    ]);
+  });
+});

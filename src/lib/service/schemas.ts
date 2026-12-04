@@ -28,6 +28,9 @@ export const transfersInput = addressInput.extend({
 
 export type TransfersInput = z.infer<typeof transfersInput>;
 
+/** Variante « en flux » : la réponse arrive ligne par ligne (progression, puis résultat). */
+export const transfersStreamInput = transfersInput.extend({ stream: z.boolean().default(false) });
+
 export const verifyInput = z.object({
   records: z.array(z.unknown()).max(20000),
 });

@@ -1,10 +1,18 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createContext, type RefObject, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { tabClass, tabListClass } from "@/components/ui/tabs";
 import { Card, CardHead } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/ui/empty-state";
+import { RowsSkeleton } from "@/components/ui/skeleton";
+import { Amount } from "@/components/ui/amount";
+import { toast } from "@/components/ui/toast";
+import { formatFr } from "@/lib/amounts";
 import { type Chain, isUtxo, NATIVE_ASSET } from "@/lib/chains/types";
 import { addressRef } from "@/lib/chains/detect";
 import { commonInputSuggestions } from "@/lib/providers/bitcoin/mempool";
@@ -12,7 +20,7 @@ import type { AssetOption, BtcIo, Transfer } from "@/lib/providers/types";
 import type { LabelBrief, TransfersResult } from "@/lib/service/lookup";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { consult } from "@/lib/local/consult";
-import { amount, CERTAINTY_HELP, CERTAINTY_LABELS, short, pl } from "@/lib/ui/format";
+import { amount, CERTAINTY_HELP, CERTAINTY_LABELS, paris, short, pl } from "@/lib/ui/format";
 import type { DossierLabel } from "@/lib/local/model";
 import { addFlows, recordSeen } from "@/lib/local/store";
 import { lookalikes, transferToFlows } from "@/lib/graph/flows";
@@ -21,7 +29,7 @@ import { coinJoinInfo } from "@/lib/breaks";
 import { EurValue } from "./eur-value";
 import { TraceRunner } from "@/components/graph/trace-panel";
 import type { Arrival } from "@/lib/trace/plan";
-import { IconArrowIn, IconArrowOut, IconExternal, IconList } from "@/components/ui/icons";
+import { IconArrowIn, IconArrowOut, IconExternal, IconFilter, IconList, IconRoute, IconTarget } from "@/components/ui/icons";
 
 interface Filters {
   from: string;
@@ -34,23 +42,33 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
   const [asset, setAsset] = useState(assets[0]?.id ?? "native");
   const [draft, setDraft] = useState<Filters>(EMPTY);
   const [filters, setFilters] = useState<Filters>(EMPTY);
+  const [match, setMatch] = useState<Match | null>(null);
   const active = !!(filters.from || filters.to || filters.minAmount);
+  const assetLabel = assets.find((a) => a.id === asset)?.label ?? "";
+  const clear = () => {
+    setDraft(EMPTY);
+    setFilters(EMPTY);
+    setMatch(null);
+  };
 
   return (
-    <div className="space-y-3">
+    <div id="transactions" className="scroll-mt-20 space-y-3">
       <Card>
         <CardHead icon={IconList} tone="var(--in)" eyebrow="Historique" title={<Term id="transaction">Transactions</Term>} className="mb-1" />
         <p className="mb-3 text-[13px] text-muted-foreground">Touchez une adresse pour la suivre ; « + Graphe » ajoute la transaction au schéma.</p>
         {assets.length > 1 && (
-          <div className="mb-2 inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5" role="tablist" aria-label="Actif">
+          <div className={`mb-2 ${tabListClass}`} role="tablist" aria-label="Actif">
             {assets.map((a) => (
               <button
                 key={a.id}
                 type="button"
-                onClick={() => setAsset(a.id)}
+                onClick={() => {
+                  setAsset(a.id);
+                  setMatch(null);
+                }}
                 role="tab"
                 aria-selected={a.id === asset}
-                className={`min-h-9 shrink-0 rounded-md px-3 text-[13px] whitespace-nowrap transition-colors ${a.id === asset ? "bg-card font-medium text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                className={tabClass(a.id === asset)}
               >
                 {a.label}
               </button>
@@ -63,8 +81,20 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
             {chain === "tron" ? <Term id="trc20">TRC-20</Term> : chain === "solana" ? <Term id="spl">SPL</Term> : <Term id="erc20">ERC-20</Term>}
           </p>
         )}
-        <details className="text-sm" open={active}>
-          <summary className="py-2 text-[13px] font-medium">
+        <FindPayment
+          assetLabel={assetLabel}
+          current={match}
+          onFind={(m) => {
+            const f = { from: shiftDay(m.date, -1), to: shiftDay(m.date, 1), minAmount: lowerBound(m) };
+            setDraft(f);
+            setFilters(f);
+            setMatch(m);
+          }}
+          onClear={clear}
+        />
+        <details className="border-t border-border text-sm" open={active && !match}>
+          <summary className="py-2.5 text-[13px] font-medium">
+            <IconFilter width={16} height={16} className="text-muted-foreground" />
             Filtres
             {active && <Badge variant="etabli">actifs</Badge>}
           </summary>
@@ -73,6 +103,7 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
             onSubmit={(e) => {
               e.preventDefault();
               setFilters(draft);
+              setMatch(null);
             }}
           >
             <label className="text-xs">
@@ -84,34 +115,144 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
               <Input type="date" value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} />
             </label>
             <label className="col-span-2 text-xs">
-              Montant minimal ({assets.find((a) => a.id === asset)?.label ?? ""})
+              Montant minimal ({assetLabel})
               <Input inputMode="decimal" placeholder="ex. 0,5" value={draft.minAmount} onChange={(e) => setDraft({ ...draft, minAmount: e.target.value })} />
             </label>
             <Button type="submit" size="sm">
               Appliquer
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setDraft(EMPTY);
-                setFilters(EMPTY);
-              }}
-            >
+            <Button type="button" size="sm" variant="outline" onClick={clear}>
               Effacer
             </Button>
           </form>
         </details>
       </Card>
       {/* La clé remet la liste à zéro quand l'actif ou les filtres changent. */}
-      <Results key={`${asset}|${filters.from}|${filters.to}|${filters.minAmount}`} chain={chain} address={address} asset={asset} filters={filters} active={active} />
+      <Results
+        key={`${asset}|${filters.from}|${filters.to}|${filters.minAmount}|${match ? `${match.amount}~${match.tolerance}` : ""}`}
+        chain={chain}
+        address={address}
+        asset={asset}
+        filters={filters}
+        active={active}
+        match={match}
+        onClear={clear}
+      />
     </div>
   );
 }
 
-function Results({ chain, address, asset, filters, active }: { chain: Chain; address: string; asset: string; filters: Filters; active: boolean }) {
+/** Paiement recherché : montant (dans l'unité de l'actif), jour (AAAA-MM-JJ) et écart toléré (fraction). */
+interface Match {
+  amount: string;
+  date: string;
+  tolerance: number;
+}
+const TOLERANCES = [
+  { v: 0.001, label: "Exact (± 0,1 %)" },
+  { v: 0.02, label: "± 2 % (frais déduits)" },
+  { v: 0.1, label: "± 10 %" },
+];
+const num = (s: string) => Number(s.replace(/\s/g, "").replace(",", "."));
+const shiftDay = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+const lowerBound = (m: Match) => {
+  const v = num(m.amount) * (1 - m.tolerance);
+  return v > 0 ? v.toFixed(8).replace(/0+$/, "").replace(/\.$/, "") : "";
+};
+/** Le montant de la transaction est-il dans l'écart toléré autour du montant recherché ? */
+function isMatch(t: Transfer, m: Match): boolean {
+  const target = num(m.amount);
+  if (!(target > 0)) return false;
+  const v = Number(formatFr(t.raw, t.decimals).replace(/\s/g, "").replace(/\u202f/g, "").replace(",", "."));
+  return Math.abs(v - target) <= target * m.tolerance;
+}
+
+/**
+ * « Retrouver un paiement » : la victime connaît le montant et le jour ; on cherche ± 1 jour autour
+ * (décalage entre heure de Paris et UTC, date approximative) et dans l'écart toléré, puis on surligne.
+ */
+function FindPayment({
+  assetLabel,
+  current,
+  onFind,
+  onClear,
+}: {
+  assetLabel: string;
+  current: Match | null;
+  onFind: (m: Match) => void;
+  onClear: () => void;
+}) {
+  const [amount, setAmount] = useState(current?.amount ?? "");
+  const [date, setDate] = useState(current?.date ?? "");
+  const [tolerance, setTolerance] = useState(current?.tolerance ?? 0.02);
+  const valid = num(amount) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(date);
+  return (
+    <details className="border-t border-border text-sm" open={!!current}>
+      <summary className="py-2.5 text-[13px] font-medium">
+        <IconTarget width={16} height={16} className="text-primary" />
+        Retrouver un paiement (montant et date)
+        {current && <Badge variant="probable">en cours</Badge>}
+      </summary>
+      <form
+        className="grid grid-cols-2 gap-2 pt-1 pb-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (valid) onFind({ amount: amount.trim(), date, tolerance });
+        }}
+      >
+        <p className="col-span-2 text-xs text-muted-foreground">
+          Indiquez le montant déclaré par la victime et le jour du paiement : la liste est limitée à la veille, au jour et au lendemain,
+          et les paiements proches sont surlignés.
+        </p>
+        <label className="text-xs">
+          Montant ({assetLabel})
+          <Input inputMode="decimal" placeholder="ex. 1500" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        </label>
+        <label className="text-xs">
+          Jour du paiement
+          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        </label>
+        <label className="col-span-2 text-xs">
+          Écart toléré
+          <select className={`${fieldClass} text-sm`} value={tolerance} onChange={(e) => setTolerance(Number(e.target.value))}>
+            {TOLERANCES.map((t) => (
+              <option key={t.v} value={t.v}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button type="submit" size="sm" disabled={!valid}>
+          Rechercher
+        </Button>
+        <Button type="button" size="sm" variant="outline" onClick={onClear} disabled={!current}>
+          Annuler la recherche
+        </Button>
+      </form>
+    </details>
+  );
+}
+
+function Results({
+  chain,
+  address,
+  asset,
+  filters,
+  active,
+  match,
+  onClear,
+}: {
+  chain: Chain;
+  address: string;
+  asset: string;
+  filters: Filters;
+  active: boolean;
+  match: Match | null;
+  onClear: () => void;
+}) {
   const [items, setItems] = useState<Transfer[]>([]);
+  const [live, setLive] = useState<Transfer[]>([]); // transactions reçues pendant la lecture en cours
+  const [progress, setProgress] = useState<Progress | null>(null);
   const [cpLabels, setCpLabels] = useState<Record<string, LabelBrief[]>>({});
   const [request, setRequest] = useState<{ cursor: string | null; n: number }>({ cursor: null, n: 0 });
   const [cursor, setCursor] = useState<string | null>(null);
@@ -133,10 +274,26 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
           to: filters.to || null,
           minAmount: filters.minAmount || null,
         },
-        { ttlSeconds: request.cursor ? 86400 : 120, chain, address, label: `Transactions (${asset})` },
+        {
+          ttlSeconds: request.cursor ? 86400 : 120,
+          chain,
+          address,
+          label: `Transactions (${asset})`,
+          onEvent: (e) => {
+            if (cancelled) return;
+            if (e.type === "progress") setProgress(e as unknown as Progress);
+            else if (e.type === "page") {
+              const p = e as unknown as { page: number; maxPages: number; items: Transfer[]; scannedItems: number };
+              setLive((prev) => [...prev, ...p.items]);
+              setProgress({ page: p.page + 1, maxPages: p.maxPages, done: 0, total: 0, scannedItems: p.scannedItems });
+            }
+          },
+        },
       );
       if (cancelled) return;
       setLoading(false);
+      setLive([]);
+      setProgress(null);
       if (!r.ok) {
         setError(r.error);
         return;
@@ -205,6 +362,15 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
   }, [items, address]);
 
   const sanctionedTx = items.filter((t) => t.counterparties.some((c) => cpLabels[c]?.some((l) => l.category === "sanction"))).length;
+  const shown = loading ? [...items, ...live] : items;
+  const matchCount = match ? items.filter((t) => isMatch(t, match)).length : 0;
+
+  // Recherche d'un paiement : défilement jusqu'au premier paiement correspondant.
+  const firstMatchRef = useRef<HTMLLIElement | null>(null);
+  useEffect(() => {
+    if (!loading && match && matchCount > 0) firstMatchRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [loading, match, matchCount]);
+  const firstMatchIndex = match ? shown.findIndex((t) => isMatch(t, match)) : -1;
 
   return (
     <LabelsContext.Provider value={{ ...labelsCtx, twins }}>
@@ -227,20 +393,62 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
       )}
       {suggestions && suggestions.suggestions.length > 0 && <CommonInputCard s={suggestions} chain={chain} />}
 
-      {items.length > 0 && (
+      {match && !loading && (
+        <div role="status" className={`fade-in rounded-lg border-[1.5px] p-3 text-sm ${matchCount ? "border-probable bg-probable/10" : "border-border bg-card"}`}>
+          {matchCount > 0 ? (
+            <p>
+              <strong>
+                {matchCount} {pl(matchCount, "paiement correspond", "paiements correspondent")}
+              </strong>{" "}
+              à {match.amount} {items[0]?.asset ?? ""} (écart toléré {TOLERANCES.find((t) => t.v === match.tolerance)?.label.toLowerCase()}) entre le{" "}
+              {shiftDay(match.date, -1)} et le {shiftDay(match.date, 1)} : {pl(matchCount, "il est surligné", "ils sont surlignés")} ci-dessous.
+            </p>
+          ) : (
+            <p>
+              Aucun paiement proche de {match.amount} {asset === "native" ? NATIVE_ASSET[chain].symbol : asset} entre le {shiftDay(match.date, -1)} et le {shiftDay(match.date, 1)}
+              {items.length ? ` (${items.length} ${pl(items.length, "autre transaction affichée", "autres transactions affichées")})` : ""}. Élargissez
+              l&apos;écart toléré, vérifiez la date ou l&apos;actif choisi.
+            </p>
+          )}
+        </div>
+      )}
+
+      {shown.length > 0 && (
         <p className="text-xs text-muted-foreground">
           <strong className="font-semibold text-foreground">Suivre</strong> → l&apos;outil enchaîne les sauts et dessine le parcours.
         </p>
       )}
-      {items.length > 0 && (
+      {shown.length > 0 && (
         <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-          {items.map((t, i) => (
-            <TransferCard key={`${t.txid}-${t.contract ?? ""}-${i}`} t={t} self={address} />
-          ))}
+          {shown.map((t, i) => {
+            const hit = !!match && isMatch(t, match);
+            return <TransferCard key={`${t.txid}-${t.contract ?? ""}-${i}`} t={t} self={address} highlight={hit} rowRef={i === firstMatchIndex ? firstMatchRef : undefined} />;
+          })}
         </ul>
       )}
 
-      {!loading && items.length === 0 && !error && <p className="text-sm text-muted-foreground">Aucune transaction{active ? " ne correspond aux filtres" : ""}.</p>}
+      {loading && <LoadingProgress progress={progress} count={live.length} first={items.length === 0} />}
+      {!loading && items.length === 0 && !error && (
+        <EmptyState
+          icon={active ? IconFilter : IconList}
+          title={active ? "Aucune transaction ne correspond" : "Aucune transaction"}
+          action={
+            active ? (
+              <Button variant="outline" size="sm" onClick={onClear}>
+                Effacer les filtres
+              </Button>
+            ) : (
+              <Link href="/" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                Nouvelle recherche
+              </Link>
+            )
+          }
+        >
+          {active
+            ? "Aucune transaction sur la période ou au-dessus du montant demandés. Élargissez les dates ou baissez le montant."
+            : "La source ne connaît aucune transaction pour cet actif. Essayez un autre actif ci-dessus, ou vérifiez l'adresse et la blockchain."}
+        </EmptyState>
+      )}
       {notice && <p className="text-xs text-muted-foreground">{notice}</p>}
       {error && (
         <Card className="border-destructive">
@@ -250,7 +458,6 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
           </Button>
         </Card>
       )}
-      {loading && <p className="animate-pulse text-sm text-muted-foreground">Chargement…</p>}
       {!loading && !done && !error && items.length > 0 && (
         <Button variant="outline" className="w-full" onClick={() => next(cursor)}>
           {notice ? "Continuer" : "Charger plus"}
@@ -258,6 +465,46 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
       )}
       {!loading && done && items.length > 0 && <p className="text-center text-xs text-muted-foreground">Fin de la liste.</p>}
     </LabelsContext.Provider>
+  );
+}
+
+interface Progress {
+  page: number;
+  maxPages: number;
+  done: number;
+  total: number;
+  scannedItems?: number;
+}
+
+/** Progression visible pendant la lecture : « Lecture des transactions : 6 sur 15 », barre, squelette. */
+function LoadingProgress({ progress, count, first }: { progress: Progress | null; count: number; first: boolean }) {
+  const pct = progress && progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : null;
+  let text = "Interrogation de la source…";
+  if (progress && progress.total > 0)
+    text = `Lecture des transactions : ${progress.done} sur ${progress.total}${progress.page > 1 ? ` · page ${progress.page} sur ${progress.maxPages} au plus` : ""}`;
+  else if (progress && progress.page > 1)
+    text = `Recherche dans l'historique : page ${Math.min(progress.page, progress.maxPages)} sur ${progress.maxPages} au plus${progress.scannedItems ? ` · ${progress.scannedItems} transactions parcourues` : ""}`;
+  return (
+    <div className="space-y-2" aria-busy="true">
+      <div className="rounded-lg border border-border bg-card p-3">
+        <p role="status" className="flex items-center justify-between gap-2 text-[13px] font-medium">
+          <span>{text}</span>
+          {count > 0 && (
+            <span className="shrink-0 text-xs font-normal text-muted-foreground">
+              {count} {pl(count, "affichée", "affichées")}
+            </span>
+          )}
+        </p>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+          {pct !== null ? (
+            <div className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out" style={{ width: `${Math.max(4, pct)}%` }} />
+          ) : (
+            <div className="skeleton h-full w-full" />
+          )}
+        </div>
+      </div>
+      {first && count === 0 && <RowsSkeleton rows={3} />}
+    </div>
   );
 }
 
@@ -328,15 +575,19 @@ function TwinBadge({ a }: { a: string }) {
   );
 }
 
-/** Ajoute la transaction au graphe du dossier ouvert (ou de la consultation libre). */
-function GraphButton({ t, self }: { t: Transfer; self: string }) {
+/**
+ * Ajoute la transaction au graphe du dossier ouvert (ou de la consultation libre), puis propose
+ * aussitôt « Suivre la suite » (message en bas d'écran) quand les fonds peuvent être suivis.
+ */
+function GraphButton({ t, self, onFollow }: { t: Transfer; self: string; onFollow?: () => void }) {
   const { inGraph } = useContext(LabelsContext);
+  const router = useRouter();
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
   const flows = transferToFlows(t, self);
   if (flows.length === 0) return null;
   if (inGraph.has(`${t.txid}|${t.asset}`))
     return (
-      <a href="/graphe" className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-medium text-in" title="Déjà dans le graphe — ouvrir le graphe">
+      <a href="/graphe" className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold text-in" title="Déjà dans le graphe — ouvrir le graphe">
         ✓ Graphe
       </a>
     );
@@ -352,8 +603,14 @@ function GraphButton({ t, self }: { t: Transfer; self: string }) {
         try {
           await addFlows(flows);
           setState("idle");
+          toast({
+            message: onFollow ? "Ajoutée au graphe. Suivre l'argent à l'étape suivante ?" : "Transaction ajoutée au graphe.",
+            tone: "success",
+            action: onFollow ? { label: "Suivre la suite", onClick: onFollow } : { label: "Voir le graphe", onClick: () => router.push("/graphe") },
+          });
         } catch {
           setState("error");
+          toast({ message: "Ajout au graphe impossible : stockage du téléphone indisponible.", tone: "danger" });
         }
       }}
     >
@@ -373,26 +630,40 @@ function arrivalFor(t: Transfer, self: string): { start: Arrival; before: Return
   return { start: { ...base, address: main.to, raw: main.raw ?? t.raw }, before: flows };
 }
 
-function TransferCard({ t, self }: { t: Transfer; self: string }) {
+const STRIPE = { in: "border-l-in", out: "border-l-out", self: "border-l-border" } as const;
+
+function TransferCard({ t, self, highlight, rowRef }: { t: Transfer; self: string; highlight?: boolean; rowRef?: RefObject<HTMLLIElement | null> }) {
   const d = DIR[t.direction];
-  const [follow, setFollow] = useState(false);
+  const [follow, setFollow] = useState<false | "open" | "auto">(false);
   const trace = arrivalFor(t, self);
   const Arrow = t.direction === "in" ? IconArrowIn : IconArrowOut;
+  const ownRef = useRef<HTMLLIElement | null>(null);
+  const startFollow = (auto = false) => {
+    setFollow(auto ? "auto" : "open");
+    setTimeout(() => ownRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+  };
   return (
-    <li className="px-3.5 py-3 text-sm sm:px-4">
+    <li
+      ref={(el) => {
+        ownRef.current = el;
+        if (rowRef) rowRef.current = el;
+      }}
+      className={`fade-in border-l-4 px-3.5 py-3 text-sm sm:px-4 ${STRIPE[t.direction]} ${highlight ? "match-flash bg-probable/10 outline-2 -outline-offset-2 outline-probable" : ""}`}
+    >
+      {highlight && <p className="eyebrow mb-1.5 !text-probable">Paiement recherché ?</p>}
       <div className="flex items-start gap-3">
         <span
-          className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${t.direction === "in" ? "bg-in/10 text-in" : t.direction === "out" ? "bg-out/10 text-out" : "bg-muted text-muted-foreground"}`}
+          className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${t.direction === "in" ? "bg-in/12 text-in" : t.direction === "out" ? "bg-out/12 text-out" : "bg-muted text-muted-foreground"}`}
           title={d.label}
           aria-label={d.label}
           role="img"
         >
-          <Arrow width={16} height={16} strokeWidth={2} />
+          <Arrow width={16} height={16} strokeWidth={2.2} />
         </span>
         <div className="min-w-0 flex-1 space-y-1">
-          <p className={`mono text-[15px] font-semibold ${t.direction === "in" ? "text-in" : ""}`}>
-            {t.direction === "out" ? "−" : "+"}
-            {amount(t.raw, t.decimals, t.asset)}
+          <p className={t.direction === "in" ? "text-in" : t.direction === "out" ? "text-out" : ""}>
+            <span className="sr-only">{d.label} : </span>
+            <Amount raw={t.raw} decimals={t.decimals} asset={t.asset} sign={t.direction === "out" ? "−" : "+"} className="max-w-full" />
           </p>
           <EurValue chain={t.chain} contract={t.contract} raw={t.raw} decimals={t.decimals} date={t.time?.slice(0, 10) ?? null} className="block text-xs" />
           {t.status !== "confirmed" && (
@@ -427,23 +698,26 @@ function TransferCard({ t, self }: { t: Transfer; self: string }) {
           <time className="mono text-right text-[11px] leading-tight text-muted-foreground" dateTime={t.time ?? undefined}>
             {t.time ? (
               <>
-                {t.time.slice(0, 10)}
+                <span className="font-medium text-foreground">{t.time.slice(0, 10)}</span>
                 <br />
-                {t.time.slice(11, 16)}
+                {t.time.slice(11, 16)} UTC
+                <br />
+                <span title="Heure de Paris">{paris(t.time).replace(" heure de Paris", " Paris")}</span>
               </>
             ) : (
               "—"
             )}
           </time>
-          <GraphButton t={t} self={self} />
+          <GraphButton t={t} self={self} onFollow={trace && !follow ? () => startFollow(true) : undefined} />
           {trace && !follow && (
             <Button
               size="sm"
               variant="outline"
-              className="min-h-8 rounded-full border-primary/40 px-2.5 text-xs text-primary"
+              className="min-h-8 rounded-full px-2.5 text-xs"
               title={t.direction === "in" ? "Suivre ces fonds après leur arrivée sur cette adresse" : "Suivre ces fonds chez le destinataire"}
-              onClick={() => setFollow(true)}
+              onClick={() => startFollow()}
             >
+              <IconRoute width={14} height={14} strokeWidth={2} />
               Suivre
             </Button>
           )}
@@ -451,12 +725,7 @@ function TransferCard({ t, self }: { t: Transfer; self: string }) {
       </div>
       {trace && follow && (
         <div className="mt-2.5">
-          <TraceRunner
-            start={trace.start}
-            before={trace.before}
-            defaultOpen
-            cta="Suivre"
-          />
+          <TraceRunner start={trace.start} before={trace.before} defaultOpen autoStart={follow === "auto"} cta="Suivre" />
         </div>
       )}
     </li>

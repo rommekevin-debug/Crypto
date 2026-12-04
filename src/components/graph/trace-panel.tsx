@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Term } from "@/components/help/term";
 import { Button } from "@/components/ui/button";
 import { addressRef } from "@/lib/chains/detect";
@@ -28,7 +28,20 @@ export function TracePanel({ flow, defaultOpen }: { flow: Flow; defaultOpen?: bo
  * Suivi automatique des fonds à partir d'une arrivée. `before` : flux à ajouter au graphe avant de partir
  * (la transaction de départ, depuis une fiche d'adresse).
  */
-export function TraceRunner({ start, before, defaultOpen, cta = "Suivre la suite" }: { start: Arrival; before?: FlowInput[]; defaultOpen?: boolean; cta?: string }) {
+export function TraceRunner({
+  start,
+  before,
+  defaultOpen,
+  autoStart,
+  cta = "Suivre la suite",
+}: {
+  start: Arrival;
+  before?: FlowInput[];
+  defaultOpen?: boolean;
+  /** Lance le suivi dès l'affichage (bouton « Suivre la suite » d'un message, par exemple). */
+  autoStart?: boolean;
+  cta?: string;
+}) {
   const [open, setOpen] = useState(!!defaultOpen);
   const [hops, setHops] = useState(3);
   const [busy, setBusy] = useState(false);
@@ -46,6 +59,15 @@ export function TraceRunner({ start, before, defaultOpen, cta = "Suivre la suite
     setBusy(false);
   }
 
+  const started = useRef(false);
+  useEffect(() => {
+    if (!autoStart || started.current) return;
+    started.current = true;
+    void begin();
+    // Lancement unique au montage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart]);
+
   if (!open)
     return (
       <Button size="sm" variant="accent" onClick={() => setOpen(true)}>
@@ -54,7 +76,7 @@ export function TraceRunner({ start, before, defaultOpen, cta = "Suivre la suite
     );
 
   return (
-    <div className="space-y-2 rounded-md border border-primary/30 bg-primary/5 p-2.5 text-xs">
+    <div className="fade-in space-y-2 rounded-md border border-primary/30 bg-primary-soft/60 p-2.5 text-xs">
       <p className="font-medium">Suivi automatique depuis {short(start.address)}</p>
       <p className="text-muted-foreground">
         L&apos;outil cherche les sorties qui suivent l&apos;arrivée des fonds (même actif, ordre chronologique, montant), saut après saut. Il
@@ -63,7 +85,7 @@ export function TraceRunner({ start, before, defaultOpen, cta = "Suivre la suite
       </p>
       <label className="flex items-center gap-2">
         Nombre de sauts
-        <select value={hops} onChange={(e) => setHops(Number(e.target.value))} disabled={busy} className="min-h-9 rounded-md border border-border bg-background px-2">
+        <select value={hops} onChange={(e) => setHops(Number(e.target.value))} disabled={busy} className="min-h-10 rounded-md border-[1.5px] px-2 border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20">
           {[1, 2, 3, 4, 5, 6].map((n) => (
             <option key={n} value={n}>
               {n}

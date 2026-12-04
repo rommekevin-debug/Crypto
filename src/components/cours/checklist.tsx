@@ -16,8 +16,8 @@ export function Checklist({ title, items }: { title: string; items: string[] }) 
       return n;
     });
   return (
-    <section aria-labelledby={id} className="rounded-xl border border-primary/30 bg-card">
-      <p id={id} className="flex items-center justify-between gap-2 border-b border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold">
+    <section aria-labelledby={id} className="rounded-xl border border-foreground/25 bg-card">
+      <p id={id} className="flex items-center justify-between gap-2 border-b border-foreground/15 bg-foreground/[0.04] px-4 py-2 text-sm font-semibold">
         <span>
           {title}
         </span>

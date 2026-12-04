@@ -22,8 +22,10 @@ import {
   recordConsultations,
   removeAddressLabel,
   recordSeen,
+  removeAddressFromGraph,
   removeFlow,
   resetPositions,
+  restoreFlows,
   savePositions,
   setActive,
   updateAddressNote,
@@ -262,6 +264,20 @@ describe("dossiers locaux", () => {
     expect(actions.filter((a) => a === "flux-ajout")).toHaveLength(2);
     expect(actions).toContain("flux-modif");
     expect(actions).toContain("flux-retrait");
+  });
+
+  it("graphe : retrait d'une adresse puis annulation", async () => {
+    const p = await createProject("2026/22", "Annulation");
+    await setActive(p.id);
+    await addFlows([flow({ txid: "a".repeat(64) }), flow({ from: "TJCVx7Lmm7wvfD7cTA1q4ZaYpdUXnmbW3e", to: "TXYZ", txid: "b".repeat(64) })]);
+    const removed = await removeAddressFromGraph(p.id, "tron", "TXYZ");
+    expect(removed).toHaveLength(1);
+    expect((await getActiveProject())?.flows).toHaveLength(1);
+    expect(await restoreFlows(p.id, removed)).toBe(1);
+    expect(await restoreFlows(p.id, removed)).toBe(0);
+    const cur = await getActiveProject();
+    expect(cur?.flows.map((f) => f.txid).sort()).toEqual(["a".repeat(64), "b".repeat(64)]);
+    expect(cur?.flows.find((f) => f.txid === "b".repeat(64))?.id).toBe(removed[0].id);
   });
 
   it("graphe : positions mémorisées puis réinitialisées", async () => {
