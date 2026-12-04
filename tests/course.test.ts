@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { chapterTexts, COURSE, DIAGRAM_IDS, PARTS, parseInline } from "@/lib/help/course";
 import { GLOSSARY_BY_ID } from "@/lib/help/glossary";
 
-const ROUTES = ["/recherche", "/dossiers", "/graphe", "/requisition", "/aide", "/cours"];
+const ROUTES = ["/", "/recherche", "/dossiers", "/graphe", "/requisition", "/aide", "/cours"];
 
 describe("cours débutant", () => {
   it("slugs uniques", () => {

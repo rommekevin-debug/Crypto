@@ -902,6 +902,7 @@ export const MORE_CHAPTERS: Chapter[] = [
         text: "C'est la voie à privilégier, quand le mis en cause coopère ou que les codes ou la phrase de récupération ont été trouvés : les enquêteurs transfèrent eux-mêmes les fonds vers l'adresse de l'Agrasc.",
       },
       { type: "diagram", id: "saisie", caption: "Les cinq étapes d'un transfert vers l'Agrasc." },
+      { type: "video", id: "video-saisie", title: "Saisir par transfert vers l'Agrasc" },
       {
         type: "list",
         items: [

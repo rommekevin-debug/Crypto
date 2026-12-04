@@ -250,3 +250,38 @@ details > summary::-webkit-details-marker {
     top: 50%;
   }
 }
+
+/* Vidéos du cours (schémas animés). */
+.vid-anim .vid-fade {
+  transition: opacity 600ms ease;
+}
+.vid-anim .vid-draw {
+  transition:
+    stroke-dashoffset 900ms ease-out,
+    opacity 600ms ease;
+}
+.vid-anim .vid-move {
+  transition:
+    transform 1100ms cubic-bezier(0.45, 0, 0.25, 1),
+    opacity 500ms ease;
+}
+.vid-progress {
+  animation: vid-progress linear forwards;
+  width: 0;
+}
+@keyframes vid-progress {
+  to {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vid-anim .vid-fade,
+  .vid-anim .vid-draw,
+  .vid-anim .vid-move {
+    transition: none;
+  }
+  .vid-progress {
+    animation: none;
+    width: 50%;
+  }
+}

@@ -4,6 +4,7 @@ import { Checklist } from "./checklist";
 import { Diagram } from "./diagrams";
 import { Flashcards } from "./flashcards";
 import { Rich } from "./inline";
+import { VideoDiagram } from "./videos";
 
 export { Rich };
 
@@ -53,6 +54,8 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
             );
           case "diagram":
             return <Diagram key={i} id={b.id} caption={b.caption} />;
+          case "video":
+            return <VideoDiagram key={i} id={b.id} />;
           case "cards":
             return <Flashcards key={i} items={b.items} />;
           case "checklist":

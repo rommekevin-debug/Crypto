@@ -33,10 +33,15 @@ export const MORE_DIAGRAM_IDS = [
 export const DIAGRAM_IDS = [...BASE_DIAGRAM_IDS, ...MORE_DIAGRAM_IDS] as const;
 export type DiagramId = (typeof DIAGRAM_IDS)[number];
 export type MoreDiagramId = (typeof MORE_DIAGRAM_IDS)[number];
+/** Vidéos en schémas animés (src/components/cours/videos.tsx). */
+export const VIDEO_IDS = ["video-transaction", "video-escroquerie", "video-saisie"] as const;
+export type VideoId = (typeof VIDEO_IDS)[number];
 
 export type Block =
   | { type: "p"; text: string }
   | { type: "diagram"; id: DiagramId; caption: string }
+  /** Vidéo : schéma animé en plusieurs plans commentés. */
+  | { type: "video"; id: VideoId; title: string }
   /** Cartes à retourner : un mot au recto, son explication au verso. */
   | { type: "cards"; items: { front: string; back: string }[] }
   /** Cas pratique : une situation, une question, la réponse à dévoiler. */
@@ -737,6 +742,7 @@ const BASE_CHAPTERS: Chapter[] = [
         text: "Exemple : l'escroc a 0,5 BTC et en envoie 0,1. La transaction aura une sortie de 0,1 BTC vers le destinataire et une sortie d'environ 0,4 BTC (moins les frais) vers une adresse de l'escroc.",
       },
       { type: "diagram", id: "utxo", caption: "Une transaction Bitcoin : des entrées entières, une sortie vers le destinataire et la monnaie rendue." },
+      { type: "video", id: "video-transaction", title: "Une transaction bitcoin, pas à pas" },
       {
         type: "note",
         tone: "retenir",
@@ -808,6 +814,7 @@ const BASE_CHAPTERS: Chapter[] = [
         ],
       },
       { type: "diagram", id: "parcours", caption: "Saut après saut, chaque flèche est qualifiée : établi, probable ou hypothèse, jusqu'à une plateforme ou un point de rupture." },
+      { type: "video", id: "video-escroquerie", title: "Le trajet de l'argent d'une escroquerie" },
       { type: "h", text: "Reconnaître les fonds de la victime" },
       {
         type: "p",
@@ -1296,6 +1303,8 @@ export function chapterTexts(c: Chapter): string[] {
         return [...b.head, ...b.rows.flat()];
       case "diagram":
         return [b.caption];
+      case "video":
+        return [b.title];
       case "cards":
         return b.items.flatMap((x) => [x.front, x.back]);
       case "cas":
