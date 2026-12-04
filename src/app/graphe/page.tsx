@@ -9,7 +9,7 @@ export default function GraphePage() {
   return (
     <div className="space-y-4">
       <PageHeader eyebrow="Graphe" title="Schéma des flux">
-        Chaque case est une adresse, chaque flèche de l&apos;argent qui passe. Ajoutez des transactions avec « ＋ Graphe ».
+        Une case = une adresse. Une flèche = de l&apos;argent qui passe.
       </PageHeader>
       <ProjectBanner />
       <GraphView />

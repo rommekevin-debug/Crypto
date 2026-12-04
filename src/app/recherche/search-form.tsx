@@ -74,7 +74,7 @@ export function SearchForm() {
             autoCorrect="off"
             spellCheck={false}
             autoComplete="off"
-            className="mono block min-h-13 w-full resize-none rounded-lg border border-border bg-card py-3.5 pr-3 pl-11 text-[15px] shadow-sm outline-none transition-colors placeholder:text-muted-foreground/70 hover:border-foreground/20 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
+            className="mono block min-h-13 w-full resize-none rounded-lg border border-border bg-card py-3.5 pr-3 pl-11 text-[15px] outline-none transition-colors placeholder:text-muted-foreground/70 hover:border-foreground/40 focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground"
             aria-describedby="detect"
           />
         </div>

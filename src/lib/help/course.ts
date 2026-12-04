@@ -748,7 +748,7 @@ const BASE_CHAPTERS: Chapter[] = [
         items: [
           "Collez un txid dans la <</recherche|recherche>> : la transaction s'ouvre, quel que soit le réseau.",
           "Sur la fiche d'une adresse, la liste montre chaque transaction entrante (vert) ou sortante, avec sa date UTC, son montant et une valeur estimée en euros.",
-          "« ＋ Graphe » ajoute le flux au schéma du dossier.",
+          "« + Graphe » ajoute le flux au schéma du dossier.",
         ],
       },
       { type: "h", text: "UTXO et frais Bitcoin" },

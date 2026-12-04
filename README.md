@@ -110,7 +110,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 
 ### Interface
 
-- Thème noir et orange contrasté : bandeaux noirs, fond graphite, cartes claires (sombre : fond noir) ; suit le réglage du téléphone. Données en police à chasse fixe.
+- Direction « registre » : papier et encre, titres à empattements (polices du système), filets fins, couleur réservée aux certitudes et aux alertes ; mode sombre selon le réglage du téléphone. Textes courts, pictogrammes. Données en police à chasse fixe.
 - **Accueil = tableau de bord** : champ de recherche, puis quatre cartes (dernières adresses consultées, surveillance, dossier et graphe avec pistes à suivre, progression du cours) et le parcours d'une enquête en quatre étapes.
 - Sur téléphone : barre d'onglets en bas (Accueil, Dossiers, Graphe, Surveillance, Cours, Aide). Le menu Dossiers est organisé en onglets (Dossier ouvert, Reprendre, Nouveau), en colonne à gauche sur ordinateur. Une fois ajouté à l'écran d'accueil, le site s'ouvre comme une application, avec son icône Kryptoflux.
 - Le journal d'audit et le contrôle d'intégrité sont regroupés dans la section repliée **Traçabilité** de chaque dossier ; le journal complet figure aussi dans le rapport PDF.

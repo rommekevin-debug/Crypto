@@ -98,10 +98,10 @@ export const IconCheck = (p: P) => (
 /** Marque Kryptoflux : un K formé d'un jambage et de deux branches reliant trois nœuds (le bleu = point de départ du flux). */
 export const Logo = (p: P) => (
   <svg width={26} height={26} viewBox="0 0 32 32" aria-hidden="true" {...p}>
-    <rect width="32" height="32" rx="8" fill="currentColor" />
+    <rect width="32" height="32" rx="4" fill="currentColor" />
     <path d="M10 7.5v17" stroke="var(--chrome)" strokeWidth="2.6" strokeLinecap="round" />
     <path d="m10.5 17 11-8.5M14.2 14 21.5 23" stroke="var(--chrome)" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
-    <circle cx="22" cy="8.5" r="2.6" fill="var(--chrome-foreground)" />
+    <circle cx="22" cy="8.5" r="2.6" fill="var(--chrome)" />
     <circle cx="22" cy="23.5" r="2.6" fill="var(--chrome)" />
     <circle cx="14.2" cy="14" r="1.9" fill="var(--chrome)" />
   </svg>

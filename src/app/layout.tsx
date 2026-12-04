@@ -19,8 +19,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0b0b0c" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
+    { media: "(prefers-color-scheme: light)", color: "#fbfbf9" },
+    { media: "(prefers-color-scheme: dark)", color: "#171716" },
   ],
 };
 
@@ -29,14 +29,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
-        <header className="sticky top-0 z-20 bg-chrome text-chrome-foreground">
-          <div className="accent-line h-0.5" aria-hidden />
+        <header className="sticky top-0 z-20 border-b border-rule bg-chrome text-chrome-foreground">
           <div className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4">
             <Link href="/" className="mr-auto flex items-center gap-2.5" aria-label="Kryptoflux — accueil">
-              <Logo className="text-primary" />
-              <span className="text-[15px] font-semibold tracking-[-0.02em]">Kryptoflux</span>
-              <span className="eyebrow hidden rounded border border-white/20 px-1.5 py-px !text-chrome-muted sm:inline">sources ouvertes</span>
-            </Link>
+              <Logo className="text-foreground" />
+              <span className="display text-[19px] tracking-[-0.01em]">Kryptoflux</span>
+                          </Link>
             <TopNav />
             {protectedAccess && (
               <form action={logout}>

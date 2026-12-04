@@ -252,7 +252,7 @@ function GraphAdd({ flows }: { flows: FlowInput[] }) {
         }
       }}
     >
-      {state === "error" ? "Échec — réessayer" : "＋ Graphe"}
+      {state === "error" ? "Échec — réessayer" : "+ Graphe"}
     </Button>
   );
 }
@@ -335,7 +335,7 @@ function UtxoView({ tx, btc, labels }: { tx: TxDetail; btc: NonNullable<TxDetail
       {list(<Term id="entrees-sorties">Entrées (payeurs)</Term>, btc.inputs, false)}
       {list("Sorties (destinataires)", btc.outputs, true)}
       <p className="text-xs text-muted-foreground">
-        Une sortie peut être la <Term id="monnaie-rendue">monnaie rendue</Term> au payeur. « ＋ Graphe » relie les payeurs à la sortie choisie.
+        Une sortie peut être la <Term id="monnaie-rendue">monnaie rendue</Term> au payeur. « + Graphe » relie les payeurs à la sortie choisie.
       </p>
     </>
   );

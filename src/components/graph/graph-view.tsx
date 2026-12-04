@@ -58,7 +58,7 @@ export const HL_COLOR: Record<Highlight, string> = {
   rouge: "var(--destructive)",
   orange: "var(--probable)",
   vert: "var(--in)",
-  bleu: "var(--primary)",
+  bleu: "var(--etabli)",
   violet: "var(--hypothese)",
 };
 const COLOR: Record<Certainty, string> = { etabli: "var(--color-etabli)", probable: "var(--color-probable)", hypothese: "var(--color-hypothese)" };
@@ -134,7 +134,7 @@ function AddressNode({ data, selected }: NodeProps<Node<AddrData>>) {
         {data.start && <span className="text-[10px] text-muted-foreground">départ</span>}
         {data.watched && (
           <span className="ml-auto text-[10px] text-primary" title="Adresse surveillée">
-            ● surveillée
+            surveillée
           </span>
         )}
       </div>
@@ -147,7 +147,7 @@ function AddressNode({ data, selected }: NodeProps<Node<AddrData>>) {
       )}
       {data.note && (
         <p className="mt-0.5 truncate text-[10.5px] text-muted-foreground italic" title={data.note}>
-          ✎ {data.note}
+          Note : {data.note}
         </p>
       )}
       <Handle type="source" position={data.vertical ? Position.Bottom : Position.Right} isConnectable={false} className="!opacity-0" />
@@ -392,8 +392,8 @@ function GraphInner({ project }: { project: Project | null }) {
             <div role="radiogroup" aria-label="Que fait un toucher sur une adresse ?" className="inline-flex rounded-lg border border-border bg-card p-0.5">
               {(
                 [
-                  ["choisir", "✋ Déplacer, choisir"],
-                  ["relier", "🔗 Relier deux adresses"],
+                  ["choisir", "Déplacer, choisir"],
+                  ["relier", "Relier deux adresses"],
                 ] as const
               ).map(([k, l]) => (
                 <button
@@ -520,50 +520,42 @@ function lastArrival(flows: Flow[], chain: Chain, address: string): Flow | null 
   );
 }
 
-/** Mode d'emploi du graphe en trois gestes, pour un premier usage. */
+/** Mode d'emploi du graphe : quatre gestes, un mot chacun. */
+const GESTES = [
+  ["Toucher une case", "options"],
+  ["Toucher une flèche", "détail"],
+  ["Glisser", "déplacer"],
+  ["Relier", "case, puis case"],
+] as const;
 function GraphGuide() {
   return (
-    <details className="group rounded-xl border border-border bg-card text-sm" open>
-      <summary className="flex cursor-pointer list-none items-center justify-between px-3.5 py-2.5 font-medium">
-        <span>Mode d&apos;emploi du graphe</span>
-        <span className="text-xs text-muted-foreground group-open:hidden">afficher</span>
-        <span className="hidden text-xs text-muted-foreground group-open:inline">masquer</span>
-      </summary>
-      <ul className="grid gap-2 border-t border-border px-3.5 py-3 text-[13px] sm:grid-cols-4">
-        <li>
-          <strong>Toucher une adresse</strong> : ses options (fiche, note, couleur, surveiller, suivre les fonds, retirer).
+    <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border text-[12px] sm:grid-cols-4" aria-label="Mode d'emploi du graphe">
+      {GESTES.map(([g, r], i) => (
+        <li key={g} className="flex items-baseline gap-2 bg-card px-3 py-2">
+          <span className="display text-muted-foreground">{i + 1}</span>
+          <span>
+            <strong className="font-semibold">{g}</strong> <span className="text-muted-foreground">→ {r}</span>
+          </span>
         </li>
-        <li>
-          <strong>Toucher une flèche</strong> : montant, date, certitude et note du flux.
-        </li>
-        <li>
-          <strong>Glisser une adresse</strong> : la déplacer. Sa place est enregistrée.
-        </li>
-        <li>
-          <strong>🔗 Relier</strong> : touchez une adresse, puis une autre, pour poser un lien.
-        </li>
-      </ul>
-    </details>
+      ))}
+    </ul>
   );
 }
 
 /** Bouts de piste : adresses où l'argent est arrivé et dont la suite n'est pas encore dans le graphe. */
 function LooseEnds({ ends }: { ends: Flow[] }) {
   return (
-    <Card className="space-y-3 border-primary/30">
+    <Card className="space-y-3">
       <CardTitle className="mb-0">
-        <span aria-hidden>⇢</span> Suivi automatique des fonds
+        Suivi automatique des fonds
       </CardTitle>
       {ends.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Toutes les adresses du graphe ont déjà une suite. Pour suivre une autre piste, touchez une adresse puis « Suivre les fonds ».
+          Aucune piste ouverte.
         </p>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground">
-            Ces adresses ont reçu de l&apos;argent, mais on ne sait pas encore où il est allé. L&apos;outil peut chercher la suite à votre place,
-            saut après saut, jusqu&apos;à une plateforme ou un point de rupture.
-          </p>
+          <p className="text-sm text-muted-foreground">Fonds arrivés ici, suite inconnue.</p>
           <ul className="space-y-2">
             {ends.slice(0, 5).map((f) => (
               <li key={f.id} className="space-y-1.5 rounded-lg border border-border p-2.5">
@@ -645,10 +637,10 @@ function EmptyGraph() {
       <ol className="list-decimal space-y-1 pl-5 text-sm">
         <li>Recherchez une adresse (depuis l&apos;accueil).</li>
         <li>
-          Dans la liste des transactions, touchez <strong>« ＋ Graphe »</strong> pour ajouter une transaction, ou <strong>« Suivre ⇢ »</strong>{" "}
+          Dans la liste des transactions, touchez <strong>« + Graphe »</strong> pour ajouter une transaction, ou <strong>« Suivre »</strong>{" "}
           pour que l&apos;outil suive l&apos;argent tout seul, saut après saut.
         </li>
-        <li>Revenez ici : touchez une adresse pour ses options, glissez-la pour la déplacer, « 🔗 Relier » pour poser un lien.</li>
+        <li>Revenez ici : touchez une adresse pour ses options, glissez-la pour la déplacer, « Relier » pour poser un lien.</li>
       </ol>
       <p className="mt-2 text-xs text-muted-foreground">
         Le graphe appartient au dossier ouvert (ou à la consultation libre). Il est enregistré dans cet appareil et inclus dans l&apos;export.
@@ -692,19 +684,19 @@ function NodePanel({ project, data, arrival, onLink, onClose }: { project: Proje
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <a href={`/adresse#${addressRef(data.chain, data.address)}`} className={actionCls}>
-            <span aria-hidden>📄</span> Ouvrir la fiche
+            Ouvrir la fiche
           </a>
           <button type="button" className={actionCls} onClick={onLink}>
-            <span aria-hidden>🔗</span> Relier à…
+            Relier à…
           </button>
           <button type="button" className={actionCls} onClick={() => void setWatch(data.chain, data.address, !data.watched)}>
-            <span aria-hidden>👁</span> {data.watched ? "Ne plus surveiller" : "Surveiller"}
+            {data.watched ? "Ne plus surveiller" : "Surveiller"}
           </button>
           <CopyButton text={data.address} />
         </div>
 
         {arrival && (
-          <div className="space-y-2 rounded-lg border border-primary/30 bg-primary/5 p-2.5">
+          <div className="space-y-2 rounded-lg border border-border p-2.5">
             <p className="text-sm">
               <strong>Où est parti l&apos;argent ?</strong>{" "}
               <span className="text-muted-foreground">
@@ -714,7 +706,7 @@ function NodePanel({ project, data, arrival, onLink, onClose }: { project: Proje
             </p>
             {follow ? <TracePanel flow={arrival} defaultOpen /> : (
               <Button size="sm" variant="accent" onClick={() => setFollow(true)}>
-                ⇢ Suivre les fonds
+                Suivre les fonds
               </Button>
             )}
           </div>
@@ -753,7 +745,7 @@ function NodePanel({ project, data, arrival, onLink, onClose }: { project: Proje
             rows={2}
             className="w-full rounded-md border border-border bg-background p-2 text-sm font-normal"
           />
-          <span className="block font-normal text-muted-foreground">Enregistrée en quittant le champ ; visible sur la case du graphe et dans le rapport.</span>
+          
         </label>
 
         {!confirm ? (

@@ -28,7 +28,7 @@ export function TracePanel({ flow, defaultOpen }: { flow: Flow; defaultOpen?: bo
  * Suivi automatique des fonds à partir d'une arrivée. `before` : flux à ajouter au graphe avant de partir
  * (la transaction de départ, depuis une fiche d'adresse).
  */
-export function TraceRunner({ start, before, defaultOpen, cta = "Suivre automatiquement la suite" }: { start: Arrival; before?: FlowInput[]; defaultOpen?: boolean; cta?: string }) {
+export function TraceRunner({ start, before, defaultOpen, cta = "Suivre la suite" }: { start: Arrival; before?: FlowInput[]; defaultOpen?: boolean; cta?: string }) {
   const [open, setOpen] = useState(!!defaultOpen);
   const [hops, setHops] = useState(3);
   const [busy, setBusy] = useState(false);
@@ -49,7 +49,7 @@ export function TraceRunner({ start, before, defaultOpen, cta = "Suivre automati
   if (!open)
     return (
       <Button size="sm" variant="accent" onClick={() => setOpen(true)}>
-        ⇢ {cta}
+        {cta}
       </Button>
     );
 

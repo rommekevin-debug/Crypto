@@ -49,9 +49,7 @@ export function WelcomeCard() {
       </button>
       <p className="eyebrow">Première utilisation</p>
       <p className="mt-1 pr-8 text-[15px] font-semibold">Aucune connaissance technique requise.</p>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Collez l&apos;adresse donnée par la victime, puis suivez les fonds. Chaque mot souligné en pointillés s&apos;explique d&apos;un toucher.
-      </p>
+      <p className="mt-1 text-sm text-muted-foreground">Mot souligné en pointillés : touchez-le pour l&apos;explication.</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Link href="/aide#tutoriel" className={buttonVariants({ size: "sm" })}>
           Tutoriel en 8 étapes

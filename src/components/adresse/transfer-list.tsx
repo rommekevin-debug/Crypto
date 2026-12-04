@@ -43,7 +43,7 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
         <CardTitle className="mt-0.5 mb-1">
           <Term id="transaction">Transactions</Term>
         </CardTitle>
-        <p className="mb-3 text-[13px] text-muted-foreground">Touchez une adresse pour la suivre ; « ＋ Graphe » ajoute la transaction au schéma.</p>
+        <p className="mb-3 text-[13px] text-muted-foreground">Touchez une adresse pour la suivre ; « + Graphe » ajoute la transaction au schéma.</p>
         {assets.length > 1 && (
           <div className="mb-2 inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5" role="tablist" aria-label="Actif">
             {assets.map((a) => (
@@ -231,9 +231,8 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
       {suggestions && suggestions.suggestions.length > 0 && <CommonInputCard s={suggestions} chain={chain} />}
 
       {items.length > 0 && (
-        <p className="rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-xs leading-relaxed">
-          <span className="font-semibold text-primary">Suivi automatique des fonds :</span> touchez « Suivre ⇢ » sur une transaction. L&apos;outil
-          enchaîne les sauts jusqu&apos;à une plateforme ou un point de rupture et dessine le parcours dans le graphe (en « hypothèse », à vérifier).
+        <p className="text-xs text-muted-foreground">
+          <strong className="font-semibold text-foreground">Suivre</strong> → l&apos;outil enchaîne les sauts et dessine le parcours.
         </p>
       )}
       {items.length > 0 && (
@@ -361,7 +360,7 @@ function GraphButton({ t, self }: { t: Transfer; self: string }) {
         }
       }}
     >
-      {state === "error" ? "Échec — réessayer" : "＋ Graphe"}
+      {state === "error" ? "Échec — réessayer" : "+ Graphe"}
     </Button>
   );
 }
@@ -448,7 +447,7 @@ function TransferCard({ t, self }: { t: Transfer; self: string }) {
               title={t.direction === "in" ? "Suivre ces fonds après leur arrivée sur cette adresse" : "Suivre ces fonds chez le destinataire"}
               onClick={() => setFollow(true)}
             >
-              Suivre ⇢
+              Suivre
             </Button>
           )}
         </div>

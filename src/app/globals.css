@@ -1,60 +1,61 @@
 @import "tailwindcss";
 
 /*
- * Thème « noir et orange » : bandeaux noirs, fond graphite, cartes claires, un accent orange vif.
- * Les couleurs de sens (établi bleu, probable ambre, hypothèse violet, entrant vert, sortant rose) restent distinctes de l'accent.
+ * Thème « registre » : encre sur papier. Une seule couleur d'interface (l'encre), filets fins, angles nets,
+ * titres à empattements. La couleur est réservée au sens : entrant, sortant, certitude, alerte.
  * Polices du système uniquement : aucune police chargée depuis un service externe.
  */
 :root {
-  --background: #d5d8de;
-  --foreground: #0a0a0b;
-  --card: #ffffff;
-  --card-foreground: #0a0a0b;
-  --muted: #eef0f3;
-  --muted-foreground: #4f5560;
-  --border: #c3c8d0;
-  --accent-2: #ffb020;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 3px 10px rgb(0 0 0 / 0.07);
-  --primary: #e8590c;
-  --primary-foreground: #ffffff;
-  --ring: #e8590c;
-  --destructive: #c8222a;
-  --in: #0f8a4f;
-  --out: #c2255c;
-  --etabli: #2459e8;
-  --probable: #a76a00;
-  --hypothese: #7a3de0;
-  --grid: rgb(10 10 11 / 0.07);
-  /* Bandeaux (en-tête, barre d'onglets) : noirs dans les deux modes. */
-  --chrome: #0b0b0c;
-  --chrome-foreground: #f5f5f5;
-  --chrome-muted: #a1a1a6;
+  --background: #efeee9;
+  --foreground: #111111;
+  --card: #fbfbf9;
+  --card-foreground: #111111;
+  --muted: #e7e5df;
+  --muted-foreground: #5d5b55;
+  --border: #d2cfc6;
+  --rule: #111111;
+  --accent-2: #111111;
+  --shadow: none;
+  --primary: #111111;
+  --primary-foreground: #fbfbf9;
+  --ring: #111111;
+  --destructive: #9b1c1c;
+  --in: #1e6b45;
+  --out: #8d3a2a;
+  --etabli: #1f3b6e;
+  --probable: #8a6412;
+  --hypothese: #5b4a8b;
+  --grid: transparent;
+  --chrome: #fbfbf9;
+  --chrome-foreground: #111111;
+  --chrome-muted: #5d5b55;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #000000;
-    --foreground: #ededed;
-    --card: #151517;
-    --card-foreground: #ededed;
-    --muted: #1f1f22;
-    --muted-foreground: #9a9aa2;
-    --border: #2e2e33;
-    --accent-2: #ffc247;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.6);
-    --primary: #ff7a1a;
-    --primary-foreground: #0b0b0c;
-    --ring: #ff7a1a;
-    --destructive: #f0484f;
-    --in: #34d399;
-    --out: #f0609a;
-    --etabli: #6f9bff;
-    --probable: #f2c14e;
-    --hypothese: #b99bff;
-    --grid: rgb(237 237 237 / 0.05);
-    --chrome: #0b0b0c;
-    --chrome-foreground: #f5f5f5;
-    --chrome-muted: #9a9aa2;
+    --background: #0f0f0f;
+    --foreground: #eeede8;
+    --card: #171716;
+    --card-foreground: #eeede8;
+    --muted: #222220;
+    --muted-foreground: #9c9a93;
+    --border: #33322f;
+    --rule: #eeede8;
+    --accent-2: #eeede8;
+    --shadow: none;
+    --primary: #eeede8;
+    --primary-foreground: #111111;
+    --ring: #eeede8;
+    --destructive: #e26464;
+    --in: #6fbf94;
+    --out: #d98a74;
+    --etabli: #8fb0e8;
+    --probable: #d6b25e;
+    --hypothese: #ab9be0;
+    --grid: transparent;
+    --chrome: #171716;
+    --chrome-foreground: #eeede8;
+    --chrome-muted: #9c9a93;
   }
 }
 
@@ -80,6 +81,13 @@
   --color-chrome-foreground: var(--chrome-foreground);
   --color-chrome-muted: var(--chrome-muted);
   --shadow-card: var(--shadow);
+  --color-rule: var(--rule);
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Charter, "Bitstream Charter", "Source Serif Pro", Georgia, serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
@@ -100,7 +108,22 @@ body {
 h1,
 h2,
 h3 {
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
+}
+
+/* Titres de page et grands chiffres : caractères à empattements, comme un rapport imprimé. */
+h1,
+.display {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Liens d'action en encre : soulignés, pour rester reconnaissables sans couleur. */
+a.text-primary:not([class*="bg-"]):not([class*="border"]) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
 .mono {
@@ -110,31 +133,29 @@ h3 {
   overflow-wrap: anywhere;
 }
 
-/* Petit libellé technique au-dessus des titres et des valeurs. */
+/* Petit libellé au-dessus des titres et des valeurs (petites capitales espacées). */
 .eyebrow {
-  font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1rem;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--muted-foreground);
 }
 
-/* Blocs : contour net et légère ombre sur tout le site (cartes, panneaux, listes encadrées). */
+/* Blocs : contour net, sans ombre. */
 .bg-card.border,
 .bg-card[class*="border-"] {
-  box-shadow: var(--shadow);
+  box-shadow: none;
 }
 
-/* Filet de couleur (orange → ambre) : en-tête du site et accents. */
+/* Filet d'encre (anciennement dégradé) et texte d'accent : sobres. */
 .accent-line {
-  background: linear-gradient(90deg, var(--primary), var(--accent-2));
+  background: var(--rule);
 }
 .accent-text {
-  background: linear-gradient(90deg, var(--primary), var(--accent-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
+  font-style: italic;
 }
 
 /* Illustration de la page d'accueil : flux qui avancent (désactivé si l'utilisateur limite les animations). */
@@ -167,8 +188,7 @@ h3 {
 
 /* Trame de points discrète (en-têtes). */
 .dot-grid {
-  background-image: radial-gradient(var(--grid) 1px, transparent 1px);
-  background-size: 14px 14px;
+  background-image: none;
 }
 
 /* Marges de sécurité des téléphones à encoche (barre d'onglets du bas). */

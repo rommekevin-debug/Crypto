@@ -40,7 +40,7 @@ export function WatchToggle({ chain, address, sheet }: { chain: Chain; address: 
       }`}
       title="Contrôle automatique à chaque ouverture de l'application (au plus toutes les 15 minutes)"
     >
-      {watched ? "● Surveillée" : "Surveiller cette adresse"}
+      {watched ? "Surveillée" : "Surveiller cette adresse"}
     </button>
   );
 }

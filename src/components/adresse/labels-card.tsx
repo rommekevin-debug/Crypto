@@ -156,7 +156,7 @@ function AddLabelForm({ chain, address, prefill, open }: { chain: Chain; address
   const [msg, setMsg] = useState<string | null>(null);
   return (
     <details className="mt-5 rounded-lg border border-border" open={open}>
-      <summary className="min-h-11 px-3 text-[13px] font-medium">＋ Ajouter une étiquette au dossier</summary>
+      <summary className="min-h-11 px-3 text-[13px] font-medium">+ Ajouter une étiquette au dossier</summary>
       <form
         className="space-y-2 border-t border-border p-3"
         onSubmit={async (e) => {

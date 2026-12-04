@@ -25,7 +25,7 @@ function useWatchAlerts(): number {
 function Dot({ n }: { n: number }) {
   if (!n) return null;
   return (
-    <span className="absolute -top-1 -right-1 flex min-w-4 items-center justify-center rounded-full bg-probable px-1 text-[10px] leading-4 font-semibold text-white">
+    <span className="absolute -top-1 -right-1 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-4 font-semibold text-white">
       <span className="sr-only">, mouvements à lire : </span>
       {n}
     </span>
@@ -51,8 +51,8 @@ export function TopNav() {
             href={i.href}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "relative rounded-md px-3 py-1.5 text-sm transition-colors",
-              on ? "bg-primary font-medium text-primary-foreground" : "text-chrome-muted hover:text-chrome-foreground",
+              "relative px-2.5 py-1.5 text-[13px] underline-offset-[6px] transition-colors",
+              on ? "font-semibold text-chrome-foreground underline decoration-2" : "text-chrome-muted hover:text-chrome-foreground",
             )}
           >
             {i.label}
@@ -71,7 +71,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-chrome sm:hidden"
+      className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-chrome sm:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-6">
         {ITEMS.map((i) => {
@@ -82,10 +82,13 @@ export function TabBar() {
               <Link
                 href={i.href}
                 aria-current={on ? "page" : undefined}
-                className={cn("flex flex-col items-center gap-0.5 pt-2 pb-1 text-[10.5px] tracking-tight transition-colors", on ? "text-primary" : "text-chrome-muted")}
+                className={cn(
+                  "relative flex flex-col items-center gap-0.5 pt-2 pb-1 text-[10.5px] tracking-tight transition-colors",
+                  on ? "text-chrome-foreground before:absolute before:inset-x-3 before:top-0 before:h-0.5 before:bg-chrome-foreground" : "text-chrome-muted",
+                )}
               >
-                <span className={cn("relative flex h-7 w-11 items-center justify-center rounded-full transition-colors", on && "bg-primary/20")}>
-                  <Icon width={21} height={21} strokeWidth={on ? 2 : 1.75} />
+                <span className="relative flex h-7 w-11 items-center justify-center">
+                  <Icon width={21} height={21} strokeWidth={on ? 1.9 : 1.4} />
                   {i.href === "/surveillance" && <Dot n={alerts} />}
                 </span>
                 <span className={on ? "font-medium" : ""}>{i.label}</span>

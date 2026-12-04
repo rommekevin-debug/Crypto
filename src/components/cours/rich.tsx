@@ -74,7 +74,7 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
             return (
               <section key={i} className="overflow-hidden rounded-xl border border-out/40 bg-card">
                 <p className="flex items-center gap-2 border-b border-out/30 bg-out/10 px-4 py-2 text-sm font-semibold">
-                  <span aria-hidden>🔎</span> Cas pratique · {b.title}
+                  Cas pratique · {b.title}
                 </p>
                 <div className="space-y-2 p-4">
                   <p>

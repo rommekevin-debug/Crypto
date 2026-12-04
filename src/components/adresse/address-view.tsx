@@ -275,7 +275,7 @@ function Guidance({ sheet }: { sheet: AddressSheet }) {
   else
     next = (
       <>
-        Cherchez dans la liste ci-dessous la transaction qui vous intéresse (filtres par date et montant), touchez « ＋ Graphe », puis
+        Cherchez dans la liste ci-dessous la transaction qui vous intéresse (filtres par date et montant), touchez « + Graphe », puis
         l&apos;adresse « Vers » pour suivre l&apos;argent. Arrêtez-vous à une plateforme : c&apos;est là qu&apos;une réquisition identifie
         le titulaire.
       </>

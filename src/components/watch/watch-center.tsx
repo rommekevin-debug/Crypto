@@ -75,11 +75,7 @@ export function WatchCenter() {
         </Card>
       ))}
 
-      <aside className="rounded-xl border border-border bg-muted/40 p-4 text-xs leading-relaxed text-muted-foreground">
-        <p className="eyebrow mb-1">Comment ça marche</p>
-        Chaque contrôle est une consultation ordinaire : elle part du serveur, est signée et inscrite au journal du dossier. Rien ne tourne quand
-        l&apos;application est fermée : ouvrez-la régulièrement, ou touchez « Contrôler » pour vérifier tout de suite.
-      </aside>
+      <p className="text-xs text-muted-foreground">Application fermée = aucun contrôle. Chaque contrôle est inscrit au journal du dossier.</p>
     </div>
   );
 }

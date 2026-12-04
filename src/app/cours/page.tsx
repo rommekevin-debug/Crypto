@@ -11,8 +11,7 @@ export default function CoursePage() {
   return (
     <div className="space-y-5">
       <PageHeader eyebrow="Cours" title="Les cryptomonnaies pour l'enquêteur">
-        Pour partir de zéro : {COURSE.length} chapitres courts (environ {Math.round(minutes / 5) * 5} minutes en tout), chacun suivi
-        d&apos;un petit quiz. Les mots soulignés en pointillés s&apos;expliquent d&apos;un toucher.
+        {COURSE.length} chapitres · environ {Math.round(minutes / 5) * 5} min · un quiz par chapitre.
       </PageHeader>
       <ProgressLine />
       <Link

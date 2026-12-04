@@ -37,7 +37,7 @@ export function Flashcards({ items }: { items: { front: string; back: string }[]
                 aria-pressed={on}
                 className={cn(
                   "flex min-h-28 w-full flex-col justify-center rounded-xl border p-3 text-left transition-colors",
-                  on ? "border-primary/40 bg-primary/5 text-[13px] leading-snug" : "accent-line border-transparent text-center text-[15px] font-semibold text-white",
+                  on ? "border-primary/40 bg-primary/5 text-[13px] leading-snug" : "accent-line border-transparent text-center text-[15px] font-semibold text-background",
                 )}
               >
                 {on ? (

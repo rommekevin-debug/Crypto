@@ -8,8 +8,7 @@ export default function SurveillancePage() {
   return (
     <div className="space-y-4">
       <PageHeader eyebrow="Surveillance" title="Adresses surveillées">
-        Kryptoflux contrôle ces adresses à chaque ouverture de l&apos;application (au plus toutes les 15 minutes) et vous prévient si l&apos;une
-        d&apos;elles a bougé : nouvelle transaction, solde modifié.
+        Contrôlées à chaque ouverture (au plus toutes les 15 min).
       </PageHeader>
       <WatchCenter />
     </div>

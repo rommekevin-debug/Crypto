@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import { useDone } from "@/components/cours/progress";
 import { useProjects } from "@/components/dossiers/use-projects";
-import { IconBook, IconEye, IconFolder, IconGraph, IconSearch } from "@/components/ui/icons";
+import { IconBook, IconEye, IconFolder, IconSearch } from "@/components/ui/icons";
 import { addressRef } from "@/lib/chains/detect";
 import { CHAIN_LABELS } from "@/lib/chains/types";
 import { looseEnds } from "@/lib/graph/flows";
@@ -13,19 +13,18 @@ import { short } from "@/lib/ui/format";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
-/** Tuile du tableau de bord : en-tête coloré, contenu, lien d'action. */
-function Widget({ title, icon: I, tone, href, cta, children }: { title: string; icon: Icon; tone: string; href: string; cta: string; children: ReactNode }) {
+/** Tuile du tableau de bord : pictogramme, chiffre, lien. Sobre : la couleur est réservée aux alertes. */
+function Widget({ title, icon: I, href, cta, alert, children }: { title: string; icon: Icon; href: string; cta: string; alert?: boolean; children: ReactNode }) {
   return (
-    <section className="flex flex-col rounded-xl border border-border bg-card shadow-card" style={{ "--tone": tone } as React.CSSProperties}>
-      <header className="flex items-center gap-2.5 border-b border-border px-3.5 py-2.5">
-        <span className="flex size-8 items-center justify-center rounded-lg" style={{ color: tone, background: `color-mix(in srgb, ${tone} 13%, transparent)` }}>
-          <I width={17} height={17} />
-        </span>
-        <h2 className="text-sm font-semibold">{title}</h2>
+    <section className={`flex flex-col bg-card ${alert ? "shadow-[inset_3px_0_0_var(--probable)]" : ""}`}>
+      <header className="flex items-center justify-between px-4 pt-4">
+        <h2 className="eyebrow">{title}</h2>
+        <I width={20} height={20} strokeWidth={1.4} className="text-muted-foreground" />
       </header>
-      <div className="flex-1 space-y-2 px-3.5 py-3 text-sm">{children}</div>
-      <Link href={href} className="border-t border-border px-3.5 py-2.5 text-[13px] font-medium" style={{ color: tone }}>
-        {cta} →
+      <div className="flex-1 space-y-2 px-4 py-3 text-sm">{children}</div>
+      <Link href={href} className="flex items-center justify-between border-t border-border px-4 py-2.5 text-[13px] font-medium hover:bg-muted">
+        {cta}
+        <span aria-hidden>→</span>
       </Link>
     </section>
   );
@@ -34,7 +33,7 @@ function Widget({ title, icon: I, tone, href, cta, children }: { title: string; 
 function Big({ n, label, tone }: { n: number | string; label: string; tone?: string }) {
   return (
     <div>
-      <span className="block text-2xl leading-none font-bold tracking-tight" style={tone ? { color: tone } : undefined}>
+      <span className="display block text-[34px] leading-none" style={tone ? { color: tone } : undefined}>
         {n}
       </span>
       <span className="text-[11px] text-muted-foreground">{label}</span>
@@ -42,29 +41,13 @@ function Big({ n, label, tone }: { n: number | string; label: string; tone?: str
   );
 }
 
-/** Anneau de progression du cours. */
-function Ring({ value, total }: { value: number; total: number }) {
-  const r = 22;
-  const c = 2 * Math.PI * r;
+/** Barre de progression du cours. */
+function Progress({ value, total }: { value: number; total: number }) {
   const p = total ? value / total : 0;
   return (
-    <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden className="shrink-0">
-      <circle cx="28" cy="28" r={r} fill="none" stroke="var(--muted)" strokeWidth="6" />
-      <circle
-        cx="28"
-        cy="28"
-        r={r}
-        fill="none"
-        stroke="var(--probable)"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeDasharray={`${c * p} ${c}`}
-        transform="rotate(-90 28 28)"
-      />
-      <text x="28" y="32" textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">
-        {Math.round(p * 100)}%
-      </text>
-    </svg>
+    <div className="h-1 w-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={value} aria-label="Progression du cours">
+      <div className="h-full bg-foreground" style={{ width: `${Math.round(p * 100)}%` }} />
+    </div>
   );
 }
 
@@ -81,19 +64,18 @@ export function Dashboard() {
   const nextIndex = next ? COURSE.indexOf(next) + 1 : COURSE.length;
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <Widget title="Recherche" icon={IconSearch} tone="var(--primary)" href="/recherche" cta="Recherche avancée (plusieurs adresses, transaction)">
+    <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2">
+      <Widget title="Recherche" icon={IconSearch} href="/recherche" cta="Recherche avancée">
         {!ready ? (
           <p className="text-muted-foreground">Chargement…</p>
         ) : recent.length === 0 ? (
-          <p className="text-muted-foreground">Aucune adresse consultée dans ce dossier. Collez une adresse dans le champ en haut de page.</p>
+          <p className="text-muted-foreground">Aucune adresse consultée.</p>
         ) : (
           <>
-            <p className="eyebrow">Dernières adresses consultées</p>
-            <ul className="space-y-1.5">
+                        <ul className="space-y-1.5">
               {recent.map((a) => (
                 <li key={`${a.chain}:${a.address}`} className="flex items-center justify-between gap-2">
-                  <a href={`/adresse#${addressRef(a.chain, a.address)}`} className="mono truncate font-medium text-primary">
+                  <a href={`/adresse#${addressRef(a.chain, a.address)}`} className="mono truncate font-medium underline-offset-2 hover:underline">
                     {short(a.address, 8)}
                   </a>
                   <span className="shrink-0 text-xs text-muted-foreground">{CHAIN_LABELS[a.chain]}</span>
@@ -104,10 +86,10 @@ export function Dashboard() {
         )}
       </Widget>
 
-      <Widget title="Surveillance" icon={IconEye} tone={alerts.length ? "var(--probable)" : "var(--in)"} href="/surveillance" cta="Gérer les adresses surveillées">
+      <Widget title="Surveillance" icon={IconEye} alert={alerts.length > 0} href="/surveillance" cta="Surveillance">
         <div className="flex gap-6">
-          <Big n={watched.length} label="adresse(s) surveillée(s)" />
-          <Big n={alerts.length} label="mouvement(s) à lire" tone={alerts.length ? "var(--probable)" : undefined} />
+          <Big n={watched.length} label="surveillée(s)" />
+          <Big n={alerts.length} label="à lire" tone={alerts.length ? "var(--probable)" : undefined} />
         </div>
         {alerts.length > 0 ? (
           <ul className="space-y-1">
@@ -118,51 +100,31 @@ export function Dashboard() {
             ))}
           </ul>
         ) : (
-          <p className="text-xs text-muted-foreground">
-            {watched.length ? "Rien n'a bougé depuis le dernier contrôle." : "Surveillez un portefeuille pour être prévenu dès que l'argent bouge."}
-          </p>
+          <p className="text-xs text-muted-foreground">{watched.length ? "Rien n'a bougé." : "Aucune adresse surveillée."}</p>
         )}
       </Widget>
 
-      <Widget title="Dossier et graphe" icon={IconFolder} tone="var(--hypothese)" href={active ? "/graphe" : "/dossiers"} cta={active ? "Ouvrir le graphe" : "Ouvrir ou créer un dossier"}>
+      <Widget title="Dossier et graphe" icon={IconFolder} href={active ? "/graphe" : "/dossiers"} cta={active ? "Ouvrir le graphe" : "Dossiers"}>
         <p className="truncate font-medium">
           {active ? (
             <>
               <span className="mono">{active.procedureNumber}</span> · {active.title}
             </>
           ) : (
-            <span className="text-muted-foreground">Aucun dossier ouvert (consultation libre)</span>
+            <span className="text-muted-foreground">Consultation libre</span>
           )}
         </p>
         <div className="flex gap-6">
           <Big n={project?.addresses.length ?? 0} label="adresses" />
-          <Big n={project?.flows.length ?? 0} label="flux au graphe" />
-          <Big n={projects.length} label="dossier(s)" />
+          <Big n={project?.flows.length ?? 0} label="flux" />
+          <Big n={ends.length} label="piste(s) à suivre" />
         </div>
-        {ends.length > 0 && (
-          <p className="flex items-center gap-1.5 text-xs">
-            <IconGraph width={14} height={14} className="text-primary" />
-            {ends.length} piste(s) à suivre : le suivi automatique peut chercher la suite.
-          </p>
-        )}
       </Widget>
 
-      <Widget title="Cours" icon={IconBook} tone="var(--probable)" href={next ? `/cours/${next.slug}` : "/cours"} cta={next ? "Continuer le cours" : "Revoir le cours"}>
-        <div className="flex items-center gap-3">
-          <Ring value={done.size} total={COURSE.length} />
-          <div className="min-w-0">
-            <p className="text-xs text-muted-foreground">
-              {done.size} chapitre(s) sur {COURSE.length}
-            </p>
-            {next ? (
-              <p className="font-medium leading-snug">
-                Chapitre {nextIndex} : {next.title}
-              </p>
-            ) : (
-              <p className="font-medium">Cours terminé, bravo.</p>
-            )}
-          </div>
-        </div>
+      <Widget title="Cours" icon={IconBook} href={next ? `/cours/${next.slug}` : "/cours"} cta={next ? "Continuer le cours" : "Revoir le cours"}>
+        <Big n={`${done.size}/${COURSE.length}`} label="chapitres lus" />
+        <Progress value={done.size} total={COURSE.length} />
+        <p className="truncate text-[13px]">{next ? `${nextIndex}. ${next.title}` : "Cours terminé."}</p>
       </Widget>
     </div>
   );

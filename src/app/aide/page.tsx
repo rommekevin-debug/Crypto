@@ -49,7 +49,7 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     title: "Ajouter au graphe",
     body: (
       <>
-        Sur la transaction, touchez « ＋ Graphe ». La flèche apparaît dans le menu <Link href="/graphe">Graphe</Link>.
+        Sur la transaction, touchez « + Graphe ». La flèche apparaît dans le menu <Link href="/graphe">Graphe</Link>.
       </>
     ),
   },
@@ -131,7 +131,7 @@ export default function AidePage() {
         <PageHeader eyebrow="Aide" title="Prise en main" />
         <Link
           href="/cours"
-          className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 no-underline transition-colors hover:bg-primary/10"
+          className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 no-underline transition-colors hover:bg-muted"
         >
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-foreground">Nouveau dans les cryptomonnaies ?</span>

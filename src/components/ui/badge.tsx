@@ -7,12 +7,12 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-border bg-muted text-muted-foreground",
-        in: "border-in/25 bg-in/10 text-in",
-        out: "border-out/25 bg-out/10 text-out",
-        etabli: "border-etabli/25 bg-etabli/10 text-etabli",
-        probable: "border-probable/30 bg-probable/10 text-probable",
-        hypothese: "border-hypothese/25 bg-hypothese/10 text-hypothese",
+        default: "border-border bg-transparent text-muted-foreground",
+        in: "border-in/50 bg-transparent text-in",
+        out: "border-out/50 bg-transparent text-out",
+        etabli: "border-etabli/50 bg-transparent text-etabli",
+        probable: "border-probable/50 bg-transparent text-probable",
+        hypothese: "border-hypothese/50 bg-transparent text-hypothese",
         danger: "border-transparent bg-destructive font-semibold text-white",
       },
     },
