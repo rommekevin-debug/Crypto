@@ -1,4 +1,4 @@
-import { bech32, bech32m, createBase58check } from "@scure/base";
+import { base58, bech32, bech32m, createBase58check } from "@scure/base";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { keccak_256 } from "@noble/hashes/sha3.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
@@ -11,7 +11,7 @@ export type DetectResult =
   | { ok: false; error: string };
 
 const ERR_UNKNOWN =
-  "Format d'adresse non reconnu. Formats acceptés : Bitcoin (1…, 3…, bc1…), Litecoin (L…, M…, ltc1…), Ethereum et réseaux compatibles (0x suivi de 40 caractères hexadécimaux), Tron (T…, 34 caractères).";
+  "Format d'adresse non reconnu. Formats acceptés : Bitcoin (1…, 3…, bc1…), Litecoin (L…, M…, ltc1…), Ethereum et réseaux compatibles (0x suivi de 40 caractères hexadécimaux), Tron (T…, 34 caractères), Solana (32 à 44 caractères).";
 
 function decodeBase58check(input: string): Uint8Array | null {
   try {
@@ -200,9 +200,35 @@ function detectPlain(input: string): DetectResult {
   // Une adresse Tron valide peut commencer par « TB1 » : elle passe avant le test « réseau de test Bitcoin (tb1…) ».
   const tron = detectTron(input);
   if (tron?.ok) return tron;
-  return (
-    detectEvm(input) ?? detectBitcoinBech32(input) ?? detectLitecoin(input) ?? tron ?? detectBitcoinBase58(input) ?? { ok: false, error: ERR_UNKNOWN }
-  );
+  const r = detectEvm(input) ?? detectBitcoinBech32(input) ?? detectLitecoin(input) ?? tron ?? detectBitcoinBase58(input);
+  if (r?.ok) return r;
+  // Une adresse Solana peut commencer par 1, 3, L, M ou T : elle n'est retenue qu'après échec des autres formats.
+  return detectSolana(input) ?? r ?? { ok: false, error: ERR_UNKNOWN };
+}
+
+/** Décode du base58 simple (sans somme de contrôle) ; null si invalide. */
+function decodeBase58(input: string): Uint8Array | null {
+  try {
+    return base58.decode(input);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Solana : clé publique de 32 octets en base58 (32 à 44 caractères), sans somme de contrôle.
+ * Une faute de frappe peut donc donner une autre adresse valide : la vérification se fait sur l'historique.
+ */
+function detectSolana(input: string): DetectResult | null {
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(input)) return null;
+  const bytes = decodeBase58(input);
+  return bytes && bytes.length === 32 ? { ok: true, chain: "solana", address: input, kind: "solana" } : null;
+}
+
+/** Signature de transaction Solana : 64 octets en base58 (86 à 88 caractères). */
+export function isSolanaSignature(input: string): boolean {
+  if (!/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(input)) return false;
+  return decodeBase58(input)?.length === 64;
 }
 
 export type TxidDetect = { ok: true; txid: string; candidates: Chain[] } | { ok: false; error: string };
@@ -219,9 +245,14 @@ export function detectTxid(raw: string): TxidDetect | null {
     forced = m[1].toLowerCase() as Chain;
     input = m[2];
   }
+  if (isSolanaSignature(input)) {
+    if (forced && forced !== "solana") return { ok: false, error: `Cet identifiant n'a pas le format d'une transaction ${CHAIN_LABELS[forced]}.` };
+    return { ok: true, txid: input, candidates: ["solana"] };
+  }
   const evm = /^0x[0-9a-fA-F]{64}$/.test(input);
   const bare = /^[0-9a-fA-F]{64}$/.test(input);
   if (!evm && !bare) return null;
+  if (forced === "solana") return { ok: false, error: "Cet identifiant n'a pas le format d'une signature de transaction Solana." };
   const candidates: Chain[] = evm ? ["ethereum"] : ["bitcoin", "tron", "litecoin"];
   if (forced) {
     if (evm !== isEvm(forced)) return { ok: false, error: `Cet identifiant n'a pas le format d'une transaction ${CHAIN_LABELS[forced]}.` };

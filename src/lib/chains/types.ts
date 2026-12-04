@@ -1,4 +1,4 @@
-export const CHAINS = ["bitcoin", "litecoin", "ethereum", "base", "arbitrum", "polygon", "bsc", "tron"] as const;
+export const CHAINS = ["bitcoin", "litecoin", "ethereum", "base", "arbitrum", "polygon", "bsc", "tron", "solana"] as const;
 export type Chain = (typeof CHAINS)[number];
 
 export const CHAIN_LABELS: Record<Chain, string> = {
@@ -10,6 +10,7 @@ export const CHAIN_LABELS: Record<Chain, string> = {
   polygon: "Polygon",
   bsc: "BNB Chain",
   tron: "Tron",
+  solana: "Solana",
 };
 
 /** Réseaux compatibles Ethereum : une même adresse 0x existe sur chacun d'eux. */
@@ -28,6 +29,7 @@ export const NATIVE_ASSET: Record<Chain, { symbol: string; decimals: number }> =
   polygon: { symbol: "POL", decimals: 18 },
   bsc: { symbol: "BNB", decimals: 18 },
   tron: { symbol: "TRX", decimals: 6 },
+  solana: { symbol: "SOL", decimals: 9 },
 };
 
 export type AddressKind =
@@ -40,7 +42,8 @@ export type AddressKind =
   | "ltc-p2sh"
   | "ltc-segwit"
   | "evm"
-  | "tron";
+  | "tron"
+  | "solana";
 
 export const ADDRESS_KIND_LABELS: Record<AddressKind, string> = {
   "btc-p2pkh": "Bitcoin « legacy » (P2PKH, commence par 1)",
@@ -53,4 +56,5 @@ export const ADDRESS_KIND_LABELS: Record<AddressKind, string> = {
   "ltc-segwit": "Litecoin SegWit (ltc1…)",
   evm: "Adresse compatible Ethereum (0x…)",
   tron: "Adresse Tron (T…)",
+  solana: "Adresse Solana (32 à 44 caractères, sans 0, O, I ni l)",
 };

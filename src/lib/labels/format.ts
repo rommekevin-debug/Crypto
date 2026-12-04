@@ -66,7 +66,7 @@ const tag = (xml: string, name: string) => {
 };
 
 /** Monnaie déclarée par l'OFAC → blockchain attendue (null : déduite du format de l'adresse). */
-const OFAC_CURRENCY: Record<string, Chain | null> = { XBT: "bitcoin", LTC: "litecoin", ETH: "ethereum", TRX: "tron", USDT: null, USDC: null, ARB: null, BSC: null, ETC: null };
+const OFAC_CURRENCY: Record<string, Chain | null> = { XBT: "bitcoin", LTC: "litecoin", ETH: "ethereum", TRX: "tron", SOL: "solana", USDT: null, USDC: null, ARB: null, BSC: null, ETC: null };
 
 export interface OfacResult {
   publishedAt: string | null;

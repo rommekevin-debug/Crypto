@@ -6,6 +6,7 @@ import { MempoolProvider } from "./bitcoin/mempool";
 import { AnkrProvider } from "./ethereum/ankr";
 import { BlockscoutProvider } from "./ethereum/blockscout";
 import { EtherscanProvider } from "./ethereum/etherscan";
+import { SolanaRpcProvider } from "./solana/rpc";
 import { TronGridProvider } from "./tron/trongrid";
 import type { ChainProvider } from "./types";
 
@@ -106,6 +107,13 @@ export function getProvider(chain: Chain): Entry {
         queue: new ProviderQueue(env.BSC_MIN_INTERVAL_MS),
         headers: {},
         secrets: env.ANKR_API_KEY ? [env.ANKR_API_KEY] : [],
+      };
+      break;
+    case "solana":
+      entry = {
+        provider: new SolanaRpcProvider(env.SOLANA_RPC_BASE, env.SOLANA_EXPLORER_BASE, `Nœud public Solana (${new URL(env.SOLANA_RPC_BASE).host})`),
+        queue: new ProviderQueue(env.SOLANA_MIN_INTERVAL_MS),
+        headers: {},
       };
       break;
     case "tron":

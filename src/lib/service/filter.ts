@@ -52,9 +52,10 @@ export async function collectFiltered(
       if (f.from && t.time && Date.parse(t.time) < fromMs(f.from)) reachedOlder = true;
       if (matches(t, f)) items.push(t);
     }
-    cursor = page.items.length === 0 || reachedOlder ? null : page.nextCursor;
+    // Une page vide après filtrage par la source (ex. jeton précis) n'est pas la fin de l'historique.
+    cursor = reachedOlder ? null : page.nextCursor;
     if (!cursor) return { items, nextCursor: null, scannedPages: pages, scannedItems: scanned, truncated: false };
-    if (!filtering || items.length >= opts.wanted) {
+    if ((!filtering && items.length > 0) || items.length >= opts.wanted) {
       return { items, nextCursor: cursor, scannedPages: pages, scannedItems: scanned, truncated: false };
     }
     if (pages >= opts.maxPages) {

@@ -30,6 +30,7 @@ export function assetIdFor(chain: Chain, asset: string, contract: string | null)
   if (s) return s;
   if (isEvm(chain)) return "ERC20";
   if (chain === "tron") return "TRC20";
+  if (chain === "solana") return "SPL";
   return "native";
 }
 

@@ -60,7 +60,7 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
         {assets.length > 1 && (
           <p className="mb-2 text-xs text-muted-foreground">
             <Term id="jeton">Jetons</Term> : <Term id="usdt">USDT</Term> · <Term id="stablecoin">stablecoin</Term> ·{" "}
-            {chain === "tron" ? <Term id="trc20">TRC-20</Term> : <Term id="erc20">ERC-20</Term>}
+            {chain === "tron" ? <Term id="trc20">TRC-20</Term> : chain === "solana" ? <Term id="spl">SPL</Term> : <Term id="erc20">ERC-20</Term>}
           </p>
         )}
         <details className="text-sm" open={active}>

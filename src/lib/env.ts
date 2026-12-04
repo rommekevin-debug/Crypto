@@ -49,6 +49,11 @@ const schema = z.object({
   BSC_EXPLORER_BASE: url.default("https://bscscan.com"),
   BSC_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(300),
 
+  /** Solana : nœud public officiel (sans clé). Pour un nœud personnel, remplacer l'URL. */
+  SOLANA_RPC_BASE: url.default("https://api.mainnet-beta.solana.com"),
+  SOLANA_EXPLORER_BASE: url.default("https://explorer.solana.com"),
+  SOLANA_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(150),
+
   TRON_PROVIDER: z.enum(["trongrid"]).default("trongrid"),
   TRON_API_BASE: url.default("https://api.trongrid.io"),
   TRON_EXPLORER_BASE: url.default("https://tronscan.org/#"),

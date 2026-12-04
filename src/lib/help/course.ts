@@ -281,7 +281,7 @@ const BASE_CHAPTERS: Chapter[] = [
     slug: "blockchains",
     title: "Les principales blockchains",
     minutes: 7,
-    summary: "Bitcoin, Ethereum et ses réseaux compatibles, Tron, Litecoin, Monero : reconnaître chacune.",
+    summary: "Bitcoin, Ethereum et ses réseaux compatibles, Tron, Solana, Litecoin, Monero : reconnaître chacune.",
     blocks: [
       {
         type: "p",
@@ -293,8 +293,9 @@ const BASE_CHAPTERS: Chapter[] = [
         rows: [
           ["Bitcoin", "BTC", "1…, 3…, bc1q…, bc1p…", "La plus ancienne (2009). Rançongiciels, sextorsion, [[darknet]]."],
           ["Ethereum", "ETH", "0x + 40 caractères", "Héberge des jetons (USDT, USDC…) et des contrats."],
-          ["Base, Arbitrum, Polygon", "ETH ou [[pol|POL]]", "0x… (même format)", "Réseaux « compatibles Ethereum » : une même adresse peut exister sur chacun."],
+          ["Base, Arbitrum, Polygon, BNB Chain", "ETH, [[pol|POL]] ou BNB", "0x… (même format)", "Réseaux « compatibles Ethereum » : une même adresse peut exister sur chacun."],
           ["Tron", "TRX", "T + 33 caractères", "Frais très bas : réseau favori pour l'USDT des escroqueries."],
+          ["[[solana|Solana]]", "SOL", "32 à 44 caractères (lettres et chiffres)", "Jetons spéculatifs (« memecoins ») et leurs arnaques ; USDT et USDC aussi, gelables par l'émetteur."],
           ["Litecoin", "LTC", "L…, M…, ltc1…", "Proche de Bitcoin, plus rapide."],
           ["Monero", "XMR", "4… ou 8…, 95 caractères", "Conçue pour être intraçable : montants et adresses cachés."],
         ],
@@ -1096,6 +1097,7 @@ const BASE_CHAPTERS: Chapter[] = [
           ["mempool.space", "Bitcoin", "Transactions en attente, blocs, niveau des frais ; détail d'une transaction (taille, taux en sat/vB, statut)."],
           ["Etherscan", "Ethereum", "Adresse, transaction, jeton, contrat, bloc ; champs From, To, Value et Token Transfers."],
           ["BscScan", "BNB Smart Chain", "Même présentation qu'Etherscan, monnaie BNB. Kryptoflux en lit les soldes et les transactions par txid ; pour l'historique complet d'une adresse, passez par BscScan."],
+          ["Solana Explorer", "Solana", "Explorateur officiel du réseau : adresse, transaction (« signature »), comptes de jetons."],
           ["DeBank", "Ethereum et réseaux EVM", "Vue d'ensemble d'une adresse sur tous les réseaux EVM : jetons, valeur, positions DeFi."],
           ["Arkham", "Multi-réseaux", "Analyse et graphe (Visualizer), étiquettes d'entités. Compte nécessaire."],
         ],
@@ -1173,7 +1175,7 @@ const BASE_CHAPTERS: Chapter[] = [
       { type: "h", text: "Les explorateurs publics" },
       {
         type: "p",
-        text: "mempool.space et Blockchair (Bitcoin), litecoinspace.org (Litecoin), Blockscout et Etherscan (Ethereum et réseaux compatibles), BscScan (BNB Chain), Tronscan (Tron), DeBank et Arkham pour l'analyse. Chaque fiche Kryptoflux renvoie vers l'explorateur pour vérification croisée. Détail dans le chapitre <</cours/explorateurs|Explorateurs et outils d'analyse>>.",
+        text: "mempool.space et Blockchair (Bitcoin), litecoinspace.org (Litecoin), Blockscout et Etherscan (Ethereum et réseaux compatibles), BscScan (BNB Chain), Tronscan (Tron), Solana Explorer (Solana), DeBank et Arkham pour l'analyse. Chaque fiche Kryptoflux renvoie vers l'explorateur pour vérification croisée. Détail dans le chapitre <</cours/explorateurs|Explorateurs et outils d'analyse>>.",
       },
       { type: "h", text: "Les listes publiques" },
       {

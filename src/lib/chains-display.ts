@@ -8,4 +8,5 @@ export const CHAIN_CHIPS = [
   { name: "Polygon", hint: "0x…", color: "#8247e5" },
   { name: "BNB Chain", hint: "0x…", color: "#f0b90b" },
   { name: "Tron", hint: "T…", color: "#eb0029" },
+  { name: "Solana", hint: "32 à 44 caractères", color: "#9945ff" },
 ] as const;

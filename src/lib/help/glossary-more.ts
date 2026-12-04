@@ -292,6 +292,20 @@ export const EXTRA_TERMS: GlossaryEntry[] = [
     see: ["reseau-evm"],
   },
   {
+    id: "solana",
+    term: "Solana (SOL)",
+    short: "Blockchain rapide et peu chère, très utilisée pour les jetons spéculatifs (« memecoins ») et les arnaques qui les accompagnent. Monnaie : le SOL.",
+    long: "Les adresses Solana font 32 à 44 caractères, sans préfixe ni somme de contrôle : une faute de frappe peut donner une autre adresse valide, vérifiez-la caractère par caractère. Les jetons sont rangés dans des « comptes de jetons » rattachés au portefeuille : Kryptoflux les lit pour vous. Tether et Circle peuvent geler l'USDT et l'USDC sur Solana.",
+    see: ["spl", "gel"],
+  },
+  {
+    id: "spl",
+    term: "SPL",
+    short: "Norme des jetons sur Solana. « USDC (SPL) » = l'USDC qui circule sur Solana.",
+    long: "Chaque jeton est détenu par un compte de jetons propre au portefeuille. Si on vous donne l'adresse d'un compte de jetons, la fiche l'indique et renvoie au portefeuille propriétaire.",
+    see: ["solana", "jeton"],
+  },
+  {
     id: "tornado-cash",
     term: "Tornado Cash",
     short: "Mélangeur décentralisé sur Ethereum : des contrats reçoivent des dépôts d'un montant fixe et les restituent à d'autres adresses.",
