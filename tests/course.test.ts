@@ -12,7 +12,7 @@ describe("cours débutant", () => {
 
   it("tous les termes renvoient au lexique et tous les liens à une page du site", () => {
     for (const c of COURSE)
-      for (const t of chapterTexts(c))
+      for (const t of [...chapterTexts(c), ...c.quiz.map((q) => q.why)])
         for (const x of parseInline(t)) {
           if (x.t === "term") expect(GLOSSARY_BY_ID[x.id], `${c.slug} : terme ${x.id}`).toBeDefined();
           if (x.t === "source") expect(SOURCES_BY_ID[x.id], `${c.slug} : source ${x.id}`).toBeDefined();

@@ -636,7 +636,7 @@ const BASE_CHAPTERS: Chapter[] = [
         q: "Une adresse commence par « bc1p ». C'est…",
         options: ["Une adresse Bitcoin Taproot", "Une adresse Polygon", "Une adresse de plateforme"],
         answer: 0,
-        why: "bc1p… est le format Taproot (BIP86), le plus récent sur Bitcoin.",
+        why: "bc1p… est le format [[taproot|Taproot]] ([[bip-derivation|BIP86]]), le plus récent sur Bitcoin.",
       },
       {
         q: "Vous devez vérifier une phrase saisie. Où la saisir ?",

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { QuizQuestion } from "@/lib/help/course";
+import { Rich } from "./inline";
 import { cn } from "@/lib/utils";
 import { markDone } from "./progress";
 
@@ -60,7 +61,11 @@ export function Quiz({ slug, questions }: { slug: string; questions: QuizQuestio
                 </button>
               );
             })}
-            {p !== null && <p className="text-sm text-muted-foreground">{q.why}</p>}
+            {p !== null && (
+              <p className="text-sm text-muted-foreground">
+                <Rich text={q.why} />
+              </p>
+            )}
           </fieldset>
         );
       })}

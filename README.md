@@ -153,7 +153,8 @@ Chaque trame s'exporte **pré-remplie** (enquêteur, cadre de la commission roga
 - Menu **Aide** : tutoriel en 8 étapes, adresses publiques pour s'exercer, bonnes pratiques, questions fréquentes et lexique complet (130 termes) : notions crypto, sigles des autorités et des services (AMF, ACPR, GAFI, PSCA, DACG, C3N, PIAC, ONAF…), termes de procédure (OPJ, JLD, flagrance, commission rogatoire, ordonnance de maintien, certificat de gel, entraide), normes techniques (BIP39, SegWit, Taproot, EIP-1559…). Les définitions juridiques renvoient à leurs sources officielles. Dans le cours, ces termes s'expliquent d'un toucher.
 - Dans tout l'outil, les mots techniques soulignés en pointillés (ou le bouton **?**) ouvrent une explication d'un toucher.
 - Sur chaque fiche : « Que faire ensuite ? » (conseil adapté : plateforme, sanction, mélangeur…) et « Comment lire cette fiche ? ».
-- Une carte d'accueil s'affiche à la première visite (masquable).
+- Au premier lancement, un message de bienvenue (logo animé) présente l'outil, puis propose la visite guidée de l'accueil.
+- Les explications des quiz et de l'évaluation finale contiennent, comme le reste du cours, les termes du lexique et les liens vers les articles cités.
 
 ### Étiquettes et sanctions
 

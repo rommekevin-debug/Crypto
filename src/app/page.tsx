@@ -3,7 +3,6 @@ import type { ComponentType, SVGProps } from "react";
 import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { Tour, type TourStep } from "@/components/help/tour";
 import { Welcome } from "@/components/help/welcome";
-import { WelcomeCard } from "@/components/help/welcome-card";
 import { Dashboard } from "@/components/home/dashboard";
 import { FlowIllustration } from "@/components/home/flow-illustration";
 import { IconDoc, IconEye, IconGraph, IconSearch, IconShield } from "@/components/ui/icons";
@@ -120,8 +119,6 @@ export default function Home() {
           <Link href="/aide" className="text-primary">aide</Link> propose un tutoriel pas à pas et un lexique.
         </p>
       </section>
-
-      <WelcomeCard />
 
       <p className="flex items-center gap-2 text-[11px] text-muted-foreground">
         <IconShield width={14} height={14} className="shrink-0" />

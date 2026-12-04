@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { COURSE } from "@/lib/help/course";
 import { examQuestions, passMark } from "@/lib/help/exam";
 import { cn } from "@/lib/utils";
+import { Rich } from "./inline";
 import { useDone } from "./progress";
 
 /** Évaluation finale : une question par chapitre, corrections à la fin. Rien n'est enregistré. */
@@ -102,7 +103,7 @@ export function Exam() {
                 })}
                 {submitted && p !== q.answer && (
                   <p className="text-sm text-muted-foreground">
-                    {q.why}{" "}
+                    <Rich text={q.why} />{" "}
                     <Link href={`/cours/${q.slug}`} className="whitespace-nowrap">
                       Revoir le chapitre →
                     </Link>
