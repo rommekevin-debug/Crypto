@@ -302,7 +302,7 @@ const BASE_CHAPTERS: Chapter[] = [
       { type: "h", text: "Les réseaux compatibles Ethereum" },
       {
         type: "p",
-        text: "Une adresse 0x… n'indique pas son réseau : la même suite de caractères peut avoir des fonds sur Ethereum, Base, Arbitrum, Polygon (et d'autres comme BNB Chain). Sur une fiche Ethereum, Kryptoflux propose de basculer vers les autres réseaux : vérifiez-les tous. Voir [[reseau-evm]].",
+        text: "Une adresse 0x… n'indique pas son réseau : la même suite de caractères peut avoir des fonds sur Ethereum, Base, Arbitrum, Polygon, BNB Chain (et d'autres). Sur une fiche Ethereum, Kryptoflux propose de basculer vers les autres réseaux : vérifiez-les tous. Voir [[reseau-evm]].",
       },
       { type: "diagram", id: "evm", caption: "La même adresse 0x… peut détenir des fonds différents sur chaque réseau compatible Ethereum." },
       { type: "h", text: "Monero et les monnaies privées" },
@@ -1095,7 +1095,7 @@ const BASE_CHAPTERS: Chapter[] = [
           ["Blockchair", "Multi-réseaux (surtout Bitcoin)", "Recherche par adresse, txid ou bloc ; montants, entrées, sorties, frais, date, confirmations."],
           ["mempool.space", "Bitcoin", "Transactions en attente, blocs, niveau des frais ; détail d'une transaction (taille, taux en sat/vB, statut)."],
           ["Etherscan", "Ethereum", "Adresse, transaction, jeton, contrat, bloc ; champs From, To, Value et Token Transfers."],
-          ["BscScan", "BNB Smart Chain", "Même présentation qu'Etherscan, monnaie BNB. Réseau non couvert par Kryptoflux."],
+          ["BscScan", "BNB Smart Chain", "Même présentation qu'Etherscan, monnaie BNB. Couvert par Kryptoflux (clé Ankr gratuite côté serveur)."],
           ["DeBank", "Ethereum et réseaux EVM", "Vue d'ensemble d'une adresse sur tous les réseaux EVM : jetons, valeur, positions DeFi."],
           ["Arkham", "Multi-réseaux", "Analyse et graphe (Visualizer), étiquettes d'entités. Compte nécessaire."],
         ],

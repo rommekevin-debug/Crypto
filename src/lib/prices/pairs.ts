@@ -5,7 +5,7 @@ import type { Chain } from "@/lib/chains/types";
  * Seuls les actifs natifs et les jetons stables officiels (contrats vérifiés) sont valorisés :
  * un jeton qui se fait appeler « USDT » sur un autre contrat n'a aucune valeur garantie.
  */
-export const PRICE_PAIRS = ["XBTEUR", "ETHEUR", "TRXEUR", "LTCEUR", "POLEUR", "USDTEUR", "USDCEUR"] as const;
+export const PRICE_PAIRS = ["XBTEUR", "ETHEUR", "TRXEUR", "LTCEUR", "POLEUR", "BNBEUR", "USDTEUR", "USDCEUR"] as const;
 export type PricePair = (typeof PRICE_PAIRS)[number];
 
 export const PRICE_SOURCE = "Kraken (API publique, moyenne pondérée des échanges en EUR)";
@@ -17,6 +17,7 @@ const NATIVE: Partial<Record<Chain, PricePair>> = {
   base: "ETHEUR",
   arbitrum: "ETHEUR",
   polygon: "POLEUR",
+  bsc: "BNBEUR",
   tron: "TRXEUR",
 };
 
@@ -32,6 +33,8 @@ export const OFFICIAL_STABLES: Record<string, { chain: Chain; symbol: "USDT" | "
   "0xaf88d065e77c8cc2239327c5edb3a432268e5831": { chain: "arbitrum", symbol: "USDC" },
   "0xc2132d05d31c914a87c6611c10748aeb04b58e8f": { chain: "polygon", symbol: "USDT" },
   "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359": { chain: "polygon", symbol: "USDC" },
+  "0x55d398326f99059ff775485246999027b3197955": { chain: "bsc", symbol: "USDT" },
+  "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d": { chain: "bsc", symbol: "USDC" },
 };
 
 export function officialStable(chain: Chain, contract: string | null): "USDT" | "USDC" | null {

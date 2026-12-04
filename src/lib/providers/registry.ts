@@ -3,6 +3,7 @@ import { type Chain, CHAIN_LABELS } from "@/lib/chains/types";
 import { getEnv } from "@/lib/env";
 import { ProviderQueue } from "@/lib/http/ratelimit";
 import { MempoolProvider } from "./bitcoin/mempool";
+import { AnkrProvider } from "./ethereum/ankr";
 import { BlockscoutProvider } from "./ethereum/blockscout";
 import { EtherscanProvider } from "./ethereum/etherscan";
 import { TronGridProvider } from "./tron/trongrid";
@@ -20,6 +21,8 @@ interface Entry {
   provider: ChainProvider;
   queue: ProviderQueue;
   headers: Record<string, string>;
+  /** Secrets présents dans le chemin des URL, masqués au journal. */
+  secrets?: string[];
   /** Réponses à traiter comme une limite de débit, en plus du code 429. */
   isRateLimited?: (res: Response) => Promise<boolean>;
 }
@@ -89,6 +92,22 @@ export function getProvider(chain: Chain): Entry {
       };
       break;
     }
+    case "bsc":
+      entry = {
+        provider: new AnkrProvider(
+          env.ANKR_API_BASE,
+          env.ANKR_API_KEY ?? "",
+          "bsc",
+          env.BSC_RPC_BASE,
+          env.BSC_EXPLORER_BASE,
+          `Ankr et nœud public BNB Chain (${new URL(env.BSC_RPC_BASE).host})`,
+          "bsc",
+        ),
+        queue: new ProviderQueue(env.BSC_MIN_INTERVAL_MS),
+        headers: {},
+        secrets: env.ANKR_API_KEY ? [env.ANKR_API_KEY] : [],
+      };
+      break;
     case "tron":
       entry = {
         provider: new TronGridProvider(env.TRON_API_BASE, env.TRON_EXPLORER_BASE, `TronGrid (${new URL(env.TRON_API_BASE).host})`),
@@ -117,6 +136,9 @@ export function chainDisabledReason(chain: Chain): string | null {
   }
   if ((chain === "base" || chain === "arbitrum") && !env.BLOCKSCOUT_API_KEY) {
     return `Le réseau ${CHAIN_LABELS[chain]} nécessite une clé gratuite Blockscout (variable BLOCKSCOUT_API_KEY, voir le README).`;
+  }
+  if (chain === "bsc" && !env.ANKR_API_KEY) {
+    return "Le réseau BNB Chain nécessite une clé gratuite Ankr (variable ANKR_API_KEY, voir le README).";
   }
   return null;
 }

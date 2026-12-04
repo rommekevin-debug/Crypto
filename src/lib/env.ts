@@ -41,6 +41,14 @@ const schema = z.object({
   /** Offre gratuite : 3 appels par seconde. */
   ETHERSCAN_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(400),
 
+  /** BNB Chain : historique par l'API avancée d'Ankr (offre gratuite « Freemium », jeton obligatoire). */
+  ANKR_API_KEY: optionalSecret,
+  ANKR_API_BASE: url.default("https://rpc.ankr.com/multichain"),
+  /** Nœud public officiel de BNB Chain (soldes, détail des transactions), sans clé. */
+  BSC_RPC_BASE: url.default("https://bsc-dataseed.bnbchain.org"),
+  BSC_EXPLORER_BASE: url.default("https://bscscan.com"),
+  BSC_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(300),
+
   TRON_PROVIDER: z.enum(["trongrid"]).default("trongrid"),
   TRON_API_BASE: url.default("https://api.trongrid.io"),
   TRON_EXPLORER_BASE: url.default("https://tronscan.org/#"),

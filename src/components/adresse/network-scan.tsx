@@ -53,7 +53,7 @@ export function NetworkScan({
       const r = await consult<Scan>(
         "/api/adresse/reseaux",
         { address },
-        { ttlSeconds: 300, chain: "ethereum", address, label: "Analyse multi-réseaux (Ethereum, Base, Arbitrum, Polygon)" },
+        { ttlSeconds: 300, chain: "ethereum", address, label: "Analyse multi-réseaux (Ethereum, Base, Arbitrum, Polygon, BNB Chain)" },
       );
       if (cancelled) return;
       if (r.ok) {
@@ -72,7 +72,7 @@ export function NetworkScan({
   }, [address]);
 
   if (error) return <p className="text-xs text-muted-foreground">Analyse des réseaux impossible ({error}). Affichage d&apos;Ethereum.</p>;
-  if (!scan) return <p className="animate-pulse rounded-xl border border-border bg-card p-3.5 text-sm text-muted-foreground">Recherche de l&apos;adresse sur Ethereum, Base, Arbitrum et Polygon…</p>;
+  if (!scan) return <p className="animate-pulse rounded-xl border border-border bg-card p-3.5 text-sm text-muted-foreground">Recherche de l&apos;adresse sur Ethereum, Base, Arbitrum, Polygon et BNB Chain…</p>;
 
   const active = scan.networks.filter((n): n is Active => n.status === "actif");
   const empty = scan.networks.filter((n) => n.status === "vide");

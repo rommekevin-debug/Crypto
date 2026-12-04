@@ -66,6 +66,8 @@ export interface FetcherDeps {
   sleep?: Sleep;
   timeoutMs?: number;
   isRateLimited?: (res: Response) => boolean | Promise<boolean>;
+  /** Secrets placés dans le chemin de l'URL (ex. jeton Ankr) : masqués au journal et dans la clé de cache. */
+  secrets?: string[];
 }
 
 /**
@@ -78,7 +80,8 @@ export function createHttpGetter(deps: FetcherDeps): HttpGetter {
     async getJson(url, { ttlSeconds, address, body: postBody }) {
       const payload = postBody === undefined ? null : JSON.stringify(postBody);
       // Pour une lecture de contrat (POST), le corps envoyé figure au journal à côté de l'URL.
-      const safeUrl = payload === null ? redactUrl(url) : `${redactUrl(url)} POST ${payload}`;
+      const masked = (deps.secrets ?? []).reduce((u, k) => (k ? u.split(k).join("***") : u), redactUrl(url));
+      const safeUrl = payload === null ? masked : `${masked} POST ${payload}`;
       const cacheKey = sha256Hex(`${deps.source}\n${safeUrl}`);
 
       const hit = await deps.cache.get(cacheKey);

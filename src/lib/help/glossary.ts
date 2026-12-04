@@ -107,8 +107,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: "reseau-evm",
     term: "Réseaux compatibles Ethereum",
-    short: "Base, Arbitrum et Polygon fonctionnent comme Ethereum : une même adresse 0x existe sur chacun, avec un solde et un historique différents.",
-    long: "Si la victime a payé « sur Base » ou « sur Polygon » (indiqué dans son application ou son relevé de plateforme), choisissez ce réseau en haut de la fiche. En cas de doute, consultez chaque réseau : un historique vide signifie que l'adresse n'y a pas servi.",
+    short: "Base, Arbitrum, Polygon et BNB Chain fonctionnent comme Ethereum : une même adresse 0x existe sur chacun, avec un solde et un historique différents.",
+    long: "Si la victime a payé « sur Base », « sur Polygon » ou « sur BNB Chain » (aussi appelé BSC ou BEP-20, indiqué dans son application ou son relevé de plateforme), choisissez ce réseau en haut de la fiche. En cas de doute, consultez chaque réseau : un historique vide signifie que l'adresse n'y a pas servi.",
   },
   {
     id: "ltc",

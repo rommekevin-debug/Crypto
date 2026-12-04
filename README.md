@@ -40,6 +40,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
    | `TRONGRID_API_KEY` | votre clé gratuite TronGrid | recommandé |
    | `BLOCKSCOUT_API_KEY` | clé gratuite `proapi_…` (dev.blockscout.com) | nécessaire pour Arbitrum ; Base n'est accessible qu'avec une offre payante Blockscout |
    | `ETHERSCAN_API_KEY` | clé gratuite (compte sur etherscan.io, rubrique API Keys) | nécessaire pour Polygon |
+   | `ANKR_API_KEY` | jeton gratuit (compte « Freemium » sur ankr.com, jeton de l'API avancée) | nécessaire pour BNB Chain |
 
    - **Sans `APP_PASSWORD`**, toute personne qui connaît l'adresse du site peut l'utiliser.
    - **Avec `APP_PASSWORD`**, le site demande ce mot de passe une fois par semaine et par appareil. Communiquez-le aux seules personnes autorisées.
@@ -56,11 +57,11 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 
 - **Recherche** : collez une adresse **ou un identifiant de transaction (txid)**. La blockchain est détectée automatiquement (Bitcoin `1…`, `3…`, `bc1…` ; Litecoin `L…`, `M…`, `ltc1…` ; Ethereum et réseaux compatibles `0x…` ; Tron `T…`). La somme de contrôle est vérifiée : une faute de frappe est signalée.
   - Plusieurs éléments collés d'un coup (séparés par des espaces, virgules ou retours à la ligne) : une liste s'affiche, chaque élément s'ouvre dans un nouvel onglet.
-  - Préfixe de réseau facultatif : `base:0x…`, `arbitrum:0x…`, `polygon:0x…`, `litecoin:3…`. Sur une fiche Ethereum, des boutons permettent de vérifier la même adresse sur les autres réseaux.
+  - Préfixe de réseau facultatif : `base:0x…`, `arbitrum:0x…`, `polygon:0x…`, `bsc:0x…` (BNB Chain), `litecoin:3…`. Sur une fiche Ethereum, des boutons permettent de vérifier la même adresse sur les autres réseaux.
   - Une adresse **Monero** est reconnue, avec l'explication de ce qu'on peut faire (Monero n'est pas traçable sur la blockchain).
 - **Transaction** (txid) : date UTC, bloc, frais, tous les mouvements (ou toutes les entrées et sorties pour Bitcoin et Litecoin), avec « ＋ Graphe » sur chacun. Un txid de 64 caractères sans `0x` est cherché successivement sur Bitcoin, Tron et Litecoin.
 - **Valeur en euros** : chaque montant affiche une estimation « ≈ … € » au cours du jour de la transaction (cours journaliers publics de Kraken ; au-delà de deux ans, cours hebdomadaire signalé par un « s »). Seuls les actifs natifs et les USDT/USDC officiels sont valorisés. Le CSV et le rapport PDF reprennent cette estimation.
-- **Gel USDT / USDC** : sur Ethereum, les réseaux compatibles et Tron, la fiche lit directement dans le contrat si l'adresse est déjà **gelée** par l'émetteur, ou signale « Fonds encore présents · gel possible » avec un lien vers la demande de gel.
+- **Gel USDT / USDC** : sur Ethereum, les réseaux compatibles (sauf BNB Chain, où USDT et USDC sont des jetons « Binance-Peg » émis par Binance et non par Tether ou Circle) et Tron, la fiche lit directement dans le contrat si l'adresse est déjà **gelée** par l'émetteur, ou signale « Fonds encore présents · gel possible » avec un lien vers la demande de gel.
 - **Fiche adresse** : solde, nombre de transactions, première et dernière activité, étiquettes connues avec leur source et leur niveau de certitude.
 - **Transactions** : date et heure en **UTC**, montant exact (aucun arrondi), contreparties, txid avec lien vers un explorateur public. Pour Ethereum, choisissez ETH, USDT, USDC ou tous les jetons ERC-20 ; pour Tron, TRX, USDT (TRC-20) ou tous les jetons TRC-20. Disponibles aussi : filtres par période et par montant minimal, et « Charger plus ».
 - **Bitcoin** : chaque transaction montre **toutes** ses entrées et sorties (bouton « Détail »). L'heuristique des entrées communes est seulement proposée, avec la mention **Probable** : aucun regroupement d'adresses n'est fait automatiquement. Les transactions qui ressemblent à un CoinJoin sont écartées de ce calcul.
@@ -222,6 +223,8 @@ Vérifiées le 3 décembre 2026.
 | TronGrid | Tron | gratuite (facultative ; fonctionne sans, avec des limites plus basses) | quotas non publiés ; erreur 429 ou 403 en cas d'excès, gérée par une attente automatique | |
 | litecoinspace.org | Litecoin | aucune | non chiffrées (API compatible mempool) | |
 | Blockscout PRO (api.blockscout.com) | Base, Arbitrum, Polygon | **obligatoire**, gratuite (`proapi_…`) | selon l'offre gratuite Blockscout | La documentation Blockscout est contradictoire sur Base (peut-être réservé aux offres payantes) : un message clair s'affiche en cas de refus |
+| Ankr, API avancée (rpc.ankr.com) | BNB Chain : historique des transactions et des transferts de jetons | **obligatoire**, gratuite (offre « Freemium », sans carte) | 200 millions de crédits par mois, 700 crédits par appel (environ 285 000 appels) | Le jeton figure dans le chemin de l'URL : il est masqué au journal d'audit. Non testé en conditions réelles depuis l'environnement de développement |
+| Nœud public BNB Chain (bsc-dataseed.bnbchain.org) | BNB Chain : soldes, nature de l'adresse, détail d'une transaction | aucune | non chiffrées | Nœud officiel de BNB Chain |
 | Kraken (API publique) | cours en euros | aucune | 1 requête par seconde ; résultats gardés 6 heures en mémoire | cours journaliers (720 derniers jours), hebdomadaires au-delà |
 | Liste OFAC SDN | sanctions | aucune | fichier public, environ 30 Mo, téléchargé une fois par semaine par GitHub Actions | |
 | Chainabuse | signalements | — | **désactivé** : 10 appels par mois en gratuit, conditions illisibles | Un accès « forces de l'ordre » se demande sur chainabuse.com/partner-contact |

@@ -1,4 +1,4 @@
-export const CHAINS = ["bitcoin", "litecoin", "ethereum", "base", "arbitrum", "polygon", "tron"] as const;
+export const CHAINS = ["bitcoin", "litecoin", "ethereum", "base", "arbitrum", "polygon", "bsc", "tron"] as const;
 export type Chain = (typeof CHAINS)[number];
 
 export const CHAIN_LABELS: Record<Chain, string> = {
@@ -8,11 +8,12 @@ export const CHAIN_LABELS: Record<Chain, string> = {
   base: "Base",
   arbitrum: "Arbitrum",
   polygon: "Polygon",
+  bsc: "BNB Chain",
   tron: "Tron",
 };
 
 /** Réseaux compatibles Ethereum : une même adresse 0x existe sur chacun d'eux. */
-export const EVM_CHAINS = ["ethereum", "base", "arbitrum", "polygon"] as const satisfies readonly Chain[];
+export const EVM_CHAINS = ["ethereum", "base", "arbitrum", "polygon", "bsc"] as const satisfies readonly Chain[];
 export type EvmChain = (typeof EVM_CHAINS)[number];
 export const isEvm = (c: Chain): c is EvmChain => (EVM_CHAINS as readonly Chain[]).includes(c);
 export const isUtxo = (c: Chain) => c === "bitcoin" || c === "litecoin";
@@ -25,6 +26,7 @@ export const NATIVE_ASSET: Record<Chain, { symbol: string; decimals: number }> =
   base: { symbol: "ETH", decimals: 18 },
   arbitrum: { symbol: "ETH", decimals: 18 },
   polygon: { symbol: "POL", decimals: 18 },
+  bsc: { symbol: "BNB", decimals: 18 },
   tron: { symbol: "TRX", decimals: 6 },
 };
 

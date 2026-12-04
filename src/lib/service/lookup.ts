@@ -24,13 +24,14 @@ export interface WithAudit<T> {
 function chainContext(chain: Chain, collector = new ConsultationCollector(getEnv().APP_SECRET)) {
   const disabled = chainDisabledReason(chain);
   if (disabled) throw new ValidationError(disabled);
-  const { provider, queue, headers, isRateLimited } = getProvider(chain);
+  const { provider, queue, headers, isRateLimited, secrets } = getProvider(chain);
   const http = createHttpGetter({
     cache: collector.cache(),
     audit: collector.audit(),
     queue,
     headers,
     isRateLimited,
+    secrets,
     source: provider.sourceName,
     chain,
   });

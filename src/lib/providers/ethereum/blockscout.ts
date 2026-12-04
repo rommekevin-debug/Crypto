@@ -39,6 +39,11 @@ export const EVM_TOKENS: Record<EvmChain, Tokens> = {
     USDT: { contract: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F", decimals: 6 },
     USDC: { contract: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", decimals: 6 },
   },
+  // Sur BNB Chain, USDT et USDC sont des jetons « Binance-Peg » à 18 décimales (vérifié sur le nœud public).
+  bsc: {
+    USDT: { contract: "0x55d398326f99059fF775485246999027B3197955", decimals: 18 },
+    USDC: { contract: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", decimals: 18 },
+  },
 };
 
 /* ---------- Schémas (API REST v2 de Blockscout) ---------- */
@@ -146,7 +151,7 @@ export function decodeCursor(cursor: string): Record<string, string> {
   } catch {
     throw new UpstreamError("blockscout", null, "curseur de pagination invalide");
   }
-  const r = z.record(z.string().regex(/^[a-z_]{1,40}$/), z.union([z.string().max(100), z.number(), z.null()])).safeParse(obj);
+  const r = z.record(z.string().regex(/^[a-z_]{1,40}$/), z.union([z.string().max(1000), z.number(), z.null()])).safeParse(obj);
   if (!r.success) throw new UpstreamError("blockscout", null, "curseur de pagination invalide");
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(r.data)) if (v !== null) out[k] = String(v);
