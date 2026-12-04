@@ -1,7 +1,7 @@
 /**
  * Registre des sources citées par le cours et le lexique : textes de loi, règlements européens,
- * autorités et supports de formation. Chaque lien a été vérifié (Légifrance, EUR-Lex, sites officiels) ;
- * une source sans lien public a `url: null` et une note qui le dit.
+ * autorités et documents fondateurs. Uniquement des sources publiques et officielles, chaque lien
+ * vérifié (Légifrance, EUR-Lex, sites officiels).
  *
  * Dans les textes, une source se cite avec <<src:identifiant|texte affiché>>.
  *
@@ -14,7 +14,7 @@ export interface Source {
   title: string;
   /** Éditeur ou site. */
   publisher: string;
-  url: string | null;
+  url: string;
   note?: string;
 }
 
@@ -184,33 +184,11 @@ export const SOURCES: Source[] = [
     publisher: "ethereum.org",
     url: "https://ethereum.org/fr/whitepaper/",
   },
-  // Supports de formation
-  {
-    id: "cnf",
-    title: "Centre national de formation cyber (CNF-Cyber, COMCYBER-MI), modules de formation",
-    publisher: "Ministère de l'intérieur",
-    url: null,
-    note: "Support de formation interne, non publié.",
-  },
-  {
-    id: "guide-agrasc",
-    title: "Guide de saisie et de confiscation des actifs numériques, DACG/Agrasc (mis à jour en 2024)",
-    publisher: "Ministère de la justice et Agrasc",
-    url: null,
-    note: "Réservé aux enquêteurs et magistrats : espace professionnel du site de l'Agrasc.",
-  },
-  {
-    id: "formation-agrasc",
-    title: "Formation Agrasc « L'identification, la saisie et la confiscation des actifs numériques » (2026)",
-    publisher: "Agrasc",
-    url: null,
-    note: "Support de formation interne, non publié.",
-  },
 ];
 
 export const SOURCES_BY_ID: Record<string, Source> = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
 
-/** Référence d'un chapitre ou d'un terme vers une source, avec une précision facultative (module, fiche…). */
+/** Référence d'un chapitre ou d'un terme vers une source, avec une précision facultative (alinéa, partie…). */
 export interface SourceRef {
   id: string;
   detail?: string;

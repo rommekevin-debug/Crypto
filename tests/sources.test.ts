@@ -17,13 +17,9 @@ const HOSTS = [
 ];
 
 describe("registre des sources", () => {
-  it("identifiants uniques, liens https vers des sites officiels, note si pas de lien", () => {
+  it("identifiants uniques, liens https vers des sites officiels", () => {
     expect(new Set(SOURCES.map((s) => s.id)).size).toBe(SOURCES.length);
     for (const s of SOURCES) {
-      if (s.url === null) {
-        expect(s.note, s.id).toBeTruthy();
-        continue;
-      }
       const u = new URL(s.url);
       expect(u.protocol, s.id).toBe("https:");
       expect(HOSTS, s.id).toContain(u.host);
@@ -32,7 +28,7 @@ describe("registre des sources", () => {
 
   it("Légifrance : lien vers la version en vigueur (pas de date figée)", () => {
     for (const s of SOURCES)
-      if (s.url?.includes("/codes/article_lc/")) expect(s.url, s.id).toMatch(/\/codes\/article_lc\/LEGIARTI\d{12}$/);
+      if (s.url.includes("/codes/article_lc/")) expect(s.url, s.id).toMatch(/\/codes\/article_lc\/LEGIARTI\d{12}$/);
   });
 
   it("chaque terme du lexique cite des sources connues", () => {

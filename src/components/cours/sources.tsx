@@ -2,11 +2,10 @@ import type { ReactNode } from "react";
 import { IconExternal } from "@/components/ui/icons";
 import { type SourceRef, SOURCES_BY_ID } from "@/lib/help/sources";
 
-/** Lien vers une source officielle, ouvert dans un nouvel onglet. Sans lien public : texte simple. */
+/** Lien vers une source officielle, ouvert dans un nouvel onglet. */
 export function SourceLink({ id, children }: { id: string; children?: ReactNode }) {
   const s = SOURCES_BY_ID[id];
   if (!s) return <>{children}</>;
-  if (!s.url) return <span title={s.note}>{children ?? s.title}</span>;
   return (
     <a
       href={s.url}

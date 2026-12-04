@@ -1,7 +1,6 @@
 /**
- * Chapitres tirés des supports de formation fournis : modules CNF-Cyber (chiffrement, Bitcoin, Ethereum,
- * applications décentralisées, enquête), guide DACG/AGRASC de saisie et de confiscation (2024) et
- * formation Agrasc (2026). Même syntaxe que course.ts.
+ * Chapitres d'approfondissement (chiffrement, Bitcoin, Ethereum, DeFi, enquête, perquisition,
+ * cadre juridique, saisie). Même syntaxe que course.ts.
  */
 import type { Chapter } from "./course";
 
@@ -11,7 +10,6 @@ export const MORE_CHAPTERS: Chapter[] = [
     title: "Le chiffrement : empreintes, clés et signatures",
     minutes: 6,
     summary: "Les trois outils mathématiques qui protègent une blockchain : l'empreinte, la paire de clés et la signature.",
-    sources: [{ id: "cnf", detail: "module « Le chiffrement »" }],
     blocks: [
       {
         type: "p",
@@ -109,7 +107,7 @@ export const MORE_CHAPTERS: Chapter[] = [
     title: "Bitcoin en détail : minage, halving et forks",
     minutes: 10,
     summary: "D'où vient Bitcoin, comment les mineurs ajoutent les blocs, pourquoi il n'y aura jamais plus de 21 millions de bitcoins, et ce qu'est un fork.",
-    sources: [{ id: "cnf", detail: "module « Connaissances générales Bitcoin »" }, { id: "livre-blanc-btc" }],
+    sources: [{ id: "livre-blanc-btc" }],
     blocks: [
       {
         type: "p",
@@ -234,7 +232,7 @@ export const MORE_CHAPTERS: Chapter[] = [
     title: "Ethereum : contrats, gas et validateurs",
     minutes: 9,
     summary: "L'ordinateur mondial : contrats intelligents, jetons, frais en gas et preuve d'enjeu.",
-    sources: [{ id: "cnf", detail: "module « Connaissances générales Ethereum »" }, { id: "livre-blanc-eth" }],
+    sources: [{ id: "livre-blanc-eth" }],
     blocks: [
       {
         type: "p",
@@ -338,7 +336,6 @@ export const MORE_CHAPTERS: Chapter[] = [
     title: "Applications décentralisées : DeFi, ponts et NFT",
     minutes: 8,
     summary: "Échanger, prêter ou changer de réseau sans intermédiaire, et les jetons uniques (NFT).",
-    sources: [{ id: "cnf", detail: "module « Les applications décentralisées »" }, { id: "guide-agrasc", detail: "fiche 5.1" }],
     blocks: [
       {
         type: "p",
@@ -431,8 +428,6 @@ export const MORE_CHAPTERS: Chapter[] = [
     minutes: 11,
     summary: "Analyser les faits, recueillir les bons éléments, qualifier, se renseigner sur une adresse et savoir à qui demander de l'aide.",
     sources: [
-      { id: "cnf", detail: "module « Les cryptos dans l'enquête »" },
-      { id: "guide-agrasc", detail: "fiches 1.2 et 2.1" },
       { id: "cpp-60-1" },
       { id: "cpp-77-1-1" },
       { id: "cpp-99-3" },
@@ -593,8 +588,6 @@ export const MORE_CHAPTERS: Chapter[] = [
     minutes: 10,
     summary: "Préparer l'équipe, repérer phrases, boîtiers et applications, constater sur un appareil allumé et rédiger le PV d'identification.",
     sources: [
-      { id: "cnf", detail: "module « Les cryptos dans l'enquête », partie perquisition" },
-      { id: "guide-agrasc", detail: "fiches 1.4 et 2.2" },
       { id: "cpp-56" },
       { id: "cpp-57-1" },
     ],
@@ -736,8 +729,6 @@ export const MORE_CHAPTERS: Chapter[] = [
     minutes: 8,
     summary: "Ce que dit la loi : définition, PSAN et MiCA, obligations des plateformes, blanchiment et services spécialisés.",
     sources: [
-      { id: "guide-agrasc", detail: "fiches 1.1, 1.2, 5.1 et 5.2" },
-      { id: "formation-agrasc" },
       { id: "cmf-l54-10-1" },
       { id: "mica" },
       { id: "tfr" },
@@ -835,7 +826,7 @@ export const MORE_CHAPTERS: Chapter[] = [
       },
       {
         type: "p",
-        text: "Les coordonnées de ces services figurent dans le <<src:guide-agrasc|guide DACG/Agrasc>> (fiche 5.2), réservé aux enquêteurs et aux magistrats ([[dacg|DACG]] : direction des affaires criminelles et des grâces).",
+        text: "Les coordonnées de ces services figurent dans le guide DACG/Agrasc de saisie des actifs numériques, réservé aux enquêteurs et aux magistrats ([[dacg|DACG]] : direction des affaires criminelles et des grâces).",
       },
     ],
     quiz: [
@@ -865,8 +856,6 @@ export const MORE_CHAPTERS: Chapter[] = [
     minutes: 12,
     summary: "Les trois questions avant de saisir, les trois façons de saisir, le PV de transfert, puis vente, restitution et confiscation, avec l'Agrasc.",
     sources: [
-      { id: "formation-agrasc" },
-      { id: "guide-agrasc", detail: "fiches 3.1 à 4.5" },
       { id: "cp-131-21" },
       { id: "cpp-saisies-speciales" },
       { id: "loi-warsmann" },
