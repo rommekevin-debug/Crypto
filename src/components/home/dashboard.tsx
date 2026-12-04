@@ -1,28 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import type { ComponentType, ReactNode, SVGProps } from "react";
+import type { ReactNode } from "react";
 import { useDone } from "@/components/cours/progress";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { IconBook, IconEye, IconFolder, IconSearch } from "@/components/ui/icons";
+import { type ToneIcon, ToneLogo } from "@/components/ui/tone-logo";
 import { looseEnds } from "@/lib/graph/flows";
 import { COURSE } from "@/lib/help/course";
 import { short } from "@/lib/ui/format";
 
-type Icon = ComponentType<SVGProps<SVGSVGElement>>;
-
-/** Pictogramme d'une carte : carré teinté de la couleur de la rubrique. */
-function Logo({ icon: I, tone }: { icon: Icon; tone: string }) {
-  return (
-    <span
-      className="flex size-10 shrink-0 items-center justify-center rounded-[10px] border"
-      style={{ color: tone, background: `color-mix(in srgb, ${tone} 12%, var(--card))`, borderColor: `color-mix(in srgb, ${tone} 30%, transparent)` }}
-      aria-hidden
-    >
-      <I width={20} height={20} strokeWidth={1.7} />
-    </span>
-  );
-}
+type Icon = ToneIcon;
+const Logo = ToneLogo;
 
 /** Carte du tableau de bord (2 × 2) : toute la carte est cliquable. */
 function Tile({ title, icon, tone, href, n, label, alert, children }: { title: string; icon: Icon; tone: string; href: string; n: ReactNode; label: string; alert?: boolean; children?: ReactNode }) {

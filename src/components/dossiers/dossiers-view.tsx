@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardTitle, PageHeader } from "@/components/ui/card";
+import { PrejudiceCard } from "./prejudice-card";
 import { Input } from "@/components/ui/input";
 import type { AuditRecord } from "@/lib/audit/record";
 import { CHAIN_LABELS } from "@/lib/chains/types";
@@ -350,6 +351,7 @@ function ProjectCard({ project, active }: { project: Project; active?: boolean }
           ))}
         </dl>
       </div>
+      <PrejudiceCard project={project} active={active} />
       <ExportPanel project={project} />
       <AddressList project={project} />
       <Traceability project={project} />

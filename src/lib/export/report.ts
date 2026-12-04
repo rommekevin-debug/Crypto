@@ -1,5 +1,6 @@
 import { formatFr } from "@/lib/amounts";
-import { eurText, PRICE_SOURCE, type PriceTable } from "@/lib/prices/pairs";
+import { eurText, formatEurCents, PRICE_SOURCE, type PriceTable } from "@/lib/prices/pairs";
+import { computePrejudice } from "@/lib/prejudice";
 import { CHAIN_LABELS } from "@/lib/chains/types";
 import { layout, nodeId } from "@/lib/graph/flows";
 import type { KnownLabel } from "@/lib/labels/lookup";
@@ -295,7 +296,42 @@ export function buildReport({ project: p, publicLabels, generatedAt, prices }: R
   );
 
   /* ---- Adresses et étiquettes ---- */
-  w.heading("3. Adresses et étiquettes");
+  /* ---- Préjudice suivi ---- */
+  const pj = computePrejudice(p, prices, publicLabels);
+  if (pj.victims.length && prices) {
+    const eur = (c: bigint) => (c === BigInt(0) ? "0 €" : formatEurCents(c));
+    const share = (c: bigint) => (pj.total > BigInt(0) ? ` (${(Number((c * BigInt(1000)) / pj.total) / 10).toLocaleString("fr-FR")} %)` : "");
+    w.heading("3. Préjudice suivi (indicatif)");
+    w.para(
+      `Fonds sortis des adresses étiquetées « victime » (${pj.victims.map((v) => v.address).join(", ")}) et retrouvés dans le graphe, valorisés au cours du jour de chaque transaction. Une adresse qui mélange ces fonds à d'autres les transmet en proportion ; le suivi s'arrête aux plateformes, mélangeurs et ponts.`,
+      { size: 8, color: GREY },
+    );
+    w.gap(4);
+    const rows: [string, string][] = [
+      ["Total sorti des adresses de la victime", eur(pj.total)],
+      ...pj.platforms.map((b): [string, string] => [`Arrivé sur une plateforme : ${b.name}`, eur(b.cents) + share(b.cents)]),
+      ...pj.ruptures.map((b): [string, string] => [`Point de rupture : ${b.name}`, eur(b.cents) + share(b.cents)]),
+      ["Sans suite connue", eur(pj.unknownTotal) + share(pj.unknownTotal)],
+      ...(pj.returned > BigInt(0) ? [["Revenu à la victime", eur(pj.returned) + share(pj.returned)] as [string, string]] : []),
+    ];
+    w.table<[string, string]>(
+      [
+        { title: "Destination", width: 0.7, get: (r) => r[0] },
+        { title: "Montant estimé", width: 0.3, get: (r) => r[1] },
+      ],
+      rows,
+      "",
+    );
+    if (pj.unknown.length) {
+      w.gap(4);
+      w.para(`Adresses sans suite connue : ${pj.unknown.slice(0, 20).map((u) => `${u.address} (${eur(u.cents)})`).join(" ; ")}${pj.unknown.length > 20 ? " ; …" : ""}`, { size: 8 });
+    }
+    if (pj.unvaluedVictimFlows || pj.skippedFlows)
+      w.para(`Non comptés : ${pj.unvaluedVictimFlows} sortie(s) de la victime sans cours en euros, ${pj.skippedFlows} autre(s) flux sans cours ou « hypothèse ».`, { size: 8, color: GREY });
+  }
+  const n = pj.victims.length && prices ? 1 : 0;
+
+  w.heading(`${3 + n}. Adresses et étiquettes`);
   const addrs = new Map<string, { chain: Flow["chain"]; address: string }>();
   for (const a of p.addresses) addrs.set(nodeId(a.chain, a.address), a);
   for (const f of p.flows) for (const a of [f.from, f.to]) if (!addrs.has(nodeId(f.chain, a))) addrs.set(nodeId(f.chain, a), { chain: f.chain, address: a });
@@ -327,7 +363,7 @@ export function buildReport({ project: p, publicLabels, generatedAt, prices }: R
   }
 
   /* ---- Transactions parcourues ---- */
-  w.heading("4. Transactions parcourues");
+  w.heading(`${4 + n}. Transactions parcourues`);
   w.para("Transactions affichées à l'écran pendant l'enquête, dans l'ordre de l'adresse consultée puis de la date.", { size: 8, color: GREY });
   w.gap(3);
   const seen = [...p.seen].sort((a, b) => a.viewed.localeCompare(b.viewed) || (a.time ?? "9999").localeCompare(b.time ?? "9999"));
@@ -350,7 +386,7 @@ export function buildReport({ project: p, publicLabels, generatedAt, prices }: R
   );
 
   /* ---- Journal ---- */
-  w.heading("5. Journal des consultations et opérations");
+  w.heading(`${5 + n}. Journal des consultations et opérations`);
   w.para("« Signée » : entrée horodatée et signée par le serveur (vérifiable). « Locale » : opération faite dans l'appareil.", { size: 8, color: GREY });
   w.gap(3);
   w.table(
