@@ -305,7 +305,7 @@ details > summary::-webkit-details-marker {
 /* Logo K animé (message de bienvenue). */
 .wl-halo {
   background: radial-gradient(circle, color-mix(in srgb, var(--foreground) 14%, transparent) 0%, transparent 70%);
-  animation: wl-halo 3.2s ease-in-out 1.4s infinite;
+  animation: wl-halo 2.5s ease-in-out 1.4s infinite;
 }
 @keyframes wl-halo {
   0%,
