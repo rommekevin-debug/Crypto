@@ -7,15 +7,15 @@ import { useProjects } from "@/components/dossiers/use-projects";
 import { IconBook, IconDoc, IconEye, IconFolder, IconGraph, IconHelp, IconHome } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
-/** `fan` : sur téléphone, rangé dans l'éventail du bouton central (la barre garde 4 onglets + le bouton). */
+/** Rubriques ; sur téléphone, toutes sont déployées en éventail depuis le bouton flottant. */
 const ITEMS = [
-  { href: "/", label: "Accueil", icon: IconHome, match: ["/", "/recherche", "/adresse", "/transaction"], fan: false, tone: "" },
-  { href: "/dossiers", label: "Dossiers", icon: IconFolder, match: ["/dossiers", "/requisition"], fan: false, tone: "" },
-  { href: "/graphe", label: "Graphe", icon: IconGraph, match: ["/graphe"], fan: false, tone: "" },
-  { href: "/surveillance", label: "Surveillance", icon: IconEye, match: ["/surveillance"], fan: false, tone: "" },
-  { href: "/procedure", label: "Procédure", icon: IconDoc, match: ["/procedure"], fan: true, tone: "var(--out)" },
-  { href: "/cours", label: "Cours", icon: IconBook, match: ["/cours"], fan: true, tone: "var(--hypothese)" },
-  { href: "/aide", label: "Aide", icon: IconHelp, match: ["/aide"], fan: true, tone: "var(--etabli)" },
+  { href: "/", label: "Accueil", icon: IconHome, match: ["/", "/recherche", "/adresse", "/transaction"] },
+  { href: "/dossiers", label: "Dossiers", icon: IconFolder, match: ["/dossiers", "/requisition"] },
+  { href: "/graphe", label: "Graphe", icon: IconGraph, match: ["/graphe"] },
+  { href: "/surveillance", label: "Surveillance", icon: IconEye, match: ["/surveillance"] },
+  { href: "/procedure", label: "Procédure", icon: IconDoc, match: ["/procedure"] },
+  { href: "/cours", label: "Cours", icon: IconBook, match: ["/cours"] },
+  { href: "/aide", label: "Aide", icon: IconHelp, match: ["/aide"] },
 ];
 
 /** Nombre d'adresses surveillées du dossier ouvert qui ont bougé (pastille sur l'onglet). */
@@ -67,40 +67,17 @@ export function TopNav() {
   );
 }
 
-type Item = (typeof ITEMS)[number];
-
-function Tab({ i, on, alerts }: { i: Item; on: boolean; alerts: number }) {
-  const Icon = i.icon;
-  return (
-    <li>
-      <Link
-        href={i.href}
-        aria-current={on ? "page" : undefined}
-        className={cn(
-          "relative flex flex-col items-center gap-0.5 pt-2 pb-1 text-[10.5px] tracking-tight transition-colors",
-          on ? "text-chrome-foreground before:absolute before:inset-x-3 before:top-0 before:h-0.5 before:bg-chrome-foreground" : "text-chrome-muted",
-        )}
-      >
-        <span className="relative flex h-7 w-11 items-center justify-center">
-          <Icon width={21} height={21} strokeWidth={on ? 1.9 : 1.4} />
-          {i.href === "/surveillance" && <Dot n={alerts} />}
-        </span>
-        <span className={on ? "font-medium" : ""}>{i.label}</span>
-      </Link>
-    </li>
-  );
-}
-
-/** Position de chaque bulle de l'éventail : arc au-dessus du bouton central. */
-const ARC = [
-  { x: -92, y: -62 },
-  { x: 0, y: -112 },
-  { x: 92, y: -62 },
-];
+/** Rayon de l'éventail (demi-cercle au-dessus du bouton), en pixels. */
+const R = 150;
+const arc = (k: number, n: number) => {
+  const a = Math.PI - (k * Math.PI) / (n - 1);
+  return { x: Math.round(R * Math.cos(a)), y: Math.round(-R * Math.sin(a)) };
+};
 
 /**
- * Barre d'onglets du bas (téléphone) : 4 onglets et, au centre, un bouton rond qui déploie
- * en éventail les rubriques Procédure, Cours et Aide (animation coupée si le téléphone limite les animations).
+ * Navigation sur téléphone : un bouton rond flottant, qui affiche la rubrique en cours, déploie toutes
+ * les rubriques en éventail (demi-cercle), une bulle après l'autre. Animation coupée si le téléphone
+ * limite les animations. Échap, le fond ou le choix d'une rubrique referment l'éventail.
  */
 export function TabBar() {
   const isActive = useActive();
@@ -109,12 +86,9 @@ export function TabBar() {
   const [open, setOpen] = useState(false);
   const [openedOn, setOpenedOn] = useState(path);
   const firstRef = useRef<HTMLAnchorElement>(null);
-  const bar = ITEMS.filter((i) => !i.fan);
-  const fan = ITEMS.filter((i) => i.fan);
-  const current = fan.find((i) => isActive(i.match));
-  const CenterIcon = current?.icon;
-  // Fermé dès qu'on change de page.
-  const shown = open && openedOn === path;
+  const current = ITEMS.find((i) => isActive(i.match));
+  const CurrentIcon = current?.icon;
+  const shown = open && openedOn === path; // fermé dès qu'on change de page
 
   useEffect(() => {
     if (!shown) return;
@@ -130,98 +104,87 @@ export function TabBar() {
   }, [shown]);
 
   return (
-    <>
+    <div className="sm:hidden">
       <div
         aria-hidden
         onClick={() => setOpen(false)}
         className={cn(
-          "fixed inset-0 z-20 bg-black/35 backdrop-blur-[2px] transition-opacity duration-300 motion-reduce:transition-none sm:hidden",
+          "fixed inset-0 z-20 bg-background/70 backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none",
           shown ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
-      <nav aria-label="Navigation principale" className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-chrome sm:hidden">
-        <ul className="mx-auto grid max-w-lg grid-cols-5">
-          <Tab i={bar[0]} on={isActive(bar[0].match)} alerts={alerts} />
-          <Tab i={bar[1]} on={isActive(bar[1].match)} alerts={alerts} />
-          <li className="relative flex justify-center">
-            <ul id="eventail" aria-label="Autres rubriques" className="absolute bottom-[34px] left-1/2">
-              {fan.map((i, k) => {
-                const Icon = i.icon;
-                const on = isActive(i.match);
-                const style: CSSProperties = {
-                  transform: shown ? `translate(${ARC[k].x}px, ${ARC[k].y}px) scale(1)` : "translate(0, 0) scale(0.2)",
-                  transitionDelay: shown ? `${k * 55}ms` : "0ms",
-                };
-                return (
-                  <li
-                    key={i.href}
-                    style={style}
+      <nav aria-label="Navigation principale" className="fixed left-1/2 z-30 -translate-x-1/2" style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 22px)" }}>
+        <ul id="eventail" className="absolute top-1/2 left-1/2">
+          {ITEMS.map((i, k) => {
+            const Icon = i.icon;
+            const on = isActive(i.match);
+            const { x, y } = arc(k, ITEMS.length);
+            const style: CSSProperties = {
+              transform: shown ? `translate(calc(-50% + ${x}px), calc(-50% + ${y - 14}px)) scale(1)` : "translate(-50%, -50%) scale(0.3)",
+              transitionDelay: shown ? `${k * 35}ms` : `${(ITEMS.length - k) * 15}ms`,
+            };
+            return (
+              <li
+                key={i.href}
+                style={style}
+                className={cn(
+                  "absolute top-0 left-0 w-18 transition-[transform,opacity] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] motion-reduce:transition-none",
+                  shown ? "opacity-100" : "pointer-events-none opacity-0",
+                )}
+              >
+                <Link
+                  ref={k === 0 ? firstRef : undefined}
+                  href={i.href}
+                  tabIndex={shown ? 0 : -1}
+                  aria-current={on ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  className="flex flex-col items-center gap-1"
+                >
+                  <span
                     className={cn(
-                      "absolute bottom-0 -ml-9 w-18 transition-[transform,opacity] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] motion-reduce:transition-none",
-                      shown ? "opacity-100" : "pointer-events-none opacity-0",
+                      "relative flex size-13 items-center justify-center rounded-full border shadow-md",
+                      on ? "border-foreground bg-foreground text-background" : "border-border bg-card text-foreground",
                     )}
                   >
-                    <Link
-                      ref={k === 0 ? firstRef : undefined}
-                      href={i.href}
-                      tabIndex={shown ? 0 : -1}
-                      aria-current={on ? "page" : undefined}
-                      onClick={() => setOpen(false)}
-                      className="flex flex-col items-center gap-1"
-                    >
-                      <span
-                        className={cn("flex size-14 items-center justify-center rounded-full border-2 bg-card shadow-lg", on && "ring-2 ring-offset-2 ring-offset-background")}
-                        style={{ color: i.tone, borderColor: i.tone, ["--tw-ring-color" as string]: i.tone }}
-                      >
-                        <Icon width={24} height={24} strokeWidth={1.7} />
-                      </span>
-                      <span className="rounded-full bg-card px-2 py-0.5 text-[11px] font-semibold text-foreground shadow-sm">{i.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <button
-              type="button"
-              aria-expanded={shown}
-              aria-controls="eventail"
-              aria-label={shown ? "Fermer" : "Plus : Procédure, Cours, Aide"}
-              onClick={() => {
-                setOpenedOn(path);
-                setOpen((o) => !(o && openedOn === path));
-              }}
-              className={cn(
-                "relative -mt-5 flex size-14 items-center justify-center rounded-full border-4 border-chrome bg-foreground text-background shadow-lg transition-transform duration-300 active:scale-95 motion-reduce:transition-none",
-                current && !shown && "ring-2 ring-foreground ring-offset-2 ring-offset-chrome",
-              )}
-            >
-              {CenterIcon && !shown ? (
-                <CenterIcon width={22} height={22} strokeWidth={1.8} />
-              ) : (
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  aria-hidden
-                  className={cn("transition-transform duration-300 motion-reduce:transition-none", shown && "rotate-[135deg]")}
-                >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              )}
-              <span className="sr-only">{current ? `, page actuelle : ${current.label}` : ""}</span>
-            </button>
-            <span className={cn("absolute bottom-1 text-[10.5px] tracking-tight", current ? "font-medium text-chrome-foreground" : "text-chrome-muted")}>
-              {current?.label ?? "Plus"}
-            </span>
-          </li>
-          <Tab i={bar[2]} on={isActive(bar[2].match)} alerts={alerts} />
-          <Tab i={bar[3]} on={isActive(bar[3].match)} alerts={alerts} />
+                    <Icon width={22} height={22} strokeWidth={1.7} />
+                    {i.href === "/surveillance" && <Dot n={alerts} />}
+                  </span>
+                  <span className="text-[10.5px] font-semibold tracking-tight text-foreground">{i.label}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
+        <button
+          type="button"
+          aria-expanded={shown}
+          aria-controls="eventail"
+          aria-label={shown ? "Fermer le menu" : `Menu${current ? ` (page actuelle : ${current.label})` : ""}`}
+          onClick={() => {
+            setOpenedOn(path);
+            setOpen((o) => !(o && openedOn === path));
+          }}
+          className="relative flex size-16 items-center justify-center rounded-full bg-foreground text-background shadow-xl ring-4 ring-background/80 transition-transform duration-200 active:scale-95 motion-reduce:transition-none"
+        >
+          <span className={cn("absolute transition-[opacity,transform] duration-300 motion-reduce:transition-none", shown ? "scale-50 opacity-0" : "opacity-100")}>
+            {CurrentIcon ? <CurrentIcon width={24} height={24} strokeWidth={1.8} /> : null}
+          </span>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            aria-hidden
+            className={cn("absolute transition-[opacity,transform] duration-300 motion-reduce:transition-none", shown ? "rotate-0 opacity-100" : "-rotate-90 opacity-0")}
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+          {!shown && alerts > 0 && <span className="absolute top-0.5 right-0.5 size-3 rounded-full bg-destructive ring-2 ring-foreground" aria-hidden />}
+        </button>
       </nav>
-    </>
+    </div>
   );
 }
