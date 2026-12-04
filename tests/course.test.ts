@@ -44,6 +44,16 @@ describe("cours débutant", () => {
     expect([...all].sort()).toEqual(COURSE.map((c) => c.slug).sort());
   });
 
+  it("chaque schéma est utilisé, listes à cocher non vides", () => {
+    const used = new Set(COURSE.flatMap((c) => c.blocks.flatMap((b) => (b.type === "diagram" ? [b.id] : []))));
+    for (const id of DIAGRAM_IDS) expect(used.has(id), id).toBe(true);
+    for (const c of COURSE) for (const b of c.blocks) if (b.type === "checklist") expect(b.items.length).toBeGreaterThan(1);
+  });
+
+  it("slugs uniques", () => {
+    expect(new Set(COURSE.map((c) => c.slug)).size).toBe(COURSE.length);
+  });
+
   it("tableaux réguliers", () => {
     for (const c of COURSE) for (const b of c.blocks) if (b.type === "table") for (const r of b.rows) expect(r.length).toBe(b.head.length);
   });

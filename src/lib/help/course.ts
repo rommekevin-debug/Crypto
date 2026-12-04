@@ -7,10 +7,32 @@
  *  - <</chemin|texte>> : lien vers une page du site ;
  *  - **gras**.
  */
+import { MORE_CHAPTERS } from "./course-more";
 
 /** Schémas dessinés (composant src/components/cours/diagrams.tsx). */
-export const DIAGRAM_IDS = ["registre", "cles", "utxo", "parcours", "evm", "melangeur", "gel", "eth-tx", "cex-dex"] as const;
+export const BASE_DIAGRAM_IDS = ["registre", "cles", "utxo", "parcours", "evm", "melangeur", "gel", "eth-tx", "cex-dex"] as const;
+/** Schémas redessinés d'après les supports de formation (src/components/cours/diagrams-more.tsx). */
+export const MORE_DIAGRAM_IDS = [
+  "hachage",
+  "asymetrique",
+  "frise-btc",
+  "minage",
+  "halving",
+  "cheminement",
+  "fork",
+  "arbre",
+  "gas",
+  "pool",
+  "pont",
+  "nft",
+  "perquisition",
+  "saisie",
+  "trois-saisies",
+  "blanchiment",
+] as const;
+export const DIAGRAM_IDS = [...BASE_DIAGRAM_IDS, ...MORE_DIAGRAM_IDS] as const;
 export type DiagramId = (typeof DIAGRAM_IDS)[number];
+export type MoreDiagramId = (typeof MORE_DIAGRAM_IDS)[number];
 
 export type Block =
   | { type: "p"; text: string }
@@ -24,7 +46,9 @@ export type Block =
   | { type: "h"; text: string }
   | { type: "list"; items: string[]; ordered?: boolean }
   | { type: "note"; tone: "retenir" | "terrain" | "attention"; text: string }
-  | { type: "table"; head: string[]; rows: string[][] };
+  | { type: "table"; head: string[]; rows: string[][] }
+  /** Liste à cocher (mémo de terrain), cases non enregistrées. */
+  | { type: "checklist"; title: string; items: string[] };
 
 export interface QuizQuestion {
   q: string;
@@ -40,17 +64,28 @@ export interface Chapter {
   summary: string;
   blocks: Block[];
   quiz: QuizQuestion[];
+  /** Supports de formation dont le chapitre est tiré. */
+  sources?: string[];
 }
 
-/** Les quatre parties du cours (sommaire). */
+/** Les six parties du cours (sommaire et ordre de lecture). */
 export const PARTS = [
-  { title: "Les bases", text: "Monnaie, registre, réseaux, jetons", tone: "primary", slugs: ["cryptomonnaie", "blockchain", "blockchains", "jetons"] },
+  { title: "Les bases", text: "Monnaie, registre, chiffrement, réseaux, jetons", tone: "primary", slugs: ["cryptomonnaie", "blockchain", "chiffrement", "blockchains", "jetons"] },
+  { title: "Bitcoin, Ethereum et DeFi", text: "Minage, contrats, gas, ponts, NFT", tone: "probable", slugs: ["bitcoin", "ethereum", "defi-nft"] },
   { title: "Portefeuilles et transactions", text: "Clés, logiciels, lecture d'une transaction", tone: "hypothese", slugs: ["portefeuilles", "cles-adresses", "logiciels-portefeuille", "transactions"] },
-  { title: "Enquêter", text: "Méthode, plateformes, obstacles, escroqueries", tone: "out", slugs: ["tracage", "plateformes", "obstacles", "arnaques"] },
+  { title: "Enquêter", text: "Méthode, plateformes, obstacles, escroqueries, perquisition", tone: "out", slugs: ["tracage", "plateformes", "obstacles", "arnaques", "enquete", "perquisition"] },
+  { title: "Droit et saisie", text: "Cadre juridique, saisie et confiscation avec l'Agrasc", tone: "danger", slugs: ["cadre-juridique", "saisie"] },
   { title: "Outils et réflexes", text: "Explorateurs, outils, bonnes pratiques", tone: "in", slugs: ["explorateurs", "outils", "bonnes-pratiques"] },
 ] as const;
 
-export const PART_COLOR = { primary: "var(--primary)", hypothese: "var(--hypothese)", out: "var(--out)", in: "var(--in)" } as const;
+export const PART_COLOR = {
+  primary: "var(--primary)",
+  probable: "var(--probable)",
+  hypothese: "var(--hypothese)",
+  out: "var(--out)",
+  danger: "var(--destructive)",
+  in: "var(--in)",
+} as const;
 
 /** Partie du cours à laquelle appartient un chapitre (numéro, titre, couleur). */
 export function partOf(slug: string) {
@@ -60,7 +95,7 @@ export function partOf(slug: string) {
 
 export const NOTE_TITLES = { retenir: "À retenir", terrain: "Sur le terrain", attention: "Attention" } as const;
 
-export const COURSE: Chapter[] = [
+const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "cryptomonnaie",
     title: "Qu'est-ce qu'une cryptomonnaie ?",
@@ -543,6 +578,28 @@ export const COURSE: Chapter[] = [
       {
         type: "p",
         text: "Les quatre formats désignent la même monnaie et peuvent s'envoyer des fonds entre eux. Le format donne un indice sur le logiciel utilisé (un portefeuille récent produit en général des bc1q… ou bc1p…).",
+      },
+      { type: "h", text: "Clés étendues : xprv et xpub" },
+      {
+        type: "p",
+        text: "Entre la phrase et les adresses, le portefeuille calcule des **clés étendues**. La clé privée étendue (xprv) donne accès à tout le portefeuille ; la clé publique étendue ([[xpub]]) permet de calculer toutes ses adresses, sans pouvoir dépenser.",
+      },
+      { type: "diagram", id: "arbre", caption: "Une seule phrase engendre un arbre : clés étendues, puis autant de paires de clés et d'adresses que nécessaire." },
+      {
+        type: "table",
+        head: ["Élément trouvé", "Commence par", "Ce qu'il permet"],
+        rows: [
+          ["Phrase de récupération", "12 à 24 mots", "Tout reconstituer et dépenser, sur tous les réseaux"],
+          ["Clé privée étendue", "xprv, yprv, zprv", "Contrôler tout le portefeuille d'un réseau"],
+          ["Clé publique étendue", "xpub, ypub, zpub", "Voir toutes les adresses et leurs soldes, sans dépenser"],
+          ["Clé privée simple", "5, K ou L (Bitcoin)", "Dépenser depuis une seule adresse"],
+          ["Adresse", "1, 3, bc1, 0x, T…", "Consulter une seule adresse"],
+        ],
+      },
+      {
+        type: "note",
+        tone: "terrain",
+        text: "Une xpub trouvée dans un logiciel ou un fichier est précieuse : en lecture seule, elle révèle **toutes les adresses** du portefeuille et donc l'ensemble des fonds, sans risque de les déplacer.",
       },
       { type: "h", text: "L'outil de Ian Coleman (BIP39)" },
       {
@@ -1197,6 +1254,18 @@ export const COURSE: Chapter[] = [
   },
 ];
 
+const ALL: Chapter[] = [...BASE_CHAPTERS, ...MORE_CHAPTERS];
+const BY_SLUG = new Map(ALL.map((c) => [c.slug, c]));
+
+/** Chapitres dans l'ordre des parties : c'est l'ordre de lecture (précédent, suivant, numéro). */
+export const COURSE: Chapter[] = PARTS.flatMap((p) =>
+  p.slugs.map((slug) => {
+    const c = BY_SLUG.get(slug);
+    if (!c) throw new Error(`Chapitre inconnu dans PARTS : ${slug}`);
+    return c;
+  }),
+);
+
 export const COURSE_BY_SLUG: Record<string, Chapter> = Object.fromEntries(COURSE.map((c) => [c.slug, c]));
 
 export type Inline = { t: "text"; v: string } | { t: "bold"; v: string } | { t: "term"; id: string; v: string } | { t: "link"; href: string; v: string };
@@ -1233,6 +1302,8 @@ export function chapterTexts(c: Chapter): string[] {
         return [b.title, b.text, b.question, b.answer];
       case "chiffres":
         return b.items.flatMap((x) => [x.value, x.label]);
+      case "checklist":
+        return [b.title, ...b.items];
       default:
         return [b.text];
     }

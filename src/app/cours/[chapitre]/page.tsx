@@ -56,6 +56,16 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapit
           <p className="text-sm text-muted-foreground">{c.summary}</p>
         </header>
         <Blocks blocks={c.blocks} />
+        {c.sources && c.sources.length > 0 && (
+          <aside className="rounded-xl border border-border bg-muted/30 p-4 text-xs text-muted-foreground">
+            <p className="eyebrow mb-1">Sources</p>
+            <ul className="list-disc space-y-1 pl-4">
+              {c.sources.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </aside>
+        )}
         <Quiz key={c.slug} slug={c.slug} questions={c.quiz} />
         <nav aria-label="Chapitre précédent ou suivant" className="grid grid-cols-2 gap-2">
           {prev ? (

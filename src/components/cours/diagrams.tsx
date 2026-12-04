@@ -1,85 +1,12 @@
 import type { ReactNode } from "react";
 import type { DiagramId } from "@/lib/help/course";
+import { Arrow, Box, C, Label, MONO } from "./diagram-kit";
+import { MORE_DIAGRAMS } from "./diagrams-more";
 
 /**
  * Schémas du cours, dessinés en SVG (aucune image externe). Couleurs du thème : clair et sombre.
  * Largeur de référence 360 : lisible sur téléphone sans zoom.
  */
-
-
-const C = {
-  fg: "var(--foreground)",
-  muted: "var(--muted-foreground)",
-  line: "var(--border)",
-  card: "var(--card)",
-  soft: "var(--muted)",
-  primary: "var(--primary)",
-  in: "var(--in)",
-  out: "var(--out)",
-  probable: "var(--probable)",
-  hyp: "var(--hypothese)",
-  danger: "var(--destructive)",
-};
-const MONO = "var(--font-mono)";
-
-function Box({
-  x,
-  y,
-  w,
-  h,
-  color = C.line,
-  fill = C.card,
-  title,
-  sub,
-  dashed,
-}: {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  color?: string;
-  fill?: string;
-  title?: string;
-  sub?: string;
-  dashed?: boolean;
-}) {
-  return (
-    <g>
-      <rect x={x} y={y} width={w} height={h} rx={8} fill={fill} stroke={color} strokeWidth={1.5} strokeDasharray={dashed ? "4 3" : undefined} />
-      {title && (
-        <text x={x + w / 2} y={y + (sub ? h / 2 - 3 : h / 2 + 4)} textAnchor="middle" fontSize={12} fontWeight={600} fill={C.fg}>
-          {title}
-        </text>
-      )}
-      {sub && (
-        <text x={x + w / 2} y={y + h / 2 + 12} textAnchor="middle" fontSize={10} fontFamily={MONO} fill={C.muted}>
-          {sub}
-        </text>
-      )}
-    </g>
-  );
-}
-
-function Arrow({ d, color = C.muted, dashed, id }: { d: string; color?: string; dashed?: string; id: string }) {
-  return (
-    <g>
-      <defs>
-        <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0,0 L10,5 L0,10 z" fill={color} />
-        </marker>
-      </defs>
-      <path d={d} fill="none" stroke={color} strokeWidth={1.75} strokeDasharray={dashed} markerEnd={`url(#${id})`} />
-    </g>
-  );
-}
-
-function Label({ x, y, children, color = C.muted, size = 10, anchor = "middle", weight }: { x: number; y: number; children: ReactNode; color?: string; size?: number; anchor?: "start" | "middle" | "end"; weight?: number }) {
-  return (
-    <text x={x} y={y} textAnchor={anchor} fontSize={size} fill={color} fontWeight={weight}>
-      {children}
-    </text>
-  );
-}
 
 /* ---------- Schémas ---------- */
 
@@ -423,6 +350,7 @@ const DIAGRAMS: Record<DiagramId, () => ReactNode> = {
   gel: Gel,
   "eth-tx": EthTx,
   "cex-dex": CexDex,
+  ...MORE_DIAGRAMS,
 };
 
 export function Diagram({ id, caption }: { id: DiagramId; caption: string }) {

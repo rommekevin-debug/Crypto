@@ -1,5 +1,6 @@
 import { type Block, NOTE_TITLES } from "@/lib/help/course";
 import { cn } from "@/lib/utils";
+import { Checklist } from "./checklist";
 import { Diagram } from "./diagrams";
 import { Flashcards } from "./flashcards";
 import { Rich } from "./inline";
@@ -54,6 +55,8 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
             return <Diagram key={i} id={b.id} caption={b.caption} />;
           case "cards":
             return <Flashcards key={i} items={b.items} />;
+          case "checklist":
+            return <Checklist key={i} title={b.title} items={b.items} />;
           case "chiffres":
             return (
               <ul key={i} className="grid grid-cols-2 gap-2 sm:grid-cols-4">

@@ -1,0 +1,1006 @@
+/**
+ * Chapitres tirés des supports de formation fournis : modules CNF-Cyber (chiffrement, Bitcoin, Ethereum,
+ * applications décentralisées, enquête), guide DACG/AGRASC de saisie et de confiscation (2024) et
+ * formation Agrasc (2026). Même syntaxe que course.ts.
+ */
+import type { Chapter } from "./course";
+
+const CNF = "Centre national de formation cyber (CNF-Cyber, COMCYBER-MI)";
+const GUIDE = "Guide de saisie et de confiscation des actifs numériques, DACG/AGRASC (2024)";
+const AGRASC = "Formation Agrasc « L'identification, la saisie et la confiscation des actifs numériques » (2026)";
+
+export const MORE_CHAPTERS: Chapter[] = [
+  {
+    slug: "chiffrement",
+    title: "Le chiffrement : empreintes, clés et signatures",
+    minutes: 6,
+    summary: "Les trois outils mathématiques qui protègent une blockchain : l'empreinte, la paire de clés et la signature.",
+    sources: [`${CNF}, module « Le chiffrement »`],
+    blocks: [
+      {
+        type: "p",
+        text: "La cryptographie (d'où vient le mot « crypto ») regroupe les techniques qui protègent une information. Sur une blockchain, elle garantit trois choses :",
+      },
+      {
+        type: "list",
+        items: [
+          "**Intégrité** : la donnée n'a pas été modifiée. Outil : le [[hachage]].",
+          "**Authenticité** : elle vient bien de la bonne personne. Outil : la [[signature]].",
+          "**Confidentialité** : seules les personnes autorisées peuvent la lire. Outil : le [[chiffrement-asymetrique|chiffrement asymétrique]].",
+        ],
+      },
+      { type: "h", text: "L'empreinte (hash)" },
+      {
+        type: "p",
+        text: "Une fonction de hachage, comme [[sha256|SHA-256]], transforme n'importe quelle donnée (un mot, un fichier, un bloc entier) en une empreinte de taille fixe : toujours 64 caractères pour SHA-256, que l'entrée fasse trois lettres ou un film entier.",
+      },
+      {
+        type: "table",
+        head: ["Entrée", "Algorithme", "Sortie"],
+        rows: [["Texte, fichier, image, bloc…", "SHA-256, SHA-512…", "Empreinte de taille fixe"]],
+      },
+      { type: "diagram", id: "hachage", caption: "Deux phrases qui ne diffèrent que par une majuscule donnent deux empreintes sans aucun rapport." },
+      {
+        type: "cards",
+        items: [
+          { front: "Irréversible", back: "Impossible de retrouver la donnée d'origine à partir de l'empreinte." },
+          { front: "Déterministe", back: "La même donnée donne toujours la même empreinte, sur n'importe quel ordinateur." },
+          { front: "Résistante aux collisions", back: "On ne sait pas trouver deux données différentes qui donnent la même empreinte." },
+          { front: "Sensible", back: "Changer un seul caractère change toute l'empreinte." },
+        ],
+      },
+      {
+        type: "p",
+        text: "Dans une blockchain, chaque bloc contient l'empreinte du bloc précédent. Modifier une ancienne transaction changerait son empreinte, donc celle de tous les blocs suivants : la fraude se verrait aussitôt (voir <</cours/blockchain|le registre public>>).",
+      },
+      {
+        type: "note",
+        tone: "terrain",
+        text: "Kryptoflux fait la même chose avec ses exports : l'empreinte SHA-256 de chaque fichier est inscrite au [[journal]]. Recalculez-la plus tard : si elle est identique, le fichier n'a pas été modifié.",
+      },
+      { type: "h", text: "La paire de clés" },
+      {
+        type: "p",
+        text: "Le chiffrement asymétrique utilise deux clés liées mathématiquement : une [[cle-privee|clé privée]], gardée secrète, et une [[cle-publique|clé publique]], que l'on peut donner à tout le monde. Ce que l'une fait, seule l'autre peut le vérifier ou le défaire.",
+      },
+      { type: "diagram", id: "asymetrique", caption: "En haut, on chiffre pour que seul le destinataire lise. En bas, on signe pour que tout le monde puisse vérifier l'auteur." },
+      {
+        type: "table",
+        head: ["Usage", "On utilise", "Résultat"],
+        rows: [
+          ["Chiffrer (confidentialité)", "La clé publique du destinataire", "Lui seul peut lire, avec sa clé privée"],
+          ["Signer (authenticité)", "Sa propre clé privée", "Tout le monde peut vérifier, avec la clé publique"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Les cryptomonnaies utilisent surtout la signature. Envoyer des bitcoins, c'est publier un message « telle adresse paie telle somme à telle autre », signé avec la clé privée. Les [[noeud|nœuds]] du réseau vérifient la signature avec la clé publique : sans la clé privée, personne ne peut dépenser les fonds.",
+      },
+      {
+        type: "note",
+        tone: "retenir",
+        text: "Les transactions ne sont pas chiffrées : elles sont **signées et publiques**. C'est pour cela qu'un enquêteur peut toutes les lire.",
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "Une signature prouve qu'une clé privée a été utilisée, pas qui la tenait. Pour l'imputer à une personne, il faut d'autres éléments : saisie du support, aveux, données d'une plateforme, conservation exclusive de la clé…",
+      },
+    ],
+    quiz: [
+      {
+        q: "À partir d'une empreinte SHA-256, peut-on retrouver le texte d'origine ?",
+        options: ["Oui, en inversant le calcul", "Non, le calcul ne marche que dans un sens", "Oui, en interrogeant la blockchain"],
+        answer: 1,
+        why: "Le hachage est irréversible : c'est ce qui le rend utile pour prouver l'intégrité.",
+      },
+      {
+        q: "Avec quelle clé signe-t-on un paiement ?",
+        options: ["La clé publique", "La clé privée", "L'adresse"],
+        answer: 1,
+        why: "On signe avec la clé privée ; tout le monde vérifie avec la clé publique.",
+      },
+      {
+        q: "On modifie une seule lettre d'un fichier. Son empreinte…",
+        options: ["Reste la même", "Change un peu", "Change complètement"],
+        answer: 2,
+        why: "C'est la sensibilité du hachage : le moindre détail donne une empreinte sans rapport.",
+      },
+    ],
+  },
+  {
+    slug: "bitcoin",
+    title: "Bitcoin en détail : minage, halving et forks",
+    minutes: 10,
+    summary: "D'où vient Bitcoin, comment les mineurs ajoutent les blocs, pourquoi il n'y aura jamais plus de 21 millions de bitcoins, et ce qu'est un fork.",
+    sources: [`${CNF}, module « Connaissances générales Bitcoin »`],
+    blocks: [
+      {
+        type: "p",
+        text: "Bitcoin est un « système de paiement électronique pair-à-pair » : il permet de payer en ligne, directement d'une personne à l'autre, sans passer par une banque. Il a été décrit en 2008 dans un court document, le livre blanc, signé Satoshi Nakamoto, un pseudonyme dont on ignore toujours qui se cache derrière.",
+      },
+      { type: "diagram", id: "frise-btc", caption: "Quelques dates qui reviennent souvent dans les dossiers." },
+      {
+        type: "note",
+        tone: "terrain",
+        text: "Silk Road (2011) a montré l'usage de Bitcoin sur les marchés du darknet ; Mt.Gox (2014), alors première plateforme mondiale, a perdu environ 850 000 BTC dans un piratage. Ces affaires ont fait naître l'analyse de la blockchain telle qu'on la pratique aujourd'hui.",
+      },
+      { type: "h", text: "La preuve de travail" },
+      {
+        type: "p",
+        text: "Pour ajouter un bloc, les [[noeud|nœuds]] du réseau doivent se mettre d'accord : c'est le rôle de l'algorithme de consensus. Bitcoin utilise la [[pow|preuve de travail]] : le [[minage|mineur]] doit prouver qu'il a dépensé beaucoup de calcul.",
+      },
+      { type: "diagram", id: "minage", caption: "Le mineur fait varier le nonce jusqu'à obtenir une empreinte qui commence par assez de zéros." },
+      {
+        type: "p",
+        text: "Concrètement, le mineur calcule l'empreinte de son bloc candidat. Elle doit commencer par un certain nombre de zéros. Comme les transactions du bloc ne changent pas, il fait varier un nombre prévu pour cela, le [[nonce]], et recommence des milliards de fois par seconde. Le premier qui trouve diffuse son bloc ; les autres le vérifient en un instant et passent au suivant.",
+      },
+      {
+        type: "p",
+        text: "Si deux versions de la chaîne coexistent un moment, le réseau retient celle qui a demandé le plus de travail (la plus longue). C'est pourquoi on attend quelques [[confirmation|confirmations]] avant de considérer un paiement comme définitif.",
+      },
+      { type: "h", text: "La récompense et le halving" },
+      {
+        type: "p",
+        text: "Le mineur gagnant se paie avec la première transaction du bloc, la [[transaction-coinbase|transaction coinbase]] : des bitcoins tout neufs, plus les frais des transactions incluses. C'est la seule façon dont des bitcoins sont créés, et la récompense diminue avec le temps : c'est le [[halving]].",
+      },
+      { type: "diagram", id: "halving", caption: "La récompense est divisée par deux tous les quatre ans environ : la création de bitcoins ralentit jusqu'au plafond." },
+      {
+        type: "chiffres",
+        items: [
+          { value: "21 M", label: "bitcoins au maximum" },
+          { value: "10 min", label: "entre deux blocs, en moyenne" },
+          { value: "2 016", label: "blocs entre deux réglages de la difficulté (≈ 2 semaines)" },
+          { value: "3,125", label: "BTC de récompense par bloc depuis avril 2024" },
+        ],
+      },
+      {
+        type: "note",
+        tone: "terrain",
+        text: "Une transaction coinbase n'a pas d'expéditeur : ces bitcoins sortent du minage. Une adresse qui en reçoit appartient à un mineur ou à un groupement de mineurs. Le minage peut aussi servir à blanchir (matériel payé avec de l'argent sale), et une consommation électrique anormale peut révéler une ferme de minage.",
+      },
+      { type: "h", text: "Le cheminement d'une transaction" },
+      { type: "diagram", id: "cheminement", caption: "De la signature à la confirmation : la transaction attend dans la mempool avant d'entrer dans un bloc." },
+      {
+        type: "p",
+        text: "Tant qu'elle est dans la [[mempool]], une transaction est visible sur les explorateurs mais « non confirmée ». Avec des frais trop bas, elle peut y rester longtemps, voire être abandonnée.",
+      },
+      { type: "h", text: "Repérer la monnaie rendue" },
+      {
+        type: "p",
+        text: "Une transaction Bitcoin dépense des [[utxo|pièces]] entières et rend la monnaie (voir <</cours/transactions|Lire une transaction>>). Pour deviner quelle sortie est la [[monnaie-rendue|monnaie rendue]], donc reste à l'expéditeur, quatre indices :",
+      },
+      {
+        type: "list",
+        items: [
+          "Une adresse **jamais utilisée** auparavant : les logiciels créent une adresse neuve pour la monnaie.",
+          "Une adresse **identique** en entrée et en sortie.",
+          "Un montant **rond** côté destinataire (0,05 BTC, ou l'équivalent de 1 000 €) et un montant quelconque côté monnaie.",
+          "Le **même format** d'adresse qu'en entrée (bc1q… vers bc1q…), l'autre sortie ayant un format différent.",
+        ],
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "Ce sont des indices, pas des preuves : un lien fondé sur eux se qualifie de **probable**, jamais d'établi, tant qu'un autre élément ne le confirme pas.",
+      },
+      { type: "h", text: "Les forks" },
+      {
+        type: "p",
+        text: "Un [[fork]] (fourche) est une mise à jour des règles du réseau. Il sert à ajouter une fonction, corriger une faille ou trancher un désaccord entre les utilisateurs.",
+      },
+      { type: "diagram", id: "fork", caption: "Soft fork : la chaîne reste unique. Hard fork : elle se sépare, et une nouvelle monnaie apparaît." },
+      {
+        type: "table",
+        head: ["Type", "Ce qui se passe", "Exemple"],
+        rows: [
+          ["Soft fork", "Modification compatible : les anciens logiciels continuent de fonctionner, la chaîne reste unique.", "SegWit (2017), Taproot (2021)"],
+          ["Hard fork", "Modification incompatible : si une partie du réseau refuse, la chaîne se sépare en deux monnaies.", "Bitcoin Cash (août 2017)"],
+        ],
+      },
+      {
+        type: "cas",
+        title: "l'adresse sur deux chaînes",
+        text: "Un suspect détient des bitcoins depuis 2016 sur une adresse commençant par 3. Il les a tous vendus en 2019.",
+        question: "Reste-t-il quelque chose à chercher sur cette adresse ?",
+        answer: "Peut-être. L'adresse existait avant la séparation de Bitcoin Cash (après le bloc 478 558, en août 2017) : son solde de l'époque a été « dupliqué » en BCH, contrôlé par la même clé privée. Si ces BCH n'ont jamais été déplacés, ils sont toujours là. Vérifiez l'adresse sur un explorateur Bitcoin Cash (Blockchair, par exemple).",
+      },
+    ],
+    quiz: [
+      {
+        q: "Comment s'appelle le nombre que le mineur fait varier ?",
+        options: ["Le nonce", "Le txid", "Le halving"],
+        answer: 0,
+        why: "Le nonce (« number used once ») est le seul champ libre du bloc : on le change jusqu'à trouver une empreinte valide.",
+      },
+      {
+        q: "Combien de bitcoins existeront au maximum ?",
+        options: ["21 millions", "100 millions", "Aucune limite"],
+        answer: 0,
+        why: "Le halving divise la récompense par deux tous les 210 000 blocs : la somme converge vers 21 millions.",
+      },
+      {
+        q: "Une sortie de 0,0371 BTC va vers une adresse jamais utilisée ; l'autre reçoit exactement 0,5 BTC. La première est probablement…",
+        options: ["Le destinataire", "La monnaie rendue à l'expéditeur", "Un mineur"],
+        answer: 1,
+        why: "Adresse neuve et montant quelconque : deux indices de monnaie rendue. À qualifier de probable.",
+      },
+      {
+        q: "Un hard fork peut…",
+        options: ["Créer une nouvelle monnaie", "Effacer d'anciennes transactions", "Passer inaperçu de tous"],
+        answer: 0,
+        why: "Quand une partie du réseau refuse la mise à jour, la chaîne se sépare : Bitcoin Cash est né ainsi.",
+      },
+    ],
+  },
+  {
+    slug: "ethereum",
+    title: "Ethereum : contrats, gas et validateurs",
+    minutes: 9,
+    summary: "L'ordinateur mondial : contrats intelligents, jetons, frais en gas et preuve d'enjeu.",
+    sources: [`${CNF}, module « Connaissances générales Ethereum »`],
+    blocks: [
+      {
+        type: "p",
+        text: "Ethereum a été imaginé par Vitalik Buterin et décrit dans un livre blanc comme une « plateforme de contrats intelligents et d'applications décentralisées ». Sa monnaie s'appelle l'ether ([[eth|ETH]]).",
+      },
+      {
+        type: "chiffres",
+        items: [
+          { value: "2014", label: "levée de fonds : environ 31 000 BTC (≈ 18 M$)" },
+          { value: "2015", label: "premier bloc, le 30 juillet" },
+          { value: "12 s", label: "entre deux blocs" },
+          { value: "32 ETH", label: "minimum pour devenir validateur" },
+        ],
+      },
+      {
+        type: "p",
+        text: "Le projet a été financé par une [[ico|ICO]] en juillet 2014 : des investisseurs ont envoyé des bitcoins contre de futurs ethers. Le tout premier bloc, le « genesis block », attribuait environ 72 millions d'ethers (60 millions vendus, 12 millions pour les fondateurs) ; il se consulte sur etherscan.io/block/0.",
+      },
+      { type: "h", text: "Un ordinateur partagé : l'EVM" },
+      {
+        type: "p",
+        text: "Là où Bitcoin tient surtout un registre de paiements, Ethereum fait tourner des programmes. Tous les nœuds exécutent le même code dans une machine virtuelle commune, l'[[evm|EVM]], comme un immense ordinateur partagé. Les réseaux compatibles (Base, Arbitrum, Polygon, BNB Chain…) utilisent la même machine : mêmes adresses 0x…, mêmes outils (voir <</cours/blockchains|les principales blockchains>>).",
+      },
+      {
+        type: "cards",
+        items: [
+          { front: "Smart contract", back: "Programme déposé sur la blockchain : il s'exécute tout seul et ne peut plus être modifié. Il a sa propre adresse 0x…" },
+          { front: "DApp", back: "Application décentralisée : un site dont la logique tourne dans des contrats (échange, prêt, jeu…)." },
+          { front: "ERC-20", back: "Norme des jetons interchangeables créés par un contrat : USDT, USDC… Leurs frais se paient en ETH." },
+          { front: "ERC-721", back: "Norme des NFT : chaque jeton est unique et numéroté." },
+          { front: "Validateur", back: "Équivalent du mineur depuis 2022 : il bloque des ETH en garantie pour valider les blocs." },
+        ],
+      },
+      {
+        type: "note",
+        tone: "retenir",
+        text: "Sur Ethereum, une adresse peut être une personne (portefeuille) ou un **contrat**. Les explorateurs l'indiquent (« Contract »). Envoyer des fonds à un contrat, c'est les confier à un programme : il faut regarder ce qu'il en fait (échange, pont, mélangeur…).",
+      },
+      { type: "h", text: "La preuve d'enjeu" },
+      {
+        type: "p",
+        text: "Depuis « The Merge », le 15 septembre 2022, Ethereum n'utilise plus le minage mais la [[pos|preuve d'enjeu]]. Les [[validateur|validateurs]] immobilisent des ETH en garantie ([[staking]], de 32 à 2 048 ETH par validateur). Pour chaque bloc, l'un d'eux est tiré au sort pour le proposer, les autres l'attestent. Un validateur malhonnête perd une partie de sa mise. Ce système valide plus vite et consomme beaucoup moins d'énergie, mais il est considéré comme moins décentralisé.",
+      },
+      {
+        type: "table",
+        head: ["", "Bitcoin", "Ethereum"],
+        rows: [
+          ["Consensus", "Preuve de travail (minage)", "Preuve d'enjeu (depuis 2022)"],
+          ["Qui valide", "Mineurs (puissance de calcul)", "Validateurs (ETH en garantie)"],
+          ["Un bloc toutes les", "10 minutes", "12 secondes"],
+          ["Récompense", "Nouveaux BTC et frais", "Nouveaux ETH et pourboires"],
+          ["Modèle", "Pièces (UTXO)", "Comptes (soldes)"],
+        ],
+      },
+      { type: "h", text: "Les frais : le gas" },
+      {
+        type: "p",
+        text: "Chaque opération coûte du [[gas]], une unité de travail : 21 000 gas pour un simple envoi d'ETH, bien davantage pour un échange sur une DApp. Le prix du gas se compte en [[gwei]] (1 gwei = 0,000000001 ETH).",
+      },
+      { type: "diagram", id: "gas", caption: "Frais = gas utilisé × (frais de base + pourboire). Les frais de base sont détruits, le pourboire va au validateur." },
+      {
+        type: "p",
+        text: "Depuis 2021 (mise à jour EIP-1559), la part « frais de base » est [[burn|brûlée]] : ces ETH sont détruits. Les validateurs reçoivent de nouveaux ETH à chaque époque (32 blocs) ; quand le réseau est très utilisé, il peut se détruire plus d'ETH qu'il ne s'en crée.",
+      },
+      {
+        type: "note",
+        tone: "terrain",
+        text: "Les frais se paient toujours en ETH, même pour envoyer des USDT. Un portefeuille sans ETH ne peut plus rien déplacer : c'est pourquoi un escroc envoie souvent un peu d'ETH à une adresse juste avant de la vider. Ce petit envoi relie les deux adresses.",
+      },
+      {
+        type: "cas",
+        title: "le petit envoi d'ETH",
+        text: "Une adresse 0x… qui détient 40 000 USDT reçoit 0,01 ETH d'une autre adresse. Une minute plus tard, les USDT partent.",
+        question: "Que vous apprend le petit envoi d'ETH ?",
+        answer: "Il sert à payer le gas. L'adresse qui l'a envoyé est très probablement contrôlée par la même personne ou par un complice : elle « alimente » le portefeuille. C'est un lien à ajouter au dossier (probable) et une piste à remonter : d'où vient cet ETH ?",
+      },
+    ],
+    quiz: [
+      {
+        q: "Depuis 2022, qui valide les blocs Ethereum ?",
+        options: ["Des mineurs", "Des validateurs qui ont mis des ETH en garantie", "La fondation Ethereum"],
+        answer: 1,
+        why: "The Merge (15 septembre 2022) a remplacé le minage par la preuve d'enjeu.",
+      },
+      {
+        q: "En quoi paie-t-on les frais d'un envoi d'USDT sur Ethereum ?",
+        options: ["En USDT", "En ETH", "En euros"],
+        answer: 1,
+        why: "Le gas se paie toujours dans la monnaie du réseau : l'ETH.",
+      },
+      {
+        q: "Une adresse marquée « Contract » sur Etherscan est…",
+        options: ["Un programme", "Forcément une plateforme d'échange", "Une adresse sanctionnée"],
+        answer: 0,
+        why: "C'est un contrat intelligent : jeton, échangeur, pont, mélangeur… Il faut regarder lequel.",
+      },
+    ],
+  },
+  {
+    slug: "defi-nft",
+    title: "Applications décentralisées : DeFi, ponts et NFT",
+    minutes: 8,
+    summary: "Échanger, prêter ou changer de réseau sans intermédiaire, et les jetons uniques (NFT).",
+    sources: [`${CNF}, module « Les applications décentralisées »`, `${GUIDE}, fiche 5.1`],
+    blocks: [
+      {
+        type: "p",
+        text: "La [[defi|finance décentralisée]] (DeFi) reproduit les services d'une banque (échanger, prêter, placer) sans organisme de confiance : ce sont des contrats sur la blockchain qui font le travail. Il n'y a ni guichet, ni compte, ni vérification d'identité.",
+      },
+      {
+        type: "table",
+        head: ["Service", "Finance classique", "DeFi"],
+        rows: [
+          ["Échanger", "Bureau de change, plateforme", "Échangeur décentralisé (Uniswap…)"],
+          ["Prêter, emprunter", "Banque", "Protocole de prêt (Aave…)"],
+          ["Placer", "Livret, assurance-vie", "[[staking|Staking]], [[pool-liquidite|pool de liquidité]]"],
+          ["Changer de réseau", "Virement international", "[[pont|Pont]] (bridge)"],
+        ],
+      },
+      { type: "h", text: "Les pools de liquidité" },
+      {
+        type: "p",
+        text: "Un échangeur décentralisé ne met pas en relation un acheteur et un vendeur : il puise dans une réserve, le pool. Des fournisseurs de liquidité y déposent deux jetons (par exemple ETH et USDT) et touchent une part des frais ; les utilisateurs échangent l'un contre l'autre.",
+      },
+      { type: "diagram", id: "pool", caption: "Les fournisseurs remplissent la réserve, les utilisateurs y échangent un jeton contre l'autre." },
+      { type: "h", text: "Les échangeurs décentralisés (DEX)" },
+      {
+        type: "p",
+        text: "Un [[echange-decentralise|DEX]] comme Uniswap permet d'échanger (« swapper ») des jetons d'un même réseau, de pair à pair, sans intermédiaire, contrairement à un échangeur centralisé comme Binance. Pour l'enquêteur, il n'y a personne à requérir : on suit le jeton obtenu (voir <</cours/plateformes|CEX ou DEX>>).",
+      },
+      { type: "h", text: "Les ponts (bridges)" },
+      {
+        type: "p",
+        text: "Un [[pont]] relie deux blockchains : on dépose des jetons d'un côté, on récupère l'équivalent de l'autre, sans avoir à les vendre puis les racheter.",
+      },
+      { type: "diagram", id: "pont", caption: "Le pont verrouille les jetons sur le premier réseau et les libère sur le second." },
+      {
+        type: "note",
+        tone: "terrain",
+        text: "Un pont n'est pas une fin de piste. Cherchez la transaction d'arrivée sur l'autre réseau : même heure à quelques minutes près, même montant moins les frais, souvent la même adresse 0x…. Les explorateurs des ponts et des outils comme <</cours/explorateurs|DeBank ou Arkham>> aident à faire le lien.",
+      },
+      { type: "h", text: "Les NFT" },
+      {
+        type: "p",
+        text: "Un [[nft|NFT]] (jeton non fongible) est un certificat de propriété unique, inscrit sur la blockchain, qui renvoie à un bien numérique ou matériel. Fongible veut dire interchangeable : une affiche d'un tableau de Monet en vaut une autre ; le tableau original, lui, est unique.",
+      },
+      { type: "diagram", id: "nft", caption: "Un NFT permet d'identifier son créateur, son numéro unique, son contenu et son propriétaire actuel." },
+      {
+        type: "list",
+        items: [
+          "**Jeux vidéo** : cartes de jeu, équipements de personnages.",
+          "**Art** : images, musique, photos, objets.",
+          "**Immobilier** : certifier la propriété d'un bien.",
+          "**Logistique** : garantir la fiabilité des données d'une chaîne d'approvisionnement.",
+        ],
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "Les NFT servent aussi à blanchir : on achète un NFT avec de l'argent sale puis on le revend « proprement », parfois à soi-même. Des complices peuvent multiplier les offres pour faire monter artificiellement le prix (wash trading). Un NFT se saisit comme une cryptomonnaie : décrire le support, le nom, le type et la quantité.",
+      },
+      {
+        type: "cas",
+        title: "le NFT à 600 ETH",
+        text: "Deux adresses s'échangent plusieurs fois le même NFT à des prix croissants, jusqu'à 600 ETH. Puis une troisième adresse l'achète à ce prix.",
+        question: "Que faut-il vérifier ?",
+        answer: "Si les adresses sont liées : mêmes sources de fonds, ETH de frais venant de la même adresse, même plateforme. Des ventes en boucle entre adresses liées gonflent le prix (wash trading). L'acheteur final peut être une victime, ou la vente peut servir à justifier l'origine de fonds sales.",
+      },
+    ],
+    quiz: [
+      {
+        q: "Sur un DEX, à qui adresser une réquisition pour identifier un utilisateur ?",
+        options: ["Au DEX", "À personne : c'est un programme, on suit le jeton obtenu", "À la fondation Ethereum"],
+        answer: 1,
+        why: "Un DEX est un contrat, sans société ni fichier clients. La piste continue avec le jeton reçu.",
+      },
+      {
+        q: "Que fait un pont ?",
+        options: ["Il fait passer des jetons d'une blockchain à une autre", "Il mélange les fonds de plusieurs personnes", "Il convertit en euros"],
+        answer: 0,
+        why: "Verrouillés d'un côté, libérés de l'autre : il faut chercher la transaction d'arrivée.",
+      },
+      {
+        q: "Que signifie « non fongible » ?",
+        options: ["Unique, non interchangeable", "Gratuit", "Anonyme"],
+        answer: 0,
+        why: "Chaque NFT a son identifiant propre ; deux NFT ne se valent pas.",
+      },
+    ],
+  },
+  {
+    slug: "enquete",
+    title: "Les cryptos dans l'enquête : des faits aux réquisitions",
+    minutes: 11,
+    summary: "Analyser les faits, recueillir les bons éléments, qualifier, se renseigner sur une adresse et savoir à qui demander de l'aide.",
+    sources: [`${CNF}, module « Les cryptos dans l'enquête »`, `${GUIDE}, fiches 1.2 et 2.1`],
+    blocks: [
+      {
+        type: "p",
+        text: "Face à un dossier où apparaissent des cryptos, quatre questions structurent le début de l'enquête :",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Quelle est la **place de la crypto** dans le dossier ? Moyen de paiement, bien volé, produit à blanchir…",
+          "Quels **éléments techniques** recueillir auprès de la victime ?",
+          "Quelles **infractions** relever ?",
+          "Quels seront mes **premiers actes** d'enquête ?",
+        ],
+      },
+      {
+        type: "checklist",
+        title: "À recueillir auprès de la victime",
+        items: [
+          "Les adresses d'envoi et de réception, copiées en entier, et les identifiants de transaction (txid)",
+          "Le réseau (Bitcoin, Ethereum, Tron…) et la cryptomonnaie (BTC, USDT…)",
+          "Les captures d'écran du portefeuille et de la plateforme, avec date et heure",
+          "Le nom de la plateforme ou de l'application, l'identifiant du compte",
+          "Les échanges avec l'escroc : site, numéros, messageries, adresses mail",
+          "Les relevés bancaires : virements vers une plateforme (Binance, Coinhouse…)",
+          "Ce que la victime a pu donner : identifiants, phrase de récupération, logiciel de prise en main à distance",
+        ],
+      },
+      { type: "h", text: "Quatre situations types" },
+      {
+        type: "table",
+        head: ["Situation", "Qualification possible", "Premiers actes"],
+        rows: [
+          [
+            "Un « conseiller » fait ouvrir un compte crypto en Lituanie, reçoit les identifiants, promet du trading ; la victime vire des euros, les fonds disparaissent.",
+            "Escroquerie (faux placement), blanchiment",
+            "Réquisition à la plateforme (identité, IP, retraits), traçage des retraits, comptes bancaires",
+          ],
+          ["Compte crypto en ligne piraté ; la victime affirme n'avoir rien fait.", "Accès frauduleux à un système (STAD), vol", "Connexions et IP auprès de la plateforme, hameçonnage, traçage des fonds"],
+          ["La victime utilise Electrum sur son ordinateur ; un jour, le portefeuille est vide.", "Extraction frauduleuse de données (logiciel malveillant)", "Examen de l'ordinateur (faux Electrum, virus), traçage des fonds sortants"],
+          ["Vente d'une moto payée « par un Ledger avec les BTC dessus » ; le lendemain, plus rien.", "Escroquerie", "Traçage depuis l'adresse du Ledger, plateformes de sortie"],
+        ],
+      },
+      {
+        type: "cas",
+        title: "le Ledger « déjà rempli »",
+        text: "L'acheteur de la moto a remis au vendeur un Ledger contenant 0,4 BTC. Le lendemain, le Ledger affiche 0.",
+        question: "Comment les bitcoins ont-ils pu partir alors que le vendeur a le boîtier ?",
+        answer: "Celui qui a préparé le Ledger connaissait la [[seed|phrase de récupération]] (il l'a générée ou notée). Avec elle, il a reconstitué le portefeuille ailleurs et vidé les fonds. Un portefeuille matériel n'est sûr que si l'on génère soi-même la phrase. Piste : tracer la transaction de vidage depuis l'adresse du Ledger.",
+      },
+      { type: "h", text: "Qualifier les faits" },
+      {
+        type: "table",
+        head: ["Faits", "Qualifications fréquentes"],
+        rows: [
+          ["Faux placement, faux conseiller", "Escroquerie (art. 313-1 CP), en bande organisée le cas échéant"],
+          ["Rançongiciel", "Extorsion (art. 312-1 CP), atteintes aux systèmes de traitement automatisé de données (art. 323-1 et suivants)"],
+          ["Piratage d'un portefeuille", "Extraction frauduleuse de données d'un système (art. 323-3 CP)"],
+          ["Minage à l'insu de la victime (cryptojacking)", "Atteinte à un système de traitement automatisé de données"],
+          ["Administrer un marché illicite du darknet", "Délit de l'art. 323-3-2 CP (loi du 24 janvier 2023)"],
+          ["Fonds confiés puis détournés", "Abus de confiance (art. 314-1 CP)"],
+          ["Conversion, dissimulation des fonds", "Blanchiment (art. 324-1 CP)"],
+        ],
+      },
+      { type: "h", text: "Se renseigner sur l'environnement" },
+      {
+        type: "table",
+        head: ["Côté faits", "Côté crypto"],
+        rows: [
+          ["Affaires similaires : TAJ, Pharos, listes noires de l'AMF, autres unités saisies", "Analyse des adresses : DeBank, Rabby, WalletExplorer (montants, réseaux, jetons, NFT, staking)"],
+          ["Signalements publics : Chainabuse, hacked.slowmist (piratages), Arkham Intelligence", "Adresses de plateformes, de ponts, d'interaction : qui a envoyé, qui a reçu"],
+          ["kycnot.me : services crypto sans vérification d'identité", "Contrats : créateur, propriétaire (Etherscan, de.fi scanner, Certik)"],
+        ],
+      },
+      {
+        type: "note",
+        tone: "retenir",
+        text: "Objectif : savoir **tout ce qu'a fait cette adresse**, sur tous les réseaux, avant la première réquisition. Dans Kryptoflux, collez l'adresse sur la page <</recherche|Recherche>> : les réseaux compatibles Ethereum sont analysés d'un coup.",
+      },
+      { type: "h", text: "Découvrir des actifs avant l'interpellation" },
+      {
+        type: "list",
+        items: [
+          "**Sources ouvertes** : une adresse se consulte sur un explorateur (solde, historique). Les points de sortie (plateformes, distributeurs) sont des carrefours où surveiller l'arrivée des fonds.",
+          "**Distributeurs de cryptos** : la carte coinatmradar.com les recense ; la vidéoprotection à proximité peut identifier les utilisateurs.",
+          "**Écoutes, mails, SMS** : repérer des adresses (1…, 3…, bc1…, 0x…, T…) ou des suites de 12 à 24 mots.",
+          "**Banques** : virements vers des plateformes, achats de Ledger ou de Trezor.",
+          "**Fournisseur d'électricité** : une consommation anormale peut révéler une ferme de minage.",
+          "**Finances publiques** : comptes d'actifs numériques à l'étranger (déclaration 3916-bis), plus-values déclarées.",
+        ],
+      },
+      { type: "h", text: "Les réquisitions" },
+      {
+        type: "p",
+        text: "Un [[psan|PSAN]] enregistré auprès de l'AMF doit identifier ses clients et vérifier leur identité ([[kyc|KYC]]) : il détient beaucoup d'informations, obtenues par réquisition (art. 60-1, 77-1-1 et 99-3 CPP). Un modèle est prêt sur la page <</requisition|Réquisition>>. Ce que l'on peut obtenir :",
+      },
+      {
+        type: "list",
+        items: [
+          "L'identité déclarée et les pièces d'identité, l'adresse postale, le mail, le téléphone.",
+          "Les adresses IP, dates et heures de connexion, les appareils utilisés.",
+          "Les adresses crypto du compte, le solde, l'historique des dépôts et retraits.",
+          "Les moyens de paiement : comptes bancaires, cartes.",
+          "Les messages échangés avec le support ou avec d'autres utilisateurs.",
+        ],
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "Toujours vérifier les **prête-noms** et les usurpations d'identité : le titulaire du compte n'est pas forcément l'auteur. Une réquisition donne des informations mais ne bloque rien : le gel exige une décision judiciaire (voir <</cours/saisie|Saisir et confisquer>>). Certaines plateformes étrangères peuvent prévenir leur client : prudence.",
+      },
+      { type: "h", text: "L'enquête sous pseudonyme" },
+      {
+        type: "p",
+        text: "Quand le suspect vend ou achète en ligne, une enquête sous pseudonyme, menée par des enquêteurs habilités, peut permettre : un achat de confiance, d'obtenir de nouveaux éléments (mails, messageries), de faire payer dans une cryptomonnaie plus traçable, ou de provoquer un rendez-vous.",
+      },
+      { type: "h", text: "La chaîne cyber : à qui demander de l'aide" },
+      {
+        type: "table",
+        head: ["Niveau", "Contacts"],
+        rows: [
+          ["Proximité", "Votre référent Fintech local ; la communauté Fintech (groupe Tchap)"],
+          ["Gendarmerie", "GUTI (guichet unique téléphonie et internet), CYBER.A.I.D.E, C3N et son groupe crypto"],
+          ["Police", "PUMA, BAEN, OFAC (office anti-cybercriminalité)"],
+          ["Ministère", "Groupe crypto du COMCYBER-MI (demande par la boîte organique)"],
+          ["Saisie", "Agrasc, à contacter avant toute saisie : crypto.agrasc@agrasc.gouv.fr"],
+        ],
+      },
+    ],
+    quiz: [
+      {
+        q: "Une réquisition à une plateforme permet-elle de geler le compte ?",
+        options: ["Oui, toujours", "Non : elle donne des informations, le gel exige une décision judiciaire", "Seulement si la plateforme est étrangère"],
+        answer: 1,
+        why: "Réquisition = information. Saisie ou gel = ordonnance (ou PV d'OPJ autorisé), puis certificat de gel à l'étranger.",
+      },
+      {
+        q: "La victime a reçu un Ledger « déjà rempli » qui s'est vidé. Cause la plus probable ?",
+        options: ["Une panne", "Celui qui l'a préparé connaissait la phrase de récupération", "Un mineur l'a vidé"],
+        answer: 1,
+        why: "La phrase permet de reconstituer le portefeuille n'importe où : le boîtier ne protège rien si la phrase est connue d'un autre.",
+      },
+      {
+        q: "Le titulaire d'un compte identifié par réquisition est-il forcément l'auteur ?",
+        options: ["Oui", "Non : vérifier prête-noms et usurpations d'identité"],
+        answer: 1,
+        why: "Les réseaux criminels utilisent des comptes ouverts au nom de tiers, rémunérés ou trompés.",
+      },
+    ],
+  },
+  {
+    slug: "perquisition",
+    title: "La perquisition : trouver les cryptos",
+    minutes: 10,
+    summary: "Préparer l'équipe, repérer phrases, boîtiers et applications, constater sur un appareil allumé et rédiger le PV d'identification.",
+    sources: [`${CNF}, module « Les cryptos dans l'enquête », partie perquisition`, `${GUIDE}, fiches 1.4 et 2.2`],
+    blocks: [
+      {
+        type: "p",
+        text: "En perquisition, les cryptos ne se voient pas : ce que l'on cherche, ce sont les moyens d'y accéder. Une feuille de mots, un boîtier USB ou une application ouverte peuvent représenter toute la fortune du mis en cause.",
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "**Sensibilisez toute l'équipe avant d'entrer.** Une liste de mots anglais sur un papier, une plaque de métal gravée ou un boîtier qui ressemble à une clé USB ne doivent être ni négligés ni jetés.",
+      },
+      { type: "diagram", id: "perquisition", caption: "Sur un appareil allumé, regarder avant d'éteindre ; dans les lieux, chercher les supports de la phrase et les boîtiers." },
+      {
+        type: "checklist",
+        title: "Avant la perquisition",
+        items: [
+          "Combien d'adresses connues, sur quels réseaux, pour quels montants ?",
+          "Les fonds sont-ils sur une plateforme (réquisition, gel) ou dans un portefeuille personnel ?",
+          "Saisie envisagée : demander à l'Agrasc une adresse de réception par actif et par réseau",
+          "Prévoir un ordinateur ou un téléphone de service, une connexion internet, de quoi faire des captures",
+          "Désigner qui manipule les appareils et qui rédige",
+          "Prévoir l'appui d'un spécialiste (personne qualifiée, groupe d'appui cyber)",
+        ],
+      },
+      { type: "h", text: "Les éléments physiques" },
+      {
+        type: "table",
+        head: ["Élément", "À quoi il ressemble", "Points d'attention"],
+        rows: [
+          ["Phrase de récupération", "12, 15, 18, 21 ou 24 mots, souvent en anglais, sur papier, carnet, plaque ou cylindre en métal", "Peut être complétée d'un mot secret ([[passphrase]]) ou faire partie d'un portefeuille [[multisig|multisignature]]"],
+          ["Portefeuille matériel", "Ledger, Trezor : boîtier type clé USB, carte, montre", "Code PIN de 4 à 8 chiffres ; la phrase permet de s'en passer"],
+          ["Portefeuille papier", "Feuille avec des QR codes et des clés", "Clé privée en clair : elle donne le contrôle des fonds"],
+          ["QR code", "Imprimé ou affiché en évidence", "Peut contenir une adresse ou une clé : le lire avant de conclure"],
+          ["Carte crypto", "Carte de paiement Binance, Crypto.com, Wirex…", "Révèle un compte sur une plateforme : à requérir"],
+          ["Adresses notées", "Chaînes commençant par 1, 3, bc1, 0x, T…", "Les relever en entier, sans erreur"],
+        ],
+      },
+      { type: "h", text: "Sur un appareil allumé" },
+      {
+        type: "p",
+        text: "Un ordinateur ou un téléphone déverrouillé est une chance : les applications ouvertes donnent accès aux soldes. Avant d'éteindre quoi que ce soit, regardez :",
+      },
+      {
+        type: "list",
+        items: [
+          "Les **applications** installées : Ledger Live, MetaMask, Exodus, Electrum, Sparrow, Trust Wallet, applications de plateformes (Binance, Coinbase…).",
+          "Les **extensions du navigateur** (MetaMask, Rabby, Trust…), les favoris, l'historique de navigation.",
+          "Les **mails et messages** : confirmations de dépôt ou de retrait, codes de connexion.",
+          "Une **recherche thématique** : fichiers .txt, .docx, tableurs, captures d'écran ; mots de passe ; listes de mots ; adresses.",
+          "La **corbeille**, les fichiers récents, l'historique des commandes.",
+        ],
+      },
+      {
+        type: "table",
+        head: ["Type de portefeuille", "Exemples", "Où chercher"],
+        rows: [
+          ["Site internet (web wallet)", "MyEtherWallet, Guarda, comptes Coinbase, CEX.io", "Historique, favoris, mots de passe enregistrés"],
+          ["Logiciel ou application", "Electrum, Sparrow (Bitcoin) ; Exodus (multi-réseaux)", "Applications installées, fichiers du logiciel"],
+          ["Extension de navigateur", "MetaMask, Trust Wallet, Rabby", "Barre d'extensions du navigateur"],
+          ["Matériel (portefeuille froid)", "Ledger, Trezor", "Bureau, coffre, trousseau ; logiciel Ledger Live"],
+        ],
+      },
+      {
+        type: "note",
+        tone: "terrain",
+        text: "L'exploitation d'un support sur place se fait en présence de la personne (art. 56 et 57-1 CPP) ; à défaut, placement sous scellés pour une exploitation ultérieure par une personne qualifiée. Chaque manipulation est décrite au PV et doublée d'une capture d'écran.",
+      },
+      { type: "h", text: "Les pièges de la phrase de récupération" },
+      {
+        type: "list",
+        items: [
+          "Une même phrase sert sur **plusieurs blockchains** (Bitcoin, Ethereum, Tron…).",
+          "Elle génère une **infinité d'adresses** : il faut en vérifier plusieurs par réseau.",
+          "Un **mot supplémentaire** (passphrase) crée un portefeuille entièrement différent.",
+          "Le fichier du logiciel peut être **chiffré par un mot de passe**.",
+          "Elle peut n'être qu'une partie d'un portefeuille **multisignature** (deux clés sur trois, par exemple).",
+        ],
+      },
+      {
+        type: "cas",
+        title: "la phrase à 0 ETH",
+        text: "Vous trouvez une phrase de 12 mots. Restaurée dans MetaMask, elle affiche un solde de 0 ETH.",
+        question: "Quelles sont les causes possibles, et que faire ?",
+        answer: "MetaMask n'affiche que le réseau choisi et le premier compte. Les fonds peuvent être sur un autre réseau (Bitcoin, Tron, BNB Chain, Polygon…), sur un autre compte ou chemin de dérivation, derrière une passphrase, ou déjà partis (l'historique le dira). À faire : tester les autres réseaux et plusieurs adresses avec un outil adapté, hors ligne (Electrum, outil BIP39), chercher une passphrase dans les documents saisis et lire l'historique des adresses.",
+      },
+      {
+        type: "cas",
+        title: "deux phrases, trois adresses",
+        text: "Vous trouvez deux phrases. L'enquête a établi que les fonds étaient sur trois adresses : une Bitcoin commençant par 1, et deux Ethereum commençant par 0x.",
+        question: "Comment rattacher chaque adresse à une phrase ?",
+        answer: "En dérivant, hors ligne, les adresses de chaque phrase sur les bons chemins : m/44'/0' pour une adresse Bitcoin commençant par 1, m/44'/60' pour Ethereum (comptes 0, 1, 2…). Quand l'adresse calculée est identique à celle de l'enquête, la phrase est rattachée. On le consigne au PV (voir <</cours/cles-adresses|clés et dérivation>>).",
+      },
+      { type: "h", text: "Le procès-verbal d'identification" },
+      {
+        type: "p",
+        text: "Toute découverte de portefeuille fait l'objet d'un PV qui décrit **comment on y accède** : c'est ce qui conditionne la suite (réquisition à une plateforme, ou coopération du titulaire pour un portefeuille personnel).",
+      },
+      {
+        type: "note",
+        tone: "terrain",
+        text: "Exemple : « Disons avoir découvert dans le téléphone de M. X, en sa présence, un portefeuille de crypto-actifs MetaMask composé à ce jour de XXX ETH valorisés XXX €. Disons que le téléphone fera l'objet d'une expertise ultérieure. Annexons au présent les captures d'écran effectuées. »",
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "La phrase de récupération **ne doit pas figurer en procédure** : elle est placée sous scellé fermé. Quiconque la lit peut vider les fonds.",
+      },
+      {
+        type: "p",
+        text: "Sur une copie de disque, des outils repèrent adresses et suites de mots par expressions régulières (X-Ways, script BTCscan diffusé par Europol). Ce sont des candidats : vérifiez chaque adresse sur un explorateur. Une phrase se teste hors ligne dans Electrum ou dans l'outil BIP39.",
+      },
+    ],
+    quiz: [
+      {
+        q: "Vous trouvez une liste de 24 mots anglais dans un tiroir. Que faire ?",
+        options: ["La laisser : ce n'est qu'une liste", "La saisir sous scellé fermé, sans la recopier en procédure", "La photographier et l'annexer au PV"],
+        answer: 1,
+        why: "C'est sans doute une phrase de récupération : elle donne le contrôle des fonds et ne doit circuler dans aucune pièce.",
+      },
+      {
+        q: "Une phrase restaurée affiche 0 ETH. Peut-on conclure qu'elle est vide ?",
+        options: ["Oui", "Non : autres réseaux, autres comptes, passphrase, fonds déjà partis…"],
+        answer: 1,
+        why: "Une phrase couvre plusieurs réseaux et une infinité d'adresses ; un logiciel n'en montre qu'une partie.",
+      },
+      {
+        q: "Un ordinateur allumé est trouvé. Premier réflexe ?",
+        options: ["L'éteindre pour le placer sous scellé", "Regarder les applications et extensions de portefeuille ouvertes avant de l'éteindre"],
+        answer: 1,
+        why: "Éteint, il peut redevenir chiffré ou verrouillé : les constatations sur système allumé sont précieuses.",
+      },
+    ],
+  },
+  {
+    slug: "cadre-juridique",
+    title: "Le cadre juridique des actifs numériques",
+    minutes: 8,
+    summary: "Ce que dit la loi : définition, PSAN et MiCA, obligations des plateformes, blanchiment et services spécialisés.",
+    sources: [`${GUIDE}, fiches 1.1, 1.2, 5.1 et 5.2`, AGRASC],
+    blocks: [
+      {
+        type: "p",
+        text: "En droit français, les actifs numériques sont des **biens meubles incorporels** : on peut les saisir et les confisquer. Ce ne sont pas des monnaies au sens légal : ils ne sont ni émis ni garantis par une banque centrale.",
+      },
+      {
+        type: "note",
+        tone: "retenir",
+        text: "Article L. 54-10-1 du code monétaire et financier (loi PACTE du 22 mai 2019) : les actifs numériques comprennent les jetons et « toute représentation numérique d'une valeur qui n'est pas émise ou garantie par une banque centrale ou par une autorité publique […] mais qui est acceptée […] comme un moyen d'échange et qui peut être transférée, stockée ou échangée électroniquement ».",
+      },
+      {
+        type: "table",
+        head: ["Catégorie", "Exemples"],
+        rows: [
+          ["Cryptomonnaies", "Bitcoin, ether, Monero"],
+          ["Jetons fongibles", "Stablecoins (USDT, USDC), jetons utilitaires, jetons ERC-20"],
+          ["Jetons non fongibles", "NFT : œuvres, objets de jeu"],
+        ],
+      },
+      {
+        type: "p",
+        text: "À ne pas confondre avec la monnaie électronique (carte prépayée, porte-monnaie électronique), qui est une créance en euros sur un émetteur.",
+      },
+      { type: "h", text: "Les plateformes : PSAN, CASP et « exchangers »" },
+      {
+        type: "p",
+        text: "Une plateforme qui conserve des cryptos pour ses clients, les achète ou vend contre des euros, les échange ou exploite une bourse doit être enregistrée auprès de l'AMF, après avis de l'ACPR : c'est un [[psan|PSAN]]. Le règlement européen [[mica|MiCA]], applicable depuis fin 2024, crée un agrément valable dans toute l'Union (on parle de CASP). Une plateforme étrangère qui ne vise pas la France n'a pas d'obligation d'enregistrement : par convention, on l'appelle « exchanger ».",
+      },
+      {
+        type: "table",
+        head: ["", "PSAN ou CASP", "« Exchanger » étranger"],
+        rows: [
+          ["Enregistrement", "AMF (avis ACPR) ou agrément MiCA", "Aucun en France"],
+          ["Identification des clients", "Obligatoire, quel que soit le montant (depuis 2021)", "Selon ses règles internes"],
+          ["Réquisition", "Directe (code de procédure pénale)", "Souvent acceptée pour identifier ; entraide pour le reste"],
+          ["Saisie", "Ordonnance ou PV d'OPJ, transfert à l'Agrasc", "Certificat de gel (UE) ou demande d'entraide"],
+        ],
+      },
+      {
+        type: "note",
+        tone: "terrain",
+        text: "L'AMF publie la liste des PSAN enregistrés et une **liste noire** des sites non autorisés : à consulter dès qu'une victime cite une plateforme. Europol tient une liste des exchangers et de leurs modalités de réquisition.",
+      },
+      {
+        type: "p",
+        text: "Les plateformes appliquent aussi la « travel rule » (transmettre l'identité de l'expéditeur et du bénéficiaire de chaque transfert). Depuis le 1er janvier 2026, la directive DAC8 les oblige à déclarer à l'administration fiscale les opérations de leurs clients.",
+      },
+      { type: "h", text: "Le blanchiment par les cryptos" },
+      { type: "diagram", id: "blanchiment", caption: "Placer l'argent sale, brouiller les pistes, le réinjecter : à chaque bout, une société identifiable." },
+      {
+        type: "list",
+        items: [
+          "**Cartes crypto** : dépenser ou retirer des euros depuis un portefeuille crypto, partout dans le monde.",
+          "**Distributeurs** : acheter des cryptos contre des espèces. Un opérateur non enregistré comme PSAN encourt 2 ans d'emprisonnement et 30 000 € d'amende.",
+          "**Minage** : du matériel payé avec de l'argent sale produit des cryptos « neuves ».",
+          "**NFT** : achat puis revente, ventes fictives entre complices.",
+          "**Hawala** : compensation entre espèces et cryptos, sans transfert visible.",
+          "**Échanges en cascade** (swaps) et monnaies privées (Monero) pour casser la traçabilité.",
+        ],
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "Depuis la loi du 13 juin 2025 contre le narcotrafic, la **présomption de blanchiment** (art. 324-1-1 CP) s'applique aux opérations faites avec un crypto-actif à fonction d'anonymisation intégrée ou par une technique d'opacification. La même loi permet aux douaniers de saisir comptes bancaires et cryptoactifs, et rend obligatoire la confiscation des biens d'origine injustifiée (art. 321-6 CP).",
+      },
+      {
+        type: "p",
+        text: "Le GAFI fixe à 1 000 € le seuil au-delà duquel une transaction n'est plus « occasionnelle ». [[tracfin|TRACFIN]], la cellule française de renseignement financier, dispose d'une cellule cyber qui analyse les flux sur la blockchain.",
+      },
+      { type: "h", text: "Les services spécialisés" },
+      {
+        type: "table",
+        head: ["Service", "Rôle"],
+        rows: [
+          ["UNCyber et C3N (gendarmerie)", "Enquêtes cyber du haut du spectre ; groupe crypto : traçage, appui aux unités"],
+          ["CNAC et GUTI (ComCyberGend)", "Appui technique à distance ou sur place, notamment pour les actifs numériques"],
+          ["OFAC (police)", "Office anti-cybercriminalité, saisi pour les rançongiciels"],
+          ["BL2C (préfecture de police)", "Cybercriminalité à Paris, appui aux saisies d'actifs numériques"],
+          ["PIAC", "Identification des avoirs criminels, bureau de recouvrement des avoirs (réseau CARIN)"],
+          ["Cyberdouane, ONAF, DNEF", "Fraudes douanières et fiscales en ligne, blanchiment"],
+          ["Agrasc", "Gestion, vente et restitution des actifs saisis ; assistance aux enquêteurs et magistrats"],
+          ["Europol, Eurojust", "Coopération européenne, liste des exchangers"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Les coordonnées de ces services figurent dans le guide DACG/AGRASC (fiche 5.2).",
+      },
+    ],
+    quiz: [
+      {
+        q: "Juridiquement, un bitcoin est…",
+        options: ["Une monnaie légale", "Un bien meuble incorporel", "Un titre financier"],
+        answer: 1,
+        why: "Bien incorporel, il est saisissable et confiscable comme un autre bien.",
+      },
+      {
+        q: "Un PSAN enregistré en France doit-il identifier ses clients ?",
+        options: ["Oui, quel que soit le montant", "Seulement au-delà de 1 000 €", "Non"],
+        answer: 0,
+        why: "Depuis 2021, aucune opération sans identification du client chez un PSAN.",
+      },
+      {
+        q: "Depuis 2025, des fonds passés par une crypto anonymisante (Monero, mélangeur)…",
+        options: ["Sont présumés blanchis, sauf preuve contraire", "Ne peuvent plus être saisis", "Échappent à toute enquête"],
+        answer: 0,
+        why: "La loi du 13 juin 2025 a étendu la présomption de blanchiment de l'article 324-1-1 CP.",
+      },
+    ],
+  },
+  {
+    slug: "saisie",
+    title: "Saisir et confisquer les cryptos",
+    minutes: 12,
+    summary: "Les trois questions avant de saisir, les trois façons de saisir, le PV de transfert, puis vente, restitution et confiscation, avec l'Agrasc.",
+    sources: [AGRASC, `${GUIDE}, fiches 3.1 à 4.5`],
+    blocks: [
+      {
+        type: "chiffres",
+        items: [
+          { value: "105 M€", label: "de cryptos saisies en 2025 (valeur au jour de la saisie)" },
+          { value: "USDT", label: "actif le plus saisi en 2025, devant BTC, SOL, XRP et ETH" },
+          { value: "40 %", label: "des dossiers de saisie : escroqueries (29 % : stupéfiants)" },
+          { value: "2 / jour", label: "assistances de l'Agrasc aux magistrats et enquêteurs" },
+        ],
+      },
+      {
+        type: "p",
+        text: "L'[[agrasc|Agrasc]] (agence de gestion et de recouvrement des avoirs saisis et confisqués) a le monopole de la gestion des actifs numériques saisis. Elle aide aussi les enquêteurs et les magistrats à préparer la saisie : **contactez-la en amont** (crypto.agrasc@agrasc.gouv.fr).",
+      },
+      { type: "h", text: "Trois questions avant de saisir" },
+      {
+        type: "cards",
+        items: [
+          { front: "Puis-je saisir ?", back: "La base légale : tout ce qui est confiscable est saisissable (art. 131-21 CP). La confiscation est encourue pour tout crime et tout délit puni de plus d'un an d'emprisonnement, sauf délits de presse." },
+          { front: "Pourquoi saisir ?", back: "Le fondement : instrument, produit ou objet, valeur, patrimoine… avec le contrôle de proportionnalité et les droits des tiers de bonne foi." },
+          { front: "Comment saisir ?", back: "La procédure et son auteur : ordonnance du juge, ou OPJ autorisé par le magistrat, puis transfert vers l'Agrasc." },
+        ],
+      },
+      { type: "h", text: "Les fondements (art. 131-21 CP)" },
+      {
+        type: "table",
+        head: ["Fondement", "Ce qui peut être saisi", "Proportionnalité"],
+        rows: [
+          ["Instrument (al. 2)", "Le bien qui a servi ou devait servir à l'infraction, appartenant au mis en cause ou à sa libre disposition", "Contrôlée"],
+          ["Produit ou objet (al. 3)", "Le gain tiré de l'infraction, ou ce sur quoi elle porte, en quelques mains qu'il se trouve", "Non"],
+          ["En valeur (al. 10)", "N'importe quel bien du mis en cause, à hauteur du produit estimé", "Non"],
+          ["Élargie (al. 6)", "Les biens d'origine non justifiée, pour un crime ou délit puni d'au moins 5 ans ayant procuré un profit", "Contrôlée"],
+          ["Patrimoine (al. 7)", "Tout le patrimoine, pour une liste d'infractions (étendue en 2024 à la corruption et au trafic d'influence)", "Contrôlée"],
+        ],
+      },
+      {
+        type: "note",
+        tone: "retenir",
+        text: "Au moment de la saisie, il ne faut pas une preuve certaine mais **assez d'éléments pour motiver** : établir le lien entre les faits et le bien, chiffrer le produit au minimum. Depuis la loi Warsmann (24 juin 2024), la confiscation est de plein droit pour les biens qui sont le produit, l'objet ou l'instrument de l'infraction.",
+      },
+      {
+        type: "p",
+        text: "La saisie se fait sur ordonnance du juge (juge des libertés et de la détention ou juge d'instruction). Par exception, l'OPJ peut saisir avec l'autorisation du magistrat (art. 706-154 CPP) ; le juge rend ensuite une **ordonnance de maintien dans les 10 jours**. Depuis 2024, l'OPJ peut aussi saisir sur les fondements élargis (al. 6 et 7) quand la disparition du bien est imminente.",
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "Avant de saisir : vérifier que l'Agrasc peut prendre en charge l'actif (certaines cryptos « exotiques » posent problème) et que le montant dépasse **1 000 € par type d'actif**. Ne pas convertir les cryptos en euros.",
+      },
+      { type: "h", text: "Trois façons de saisir" },
+      { type: "diagram", id: "trois-saisies", caption: "Selon l'endroit où sont les fonds : portefeuille personnel, plateforme française ou plateforme étrangère." },
+      { type: "h", text: "1. Transfert par les enquêteurs" },
+      {
+        type: "p",
+        text: "C'est la voie à privilégier, quand le mis en cause coopère ou que les codes ou la phrase de récupération ont été trouvés : les enquêteurs transfèrent eux-mêmes les fonds vers l'adresse de l'Agrasc.",
+      },
+      { type: "diagram", id: "saisie", caption: "Les cinq étapes d'un transfert vers l'Agrasc." },
+      {
+        type: "list",
+        items: [
+          "**Application de portefeuille** : codes connus, transfert direct ; sinon, coopération pour le mot de passe puis la clé privée.",
+          "**Ledger, Trezor** : le code PIN est nécessaire (coopération), sauf si la phrase a été trouvée.",
+          "**Phrase de récupération** trouvée : restauration du portefeuille sur un support de service, puis transfert.",
+          "**Validation forte** : certaines plateformes envoient un code au téléphone ou au mail du titulaire ; il faut y avoir accès.",
+        ],
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "Les frais du réseau sont prélevés : l'Agrasc reçoit un peu moins que la quantité saisie (2 BTC saisis, 2 BTC moins les frais reçus). Le PV indique les frais et la quantité réellement reçue. Les fonds vont **directement** du portefeuille du mis en cause à l'adresse de l'Agrasc, jamais par un portefeuille d'attente.",
+      },
+      { type: "h", text: "2. Plateforme en France" },
+      {
+        type: "p",
+        text: "Sans coopération, si les fonds sont chez une plateforme française : réquisition pour connaître le nombre et le type d'actifs, ordonnance de saisie (ou PV d'OPJ et ordonnance de maintien), notification à la plateforme et à l'Agrasc ; la plateforme transfère ensuite à l'Agrasc. Le PV identifie le titulaire (nom, prénom, date et lieu de naissance, identifiant du compte, mail) et la plateforme confirme le gel et les montants gelés.",
+      },
+      { type: "h", text: "3. Plateforme à l'étranger" },
+      {
+        type: "p",
+        text: "La réquisition reste possible pour identifier les actifs, mais le gel suit les règles de l'entraide pénale, de la compétence du seul magistrat : ordonnance, puis **certificat de gel** dans l'Union européenne (règlement 2018/1805) ou demande d'entraide (DEPI, commission rogatoire internationale) hors de l'Union. Les biens restent gelés et gérés dans l'État d'exécution. L'Agrasc reçoit une copie.",
+      },
+      { type: "h", text: "Le PV de saisie avec transfert" },
+      {
+        type: "checklist",
+        title: "Mentions du PV",
+        items: [
+          "Tribunal judiciaire, magistrat ayant autorisé, numéro de parquet",
+          "Adresse publique du portefeuille du mis en cause et support saisi",
+          "Montant et type de cryptoactif saisi, évaluation en euros",
+          "Adresse de réception de l'Agrasc, montant et type reçus",
+          "Identifiant (hash) de chaque transaction de transfert, heure de la blockchain",
+          "Frais payés (réseau, plateforme)",
+          "Captures de chaque étape : ouverture, ajout de l'adresse, retrait, validation, vérification sur un explorateur",
+          "Présence constante du titulaire, mentionnée",
+          "Envoi du PV et des captures à l'Agrasc",
+        ],
+      },
+      {
+        type: "note",
+        tone: "retenir",
+        text: "Les fondements de la saisie n'ont pas à figurer au PV. La phrase de récupération **n'y figure jamais** : scellé fermé.",
+      },
+      {
+        type: "p",
+        text: "Dans l'ordonnance, le dispositif indique uniquement **le nombre** de crypto-actifs saisis, jamais une contre-valeur en euros : « Ordonnons la saisie pénale des XXX bitcoins détenus par XXX sur le portefeuille XXX ». L'équivalent en euros peut figurer dans la motivation, en précisant qu'il varie avec le cours.",
+      },
+      { type: "h", text: "Après la saisie" },
+      {
+        type: "table",
+        head: ["Étape", "Ce qu'il faut savoir"],
+        rows: [
+          ["Vente avant jugement", "Possible quand le bien n'est plus utile à la manifestation de la vérité et que sa conservation en ferait baisser la valeur (art. 41-5 et 99-2 CPP). Décision du parquet ou du juge d'instruction, recours suspensif. Première vente de bitcoins par l'Agrasc en mars 2021 : 610 BTC, environ 24 M€."],
+          ["Affectation", "Des biens saisis peuvent être affectés à des services ; contacter l'Agrasc avant toute décision."],
+          ["Restitution", "En nombre de cryptos, jamais en euros. Si les cryptos ont été vendues avant jugement, c'est le prix de vente qui est restitué."],
+          ["Confiscation", "Le jugement indique le nombre et le type d'actifs confisqués. Les actifs sont ensuite vendus."],
+          ["Victimes", "Les parties civiles sont indemnisées en priorité sur le prix de vente des biens confisqués (art. 706-164 CPP)."],
+        ],
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "**Ne jamais confisquer ni restituer « à hauteur de X € »** : le cours change et l'exécution devient impossible. Toujours un nombre d'unités d'un actif précis, par exemple 0,8 BTC et 12 000 USDT.",
+      },
+      {
+        type: "cas",
+        title: "la saisie chez le suspect",
+        text: "En perquisition, le suspect accepte d'ouvrir son application Exodus : 0,52 BTC et 8 000 USDT sur Tron. Vous avez l'autorisation du parquet.",
+        question: "Dans quel ordre procédez-vous ?",
+        answer: "1. Vérifier que l'Agrasc a fourni une adresse de réception pour chaque actif et chaque réseau (BTC, et USDT sur Tron). 2. Constater les soldes (captures). 3. Enregistrer les adresses de l'Agrasc comme destinataires. 4. Vérifier qu'il reste du TRX pour payer les frais des USDT. 5. Transférer en présence constante du suspect, noter txid, heure et frais. 6. Vérifier la réception sur un explorateur. 7. Rédiger le PV avec les captures, l'envoyer à l'Agrasc ; ordonnance de maintien dans les 10 jours.",
+      },
+    ],
+    quiz: [
+      {
+        q: "L'ordonnance de saisie mentionne dans son dispositif…",
+        options: ["Une somme en euros", "Le nombre et le type de cryptos", "Les deux, obligatoirement"],
+        answer: 1,
+        why: "Le cours varie : seul un nombre d'unités permet d'exécuter la décision.",
+      },
+      {
+        q: "Après une saisie par un OPJ, le juge rend une ordonnance de maintien dans…",
+        options: ["24 heures", "10 jours", "1 mois"],
+        answer: 1,
+        why: "Article 706-154 CPP : dix jours à compter du PV de saisie.",
+      },
+      {
+        q: "Peut-on passer les cryptos par un portefeuille de service avant de les envoyer à l'Agrasc ?",
+        options: ["Oui, c'est plus sûr", "Non : transfert direct vers l'adresse de l'Agrasc"],
+        answer: 1,
+        why: "La traçabilité exige un transfert direct, sans portefeuille d'attente.",
+      },
+      {
+        q: "La plateforme est établie à Malte. Pour geler le compte…",
+        options: ["Une réquisition suffit", "Ordonnance du magistrat puis certificat de gel", "C'est impossible"],
+        answer: 1,
+        why: "Dans l'Union européenne, le règlement 2018/1805 : ordonnance puis certificat de gel transmis à l'État d'exécution.",
+      },
+    ],
+  },
+];
