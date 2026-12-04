@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { addressFromQr } from "@/lib/chains/qr";
-import type { FoundAddress } from "@/lib/chains/text-extract";
+import { addressesFromText, type FoundAddress } from "@/lib/chains/text-extract";
+import type { Zone } from "@/lib/ocr/read";
 import { CHAIN_LABELS } from "@/lib/chains/types";
 
 /**
@@ -60,20 +61,25 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
   const decoder = useRef<Promise<Decoder> | null>(null);
   const [status, setStatus] = useState<"start" | "scan" | "nocam">("start");
   const [notice, setNotice] = useState<string | null>(null);
+  // Photo en cours d'examen (QR code absent) : image, zone encadrée, résultat de lecture.
+  const [shot, setShot] = useState<{ bmp: ImageBitmap; url: string } | null>(null);
+  const [zone, setZone] = useState<Zone | null>(null);
   const [found, setFound] = useState<FoundAddress[] | null>(null);
+  const [text, setText] = useState("");
   const [reading, setReading] = useState<{ p: number; step: string } | null>(null);
+  const textRef = useRef<HTMLTextAreaElement>(null);
 
   const getDecoder = () => (decoder.current ??= makeDecoder());
 
   /** Contenu lu : adresse reconnue → résultat ; sinon, on l'explique et on continue. */
-  const handle = (text: string): boolean => {
-    const found = addressFromQr(text);
-    if (found) {
+  const handle = (txt: string): boolean => {
+    const a = addressFromQr(txt);
+    if (a) {
       navigator.vibrate?.(60);
-      onResult(found);
+      onResult(a);
       return true;
     }
-    setNotice(`QR code lu, mais sans adresse reconnue : « ${text.length > 60 ? `${text.slice(0, 60)}…` : text} »`);
+    setNotice(`QR code lu, mais sans adresse reconnue : « ${txt.length > 60 ? `${txt.slice(0, 60)}…` : txt} »`);
     return false;
   };
   const handleRef = useRef(handle);
@@ -81,8 +87,10 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
     handleRef.current = handle;
   });
 
-  // Caméra arrière et analyse d'une image toutes les 200 ms.
+  // Caméra arrière et analyse d'une image toutes les 200 ms (arrêtée pendant l'examen d'une photo).
+  const photoMode = !!shot;
   useEffect(() => {
+    if (photoMode) return;
     let stream: MediaStream | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let stopped = false;
@@ -90,7 +98,7 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
     (async () => {
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("caméra indisponible");
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 } }, audio: false });
         if (stopped) return;
         const v = video.current;
         if (!v) return;
@@ -101,10 +109,10 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
         const tick = async () => {
           if (stopped) return;
           if (v.readyState >= 2) {
-            const text = await decode(v, v.videoWidth, v.videoHeight);
-            if (text && text !== last) {
-              last = text;
-              if (handleRef.current(text)) return;
+            const t = await decode(v, v.videoWidth, v.videoHeight);
+            if (t && t !== last) {
+              last = t;
+              if (handleRef.current(t)) return;
             }
           }
           timer = setTimeout(tick, 200);
@@ -119,7 +127,7 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
       clearTimeout(timer);
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, []);
+  }, [photoMode]);
 
   // Échap ferme.
   useEffect(() => {
@@ -128,74 +136,155 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  async function fromFile(f: File | undefined) {
-    if (!f) return;
+  // Libère l'image quand on la quitte.
+  useEffect(() => {
+    return () => {
+      if (shot) {
+        shot.bmp.close();
+        URL.revokeObjectURL(shot.url);
+      }
+    };
+  }, [shot]);
+
+  async function read(bmp: ImageBitmap, z: Zone | null) {
     setFound(null);
-    setNotice("Recherche d'un QR code…");
-    let bmp: ImageBitmap | null = null;
+    setNotice(null);
+    setReading({ p: 0, step: "Lecture du texte" });
     try {
-      bmp = await createImageBitmap(f);
-      const decode = await getDecoder();
-      const text = await decode(bmp, bmp.width, bmp.height);
-      if (text && handle(text)) return;
-      // Pas de QR code exploitable : lecture de l'adresse écrite.
-      setNotice(null);
-      setReading({ p: 0, step: "Lecture du texte" });
       const { readAddresses } = await import("@/lib/ocr/read");
-      const list = await readAddresses(bmp, (p, step) => setReading({ p, step }));
-      setReading(null);
-      if (list.length) {
+      const r = await readAddresses(bmp, (p, step) => setReading({ p, step }), z ?? undefined);
+      setText(r.text);
+      if (r.found.length) {
         navigator.vibrate?.(60);
-        setFound(list);
-      } else setNotice("Aucune adresse lisible sur cette image. Recadrez la capture autour de l'adresse (ou du QR code) et réessayez.");
+        setFound(r.found);
+      } else {
+        setNotice(
+          z
+            ? "Pas d'adresse valide dans la zone. Corrigez le texte lu ci-dessous, ou encadrez plus serré."
+            : "Pas d'adresse valide reconnue. Encadrez l'adresse avec le doigt sur la photo, puis « Lire la zone ».",
+        );
+      }
     } catch {
-      setReading(null);
-      setNotice("Image illisible.");
+      setNotice("Lecture impossible sur cet appareil.");
     } finally {
-      bmp?.close();
-      if (file.current) file.current.value = "";
+      setReading(null);
     }
   }
+
+  /** Photo choisie ou prise : QR code d'abord, sinon lecture du texte, et la photo reste affichée. */
+  async function examine(blob: Blob) {
+    setFound(null);
+    setNotice("Recherche d'un QR code…");
+    let bmp: ImageBitmap;
+    try {
+      bmp = await createImageBitmap(blob);
+    } catch {
+      setNotice("Image illisible.");
+      return;
+    }
+    const decode = await getDecoder();
+    const qr = await decode(bmp, bmp.width, bmp.height);
+    if (qr && handle(qr)) {
+      bmp.close();
+      return;
+    }
+    setShot({ bmp, url: URL.createObjectURL(blob) });
+    setZone(null);
+    setText("");
+    await read(bmp, null);
+  }
+
+  /** Photo depuis la caméra déjà ouverte (image en pleine résolution du flux vidéo). */
+  async function capture() {
+    const v = video.current;
+    if (!v || v.readyState < 2) return;
+    const c = document.createElement("canvas");
+    c.width = v.videoWidth;
+    c.height = v.videoHeight;
+    c.getContext("2d")?.drawImage(v, 0, 0);
+    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.95));
+    if (blob) await examine(blob);
+  }
+
+  /** Recherche à partir du texte lu : la partie sélectionnée si l'enquêteur en a sélectionné une. */
+  function searchText() {
+    const t = textRef.current;
+    const part = t && t.selectionEnd > t.selectionStart ? t.value.slice(t.selectionStart, t.selectionEnd) : text;
+    const a = addressesFromText(part)[0]?.address;
+    onResult(a ?? part.replace(/\s+/g, ""));
+  }
+
+  const back = () => {
+    setShot(null);
+    setZone(null);
+    setFound(null);
+    setText("");
+    setNotice(null);
+    setStatus("start");
+  };
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Lire un QR code ou une capture" className="fixed inset-0 z-50 flex flex-col bg-black text-white">
       <div className="flex items-center justify-between px-4 py-3">
-        <span className="text-[15px] font-semibold">Lire un QR code ou une capture</span>
+        <span className="text-[15px] font-semibold">{shot ? "Lire l'adresse sur la photo" : "Lire un QR code ou une capture"}</span>
         <button type="button" onClick={onClose} className="flex size-11 items-center justify-center rounded-full bg-white/10 text-lg" aria-label="Fermer">
           ✕
         </button>
       </div>
 
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden">
-        <video ref={video} playsInline muted className="absolute inset-0 size-full object-cover" />
-        {status !== "nocam" && (
-          <div className="relative size-64 max-w-[75vw] max-h-[75vw]" aria-hidden>
-            <div className="absolute inset-0 rounded-3xl shadow-[0_0_0_100vmax_rgba(0,0,0,0.55)]" />
-            {(["top-0 left-0 border-t-4 border-l-4 rounded-tl-3xl", "top-0 right-0 border-t-4 border-r-4 rounded-tr-3xl", "bottom-0 left-0 border-b-4 border-l-4 rounded-bl-3xl", "bottom-0 right-0 border-b-4 border-r-4 rounded-br-3xl"] as const).map((c) => (
-              <span key={c} className={`absolute size-10 border-white ${c}`} />
-            ))}
-            <span className="qr-sweep absolute inset-x-4 h-0.5 rounded-full bg-white/90 shadow-[0_0_12px_2px_rgba(255,255,255,0.6)]" />
-          </div>
-        )}
-        {status === "nocam" && (
-          <p className="relative max-w-xs px-6 text-center text-sm text-white/85">
-            Caméra indisponible ou refusée. Autorisez la caméra pour ce site dans les réglages du navigateur, ou choisissez une photo du QR code.
-          </p>
-        )}
-      </div>
+      {shot ? (
+        <div className="flex shrink-0 flex-col items-center px-4">
+          <p className="mb-2 text-center text-[12px] text-white/75">Encadrez l&apos;adresse avec le doigt, puis « Lire la zone ».</p>
+          <ZonePicker url={shot.url} zone={zone} onZone={setZone} />
+        </div>
+      ) : (
+        <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+          <video ref={video} playsInline muted className="absolute inset-0 size-full object-cover" />
+          {status !== "nocam" && (
+            <div className="relative size-64 max-h-[75vw] max-w-[75vw]" aria-hidden>
+              <div className="absolute inset-0 rounded-3xl shadow-[0_0_0_100vmax_rgba(0,0,0,0.55)]" />
+              {(["top-0 left-0 border-t-4 border-l-4 rounded-tl-3xl", "top-0 right-0 border-t-4 border-r-4 rounded-tr-3xl", "bottom-0 left-0 border-b-4 border-l-4 rounded-bl-3xl", "bottom-0 right-0 border-b-4 border-r-4 rounded-br-3xl"] as const).map((c) => (
+                <span key={c} className={`absolute size-10 border-white ${c}`} />
+              ))}
+              <span className="qr-sweep absolute inset-x-4 h-0.5 rounded-full bg-white/90 shadow-[0_0_12px_2px_rgba(255,255,255,0.6)]" />
+            </div>
+          )}
+          {status === "nocam" && (
+            <p className="relative max-w-xs px-6 text-center text-sm text-white/85">
+              Caméra indisponible ou refusée. Autorisez la caméra pour ce site dans les réglages du navigateur, ou choisissez une photo.
+            </p>
+          )}
+        </div>
+      )}
 
-      <div className="space-y-3 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+16px)]">
-        {found ? (
+      <div className={`${shot ? "min-h-0 flex-1" : "max-h-[55vh]"} space-y-3 overflow-y-auto px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+16px)]`}>
+        {reading ? (
+          <div className="space-y-1.5" aria-live="polite">
+            <p className="text-center text-[13px] text-white/85">
+              {reading.step}… {Math.round(reading.p * 100)} %
+            </p>
+            <div className="h-1 overflow-hidden rounded-full bg-white/20">
+              <div className="h-full bg-white transition-[width]" style={{ width: `${Math.round(reading.p * 100)}%` }} />
+            </div>
+          </div>
+        ) : (
+          notice && (
+            <p aria-live="polite" className="text-center text-[13px] text-white/85">
+              {notice}
+            </p>
+          )
+        )}
+        {!shot && !notice && !reading && (
+          <p className="text-center text-[13px] text-white/85">{status === "scan" ? "Placez le QR code dans le cadre, ou photographiez l'adresse écrite." : status === "start" ? "Ouverture de la caméra…" : ""}</p>
+        )}
+
+        {found && found.length > 0 && (
           <div className="space-y-2">
-            <p className="text-center text-[13px] text-white/85">{found.length > 1 ? `${found.length} adresses lues : touchez celle à consulter.` : "Adresse lue sur l'image :"}</p>
-            <ul className="max-h-[40vh] space-y-2 overflow-y-auto">
+            <p className="text-center text-[13px] text-white/85">{found.length > 1 ? `${found.length} adresses lues : touchez celle à consulter.` : "Adresse lue :"}</p>
+            <ul className="space-y-2">
               {found.map((a) => (
                 <li key={a.address}>
-                  <button
-                    type="button"
-                    onClick={() => onResult(a.address)}
-                    className="w-full rounded-xl bg-white px-3.5 py-3 text-left text-black transition-transform active:scale-[0.98]"
-                  >
+                  <button type="button" onClick={() => onResult(a.address)} className="w-full rounded-xl bg-white px-3.5 py-3 text-left text-black transition-transform active:scale-[0.98]">
                     <span className="flex items-center justify-between gap-2 text-xs font-semibold">
                       {CHAIN_LABELS[a.chain]}
                       <span className="font-normal text-black/60">Consulter →</span>
@@ -213,25 +302,105 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
               ))}
             </ul>
           </div>
-        ) : reading ? (
-          <div className="space-y-1.5" aria-live="polite">
-            <p className="text-center text-[13px] text-white/85">
-              {reading.step}… {Math.round(reading.p * 100)} %
-            </p>
-            <div className="h-1 overflow-hidden rounded-full bg-white/20">
-              <div className="h-full bg-white transition-[width]" style={{ width: `${Math.round(reading.p * 100)}%` }} />
-            </div>
+        )}
+
+        {shot && !reading && text && (
+          <div className="space-y-1.5">
+            <label htmlFor="ocr-texte" className="block text-[12px] text-white/75">
+              Texte lu : sélectionnez l&apos;adresse ou corrigez-la, puis « Rechercher ».
+            </label>
+            <textarea
+              id="ocr-texte"
+              ref={textRef}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={3}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              className="mono w-full rounded-xl border border-white/30 bg-white/10 p-2.5 text-[13px] leading-snug text-white outline-none focus:border-white"
+            />
+          </div>
+        )}
+
+        <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) void examine(f);
+        }} />
+        {shot ? (
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" className="bg-white text-black hover:bg-white/90" disabled={!zone || !!reading} onClick={() => zone && void read(shot.bmp, zone)}>
+              Lire la zone
+            </Button>
+            <Button type="button" variant="outline" className="border-white/60 text-white hover:bg-white hover:text-black" disabled={!text.trim() || !!reading} onClick={searchText}>
+              Rechercher
+            </Button>
+            <Button type="button" variant="outline" className="border-white/40 text-white/90 hover:bg-white hover:text-black" onClick={() => file.current?.click()}>
+              Autre photo
+            </Button>
+            <Button type="button" variant="outline" className="border-white/40 text-white/90 hover:bg-white hover:text-black" onClick={back}>
+              Caméra
+            </Button>
           </div>
         ) : (
-          <p aria-live="polite" className="min-h-10 text-center text-[13px] text-white/85">
-            {notice ?? (status === "scan" ? "Placez le QR code dans le cadre." : status === "start" ? "Ouverture de la caméra…" : "")}
-          </p>
+          <div className="grid gap-2">
+            {status === "scan" && (
+              <Button type="button" className="w-full bg-white text-black hover:bg-white/90" onClick={() => void capture()}>
+                Photographier une adresse écrite
+              </Button>
+            )}
+            <Button type="button" variant="outline" className="w-full border-white/60 text-white hover:bg-white hover:text-black" onClick={() => file.current?.click()}>
+              Choisir une photo ou une capture d&apos;écran
+            </Button>
+          </div>
         )}
-        <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => void fromFile(e.target.files?.[0])} />
-        <Button type="button" variant="outline" className="w-full border-white/60 text-white hover:bg-white hover:text-black" onClick={() => file.current?.click()}>
-          Photo ou capture d&apos;écran (QR code ou adresse écrite)
-        </Button>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Photo avec cadre à tracer au doigt (ou à la souris). La zone est gardée en fractions de l'image,
+ * indépendamment de la taille d'affichage.
+ */
+function ZonePicker({ url, zone, onZone }: { url: string; zone: Zone | null; onZone: (z: Zone | null) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const pos = (e: React.PointerEvent) => {
+    const r = (box.current!.querySelector("img") ?? box.current!).getBoundingClientRect();
+    return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) };
+  };
+  const update = (e: React.PointerEvent) => {
+    if (!start.current) return;
+    const p = pos(e);
+    const s = start.current;
+    onZone({ x: Math.min(s.x, p.x), y: Math.min(s.y, p.y), w: Math.abs(p.x - s.x), h: Math.abs(p.y - s.y) });
+  };
+  return (
+    <div
+      ref={box}
+      className="relative inline-block touch-none overflow-hidden rounded-lg select-none"
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        start.current = pos(e);
+        onZone(null);
+      }}
+      onPointerMove={update}
+      onPointerUp={(e) => {
+        update(e);
+        start.current = null;
+        if (zone && (zone.w < 0.02 || zone.h < 0.01)) onZone(null);
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- image locale (objet Blob), pas d'optimisation possible */}
+      <img src={url} alt="Photo à lire" draggable={false} className="block max-h-[36vh] w-auto max-w-full rounded-lg" />
+      {zone && (
+        <span
+          className="pointer-events-none absolute rounded-md border-2 border-white shadow-[0_0_0_100vmax_rgba(0,0,0,0.5)]"
+          style={{ left: `${zone.x * 100}%`, top: `${zone.y * 100}%`, width: `${zone.w * 100}%`, height: `${zone.h * 100}%` }}
+        />
+      )}
     </div>
   );
 }

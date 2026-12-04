@@ -71,3 +71,12 @@ describe("addressesFromText : lecture après agrandissement", () => {
     expect(r.map((a) => a.address)).toEqual(["bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq"]);
   });
 });
+
+describe("addressesFromText : photo d'un papier", () => {
+  it("casse et j lu i (seuil local, mise en page automatique)", () => {
+    expect(addressesFromText("sur I'adresse suivante :\nTR7NHQjeKQxGTCi8q8ZY4pL8otSzgjLi6t\nle 12 novembre").map((a) => a.address)).toEqual(["TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"]);
+  });
+  it("zone encadrée, une erreur", () => {
+    expect(addressesFromText("TR7NHqjeKQxGTCi8q8ZY4pL8otSzgiLj6t").map((a) => a.address)).toEqual(["TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"]);
+  });
+});

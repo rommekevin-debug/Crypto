@@ -108,7 +108,11 @@ Icône QR code dans le champ de recherche : la caméra arrière s'ouvre et lit l
 
 ### Adresse écrite sur une capture d'écran
 
-Si l'image ne contient pas de QR code, le texte est lu dans le téléphone (reconnaissance de caractères tesseract.js, modèle anglais, environ 15 Mo servis par le site lui-même depuis `/ocr`, téléchargés à la première utilisation puis gardés en cache). Les adresses trouvées s'affichent en liste ; on touche celle à consulter.
+Si l'image ne contient pas de QR code, le texte est lu dans le téléphone (reconnaissance de caractères tesseract.js, modèle anglais, environ 15 Mo servis par le site lui-même depuis `/ocr`, téléchargés à la première utilisation puis gardés en cache). Les adresses trouvées s'affichent en liste ; on touche celle à consulter. Le bouton « Photographier une adresse écrite » prend la photo depuis la caméra ouverte (papier, écran d'un autre appareil).
+
+- La photo reste affichée : on **encadre l'adresse au doigt** puis « Lire la zone » (zone agrandie, lecture limitée aux lettres et chiffres).
+- Le **texte lu** est affiché et modifiable : on sélectionne l'adresse (ou on corrige un caractère), puis « Rechercher ».
+- Deux versions de l'image sont lues : en niveaux de gris (captures nettes) et en noir et blanc par seuil local (photos : grain, éclairage inégal, léger flou).
 
 - La lecture confond des caractères voisins (`0`/`O`, `1`/`l`, `q`/`g`…), coupe les adresses en fin de ligne et voit parfois un caractère en double. Le site essaie des corrections, mais **ne propose qu'une adresse dont la somme de contrôle est juste** (base58, bech32, casse EIP-55) : une adresse corrigée est signalée comme telle.
 - Exception : une adresse `0x` écrite tout en minuscules n'a pas de contrôle ; elle est signalée « à comparer caractère par caractère avec l'image ».
