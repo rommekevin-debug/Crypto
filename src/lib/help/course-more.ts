@@ -117,7 +117,7 @@ export const MORE_CHAPTERS: Chapter[] = [
       {
         type: "note",
         tone: "terrain",
-        text: "Silk Road (2011) a montré l'usage de Bitcoin sur les marchés du [[darknet]] ; Mt.Gox (2014), alors première plateforme mondiale, a perdu environ 850 000 BTC dans un piratage. Ces affaires ont fait naître l'analyse de la blockchain telle qu'on la pratique aujourd'hui.",
+        text: "Silk Road (2011) a montré l'usage de Bitcoin sur les marchés du [[darknet]] ; Mt. Gox (2014), alors première plateforme mondiale, a perdu environ 850 000 BTC dans un piratage. Ces affaires ont fait naître l'analyse de la blockchain telle qu'on la pratique aujourd'hui.",
       },
       { type: "h", text: "La preuve de travail" },
       {
@@ -455,7 +455,7 @@ export const MORE_CHAPTERS: Chapter[] = [
           "Le réseau (Bitcoin, Ethereum, Tron…) et la cryptomonnaie (BTC, USDT…)",
           "Les captures d'écran du portefeuille et de la plateforme, avec date et heure",
           "Le nom de la plateforme ou de l'application, l'identifiant du compte",
-          "Les échanges avec l'escroc : site, numéros, messageries, adresses mail",
+          "Les échanges avec l'escroc : site, numéros, messageries, adresses de courriel",
           "Les relevés bancaires : virements vers une plateforme (Binance, Coinhouse…)",
           "Ce que la victime a pu donner : identifiants, phrase de récupération, logiciel de prise en main à distance",
         ],
@@ -531,7 +531,7 @@ export const MORE_CHAPTERS: Chapter[] = [
       {
         type: "list",
         items: [
-          "L'identité déclarée et les pièces d'identité, l'adresse postale, le mail, le téléphone.",
+          "L'identité déclarée et les pièces d'identité, l'adresse postale, le courriel, le téléphone.",
           "Les adresses IP, dates et heures de connexion, les appareils utilisés.",
           "Les adresses crypto du compte, le solde, l'historique des dépôts et retraits.",
           "Les moyens de paiement : comptes bancaires, cartes.",
@@ -803,7 +803,7 @@ export const MORE_CHAPTERS: Chapter[] = [
       {
         type: "note",
         tone: "attention",
-        text: "Depuis la <<src:loi-narcotrafic|loi du 13 juin 2025 contre le narcotrafic>>, la **présomption de blanchiment** (<<src:cp-324-1-1|art. 324-1-1 CP>>) s'applique aux opérations faites avec un crypto-actif à fonction d'anonymisation intégrée ou par une technique d'opacification. La même loi permet aux douaniers de saisir comptes bancaires et cryptoactifs, et rend obligatoire la confiscation des biens d'origine injustifiée (<<src:cp-321-6|art. 321-6 CP>>).",
+        text: "Depuis la <<src:loi-narcotrafic|loi du 13 juin 2025 contre le narcotrafic>>, la **présomption de blanchiment** (<<src:cp-324-1-1|art. 324-1-1 CP>>) s'applique aux opérations faites avec un crypto-actif à fonction d'anonymisation intégrée ou par une technique d'opacification. La même loi permet aux douaniers de saisir comptes bancaires et crypto-actifs, et rend obligatoire la confiscation des biens d'origine injustifiée (<<src:cp-321-6|art. 321-6 CP>>).",
       },
       {
         type: "p",
@@ -926,7 +926,7 @@ export const MORE_CHAPTERS: Chapter[] = [
           "**Application de portefeuille** : codes connus, transfert direct ; sinon, coopération pour le mot de passe puis la clé privée.",
           "**Ledger, Trezor** : le code PIN est nécessaire (coopération), sauf si la phrase a été trouvée.",
           "**Phrase de récupération** trouvée : restauration du portefeuille sur un support de service, puis transfert.",
-          "**Validation forte** : certaines plateformes envoient un code au téléphone ou au mail du titulaire ; il faut y avoir accès.",
+          "**Validation forte** : certaines plateformes envoient un code au téléphone ou au courriel du titulaire ; il faut y avoir accès.",
         ],
       },
       {
@@ -951,7 +951,7 @@ export const MORE_CHAPTERS: Chapter[] = [
         items: [
           "Tribunal judiciaire, magistrat ayant autorisé, numéro de parquet",
           "Adresse publique du portefeuille du mis en cause et support saisi",
-          "Montant et type de cryptoactif saisi, évaluation en euros",
+          "Montant et type de crypto-actif saisi, évaluation en euros",
           "Adresse de réception de l'Agrasc, montant et type reçus",
           "Identifiant (hash) de chaque transaction de transfert, heure de la blockchain",
           "Frais payés (réseau, plateforme)",

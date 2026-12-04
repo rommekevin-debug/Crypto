@@ -3,9 +3,9 @@ import { CHAIN_LABELS, type Chain } from "@/lib/chains/types";
 import { type Block, dots, type PvDoc } from "./doc";
 
 /**
- * Trames de procès-verbaux « cryptoactifs » en commission rogatoire, reprises des modèles d'unité :
+ * Trames de procès-verbaux « crypto-actifs » en commission rogatoire, reprises des modèles d'unité :
  * réquisition à une plateforme, investigations (exploitation d'un retour de réquisition),
- * motivation d'une ordonnance de saisie, transfert des actifs saisis vers l'AGRASC.
+ * motivation d'une ordonnance de saisie, transfert des actifs saisis vers l'Agrasc.
  *
  * Deux versions :
  * - « vierge » : la trame seule, sans aucune valeur ni exemple, à compléter à la main ;
@@ -22,9 +22,9 @@ export const TEMPLATES: Record<TemplateId, { label: string; title: string; when:
   motivation: {
     label: "Motivation de saisie",
     title: "PROCÈS-VERBAL D'INVESTIGATIONS / MOTIVATION D'ORDONNANCE DE SAISIE",
-    when: "Exposer au magistrat pourquoi saisir les cryptoactifs (art. 706-153 CPP).",
+    when: "Exposer au magistrat pourquoi saisir les crypto-actifs (art. 706-153 CPP).",
   },
-  transfert: { label: "Transfert AGRASC", title: "PROCÈS-VERBAL DE TRANSFERT D'ACTIFS NUMÉRIQUES", when: "Transférer les actifs saisis vers les adresses de l'AGRASC." },
+  transfert: { label: "Transfert Agrasc", title: "PROCÈS-VERBAL DE TRANSFERT D'ACTIFS NUMÉRIQUES", when: "Transférer les actifs saisis vers les adresses de l'Agrasc." },
 };
 
 /** Informations de l'enquêteur (mémorisées dans cet appareil). */
@@ -115,7 +115,7 @@ export const MISSION_ITEMS = [
   "historiques de transactions/échanges (en crypto et en FIAT)",
   "logs adresses IP (sans port source)",
   "modèle de l'appareil utilisé et son OS (pas d'IMEI)",
-  "les coordonnées bancaires affiliées à ce(s) compte(s) de cryptoactifs",
+  "les coordonnées bancaires affiliées à ce(s) compte(s) de crypto-actifs",
   "solde actuel du ou des comptes",
 ] as const;
 
@@ -145,7 +145,7 @@ export const RECIPIENTS: { name: string; requerons: string; envoi: string; note:
 export const TIPS: Record<TemplateId, string[]> = {
   requisition: [
     "Mission précise : lister ce qui est demandé. « Toutes informations utiles » est à proscrire.",
-    "On peut fournir à la plateforme : adresse de dépôt, hash de transaction, nom et date de naissance, e-mail, téléphone, IP avec horodatage et fuseau, identifiants du compte (UID, Device ID).",
+    "On peut fournir à la plateforme : adresse de dépôt, hash de transaction, nom et date de naissance, courriel, téléphone, IP avec horodatage et fuseau, identifiants du compte (UID, Device ID).",
     "Appareils : marque, modèle et système seulement (pas d'IMEI). On peut demander les autres comptes liés aux mêmes appareils.",
   ],
   investigations: [
@@ -154,14 +154,14 @@ export const TIPS: Record<TemplateId, string[]> = {
     "Valoriser les montants en euros au cours du jour de l'opération, et lister les adresses de sortie à investiguer.",
   ],
   motivation: [
-    "Contexte, rappel des faits, puis le lien matériel entre le produit de l'infraction et les cryptoactifs.",
+    "Contexte, rappel des faits, puis le lien matériel entre le produit de l'infraction et les crypto-actifs.",
     "Lister le portefeuille visé (adresse, réseau, montant) et les mesures à venir.",
     "Conclure par la demande d'autorisation de saisie (art. 706-153 CPP).",
   ],
   transfert: [
-    "Les frais (fees) réduisent le montant reçu par l'AGRASC : les indiquer pour chaque saisie.",
+    "Les frais (fees) réduisent le montant reçu par l'Agrasc : les indiquer pour chaque saisie.",
     "Heures de la blockchain, hash de chaque transaction et copies d'écran en annexe.",
-    "Copie du PV à l'AGRASC ; informer le magistrat du résultat.",
+    "Copie du PV à l'Agrasc ; informer le magistrat du résultat.",
   ],
 };
 
@@ -248,10 +248,10 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
     else {
       const who = s.personne.trim();
       const intro = who
-        ? `Bien vouloir nous informer si ${who} possède un compte de cryptoactifs.`
+        ? `Bien vouloir nous informer si ${who} possède un compte de crypto-actifs.`
         : targets.length
           ? `Bien vouloir nous indiquer si les adresses suivantes sont rattachées à un ou plusieurs comptes ouverts dans vos livres :`
-          : `Bien vouloir nous informer si ${dots(30)} possède un compte de cryptoactifs.`;
+          : `Bien vouloir nous informer si ${dots(30)} possède un compte de crypto-actifs.`;
       const txs = (t: Target) =>
         input.flows
           .filter((f) => f.chain === t.chain && f.to === t.address && f.txid)
@@ -285,7 +285,7 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
         ],
       },
       { t: "p", text: `ENVOI DE LA RÉQUISITION : ${blank ? dots(40) : v(s.envoi, 40)}`, bold: false },
-      { t: "p", text: `RETOUR DE LA RÉQUISITION : Envoi par mail : ${v(i.courriel, 30)}` },
+      { t: "p", text: `RETOUR DE LA RÉQUISITION : Envoi par courriel : ${v(i.courriel, 30)}` },
       { t: "gap", lines: 1 },
       { t: "p", text: `PERSONNE RÉCEPTIONNANT LA RÉQUISITION : ${dots(30)}` },
       { t: "p", text: "Déclaration concernant la réquisition :" },
@@ -323,7 +323,7 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
       { t: "h", text: "I – OBJET" },
       {
         t: "p",
-        text: `Dans le cadre de la présente commission rogatoire, une réquisition judiciaire est adressée à la plateforme d'échanges de cryptoactifs ${plat} aux fins de communication de l'intégralité des informations relatives au compte détenu par ${v(a.contre, 24)}.\nLe retour de réquisition, reçu sous la forme du fichier « ${v(s.fichier, 24)} », fait l'objet de la présente analyse.`,
+        text: `Dans le cadre de la présente commission rogatoire, une réquisition judiciaire est adressée à la plateforme d'échanges de crypto-actifs ${plat} aux fins de communication de l'intégralité des informations relatives au compte détenu par ${v(a.contre, 24)}.\nLe retour de réquisition, reçu sous la forme du fichier « ${v(s.fichier, 24)} », fait l'objet de la présente analyse.`,
       },
       { t: "h", text: "II – IDENTIFICATION DU COMPTE" },
       {
@@ -332,7 +332,7 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
           [
             "Identité",
             "User ID",
-            "Adresse e-mail",
+            "Adresse de courriel",
             "Téléphone",
             "Date d'inscription",
             "KYC validé le",
@@ -420,7 +420,7 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
       { t: "p", text: `dont ${who} est le propriétaire ou le détenteur.` },
       {
         t: "p",
-        text: `À cet effet, nous procédons en vertu de l'ordonnance qui nous a été adressée et en la présence constante de ${who}, au transfert de ces biens sur les adresses de l'AGRASC depuis ${blank || !s.depuis.trim() ? `l'ordinateur de ${dots(20)}` : s.depuis.trim()}.`,
+        text: `À cet effet, nous procédons en vertu de l'ordonnance qui nous a été adressée et en la présence constante de ${who}, au transfert de ces biens sur les adresses de l'Agrasc depuis ${blank || !s.depuis.trim() ? `l'ordinateur de ${dots(20)}` : s.depuis.trim()}.`,
       },
       { t: "sign", left: "La personne présente", right: "L'Officier de police judiciaire" },
       { t: "h", text: "DESCRIPTION DES OPÉRATIONS :" },
@@ -434,12 +434,12 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
       { t: "p", text: "Les transferts d'actifs numériques engendrent des frais (fees)." },
       {
         t: "p",
-        text: "En conséquence, le nombre d'actifs numériques effectivement reçu sur le wallet de l'AGRASC sera moindre par rapport à celui transféré depuis le portefeuille de l'intéressé et mentionné dans l'ordonnance du juge (exemple : ordonnance qui saisit 2 BTC, transfert de 2 BTC depuis le portefeuille de l'intéressé, réception sur les adresses du wallet de l'AGRASC de 2 BTC moins les frais).",
+        text: "En conséquence, le nombre d'actifs numériques effectivement reçu sur le wallet de l'Agrasc sera moindre par rapport à celui transféré depuis le portefeuille de l'intéressé et mentionné dans l'ordonnance du juge (exemple : ordonnance qui saisit 2 BTC, transfert de 2 BTC depuis le portefeuille de l'intéressé, réception sur les adresses du wallet de l'Agrasc de 2 BTC moins les frais).",
       },
-      { t: "p", text: "Dans le tableau joint, pour chaque cryptomonnaie, il est fait mention des frais (fees) et du montant réellement transmis sur les adresses du wallet de l'AGRASC." },
+      { t: "p", text: "Dans le tableau joint, pour chaque cryptomonnaie, il est fait mention des frais (fees) et du montant réellement transmis sur les adresses du wallet de l'Agrasc." },
       { t: "p", text: "Disons documenter nos opérations, les copies écran figurent en annexe à la présente pièce." },
       { t: "p", text: "Le tableau situé ci-dessous récapitule l'ensemble des transactions effectuées." },
-      { t: "p", text: "Nous transmettons à l'AGRASC copie du présent procès-verbal (crypto.agrasc@agrasc.gouv.fr)." },
+      { t: "p", text: "Nous transmettons à l'Agrasc copie du présent procès-verbal (crypto.agrasc@agrasc.gouv.fr)." },
       { t: "p", text: `Nous informons le juge d'instruction près le tribunal judiciaire de ${v(a.tribunal, 16)} du résultat de nos opérations.` },
       { t: "p", text: `Les opérations se terminent le ${dots(10)} à ${dots(6)}.` },
       { t: "p", text: "Après lecture faite par elle-même, la personne présente signe avec nous le présent procès-verbal." },
@@ -452,12 +452,12 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
             title: `Saisie N°${k + 1}`,
             rows: [
               ["Blockchain", t && !blank ? CHAIN_LABELS[t.chain] : ""],
-              ["Cryptoactifs", ""],
+              ["Crypto-actifs", ""],
               ["Montant mentionné dans l'ordonnance", t && !blank ? (s.montants[refOf(t)]?.trim() ?? "") : ""],
-              ["Montant reçu sur les adresses communiquées par l'AGRASC", ""],
+              ["Montant reçu sur les adresses communiquées par l'Agrasc", ""],
               ["Fees", ""],
               ["Hash de transaction", ""],
-              ["Adresse de destination (AGRASC)", ""],
+              ["Adresse de destination (Agrasc)", ""],
             ],
           }) as Block,
       ),

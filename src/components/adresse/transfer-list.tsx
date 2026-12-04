@@ -12,7 +12,7 @@ import type { AssetOption, BtcIo, Transfer } from "@/lib/providers/types";
 import type { LabelBrief, TransfersResult } from "@/lib/service/lookup";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { consult } from "@/lib/local/consult";
-import { amount, CERTAINTY_HELP, CERTAINTY_LABELS, short } from "@/lib/ui/format";
+import { amount, CERTAINTY_HELP, CERTAINTY_LABELS, short, pl } from "@/lib/ui/format";
 import type { DossierLabel } from "@/lib/local/model";
 import { addFlows, recordSeen } from "@/lib/local/store";
 import { lookalikes, transferToFlows } from "@/lib/graph/flows";
@@ -210,14 +210,14 @@ function Results({ chain, address, asset, filters, active }: { chain: Chain; add
     <LabelsContext.Provider value={{ ...labelsCtx, twins }}>
       {sanctionedTx > 0 && (
         <div role="alert" className="rounded-lg border-2 border-destructive bg-destructive/10 p-3 text-sm text-destructive">
-          <p className="font-bold">⚠ {sanctionedTx} transaction(s) avec une adresse sanctionnée</p>
+          <p className="font-bold">⚠ {sanctionedTx} {pl(sanctionedTx, "transaction", "transactions")} avec une adresse sanctionnée</p>
           <p className="text-xs">Les contreparties concernées portent le badge « SANCTION » ci-dessous.</p>
         </div>
       )}
       {twins.size > 0 && (
         <div role="alert" className="rounded-lg border-2 border-probable bg-probable/10 p-3 text-sm">
           <p className="font-bold">
-            ⚠ {twins.size} adresse(s) <Term id="sosie">sosie(s)</Term> de l&apos;adresse consultée
+            ⚠ {twins.size} {pl(twins.size, "adresse", "adresses")} <Term id="sosie">{pl(twins.size, "sosie", "sosies")}</Term> de l&apos;adresse consultée
           </p>
           <p className="text-xs">
             Elles commencent et finissent comme l&apos;adresse consultée sans être identiques : signe classique d&apos;une tentative
@@ -531,7 +531,7 @@ function CommonInputCard({ s, chain }: { s: ReturnType<typeof commonInputSuggest
       </ul>
       {s.suggestions.length > 20 && <p className="mt-1 text-xs text-muted-foreground">+ {s.suggestions.length - 20} autres</p>}
       {s.excludedCoinJoinTxids.length > 0 && (
-        <p className="mt-2 text-xs text-muted-foreground">{s.excludedCoinJoinTxids.length} transaction(s) de type <Term id="coinjoin">CoinJoin</Term> écartée(s) du calcul.</p>
+        <p className="mt-2 text-xs text-muted-foreground">{s.excludedCoinJoinTxids.length} {pl(s.excludedCoinJoinTxids.length, "transaction", "transactions")} de type <Term id="coinjoin">CoinJoin</Term> {pl(s.excludedCoinJoinTxids.length, "écartée", "écartées")} du calcul.</p>
       )}
     </Card>
   );

@@ -28,7 +28,7 @@ import { download, share, signExport } from "@/lib/export/deliver";
 import { Term } from "@/components/help/term";
 import { IconCheck, IconDoc, IconDownload, IconFolder, IconPlus, IconSearch, IconShield, IconWallet } from "@/components/ui/icons";
 import { ToneLogo } from "@/components/ui/tone-logo";
-import { CATEGORY_LABELS, CERTAINTY_LABELS, short, utc } from "@/lib/ui/format";
+import { CATEGORY_LABELS, CERTAINTY_LABELS, short, utc, pl } from "@/lib/ui/format";
 import { useProjects } from "./use-projects";
 
 /* ---------- Appels serveur : signature d'export et vérification des signatures ---------- */
@@ -65,10 +65,10 @@ export function DossiersView() {
       id: "ouvert",
       short: active ? "Ouvert" : "En cours",
       label: active ? "Dossier ouvert" : "Consultation libre",
-      hint: active ? active.procedureNumber : hasScratch ? `${scratch?.addresses.length ?? 0} adresse(s)` : "aucun",
+      hint: active ? active.procedureNumber : hasScratch ? `${scratch?.addresses.length ?? 0} ${pl(scratch?.addresses.length ?? 0, "adresse", "adresses")}` : "aucun",
       icon: <IconFolder width={16} height={16} />,
     },
-    { id: "reprendre", short: "Reprendre", label: "Reprendre un dossier", hint: others.length ? `${others.length} enregistré(s)` : "fichier exporté", icon: <IconDownload width={16} height={16} /> },
+    { id: "reprendre", short: "Reprendre", label: "Reprendre un dossier", hint: others.length ? `${others.length} ${pl(others.length, "enregistré", "enregistrés")}` : "fichier exporté", icon: <IconDownload width={16} height={16} /> },
     { id: "nouveau", short: "Nouveau", label: "Nouveau dossier", hint: "n° de procédure", icon: <IconPlus width={16} height={16} /> },
   ];
 
@@ -136,7 +136,7 @@ export function DossiersView() {
                         <span className="mr-auto min-w-0">
                           <span className="mono font-semibold">{p.procedureNumber}</span> — {p.title}
                           <span className="block text-xs text-muted-foreground">
-                            {p.addresses.length} adresse(s) · modifié le {utc(p.updatedAt)}
+                            {p.addresses.length} {pl(p.addresses.length, "adresse", "adresses")} · modifié le {utc(p.updatedAt)}
                           </span>
                         </span>
                         <Button
@@ -317,7 +317,7 @@ function IntegrityView({ report }: { report: IntegrityReport }) {
         {okSig ? "✓" : "✗"} Signatures du journal : {report.signatures.valid}/{report.signatures.total} valides
       </p>
       <p className={okRaw ? "text-in" : "text-destructive"}>
-        {okRaw ? "✓" : "✗"} Réponses brutes : {report.raw.present}/{report.raw.expected} présentes, {report.raw.corrupted} altérée(s)
+        {okRaw ? "✓" : "✗"} Réponses brutes : {report.raw.present}/{report.raw.expected} présentes, {report.raw.corrupted} {pl(report.raw.corrupted, "altérée", "altérées")}
       </p>
       <p className="mt-1 text-muted-foreground">
         La signature prouve que l&apos;enregistrement n&apos;a pas été modifié depuis sa création par ce serveur (clé APP_SECRET).
@@ -510,7 +510,7 @@ function ScratchCard({ scratch }: { scratch: Project }) {
     <Card>
       <CardHead icon={IconSearch} tone="var(--etabli)" eyebrow="Sans dossier" title="Consultation libre en cours" />
       <p className="mb-3 text-xs text-muted-foreground">
-        {scratch.addresses.length} adresse(s) consultée(s) hors dossier. Vous pouvez les enregistrer comme dossier (journal conservé).
+        {scratch.addresses.length} {pl(scratch.addresses.length, "adresse consultée", "adresses consultées")} hors dossier. Vous pouvez les enregistrer comme dossier (journal conservé).
       </p>
       <form
         className="grid gap-2"

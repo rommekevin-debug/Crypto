@@ -66,4 +66,4 @@ export const PLATFORMS: PlatformEntry[] = [
 ];
 
 export const NO_CHANNEL_ADVICE =
-  "Sans canal vérifié : passez par le référent cryptoactifs ou la cellule cyber de votre unité, qui disposent en général des contacts à jour ; pour une plateforme enregistrée en France (prestataire de services sur actifs numériques), la réquisition s'adresse à son siège.";
+  "Sans canal vérifié : passez par le référent crypto-actifs ou la cellule cyber de votre unité, qui disposent en général des contacts à jour ; pour une plateforme enregistrée en France (prestataire de services sur actifs numériques), la réquisition s'adresse à son siège.";

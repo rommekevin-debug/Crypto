@@ -27,8 +27,8 @@ export function WatchCenter() {
   return (
     <div className="space-y-4">
       <ul className="grid grid-cols-3 gap-2" aria-label="Résumé">
-        <Stat value={watched.length} label="surveillée(s) dans ce dossier" />
-        <Stat value={alerts} label="mouvement(s) à lire" tone={alerts ? "var(--probable)" : undefined} />
+        <Stat value={watched.length} label={watched.length > 1 ? "surveillées dans ce dossier" : "surveillée dans ce dossier"} />
+        <Stat value={alerts} label={alerts > 1 ? "mouvements à lire" : "mouvement à lire"} tone={alerts ? "var(--probable)" : undefined} />
         <Stat value={others.reduce((n, p) => n + p.addresses.filter((a) => a.watch).length, 0)} label="dans d'autres dossiers" />
       </ul>
 

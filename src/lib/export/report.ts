@@ -6,7 +6,7 @@ import { layout, nodeId } from "@/lib/graph/flows";
 import type { KnownLabel } from "@/lib/labels/lookup";
 import { type Flow, NOTICE, type Project, type SeenTransfer } from "@/lib/local/model";
 import { A4, PdfDoc, type Rgb, textWidth, wrapText } from "@/lib/pdf/writer";
-import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, utc } from "@/lib/ui/format";
+import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, pl, utc } from "@/lib/ui/format";
 
 /**
  * Rapport PDF d'un dossier : schéma des flux, flux qualifiés, adresses et étiquettes avec leur source,
@@ -234,14 +234,14 @@ export function buildReport({ project: p, publicLabels, generatedAt, prices }: R
   };
 
   /* ---- Page de garde ---- */
-  doc.text(M, w.y, "Rapport d'analyse de flux de cryptoactifs", { size: 17, bold: true });
+  doc.text(M, w.y, "Rapport d'analyse de flux de crypto-actifs", { size: 17, bold: true });
   w.y += 26;
   w.para(dossier, { size: 11, bold: true });
   w.para(`Généré le ${utc(generatedAt.toISOString())}. Dossier créé le ${utc(p.createdAt)}, dernière modification le ${utc(p.updatedAt)}.`);
   w.gap();
   const consultations = p.journal.filter((e) => e.type === "signed" && e.record.action === "consultation").length;
   w.para(
-    `Contenu : ${p.addresses.length} adresse(s) consultée(s), ${consultations} consultation(s) signée(s), ${p.flows.length} flux dans le graphe, ${p.seen.length} transaction(s) parcourue(s).`,
+    `Contenu : ${p.addresses.length} ${pl(p.addresses.length, "adresse consultée", "adresses consultées")}, ${consultations} ${pl(consultations, "consultation signée", "consultations signées")}, ${p.flows.length} flux dans le graphe, ${p.seen.length} ${pl(p.seen.length, "transaction parcourue", "transactions parcourues")}.`,
   );
   w.gap(10);
   w.para("Comment lire ce rapport", { size: 10, bold: true });
@@ -327,7 +327,7 @@ export function buildReport({ project: p, publicLabels, generatedAt, prices }: R
       w.para(`Adresses sans suite connue : ${pj.unknown.slice(0, 20).map((u) => `${u.address} (${eur(u.cents)})`).join(" ; ")}${pj.unknown.length > 20 ? " ; …" : ""}`, { size: 8 });
     }
     if (pj.unvaluedVictimFlows || pj.skippedFlows)
-      w.para(`Non comptés : ${pj.unvaluedVictimFlows} sortie(s) de la victime sans cours en euros, ${pj.skippedFlows} autre(s) flux sans cours ou « hypothèse ».`, { size: 8, color: GREY });
+      w.para(`Non comptés : ${pj.unvaluedVictimFlows} ${pl(pj.unvaluedVictimFlows, "sortie", "sorties")} de la victime sans cours en euros, ${pj.skippedFlows} ${pl(pj.skippedFlows, "autre flux", "autres flux")} sans cours ou « hypothèse ».`, { size: 8, color: GREY });
   }
   const n = pj.victims.length && prices ? 1 : 0;
 
@@ -374,7 +374,7 @@ export function buildReport({ project: p, publicLabels, generatedAt, prices }: R
       { title: "Sens", width: 0.08, get: (t) => DIRECTION[t.direction] + STATUS[t.status] },
       { title: "Montant", width: 0.13, get: (t) => withEur(amountOf(t.raw, t.decimals, t.asset), t) },
       {
-        title: "Contrepartie(s)",
+        title: "Contreparties",
         width: 0.22,
         get: (t) => (t.counterparties.join(", ") || "-") + (t.counterpartyCount > t.counterparties.length ? ` (+ ${t.counterpartyCount - t.counterparties.length})` : ""),
       },
@@ -449,7 +449,7 @@ export function buildGraphPdf({ project: p, publicLabels, generatedAt, prices }:
   const dossier = p.kind === "dossier" ? `Dossier ${p.procedureNumber} — ${p.title}` : "Consultation libre (sans dossier)";
   const w = new Writer(`Graphe — ${dossier}`, generatedAt, `Kryptoflux — ${dossier} — graphe exporté le ${utc(generatedAt.toISOString())}`);
   const labelOf = labelFinder(p, publicLabels);
-  w.doc.text(M, w.y, "Schéma des flux de cryptoactifs", { size: 15, bold: true });
+  w.doc.text(M, w.y, "Schéma des flux de crypto-actifs", { size: 15, bold: true });
   w.y += 22;
   w.para(dossier, { size: 10, bold: true });
   w.para(

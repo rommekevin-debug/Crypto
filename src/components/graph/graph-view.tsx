@@ -45,7 +45,7 @@ import {
 import { exportAs } from "@/lib/export/run";
 import { deliver, signExport } from "@/lib/export/deliver";
 import { postJson } from "@/lib/ui/api";
-import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, short, utc } from "@/lib/ui/format";
+import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, short, utc, pl } from "@/lib/ui/format";
 import { buildGraphSvg } from "@/lib/graph/svg";
 import { NOTICE } from "@/lib/local/model";
 import { Tour, type TourStep } from "@/components/help/tour";
@@ -148,7 +148,7 @@ function AddressNode({ data, selected }: NodeProps<Node<AddrData>>) {
         )}
       </div>
       <p className="mono mt-0.5 text-[12px] font-semibold">{short(data.address, 6)}</p>
-      {sanction && <p className="mt-0.5 rounded bg-destructive px-1 text-[10px] font-bold text-white">SANCTION</p>}
+      {sanction && <p className="mt-0.5 rounded bg-destructive px-1 text-[10px] font-bold text-background">SANCTION</p>}
       {first && (
         <p className="mt-0.5 truncate text-[11px]" title={first.label}>
           {first.label} <span className="text-muted-foreground">· {CERTAINTY_LABELS[first.certainty]}</span>
@@ -578,7 +578,7 @@ function LooseEnds({ ends }: { ends: Flow[] }) {
               </li>
             ))}
           </ul>
-          {ends.length > 5 && <p className="text-xs text-muted-foreground">+ {ends.length - 5} autre(s) : touchez l&apos;adresse dans le schéma.</p>}
+          {ends.length > 5 && <p className="text-xs text-muted-foreground">+ {ends.length - 5} {pl(ends.length - 5, "autre", "autres")} : touchez l&apos;adresse dans le schéma.</p>}
         </>
       )}
     </Card>

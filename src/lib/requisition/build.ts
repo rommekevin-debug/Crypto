@@ -81,7 +81,7 @@ export function buildRequest(r: RequestInput): string {
             `- les coordonnées déclarées (adresse postale, téléphone, courriel) ;`,
             `- les adresses IP et horodatages de connexion, appareils utilisés ;`,
             `- les comptes bancaires et moyens de paiement rattachés ;`,
-            `- l'historique des dépôts et retraits (cryptoactifs et monnaie), avec les adresses de retrait ;`,
+            `- l'historique des dépôts et retraits (crypto-actifs et monnaie), avec les adresses de retrait ;`,
             `- le solde actuel du ou des comptes.`,
             ``,
             `Demandons, dans la mesure permise par le droit applicable, le gel conservatoire des avoirs du ou des comptes concernés, et de ne pas informer le client de la présente demande.`,

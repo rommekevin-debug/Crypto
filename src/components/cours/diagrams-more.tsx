@@ -146,7 +146,7 @@ function FriseBtc() {
     ["2010", "Premier achat : 2 pizzas pour 10 000 BTC"],
     ["2011", "Silk Road, marché noir du darknet"],
     ["2013", "Crise à Chypre : Bitcoin valeur refuge"],
-    ["2014", "Faillite de Mt.Gox · premières cartes crypto"],
+    ["2014", "Faillite de Mt. Gox · premières cartes crypto"],
     ["2021", "Records et chutes brutales du cours"],
     ["2022", "Guerre en Ukraine : dons en crypto"],
     ["2024", "ETF Bitcoin autorisés aux États-Unis"],

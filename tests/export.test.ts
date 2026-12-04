@@ -114,7 +114,7 @@ describe("générateur PDF", () => {
     if (!existsSync("/usr/bin/pdftotext")) return;
     const pages = Number(/Pages:\s+(\d+)/.exec(execFileSync("pdfinfo", [file]).toString())![1]);
     const out = execFileSync("pdftotext", ["-layout", file, "-"]).toString();
-    expect(out).toContain("Rapport d'analyse de flux de cryptoactifs");
+    expect(out).toContain("Rapport d'analyse de flux de crypto-actifs");
     expect(out).toContain("Escroquerie aux faux placements — Mme Dupont");
     expect(out).toContain("Wallet escroc « Invest »");
     expect(out).toContain("SANCTION");

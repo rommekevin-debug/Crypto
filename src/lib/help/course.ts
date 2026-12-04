@@ -489,14 +489,14 @@ const BASE_CHAPTERS: Chapter[] = [
       {
         type: "note",
         tone: "terrain",
-        text: "En perquisition, cherchez : applications de portefeuille sur les téléphones, extensions de navigateur, clés matérielles, papiers ou plaques métalliques avec 12 ou 24 mots, gestionnaires de mots de passe. Ne transférez jamais de fonds sans protocole validé et sans un portefeuille de saisie de l'État : rapprochez-vous de votre référent et de l'AGRASC.",
+        text: "En perquisition, cherchez : applications de portefeuille sur les téléphones, extensions de navigateur, clés matérielles, papiers ou plaques métalliques avec 12 ou 24 mots, gestionnaires de mots de passe. Ne transférez jamais de fonds sans protocole validé et sans un portefeuille de saisie de l'État : rapprochez-vous de votre référent et de l'Agrasc.",
       },
       {
         type: "cas",
         title: "perquisition",
         text: "Dans un tiroir, vous trouvez une plaque métallique gravée de 24 mots anglais, et sur le bureau un petit boîtier USB marqué « Ledger ».",
         question: "Qu'avez-vous trouvé, et quelle précaution prendre ?",
-        answer: "Une **phrase de récupération** et un **portefeuille matériel** : ensemble, ils donnent accès aux fonds. Placez-les sous scellé, photographiez sans diffuser, ne tapez jamais les mots sur un site ou une application, et faites appel à votre référent et à l'AGRASC avant tout transfert.",
+        answer: "Une **phrase de récupération** et un **portefeuille matériel** : ensemble, ils donnent accès aux fonds. Placez-les sous scellé, photographiez sans diffuser, ne tapez jamais les mots sur un site ou une application, et faites appel à votre référent et à l'Agrasc avant tout transfert.",
       },
     ],
     quiz: [
@@ -1185,7 +1185,7 @@ const BASE_CHAPTERS: Chapter[] = [
       { type: "h", text: "Les outils professionnels et les services spécialisés" },
       {
         type: "p",
-        text: "Des [[outils-analyse|logiciels commerciaux d'analyse de blockchain]] (Chainalysis, TRM Labs, Elliptic, Crystal…) disposent de bases d'attribution bien plus larges et de traçage automatique. Ils sont en général accessibles via les unités spécialisées : référent cyber de votre groupement, antennes et services du commandement du ministère de l'Intérieur dans le cyberespace (ComCyber-MI). En cas de saisie d'actifs, l'AGRASC accompagne la gestion des cryptoactifs saisis.",
+        text: "Des [[outils-analyse|logiciels commerciaux d'analyse de blockchain]] (Chainalysis, TRM Labs, Elliptic, Crystal…) disposent de bases d'attribution bien plus larges et de traçage automatique. Ils sont en général accessibles via les unités spécialisées : référent cyber de votre groupement, antennes et services du commandement du ministère de l'Intérieur dans le cyberespace (ComCyber-MI). En cas de saisie d'actifs, l'Agrasc accompagne la gestion des crypto-actifs saisis.",
       },
       {
         type: "note",

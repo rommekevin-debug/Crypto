@@ -54,7 +54,7 @@ export interface TransactionResult {
 
 export async function getTransaction(rawTxid: string, includeRaw: boolean): Promise<WithAudit<TransactionResult>> {
   const d = detectTxid(rawTxid);
-  if (!d) throw new ValidationError("Identifiant de transaction non reconnu (64 caractères hexadécimaux, précédés de 0x pour Ethereum et réseaux compatibles).");
+  if (!d) throw new ValidationError("Identifiant de transaction non reconnu : 64 caractères hexadécimaux (précédés de 0x pour Ethereum et les réseaux compatibles), ou signature Solana de 87 ou 88 caractères.");
   if (!d.ok) throw new ValidationError(d.error);
   const collector = new ConsultationCollector(getEnv().APP_SECRET);
   const tried: Chain[] = [];

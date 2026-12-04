@@ -8,7 +8,7 @@ import { IconBook, IconEye, IconFolder, IconSearch } from "@/components/ui/icons
 import { type ToneIcon, ToneLogo } from "@/components/ui/tone-logo";
 import { looseEnds } from "@/lib/graph/flows";
 import { COURSE } from "@/lib/help/course";
-import { short } from "@/lib/ui/format";
+import { short, pl } from "@/lib/ui/format";
 
 type Icon = ToneIcon;
 const Logo = ToneLogo;
@@ -47,7 +47,7 @@ export function Dashboard() {
 
   return (
     <div className="grid grid-cols-2 gap-3" data-tour="tableau">
-      <Tile title="Recherche" icon={IconSearch} tone="var(--etabli)" href="/#recherche" n={dash ?? consulted.length} label="adresse(s) consultée(s)">
+      <Tile title="Recherche" icon={IconSearch} tone="var(--etabli)" href="/#recherche" n={dash ?? consulted.length} label={pl(consulted.length, "adresse consultée", "adresses consultées")}>
         {consulted[0] ? <span className="mono block truncate">{short(consulted[0].address, 6)}</span> : "Collez une adresse"}
       </Tile>
       <Tile
@@ -56,13 +56,13 @@ export function Dashboard() {
         tone="var(--probable)"
         href="/surveillance"
         n={dash ?? watched.length}
-        label="surveillée(s)"
+        label={pl(watched.length, "surveillée", "surveillées")}
         alert={alerts.length > 0}
       >
-        {alerts.length ? <span className="font-medium text-destructive">{alerts.length} mouvement(s) à lire</span> : watched.length ? "Rien n'a bougé" : "Aucune adresse"}
+        {alerts.length ? <span className="font-medium text-destructive">{alerts.length} {pl(alerts.length, "mouvement", "mouvements")} à lire</span> : watched.length ? "Rien n'a bougé" : "Aucune adresse"}
       </Tile>
-      <Tile title="Dossiers" icon={IconFolder} tone="var(--in)" href={activeId ? "/graphe" : "/dossiers"} n={dash ?? projects.length} label="dossier(s)">
-        {ends.length ? `${ends.length} piste(s) à suivre` : `${project?.flows.length ?? 0} flux au graphe`}
+      <Tile title="Dossiers" icon={IconFolder} tone="var(--in)" href={activeId ? "/graphe" : "/dossiers"} n={dash ?? projects.length} label={pl(projects.length, "dossier", "dossiers")}>
+        {ends.length ? `${ends.length} ${pl(ends.length, "piste", "pistes")} à suivre` : `${project?.flows.length ?? 0} flux au graphe`}
       </Tile>
       <Tile title="Cours" icon={IconBook} tone="var(--hypothese)" href={next ? `/cours/${next.slug}` : "/cours"} n={`${done.size}/${COURSE.length}`} label="chapitres">
         <span className="block h-1 overflow-hidden rounded-full bg-muted" aria-hidden>

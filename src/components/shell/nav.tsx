@@ -28,7 +28,7 @@ function useWatchAlerts(): number {
 function Dot({ n }: { n: number }) {
   if (!n) return null;
   return (
-    <span className="absolute -top-1 -right-1 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-4 font-semibold text-white">
+    <span className="absolute -top-1 -right-1 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-4 font-semibold text-background">
       <span className="sr-only">, mouvements à lire : </span>
       {n}
     </span>

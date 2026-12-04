@@ -97,7 +97,7 @@ export function Welcome() {
           </h2>
           <p className="mt-2 text-center text-[15px] leading-snug">
             L&apos;outil des enquêteurs pour{" "}
-            <strong>tracer les cryptoactifs</strong>,{" "}
+            <strong>tracer les crypto-actifs</strong>,{" "}
             <strong>analyser les flux</strong> et{" "}
             <strong>préparer les actes de procédure</strong>.
           </p>

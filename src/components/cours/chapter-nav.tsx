@@ -26,7 +26,7 @@ export function ChapterNav({ current, compact = false }: { current?: string; com
               <span
                 className={cn(
                   "mono mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border text-[11px]",
-                  ok ? "border-in bg-in text-white" : "border-border text-muted-foreground",
+                  ok ? "border-in bg-in text-background" : "border-border text-muted-foreground",
                 )}
                 aria-label={ok ? "terminé" : undefined}
               >
@@ -71,7 +71,7 @@ export function PartsNav() {
         return (
           <section key={p.title} className="overflow-hidden rounded-xl border border-border bg-card" style={{ "--tone": color } as React.CSSProperties}>
             <header className="flex items-center gap-3 border-b border-border px-4 py-3" style={{ background: `color-mix(in srgb, ${color} 9%, transparent)` }}>
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-white" style={{ background: color }}>
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-background" style={{ background: color }}>
                 {pi + 1}
               </span>
               <span className="min-w-0 flex-1">
@@ -90,7 +90,7 @@ export function PartsNav() {
                   <li key={c.slug}>
                     <Link href={`/cours/${c.slug}`} className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-muted/60">
                       <span
-                        className={cn("mono flex size-6 shrink-0 items-center justify-center rounded-full border text-[11px]", ok ? "text-white" : "border-border text-muted-foreground")}
+                        className={cn("mono flex size-6 shrink-0 items-center justify-center rounded-full border text-[11px]", ok ? "text-background" : "border-border text-muted-foreground")}
                         style={ok ? { background: color, borderColor: color } : undefined}
                         aria-label={ok ? "terminé" : undefined}
                       >

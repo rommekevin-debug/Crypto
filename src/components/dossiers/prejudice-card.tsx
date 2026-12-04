@@ -13,7 +13,7 @@ import { computePrejudice, type Prejudice } from "@/lib/prejudice";
 import { fetchPrices } from "@/lib/prices/client";
 import { formatEurCents, type PriceTable, priceRequests } from "@/lib/prices/pairs";
 import { postJson } from "@/lib/ui/api";
-import { short } from "@/lib/ui/format";
+import { short, pl } from "@/lib/ui/format";
 
 /**
  * Préjudice suivi : ce qui est sorti des adresses de la victime et où cela se trouve aujourd'hui dans le graphe
@@ -204,7 +204,7 @@ function Result({ r }: { r: Prejudice }) {
               <span className="mono">{eur(u.cents)}</span>
             </li>
           ))}
-          {r.unknown.length > 8 && <li className="text-xs text-muted-foreground">et {r.unknown.length - 8} autre(s)</li>}
+          {r.unknown.length > 8 && <li className="text-xs text-muted-foreground">et {r.unknown.length - 8} {pl(r.unknown.length - 8, "autre", "autres")}</li>}
         </Group>
       )}
 
@@ -214,8 +214,8 @@ function Result({ r }: { r: Prejudice }) {
           <li>Seuls les flux du graphe sont comptés : un flux non ajouté au graphe n&apos;existe pas pour ce calcul.</li>
           <li>Quand une adresse mélange l&apos;argent de la victime et d&apos;autres fonds, chaque sortie emporte une part proportionnelle (méthode indicative).</li>
           <li>Le suivi s&apos;arrête aux plateformes, mélangeurs et ponts (étiquettes du dossier ou publiques).</li>
-          {r.unvaluedVictimFlows > 0 && <li>{r.unvaluedVictimFlows} sortie(s) de la victime sans cours en euros (jeton non coté) : non comptée(s).</li>}
-          {r.skippedFlows > 0 && <li>{r.skippedFlows} autre(s) flux sans cours ou classé(s) « hypothèse » : non compté(s).</li>}
+          {r.unvaluedVictimFlows > 0 && <li>{r.unvaluedVictimFlows > 1 ? `${r.unvaluedVictimFlows} sorties de la victime sans cours en euros (jeton non coté) : non comptées.` : "1 sortie de la victime sans cours en euros (jeton non coté) : non comptée."}</li>}
+          {r.skippedFlows > 0 && <li>{r.skippedFlows > 1 ? `${r.skippedFlows} autres flux sans cours ou classés « hypothèse » : non comptés.` : "1 autre flux sans cours ou classé « hypothèse » : non compté."}</li>}
           {r.weekly && <li>Certains montants utilisent un cours hebdomadaire (transactions anciennes).</li>}
           <li>Résultat indicatif, à confirmer par réquisition.</li>
         </ul>

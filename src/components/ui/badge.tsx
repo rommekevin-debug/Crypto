@@ -13,7 +13,7 @@ const badgeVariants = cva(
         etabli: "border-etabli/50 bg-transparent text-etabli",
         probable: "border-probable/50 bg-transparent text-probable",
         hypothese: "border-hypothese/50 bg-transparent text-hypothese",
-        danger: "border-transparent bg-destructive font-semibold text-white",
+        danger: "border-transparent bg-destructive font-semibold text-background",
       },
     },
     defaultVariants: { variant: "default" },

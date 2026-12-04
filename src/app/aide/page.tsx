@@ -106,15 +106,15 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Mes recherches sont-elles visibles par quelqu'un ?",
-    a: "Les sources publiques (mempool.space, Blockscout, TronGrid) reçoivent les requêtes du serveur de l'outil, pas de votre téléphone. Aucun outil de mesure d'audience. Les dossiers restent dans votre appareil.",
+    a: "Les sources publiques (mempool.space, Blockscout, TronGrid, nœuds publics des réseaux…) reçoivent les requêtes du serveur de l'outil, pas de votre téléphone. Aucun outil de mesure d'audience. Les dossiers restent dans votre appareil.",
   },
   {
     q: "J'ai changé de téléphone ou vidé le navigateur : mon dossier a disparu ?",
     a: "Le dossier vit dans le navigateur de l'appareil. S'il a été effacé, réimportez votre dernier export (menu Dossiers → Importer). D'où l'intérêt d'exporter souvent.",
   },
   {
-    q: "Pourquoi le nombre de transactions est « non communiqué » sur Tron ?",
-    a: "TronGrid ne donne pas ce total. La liste des transactions reste complète en la faisant défiler (« Charger plus »).",
+    q: "Pourquoi le nombre de transactions est-il parfois « non communiqué » ?",
+    a: "Certaines sources gratuites (Tron, Polygon, BNB Chain, Solana pour les adresses très actives) ne donnent pas ce total. La liste des transactions reste complète en la faisant défiler (« Charger plus »).",
   },
   {
     q: "Un montant Bitcoin entrant est le même sur plusieurs flèches du graphe : est-ce une erreur ?",
@@ -150,7 +150,7 @@ export default function AidePage() {
         >
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-foreground">Aide à la procédure</span>
-            <span className="block text-sm text-muted-foreground">Trames de PV (réquisition, investigations, motivation de saisie, transfert AGRASC), pré-remplies ou vierges.</span>
+            <span className="block text-sm text-muted-foreground">Trames de PV (réquisition, investigations, motivation de saisie, transfert Agrasc), pré-remplies ou vierges.</span>
           </span>
           <span className="shrink-0 text-sm font-medium text-primary">Trames →</span>
         </Link>

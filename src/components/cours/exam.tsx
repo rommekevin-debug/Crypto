@@ -7,6 +7,7 @@ import { COURSE } from "@/lib/help/course";
 import { examQuestions, passMark } from "@/lib/help/exam";
 import { cn } from "@/lib/utils";
 import { Rich } from "./inline";
+import { pl } from "@/lib/ui/format";
 import { useDone } from "./progress";
 
 /** Évaluation finale : une question par chapitre, corrections à la fin. Rien n'est enregistré. */
@@ -44,7 +45,7 @@ export function Exam() {
           </p>
           {done.size < COURSE.length && (
             <p className="mt-2 text-muted-foreground">
-              Vous avez terminé {done.size} chapitre(s) sur {COURSE.length}. Vous pouvez tenter l&apos;évaluation maintenant, ou{" "}
+              Vous avez terminé {done.size} {pl(done.size, "chapitre", "chapitres")} sur {COURSE.length}. Vous pouvez tenter l&apos;évaluation maintenant, ou{" "}
               <Link href="/cours">finir le cours d&apos;abord</Link>.
             </p>
           )}
@@ -59,7 +60,7 @@ export function Exam() {
           <p className="mt-1.5 text-sm">
             {score >= need
               ? "Objectif atteint. Les éventuelles erreurs sont corrigées ci-dessous."
-              : `Il manque ${need - score} bonne(s) réponse(s) pour atteindre l'objectif. Relisez les chapitres indiqués, puis réessayez : les questions changent à chaque tentative.`}
+              : `Il manque ${need - score} ${need - score > 1 ? "bonnes réponses" : "bonne réponse"} pour atteindre l'objectif. Relisez les chapitres indiqués, puis réessayez : les questions changent à chaque tentative.`}
           </p>
           <Button className="mt-3" variant={score >= need ? "outline" : "default"} onClick={again}>
             Nouvelle tentative
@@ -118,7 +119,7 @@ export function Exam() {
       {!submitted && (
         <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
           <span className="flex-1 text-sm text-muted-foreground">
-            {answered} / {questions.length} répondue(s)
+            {answered} / {questions.length} {pl(answered, "répondue", "répondues")}
           </span>
           <Button onClick={submit} disabled={answered < questions.length}>
             Valider mes réponses
