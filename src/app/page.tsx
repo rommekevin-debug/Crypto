@@ -3,6 +3,7 @@ import type { ComponentType, SVGProps } from "react";
 import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { WelcomeCard } from "@/components/help/welcome-card";
 import { Dashboard } from "@/components/home/dashboard";
+import { FlowIllustration } from "@/components/home/flow-illustration";
 import { IconEye, IconGraph, IconSearch, IconShield } from "@/components/ui/icons";
 import { CHAIN_CHIPS } from "@/lib/chains-display";
 import { SearchForm } from "./recherche/search-form";
@@ -21,8 +22,17 @@ export default function Home() {
   return (
     <div className="space-y-8">
       <section className="space-y-4 border-b border-rule pb-6">
-        <p className="eyebrow">Traçage de fonds · sources ouvertes</p>
-        <h1 className="text-[34px] leading-[1.05] sm:text-[44px]">Suivre l&apos;argent.</h1>
+        <div className="grid items-center gap-4 sm:grid-cols-[1.1fr_1fr]">
+          <div>
+            <p className="eyebrow">Analyse de flux · sources ouvertes</p>
+            <h1 className="mt-1.5 text-[30px] leading-[1.08] sm:text-[40px]">
+              Suivre l&apos;argent,
+              <br />
+              <span className="accent-text">adresse après adresse.</span>
+            </h1>
+          </div>
+          <FlowIllustration className="mx-auto w-full max-w-[360px]" />
+        </div>
         <SearchForm />
         <p className="text-xs text-muted-foreground" aria-label="Réseaux pris en charge">
           {CHAIN_CHIPS.map((c) => c.name).join("  ·  ")}
