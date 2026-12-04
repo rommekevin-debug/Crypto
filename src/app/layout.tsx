@@ -51,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <footer className="mx-auto w-full max-w-4xl px-4 pb-28 text-[11px] leading-relaxed text-muted-foreground sm:pb-8">
           <div className="border-t border-border pt-4">
-            Document d&apos;aide à l&apos;analyse établi à partir de sources ouvertes. Les attributions sont indicatives et doivent être
+            Outil d&apos;aide à l&apos;analyse fondé sur des sources ouvertes. Les attributions sont indicatives et doivent être
             confirmées par réquisition.
           </div>
         </footer>
