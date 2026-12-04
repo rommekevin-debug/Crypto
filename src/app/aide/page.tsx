@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/ui/card";
 import { ReplayTour } from "@/components/help/tour";
 import { EXAMPLES } from "@/lib/help/examples";
+import { SourceList } from "@/components/cours/sources";
 import { GLOSSARY, GLOSSARY_BY_ID } from "@/lib/help/glossary";
 
 export const metadata: Metadata = { title: "Aide et lexique — Kryptoflux" };
@@ -257,6 +258,12 @@ export default function AidePage() {
                         </span>
                       ))}
                   </p>
+                )}
+                {g.sources && g.sources.length > 0 && (
+                  <div className="mt-1.5 text-xs">
+                    <span className="font-medium">Sources :</span>
+                    <SourceList refs={g.sources.map((id) => ({ id }))} className="mt-0.5 space-y-1" />
+                  </div>
                 )}
               </dd>
             </div>

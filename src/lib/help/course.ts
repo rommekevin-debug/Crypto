@@ -5,9 +5,11 @@
  * Syntaxe des textes :
  *  - [[id]] ou [[id|texte]] : terme du lexique (bulle d'explication) ;
  *  - <</chemin|texte>> : lien vers une page du site ;
+ *  - <<src:id|texte>> : lien vers une source officielle (src/lib/help/sources.ts) ;
  *  - **gras**.
  */
 import { MORE_CHAPTERS } from "./course-more";
+import type { SourceRef } from "./sources";
 
 /** Schémas dessinés (composant src/components/cours/diagrams.tsx). */
 export const BASE_DIAGRAM_IDS = ["registre", "cles", "utxo", "parcours", "evm", "melangeur", "gel", "eth-tx", "cex-dex"] as const;
@@ -69,8 +71,8 @@ export interface Chapter {
   summary: string;
   blocks: Block[];
   quiz: QuizQuestion[];
-  /** Supports de formation dont le chapitre est tiré. */
-  sources?: string[];
+  /** Sources du chapitre (supports de formation, textes) : registre src/lib/help/sources.ts. */
+  sources?: SourceRef[];
 }
 
 /** Les six parties du cours (sommaire et ordre de lecture). */
@@ -289,9 +291,9 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Blockchain", "Monnaie", "Adresses", "Ce qu'il faut savoir"],
         rows: [
-          ["Bitcoin", "BTC", "1…, 3…, bc1q…, bc1p…", "La plus ancienne (2009). Rançongiciels, sextorsion, darknet."],
+          ["Bitcoin", "BTC", "1…, 3…, bc1q…, bc1p…", "La plus ancienne (2009). Rançongiciels, sextorsion, [[darknet]]."],
           ["Ethereum", "ETH", "0x + 40 caractères", "Héberge des jetons (USDT, USDC…) et des contrats."],
-          ["Base, Arbitrum, Polygon", "ETH ou POL", "0x… (même format)", "Réseaux « compatibles Ethereum » : une même adresse peut exister sur chacun."],
+          ["Base, Arbitrum, Polygon", "ETH ou [[pol|POL]]", "0x… (même format)", "Réseaux « compatibles Ethereum » : une même adresse peut exister sur chacun."],
           ["Tron", "TRX", "T + 33 caractères", "Frais très bas : réseau favori pour l'USDT des escroqueries."],
           ["Litecoin", "LTC", "L…, M…, ltc1…", "Proche de Bitcoin, plus rapide."],
           ["Monero", "XMR", "4… ou 8…, 95 caractères", "Conçue pour être intraçable : montants et adresses cachés."],
@@ -471,7 +473,7 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["", "Portefeuille « hébergé »", "Portefeuille « personnel »"],
         rows: [
-          ["Exemples", "Compte Binance, Coinbase, Kraken…", "Trust Wallet, MetaMask, Exodus, Ledger, Trezor…"],
+          ["Exemples", "Compte Binance, Coinbase, Kraken…", "[[portefeuille-logiciel|Trust Wallet, MetaMask, Exodus]], [[portefeuille-materiel|Ledger, Trezor]]…"],
           ["Qui a les clés ?", "La plateforme", "L'utilisateur seul"],
           ["Identité", "Vérifiée (pièce d'identité)", "Aucune"],
           ["Réquisition", "Possible et efficace", "Inutile : personne à requérir"],
@@ -551,10 +553,10 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Chemin", "Norme", "Adresse produite"],
         rows: [
-          ["m/44'/0'/0'/0/0", "BIP44 (classique)", "Bitcoin Legacy : 1…"],
-          ["m/49'/0'/0'/0/0", "BIP49 (SegWit compatible)", "Bitcoin : 3…"],
+          ["m/44'/0'/0'/0/0", "[[bip-derivation|BIP44]] (classique)", "Bitcoin Legacy : 1…"],
+          ["m/49'/0'/0'/0/0", "BIP49 ([[segwit|SegWit]] compatible)", "Bitcoin : 3…"],
           ["m/84'/0'/0'/0/0", "BIP84 (SegWit natif)", "Bitcoin : bc1q…"],
-          ["m/86'/0'/0'/0/0", "BIP86 (Taproot)", "Bitcoin : bc1p…"],
+          ["m/86'/0'/0'/0/0", "BIP86 ([[taproot|Taproot]])", "Bitcoin : bc1p…"],
           ["m/44'/2'/0'/0/0", "BIP44", "Litecoin : L…"],
           ["m/44'/60'/0'/0/0", "BIP44", "Ethereum et réseaux EVM : 0x…"],
           ["m/44'/195'/0'/0/0", "BIP44", "Tron : T…"],
@@ -575,7 +577,7 @@ const BASE_CHAPTERS: Chapter[] = [
         head: ["Commence par", "Format", "Exemple"],
         rows: [
           ["1", "Legacy (le plus ancien)", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"],
-          ["3", "SegWit compatible (P2SH), parfois multisignature", "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy"],
+          ["3", "SegWit compatible ([[p2sh|P2SH]]), parfois multisignature", "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy"],
           ["bc1q", "SegWit natif", "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq"],
           ["bc1p", "Taproot (le plus récent)", "bc1p… (62 caractères)"],
         ],
@@ -922,7 +924,7 @@ const BASE_CHAPTERS: Chapter[] = [
       { type: "h", text: "En France et en Europe" },
       {
         type: "p",
-        text: "Les plateformes qui servent des clients français doivent être enregistrées ou agréées auprès de l'AMF (anciennement « PSAN », désormais prestataires agréés au titre du règlement européen MiCA). Les registres sont publics sur le site de l'AMF. Les grandes plateformes étrangères disposent en général d'un portail dédié aux forces de l'ordre : voir l'<</requisition#annuaire|annuaire>>.",
+        text: "Les plateformes qui servent des clients français doivent être agréées au titre du <<src:mica|règlement européen MiCA>> ([[casp|prestataires de services sur crypto-actifs]] ; on parlait avant juillet 2026 de « PSAN » enregistrés auprès de l'[[amf|AMF]]). La <<src:amf-listes-blanches|liste blanche de l'AMF>> est publique. Les grandes plateformes étrangères disposent en général d'un portail dédié aux forces de l'ordre : voir l'<</requisition#annuaire|annuaire>>.",
       },
       { type: "h", text: "Plateformes « décentralisées »" },
       {
@@ -984,7 +986,7 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Technique", "Principe", "Ce qu'on peut faire"],
         rows: [
-          ["[[melangeur|Mélangeur]] (Tornado Cash, etc.)", "Des fonds de nombreuses personnes sont mis en commun puis redistribués", "Noter l'entrée, chercher des sorties de mêmes montants et dates : hypothèse seulement"],
+          ["[[melangeur|Mélangeur]] ([[tornado-cash|Tornado Cash]], etc.)", "Des fonds de nombreuses personnes sont mis en commun puis redistribués", "Noter l'entrée, chercher des sorties de mêmes montants et dates : hypothèse seulement"],
           ["[[coinjoin|CoinJoin]] (Bitcoin)", "Plusieurs utilisateurs font une transaction commune à montants égaux", "Même approche ; ne pas appliquer la règle de l'entrée commune"],
           ["Pont (« bridge »)", "Les fonds quittent une blockchain et réapparaissent sur une autre", "Retrouver la transaction d'arrivée sur l'autre réseau (même montant, quelques minutes après)"],
           ["Échange décentralisé (swap)", "Un jeton est échangé contre un autre (USDT → ETH)", "Le txid montre ce qui entre et ce qui sort : la piste continue"],
@@ -1181,7 +1183,7 @@ const BASE_CHAPTERS: Chapter[] = [
       { type: "h", text: "Les outils professionnels et les services spécialisés" },
       {
         type: "p",
-        text: "Des logiciels commerciaux d'analyse de blockchain (Chainalysis, TRM Labs, Elliptic, Crystal…) disposent de bases d'attribution bien plus larges et de traçage automatique. Ils sont en général accessibles via les unités spécialisées : référent cyber de votre groupement, antennes et services du commandement du ministère de l'Intérieur dans le cyberespace (ComCyber-MI). En cas de saisie d'actifs, l'AGRASC accompagne la gestion des cryptoactifs saisis.",
+        text: "Des [[outils-analyse|logiciels commerciaux d'analyse de blockchain]] (Chainalysis, TRM Labs, Elliptic, Crystal…) disposent de bases d'attribution bien plus larges et de traçage automatique. Ils sont en général accessibles via les unités spécialisées : référent cyber de votre groupement, antennes et services du commandement du ministère de l'Intérieur dans le cyberespace (ComCyber-MI). En cas de saisie d'actifs, l'AGRASC accompagne la gestion des cryptoactifs saisis.",
       },
       {
         type: "note",
@@ -1275,16 +1277,23 @@ export const COURSE: Chapter[] = PARTS.flatMap((p) =>
 
 export const COURSE_BY_SLUG: Record<string, Chapter> = Object.fromEntries(COURSE.map((c) => [c.slug, c]));
 
-export type Inline = { t: "text"; v: string } | { t: "bold"; v: string } | { t: "term"; id: string; v: string } | { t: "link"; href: string; v: string };
+export type Inline =
+  | { t: "text"; v: string }
+  | { t: "bold"; v: string }
+  | { t: "term"; id: string; v: string }
+  | { t: "link"; href: string; v: string }
+  /** Source externe (texte de loi, règlement, autorité) : registre src/lib/help/sources.ts. */
+  | { t: "source"; id: string; v: string };
 
-/** Découpe un texte du cours en morceaux : texte, gras, terme du lexique, lien interne. */
+/** Découpe un texte du cours en morceaux : texte, gras, terme du lexique, lien interne, source. */
 export function parseInline(s: string): Inline[] {
   const out: Inline[] = [];
-  const re = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]|<<(\/[^|>]*)\|([^>]+)>>|\*\*([^*]+)\*\*/g;
+  const re = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]|<<(\/[^|>]*|src:[a-z0-9-]+)\|([^>]+)>>|\*\*([^*]+)\*\*/g;
   let last = 0;
   for (const m of s.matchAll(re)) {
     if (m.index > last) out.push({ t: "text", v: s.slice(last, m.index) });
     if (m[1]) out.push({ t: "term", id: m[1], v: m[2] ?? "" });
+    else if (m[3]?.startsWith("src:")) out.push({ t: "source", id: m[3].slice(4), v: m[4] });
     else if (m[3]) out.push({ t: "link", href: m[3], v: m[4] });
     else out.push({ t: "bold", v: m[5] });
     last = m.index + m[0].length;

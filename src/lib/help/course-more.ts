@@ -5,17 +5,13 @@
  */
 import type { Chapter } from "./course";
 
-const CNF = "Centre national de formation cyber (CNF-Cyber, COMCYBER-MI)";
-const GUIDE = "Guide de saisie et de confiscation des actifs numériques, DACG/AGRASC (2024)";
-const AGRASC = "Formation Agrasc « L'identification, la saisie et la confiscation des actifs numériques » (2026)";
-
 export const MORE_CHAPTERS: Chapter[] = [
   {
     slug: "chiffrement",
     title: "Le chiffrement : empreintes, clés et signatures",
     minutes: 6,
     summary: "Les trois outils mathématiques qui protègent une blockchain : l'empreinte, la paire de clés et la signature.",
-    sources: [`${CNF}, module « Le chiffrement »`],
+    sources: [{ id: "cnf", detail: "module « Le chiffrement »" }],
     blocks: [
       {
         type: "p",
@@ -113,7 +109,7 @@ export const MORE_CHAPTERS: Chapter[] = [
     title: "Bitcoin en détail : minage, halving et forks",
     minutes: 10,
     summary: "D'où vient Bitcoin, comment les mineurs ajoutent les blocs, pourquoi il n'y aura jamais plus de 21 millions de bitcoins, et ce qu'est un fork.",
-    sources: [`${CNF}, module « Connaissances générales Bitcoin »`],
+    sources: [{ id: "cnf", detail: "module « Connaissances générales Bitcoin »" }, { id: "livre-blanc-btc" }],
     blocks: [
       {
         type: "p",
@@ -123,7 +119,7 @@ export const MORE_CHAPTERS: Chapter[] = [
       {
         type: "note",
         tone: "terrain",
-        text: "Silk Road (2011) a montré l'usage de Bitcoin sur les marchés du darknet ; Mt.Gox (2014), alors première plateforme mondiale, a perdu environ 850 000 BTC dans un piratage. Ces affaires ont fait naître l'analyse de la blockchain telle qu'on la pratique aujourd'hui.",
+        text: "Silk Road (2011) a montré l'usage de Bitcoin sur les marchés du [[darknet]] ; Mt.Gox (2014), alors première plateforme mondiale, a perdu environ 850 000 BTC dans un piratage. Ces affaires ont fait naître l'analyse de la blockchain telle qu'on la pratique aujourd'hui.",
       },
       { type: "h", text: "La preuve de travail" },
       {
@@ -194,7 +190,7 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Type", "Ce qui se passe", "Exemple"],
         rows: [
-          ["Soft fork", "Modification compatible : les anciens logiciels continuent de fonctionner, la chaîne reste unique.", "SegWit (2017), Taproot (2021)"],
+          ["Soft fork", "Modification compatible : les anciens logiciels continuent de fonctionner, la chaîne reste unique.", "[[segwit|SegWit]] (2017), [[taproot|Taproot]] (2021)"],
           ["Hard fork", "Modification incompatible : si une partie du réseau refuse, la chaîne se sépare en deux monnaies.", "Bitcoin Cash (août 2017)"],
         ],
       },
@@ -238,7 +234,7 @@ export const MORE_CHAPTERS: Chapter[] = [
     title: "Ethereum : contrats, gas et validateurs",
     minutes: 9,
     summary: "L'ordinateur mondial : contrats intelligents, jetons, frais en gas et preuve d'enjeu.",
-    sources: [`${CNF}, module « Connaissances générales Ethereum »`],
+    sources: [{ id: "cnf", detail: "module « Connaissances générales Ethereum »" }, { id: "livre-blanc-eth" }],
     blocks: [
       {
         type: "p",
@@ -301,7 +297,7 @@ export const MORE_CHAPTERS: Chapter[] = [
       { type: "diagram", id: "gas", caption: "Frais = gas utilisé × (frais de base + pourboire). Les frais de base sont détruits, le pourboire va au validateur." },
       {
         type: "p",
-        text: "Depuis 2021 (mise à jour EIP-1559), la part « frais de base » est [[burn|brûlée]] : ces ETH sont détruits. Les validateurs reçoivent de nouveaux ETH à chaque époque (32 blocs) ; quand le réseau est très utilisé, il peut se détruire plus d'ETH qu'il ne s'en crée.",
+        text: "Depuis 2021 (mise à jour [[eip-1559|EIP-1559]]), la part « frais de base » est [[burn|brûlée]] : ces ETH sont détruits. Les validateurs reçoivent de nouveaux ETH à chaque époque (32 blocs) ; quand le réseau est très utilisé, il peut se détruire plus d'ETH qu'il ne s'en crée.",
       },
       {
         type: "note",
@@ -342,7 +338,7 @@ export const MORE_CHAPTERS: Chapter[] = [
     title: "Applications décentralisées : DeFi, ponts et NFT",
     minutes: 8,
     summary: "Échanger, prêter ou changer de réseau sans intermédiaire, et les jetons uniques (NFT).",
-    sources: [`${CNF}, module « Les applications décentralisées »`, `${GUIDE}, fiche 5.1`],
+    sources: [{ id: "cnf", detail: "module « Les applications décentralisées »" }, { id: "guide-agrasc", detail: "fiche 5.1" }],
     blocks: [
       {
         type: "p",
@@ -434,7 +430,13 @@ export const MORE_CHAPTERS: Chapter[] = [
     title: "Les cryptos dans l'enquête : des faits aux réquisitions",
     minutes: 11,
     summary: "Analyser les faits, recueillir les bons éléments, qualifier, se renseigner sur une adresse et savoir à qui demander de l'aide.",
-    sources: [`${CNF}, module « Les cryptos dans l'enquête »`, `${GUIDE}, fiches 1.2 et 2.1`],
+    sources: [
+      { id: "cnf", detail: "module « Les cryptos dans l'enquête »" },
+      { id: "guide-agrasc", detail: "fiches 1.2 et 2.1" },
+      { id: "cpp-60-1" },
+      { id: "cpp-77-1-1" },
+      { id: "cpp-99-3" },
+    ],
     blocks: [
       {
         type: "p",
@@ -473,9 +475,9 @@ export const MORE_CHAPTERS: Chapter[] = [
             "Escroquerie (faux placement), blanchiment",
             "Réquisition à la plateforme (identité, IP, retraits), traçage des retraits, comptes bancaires",
           ],
-          ["Compte crypto en ligne piraté ; la victime affirme n'avoir rien fait.", "Accès frauduleux à un système (STAD), vol", "Connexions et IP auprès de la plateforme, hameçonnage, traçage des fonds"],
+          ["Compte crypto en ligne piraté ; la victime affirme n'avoir rien fait.", "Accès frauduleux à un système ([[stad|STAD]]), vol", "Connexions et IP auprès de la plateforme, hameçonnage, traçage des fonds"],
           ["La victime utilise Electrum sur son ordinateur ; un jour, le portefeuille est vide.", "Extraction frauduleuse de données (logiciel malveillant)", "Examen de l'ordinateur (faux Electrum, virus), traçage des fonds sortants"],
-          ["Vente d'une moto payée « par un Ledger avec les BTC dessus » ; le lendemain, plus rien.", "Escroquerie", "Traçage depuis l'adresse du Ledger, plateformes de sortie"],
+          ["Vente d'une moto payée « par un [[portefeuille-materiel|Ledger]] avec les BTC dessus » ; le lendemain, plus rien.", "Escroquerie", "Traçage depuis l'adresse du Ledger, plateformes de sortie"],
         ],
       },
       {
@@ -490,13 +492,13 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Faits", "Qualifications fréquentes"],
         rows: [
-          ["Faux placement, faux conseiller", "Escroquerie (art. 313-1 CP), en bande organisée le cas échéant"],
-          ["Rançongiciel", "Extorsion (art. 312-1 CP), atteintes aux systèmes de traitement automatisé de données (art. 323-1 et suivants)"],
-          ["Piratage d'un portefeuille", "Extraction frauduleuse de données d'un système (art. 323-3 CP)"],
+          ["Faux placement, faux conseiller", "Escroquerie (<<src:cp-313-1|art. 313-1 CP>>), en bande organisée le cas échéant"],
+          ["Rançongiciel", "Extorsion (<<src:cp-312-1|art. 312-1 CP>>), atteintes aux systèmes de traitement automatisé de données (<<src:cp-323-1|art. 323-1 CP>> et suivants)"],
+          ["Piratage d'un portefeuille", "Extraction frauduleuse de données d'un système (<<src:cp-323-3|art. 323-3 CP>>)"],
           ["Minage à l'insu de la victime (cryptojacking)", "Atteinte à un système de traitement automatisé de données"],
-          ["Administrer un marché illicite du darknet", "Délit de l'art. 323-3-2 CP (loi du 24 janvier 2023)"],
-          ["Fonds confiés puis détournés", "Abus de confiance (art. 314-1 CP)"],
-          ["Conversion, dissimulation des fonds", "Blanchiment (art. 324-1 CP)"],
+          ["Administrer un marché illicite du darknet", "Délit de l'<<src:cp-323-3-2|art. 323-3-2 CP>> (créé par la <<src:loi-lopmi|loi du 24 janvier 2023>>)"],
+          ["Fonds confiés puis détournés", "Abus de confiance (<<src:cp-314-1|art. 314-1 CP>>)"],
+          ["Conversion, dissimulation des fonds", "[[blanchiment|Blanchiment]] (<<src:cp-324-1|art. 324-1 CP>>)"],
         ],
       },
       { type: "h", text: "Se renseigner sur l'environnement" },
@@ -504,7 +506,7 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Côté faits", "Côté crypto"],
         rows: [
-          ["Affaires similaires : TAJ, Pharos, listes noires de l'AMF, autres unités saisies", "Analyse des adresses : DeBank, Rabby, WalletExplorer (montants, réseaux, jetons, NFT, staking)"],
+          ["Affaires similaires : [[taj|TAJ]], [[pharos|Pharos]], <<src:amf-listes-noires|listes noires de l'AMF>>, autres unités saisies", "Analyse des adresses : DeBank, Rabby, WalletExplorer (montants, réseaux, jetons, NFT, staking)"],
           ["Signalements publics : Chainabuse, hacked.slowmist (piratages), Arkham Intelligence", "Adresses de plateformes, de ponts, d'interaction : qui a envoyé, qui a reçu"],
           ["kycnot.me : services crypto sans vérification d'identité", "Contrats : créateur, propriétaire (Etherscan, de.fi scanner, Certik)"],
         ],
@@ -529,7 +531,7 @@ export const MORE_CHAPTERS: Chapter[] = [
       { type: "h", text: "Les réquisitions" },
       {
         type: "p",
-        text: "Un [[psan|PSAN]] enregistré auprès de l'AMF doit identifier ses clients et vérifier leur identité ([[kyc|KYC]]) : il détient beaucoup d'informations, obtenues par réquisition (art. 60-1, 77-1-1 et 99-3 CPP). Un modèle est prêt sur la page <</requisition|Réquisition>>. Ce que l'on peut obtenir :",
+        text: "Un [[psan|PSAN]] enregistré auprès de l'AMF doit identifier ses clients et vérifier leur identité ([[kyc|KYC]]) : il détient beaucoup d'informations, obtenues par réquisition (art. <<src:cpp-60-1|60-1>>, <<src:cpp-77-1-1|77-1-1>> et <<src:cpp-99-3|99-3>> CPP). Un modèle est prêt sur la page <</requisition|Réquisition>>. Ce que l'on peut obtenir :",
       },
       {
         type: "list",
@@ -557,9 +559,9 @@ export const MORE_CHAPTERS: Chapter[] = [
         head: ["Niveau", "Contacts"],
         rows: [
           ["Proximité", "Votre référent Fintech local ; la communauté Fintech (groupe Tchap)"],
-          ["Gendarmerie", "GUTI (guichet unique téléphonie et internet), CYBER.A.I.D.E, C3N et son groupe crypto"],
+          ["Gendarmerie", "[[guti|GUTI]] (guichet unique téléphonie et internet), CYBER.A.I.D.E, [[c3n|C3N]] et son groupe crypto"],
           ["Police", "PUMA, BAEN, OFAC (office anti-cybercriminalité)"],
-          ["Ministère", "Groupe crypto du COMCYBER-MI (demande par la boîte organique)"],
+          ["Ministère", "Groupe crypto du [[comcyber-mi|COMCYBER-MI]] (demande par la boîte organique)"],
           ["Saisie", "Agrasc, à contacter avant toute saisie : crypto.agrasc@agrasc.gouv.fr"],
         ],
       },
@@ -569,7 +571,7 @@ export const MORE_CHAPTERS: Chapter[] = [
         q: "Une réquisition à une plateforme permet-elle de geler le compte ?",
         options: ["Oui, toujours", "Non : elle donne des informations, le gel exige une décision judiciaire", "Seulement si la plateforme est étrangère"],
         answer: 1,
-        why: "Réquisition = information. Saisie ou gel = ordonnance (ou PV d'OPJ autorisé), puis certificat de gel à l'étranger.",
+        why: "Réquisition = information. Saisie ou gel = ordonnance (ou PV d'[[opj|OPJ]] autorisé), puis certificat de gel à l'étranger.",
       },
       {
         q: "La victime a reçu un Ledger « déjà rempli » qui s'est vidé. Cause la plus probable ?",
@@ -590,7 +592,12 @@ export const MORE_CHAPTERS: Chapter[] = [
     title: "La perquisition : trouver les cryptos",
     minutes: 10,
     summary: "Préparer l'équipe, repérer phrases, boîtiers et applications, constater sur un appareil allumé et rédiger le PV d'identification.",
-    sources: [`${CNF}, module « Les cryptos dans l'enquête », partie perquisition`, `${GUIDE}, fiches 1.4 et 2.2`],
+    sources: [
+      { id: "cnf", detail: "module « Les cryptos dans l'enquête », partie perquisition" },
+      { id: "guide-agrasc", detail: "fiches 1.4 et 2.2" },
+      { id: "cpp-56" },
+      { id: "cpp-57-1" },
+    ],
     blocks: [
       {
         type: "p",
@@ -620,7 +627,7 @@ export const MORE_CHAPTERS: Chapter[] = [
         head: ["Élément", "À quoi il ressemble", "Points d'attention"],
         rows: [
           ["Phrase de récupération", "12, 15, 18, 21 ou 24 mots, souvent en anglais, sur papier, carnet, plaque ou cylindre en métal", "Peut être complétée d'un mot secret ([[passphrase]]) ou faire partie d'un portefeuille [[multisig|multisignature]]"],
-          ["Portefeuille matériel", "Ledger, Trezor : boîtier type clé USB, carte, montre", "Code PIN de 4 à 8 chiffres ; la phrase permet de s'en passer"],
+          ["[[portefeuille-materiel|Portefeuille matériel]]", "Ledger, Trezor : boîtier type clé USB, carte, montre", "Code PIN de 4 à 8 chiffres ; la phrase permet de s'en passer"],
           ["Portefeuille papier", "Feuille avec des QR codes et des clés", "Clé privée en clair : elle donne le contrôle des fonds"],
           ["QR code", "Imprimé ou affiché en évidence", "Peut contenir une adresse ou une clé : le lire avant de conclure"],
           ["Carte crypto", "Carte de paiement Binance, Crypto.com, Wirex…", "Révèle un compte sur une plateforme : à requérir"],
@@ -647,7 +654,7 @@ export const MORE_CHAPTERS: Chapter[] = [
         head: ["Type de portefeuille", "Exemples", "Où chercher"],
         rows: [
           ["Site internet (web wallet)", "MyEtherWallet, Guarda, comptes Coinbase, CEX.io", "Historique, favoris, mots de passe enregistrés"],
-          ["Logiciel ou application", "Electrum, Sparrow (Bitcoin) ; Exodus (multi-réseaux)", "Applications installées, fichiers du logiciel"],
+          ["[[portefeuille-logiciel|Logiciel ou application]]", "Electrum, Sparrow (Bitcoin) ; Exodus (multi-réseaux)", "Applications installées, fichiers du logiciel"],
           ["Extension de navigateur", "MetaMask, Trust Wallet, Rabby", "Barre d'extensions du navigateur"],
           ["Matériel (portefeuille froid)", "Ledger, Trezor", "Bureau, coffre, trousseau ; logiciel Ledger Live"],
         ],
@@ -655,7 +662,7 @@ export const MORE_CHAPTERS: Chapter[] = [
       {
         type: "note",
         tone: "terrain",
-        text: "L'exploitation d'un support sur place se fait en présence de la personne (art. 56 et 57-1 CPP) ; à défaut, placement sous scellés pour une exploitation ultérieure par une personne qualifiée. Chaque manipulation est décrite au PV et doublée d'une capture d'écran.",
+        text: "L'exploitation d'un support sur place se fait en présence de la personne (art. <<src:cpp-56|56>> et <<src:cpp-57-1|57-1>> CPP) ; à défaut, placement sous scellés pour une exploitation ultérieure par une personne qualifiée. Chaque manipulation est décrite au PV et doublée d'une capture d'écran.",
       },
       { type: "h", text: "Les pièges de la phrase de récupération" },
       {
@@ -673,7 +680,7 @@ export const MORE_CHAPTERS: Chapter[] = [
         title: "la phrase à 0 ETH",
         text: "Vous trouvez une phrase de 12 mots. Restaurée dans MetaMask, elle affiche un solde de 0 ETH.",
         question: "Quelles sont les causes possibles, et que faire ?",
-        answer: "MetaMask n'affiche que le réseau choisi et le premier compte. Les fonds peuvent être sur un autre réseau (Bitcoin, Tron, BNB Chain, Polygon…), sur un autre compte ou chemin de dérivation, derrière une passphrase, ou déjà partis (l'historique le dira). À faire : tester les autres réseaux et plusieurs adresses avec un outil adapté, hors ligne (Electrum, outil BIP39), chercher une passphrase dans les documents saisis et lire l'historique des adresses.",
+        answer: "MetaMask n'affiche que le réseau choisi et le premier compte. Les fonds peuvent être sur un autre réseau (Bitcoin, Tron, BNB Chain, Polygon…), sur un autre compte ou chemin de dérivation, derrière une passphrase, ou déjà partis (l'historique le dira). À faire : tester les autres réseaux et plusieurs adresses avec un outil adapté, hors ligne (Electrum, outil [[bip39|BIP39]]), chercher une passphrase dans les documents saisis et lire l'historique des adresses.",
       },
       {
         type: "cas",
@@ -728,7 +735,20 @@ export const MORE_CHAPTERS: Chapter[] = [
     title: "Le cadre juridique des actifs numériques",
     minutes: 8,
     summary: "Ce que dit la loi : définition, PSAN et MiCA, obligations des plateformes, blanchiment et services spécialisés.",
-    sources: [`${GUIDE}, fiches 1.1, 1.2, 5.1 et 5.2`, AGRASC],
+    sources: [
+      { id: "guide-agrasc", detail: "fiches 1.1, 1.2, 5.1 et 5.2" },
+      { id: "formation-agrasc" },
+      { id: "cmf-l54-10-1" },
+      { id: "mica" },
+      { id: "tfr" },
+      { id: "dac8" },
+      { id: "loi-narcotrafic" },
+      { id: "amf-listes-blanches" },
+      { id: "amf-listes-noires" },
+      { id: "acpr" },
+      { id: "tracfin" },
+      { id: "gafi" },
+    ],
     blocks: [
       {
         type: "p",
@@ -737,7 +757,7 @@ export const MORE_CHAPTERS: Chapter[] = [
       {
         type: "note",
         tone: "retenir",
-        text: "Article L. 54-10-1 du code monétaire et financier (loi PACTE du 22 mai 2019) : les actifs numériques comprennent les jetons et « toute représentation numérique d'une valeur qui n'est pas émise ou garantie par une banque centrale ou par une autorité publique […] mais qui est acceptée […] comme un moyen d'échange et qui peut être transférée, stockée ou échangée électroniquement ».",
+        text: "Le <<src:cmf-l54-10-1|code monétaire et financier (art. L. 54-10-1)>>, issu de la <<src:loi-pacte|loi PACTE>> du 22 mai 2019, a défini les actifs numériques : les jetons et « toute représentation numérique d'une valeur qui n'est pas émise ou garantie par une banque centrale ou par une autorité publique […] mais qui est acceptée […] comme un moyen d'échange ». Depuis le 1er juillet 2026, il renvoie au crypto-actif du <<src:mica|règlement MiCA>> : « une représentation numérique d'une valeur ou d'un droit pouvant être transférée et stockée de manière électronique, au moyen de la technologie des registres distribués ou d'une technologie similaire ».",
       },
       {
         type: "table",
@@ -755,13 +775,13 @@ export const MORE_CHAPTERS: Chapter[] = [
       { type: "h", text: "Les plateformes : PSAN, CASP et « exchangers »" },
       {
         type: "p",
-        text: "Une plateforme qui conserve des cryptos pour ses clients, les achète ou vend contre des euros, les échange ou exploite une bourse doit être enregistrée auprès de l'AMF, après avis de l'ACPR : c'est un [[psan|PSAN]]. Le règlement européen [[mica|MiCA]], applicable depuis fin 2024, crée un agrément valable dans toute l'Union (on parle de CASP). Une plateforme étrangère qui ne vise pas la France n'a pas d'obligation d'enregistrement : par convention, on l'appelle « exchanger ».",
+        text: "Jusqu'au 30 juin 2026, une plateforme qui conservait des cryptos pour ses clients, les achetait ou vendait contre des euros, les échangeait ou exploitait une bourse devait être enregistrée auprès de l'[[amf|AMF]], après avis de l'[[acpr|ACPR]] : c'était un [[psan|PSAN]]. Le <<src:mica|règlement européen MiCA>>, applicable depuis le 30 décembre 2024, crée un agrément valable dans toute l'Union : le [[casp|prestataire de services sur crypto-actifs]] (PSCA, ou CASP en anglais). Depuis le 1er juillet 2026, fin de la période transitoire, seuls les prestataires agréés MiCA peuvent servir des clients en France ; les dossiers plus anciens parlent encore de PSAN. Une plateforme étrangère qui ne vise pas la France n'a pas d'obligation d'enregistrement : par convention, on l'appelle « exchanger ».",
       },
       {
         type: "table",
         head: ["", "PSAN ou CASP", "« Exchanger » étranger"],
         rows: [
-          ["Enregistrement", "AMF (avis ACPR) ou agrément MiCA", "Aucun en France"],
+          ["Autorisation", "Agrément MiCA (l'AMF en France) ; enregistrement PSAN avant juillet 2026", "Aucune en France"],
           ["Identification des clients", "Obligatoire, quel que soit le montant (depuis 2021)", "Selon ses règles internes"],
           ["Réquisition", "Directe (code de procédure pénale)", "Souvent acceptée pour identifier ; entraide pour le reste"],
           ["Saisie", "Ordonnance ou PV d'OPJ, transfert à l'Agrasc", "Certificat de gel (UE) ou demande d'entraide"],
@@ -770,11 +790,11 @@ export const MORE_CHAPTERS: Chapter[] = [
       {
         type: "note",
         tone: "terrain",
-        text: "L'AMF publie la liste des PSAN enregistrés et une **liste noire** des sites non autorisés : à consulter dès qu'une victime cite une plateforme. Europol tient une liste des exchangers et de leurs modalités de réquisition.",
+        text: "L'AMF publie la <<src:amf-listes-blanches|liste blanche>> des prestataires autorisés et une <<src:amf-listes-noires|**liste noire**>> des sites non autorisés : à consulter dès qu'une victime cite une plateforme. Europol tient une liste des exchangers et de leurs modalités de réquisition.",
       },
       {
         type: "p",
-        text: "Les plateformes appliquent aussi la « travel rule » (transmettre l'identité de l'expéditeur et du bénéficiaire de chaque transfert). Depuis le 1er janvier 2026, la directive DAC8 les oblige à déclarer à l'administration fiscale les opérations de leurs clients.",
+        text: "Les plateformes appliquent aussi la « travel rule » (<<src:tfr|règlement (UE) 2023/1113>>) (transmettre l'identité de l'expéditeur et du bénéficiaire de chaque transfert). Depuis le 1er janvier 2026, la <<src:dac8|directive DAC8>> les oblige à déclarer à l'administration fiscale les opérations de leurs clients.",
       },
       { type: "h", text: "Le blanchiment par les cryptos" },
       { type: "diagram", id: "blanchiment", caption: "Placer l'argent sale, brouiller les pistes, le réinjecter : à chaque bout, une société identifiable." },
@@ -792,30 +812,30 @@ export const MORE_CHAPTERS: Chapter[] = [
       {
         type: "note",
         tone: "attention",
-        text: "Depuis la loi du 13 juin 2025 contre le narcotrafic, la **présomption de blanchiment** (art. 324-1-1 CP) s'applique aux opérations faites avec un crypto-actif à fonction d'anonymisation intégrée ou par une technique d'opacification. La même loi permet aux douaniers de saisir comptes bancaires et cryptoactifs, et rend obligatoire la confiscation des biens d'origine injustifiée (art. 321-6 CP).",
+        text: "Depuis la <<src:loi-narcotrafic|loi du 13 juin 2025 contre le narcotrafic>>, la **présomption de blanchiment** (<<src:cp-324-1-1|art. 324-1-1 CP>>) s'applique aux opérations faites avec un crypto-actif à fonction d'anonymisation intégrée ou par une technique d'opacification. La même loi permet aux douaniers de saisir comptes bancaires et cryptoactifs, et rend obligatoire la confiscation des biens d'origine injustifiée (<<src:cp-321-6|art. 321-6 CP>>).",
       },
       {
         type: "p",
-        text: "Le GAFI fixe à 1 000 € le seuil au-delà duquel une transaction n'est plus « occasionnelle ». [[tracfin|TRACFIN]], la cellule française de renseignement financier, dispose d'une cellule cyber qui analyse les flux sur la blockchain.",
+        text: "Le [[gafi|GAFI]] fixe à 1 000 € le seuil au-delà duquel une transaction n'est plus « occasionnelle ». [[tracfin|TRACFIN]], la cellule française de renseignement financier, dispose d'une cellule cyber qui analyse les flux sur la blockchain.",
       },
       { type: "h", text: "Les services spécialisés" },
       {
         type: "table",
         head: ["Service", "Rôle"],
         rows: [
-          ["UNCyber et C3N (gendarmerie)", "Enquêtes cyber du haut du spectre ; groupe crypto : traçage, appui aux unités"],
-          ["CNAC et GUTI (ComCyberGend)", "Appui technique à distance ou sur place, notamment pour les actifs numériques"],
+          ["UNCyber et [[c3n|C3N]] (gendarmerie)", "Enquêtes cyber du haut du spectre ; groupe crypto : traçage, appui aux unités"],
+          ["[[cnac|CNAC]] et [[guti|GUTI]] (ComCyberGend)", "Appui technique à distance ou sur place, notamment pour les actifs numériques"],
           ["OFAC (police)", "Office anti-cybercriminalité, saisi pour les rançongiciels"],
-          ["BL2C (préfecture de police)", "Cybercriminalité à Paris, appui aux saisies d'actifs numériques"],
-          ["PIAC", "Identification des avoirs criminels, bureau de recouvrement des avoirs (réseau CARIN)"],
-          ["Cyberdouane, ONAF, DNEF", "Fraudes douanières et fiscales en ligne, blanchiment"],
+          ["[[bl2c|BL2C]] (préfecture de police)", "Cybercriminalité à Paris, appui aux saisies d'actifs numériques"],
+          ["[[piac|PIAC]]", "Identification des avoirs criminels, bureau de recouvrement des avoirs (réseau [[carin|CARIN]])"],
+          ["Cyberdouane, [[onaf|ONAF]], [[dnef|DNEF]]", "Fraudes douanières et fiscales en ligne, blanchiment"],
           ["Agrasc", "Gestion, vente et restitution des actifs saisis ; assistance aux enquêteurs et magistrats"],
           ["Europol, Eurojust", "Coopération européenne, liste des exchangers"],
         ],
       },
       {
         type: "p",
-        text: "Les coordonnées de ces services figurent dans le guide DACG/AGRASC (fiche 5.2).",
+        text: "Les coordonnées de ces services figurent dans le <<src:guide-agrasc|guide DACG/Agrasc>> (fiche 5.2), réservé aux enquêteurs et aux magistrats ([[dacg|DACG]] : direction des affaires criminelles et des grâces).",
       },
     ],
     quiz: [
@@ -844,7 +864,15 @@ export const MORE_CHAPTERS: Chapter[] = [
     title: "Saisir et confisquer les cryptos",
     minutes: 12,
     summary: "Les trois questions avant de saisir, les trois façons de saisir, le PV de transfert, puis vente, restitution et confiscation, avec l'Agrasc.",
-    sources: [AGRASC, `${GUIDE}, fiches 3.1 à 4.5`],
+    sources: [
+      { id: "formation-agrasc" },
+      { id: "guide-agrasc", detail: "fiches 3.1 à 4.5" },
+      { id: "cp-131-21" },
+      { id: "cpp-saisies-speciales" },
+      { id: "loi-warsmann" },
+      { id: "ue-2018-1805" },
+      { id: "agrasc" },
+    ],
     blocks: [
       {
         type: "chiffres",
@@ -868,7 +896,7 @@ export const MORE_CHAPTERS: Chapter[] = [
           { front: "Comment saisir ?", back: "La procédure et son auteur : ordonnance du juge, ou OPJ autorisé par le magistrat, puis transfert vers l'Agrasc." },
         ],
       },
-      { type: "h", text: "Les fondements (art. 131-21 CP)" },
+      { type: "h", text: "Les fondements (<<src:cp-131-21|art. 131-21 CP>>)" },
       {
         type: "table",
         head: ["Fondement", "Ce qui peut être saisi", "Proportionnalité"],
@@ -883,11 +911,11 @@ export const MORE_CHAPTERS: Chapter[] = [
       {
         type: "note",
         tone: "retenir",
-        text: "Au moment de la saisie, il ne faut pas une preuve certaine mais **assez d'éléments pour motiver** : établir le lien entre les faits et le bien, chiffrer le produit au minimum. Depuis la loi Warsmann (24 juin 2024), la confiscation est de plein droit pour les biens qui sont le produit, l'objet ou l'instrument de l'infraction.",
+        text: "Au moment de la saisie, il ne faut pas une preuve certaine mais **assez d'éléments pour motiver** : établir le lien entre les faits et le bien, chiffrer le produit au minimum. Depuis la <<src:loi-warsmann|loi Warsmann>> (24 juin 2024), la confiscation est de plein droit pour les biens qui sont le produit, l'objet ou l'instrument de l'infraction.",
       },
       {
         type: "p",
-        text: "La saisie se fait sur ordonnance du juge (juge des libertés et de la détention ou juge d'instruction). Par exception, l'OPJ peut saisir avec l'autorisation du magistrat (art. 706-154 CPP) ; le juge rend ensuite une **ordonnance de maintien dans les 10 jours**. Depuis 2024, l'OPJ peut aussi saisir sur les fondements élargis (al. 6 et 7) quand la disparition du bien est imminente.",
+        text: "La saisie se fait sur ordonnance du juge ([[jld|juge des libertés et de la détention]] ou juge d'instruction), selon les <<src:cpp-saisies-speciales|articles 706-141 et suivants du CPP>>. Par exception, l'[[opj|OPJ]] peut saisir avec l'autorisation du magistrat (<<src:cpp-706-154|art. 706-154 CPP>>) ; le juge rend ensuite une [[ordonnance-maintien|**ordonnance de maintien dans les 10 jours**]]. Depuis 2024, l'[[opj|OPJ]] peut aussi saisir sur les fondements élargis (al. 6 et 7) quand la disparition du bien est imminente.",
       },
       {
         type: "note",
@@ -925,7 +953,7 @@ export const MORE_CHAPTERS: Chapter[] = [
       { type: "h", text: "3. Plateforme à l'étranger" },
       {
         type: "p",
-        text: "La réquisition reste possible pour identifier les actifs, mais le gel suit les règles de l'entraide pénale, de la compétence du seul magistrat : ordonnance, puis **certificat de gel** dans l'Union européenne (règlement 2018/1805) ou demande d'entraide (DEPI, commission rogatoire internationale) hors de l'Union. Les biens restent gelés et gérés dans l'État d'exécution. L'Agrasc reçoit une copie.",
+        text: "La réquisition reste possible pour identifier les actifs, mais le gel suit les règles de l'[[entraide|entraide pénale]], de la compétence du seul magistrat : ordonnance, puis [[certificat-gel|**certificat de gel**]] dans l'Union européenne (<<src:ue-2018-1805|règlement (UE) 2018/1805>>) ou demande d'entraide ([[entraide|DEPI]], [[commission-rogatoire|commission rogatoire]] internationale) hors de l'Union. Les biens restent gelés et gérés dans l'État d'exécution. L'Agrasc reçoit une copie.",
       },
       { type: "h", text: "Le PV de saisie avec transfert" },
       {
@@ -957,11 +985,11 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Étape", "Ce qu'il faut savoir"],
         rows: [
-          ["Vente avant jugement", "Possible quand le bien n'est plus utile à la manifestation de la vérité et que sa conservation en ferait baisser la valeur (art. 41-5 et 99-2 CPP). Décision du parquet ou du juge d'instruction, recours suspensif. Première vente de bitcoins par l'Agrasc en mars 2021 : 610 BTC, environ 24 M€."],
+          ["Vente avant jugement", "Possible quand le bien n'est plus utile à la manifestation de la vérité et que sa conservation en ferait baisser la valeur (art. <<src:cpp-41-5|41-5>> et <<src:cpp-99-2|99-2>> CPP). Décision du parquet ou du juge d'instruction, recours suspensif. Première vente de bitcoins par l'Agrasc en mars 2021 : 610 BTC, environ 24 M€."],
           ["Affectation", "Des biens saisis peuvent être affectés à des services ; contacter l'Agrasc avant toute décision."],
           ["Restitution", "En nombre de cryptos, jamais en euros. Si les cryptos ont été vendues avant jugement, c'est le prix de vente qui est restitué."],
           ["Confiscation", "Le jugement indique le nombre et le type d'actifs confisqués. Les actifs sont ensuite vendus."],
-          ["Victimes", "Les parties civiles sont indemnisées en priorité sur le prix de vente des biens confisqués (art. 706-164 CPP)."],
+          ["Victimes", "Les parties civiles sont indemnisées en priorité sur le prix de vente des biens confisqués (<<src:cpp-706-164|art. 706-164 CPP>>)."],
         ],
       },
       {

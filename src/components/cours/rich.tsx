@@ -28,7 +28,7 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
           case "h":
             return (
               <h2 key={i} className="pt-2 text-lg font-semibold">
-                {b.text}
+                <Rich text={b.text} />
               </h2>
             );
           case "list": {

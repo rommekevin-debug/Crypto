@@ -1,3 +1,5 @@
+import { EXTRA_TERMS } from "./glossary-more";
+
 /**
  * Lexique pour enquêteurs non spécialistes. Chaque terme a une définition courte (bulle d'aide)
  * et, si utile, une explication plus longue et un exemple (page Aide).
@@ -9,6 +11,8 @@ export interface GlossaryEntry {
   long?: string;
   example?: string;
   see?: string[];
+  /** Sources officielles (registre src/lib/help/sources.ts), affichées en liens. */
+  sources?: string[];
 }
 
 export const GLOSSARY: GlossaryEntry[] = [
@@ -532,15 +536,18 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: "psan",
     term: "PSAN",
-    short: "Prestataire de services sur actifs numériques enregistré auprès de l'AMF : il doit identifier ses clients et répondre aux réquisitions.",
-    long: "Depuis le règlement européen MiCA, on parle aussi de CASP, agréé dans un pays de l'Union et autorisé partout en Europe. La liste des PSAN et la liste noire des sites non autorisés sont publiées par l'AMF.",
-    see: ["plateforme", "mica", "kyc"],
+    short: "Prestataire de services sur actifs numériques : plateforme enregistrée auprès de l'AMF, régime français en place jusqu'au 30 juin 2026.",
+    long: "Depuis le 1er juillet 2026, fin de la période transitoire, seuls les prestataires agréés au titre du règlement MiCA (PSCA, ou CASP en anglais) peuvent servir des clients en France. Le mot PSAN reste courant dans les procédures plus anciennes. Un PSAN comme un PSCA doit identifier ses clients et répondre aux réquisitions.",
+    see: ["casp", "mica", "amf", "kyc"],
+    sources: ["cmf-psca", "amf-listes-blanches"],
   },
   {
     id: "mica",
     term: "MiCA",
-    short: "Règlement européen sur les marchés de crypto-actifs, applicable depuis fin 2024 : agrément unique des plateformes dans l'Union.",
-    see: ["psan"],
+    short: "Règlement européen sur les marchés de crypto-actifs, applicable depuis le 30 décembre 2024 : agrément unique des plateformes dans l'Union.",
+    long: "Une plateforme agréée dans un pays de l'Union peut servir des clients dans tous les autres (« passeport européen »). En France, l'AMF délivre l'agrément et tient la liste blanche des prestataires autorisés.",
+    see: ["casp", "psan", "amf"],
+    sources: ["mica"],
   },
   {
     id: "kyc",
@@ -555,12 +562,16 @@ export const GLOSSARY: GlossaryEntry[] = [
     short: "Agence de gestion et de recouvrement des avoirs saisis et confisqués : elle reçoit, gère, vend ou restitue les cryptos saisies.",
     long: "À contacter avant toute saisie (crypto.agrasc@agrasc.gouv.fr) : elle fournit une adresse de réception par actif et par réseau, et conseille enquêteurs et magistrats.",
     see: ["gel"],
+    sources: ["agrasc", "cpp-706-164"],
   },
   {
     id: "tracfin",
     term: "TRACFIN",
     short: "Cellule française de renseignement financier : elle reçoit les déclarations de soupçon, y compris des plateformes crypto.",
+    long: "Service du ministère de l'économie. Il ne reçoit pas les signalements des particuliers ; une cellule cyber analyse les flux sur la blockchain.",
+    sources: ["tracfin"],
   },
+  ...EXTRA_TERMS,
 ];
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(GLOSSARY.map((g) => [g.id, g]));

@@ -2,8 +2,9 @@ import Link from "next/link";
 import { Term } from "@/components/help/term";
 import { parseInline } from "@/lib/help/course";
 import { GLOSSARY_BY_ID } from "@/lib/help/glossary";
+import { SourceLink } from "./sources";
 
-/** Texte du cours avec termes du lexique, liens internes et gras. */
+/** Texte du cours avec termes du lexique, liens internes, sources officielles et gras. */
 export function Rich({ text }: { text: string }) {
   return (
     <>
@@ -18,6 +19,10 @@ export function Rich({ text }: { text: string }) {
           <Term key={i} id={x.id}>
             {x.v || GLOSSARY_BY_ID[x.id]?.term}
           </Term>
+        ) : x.t === "source" ? (
+          <SourceLink key={i} id={x.id}>
+            {x.v}
+          </SourceLink>
         ) : (
           <Link key={i} href={x.href} className="font-medium text-primary underline underline-offset-2">
             {x.v}

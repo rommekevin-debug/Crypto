@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useState } from "react";
+import { SourceList } from "@/components/cours/sources";
 import { GLOSSARY_BY_ID } from "@/lib/help/glossary";
 
 /**
@@ -52,6 +53,12 @@ export function Term({ id, children, icon = false }: { id: string; children?: Re
             <p>{entry.short}</p>
             {entry.long && <p className="mt-2 text-muted-foreground">{entry.long}</p>}
             {entry.example && <p className="mt-2 rounded-md bg-muted p-2 text-xs">Exemple : {entry.example}</p>}
+            {entry.sources && entry.sources.length > 0 && (
+              <div className="mt-2 text-xs">
+                <p className="eyebrow mb-0.5">Sources</p>
+                <SourceList refs={entry.sources.map((id) => ({ id }))} className="space-y-1" />
+              </div>
+            )}
             <div className="mt-3 flex items-center justify-between gap-2">
               <a href={`/aide#${entry.id}`} className="text-primary underline">
                 Lexique complet

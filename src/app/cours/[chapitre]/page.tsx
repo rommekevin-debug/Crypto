@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ChapterNav } from "@/components/cours/chapter-nav";
 import { Quiz } from "@/components/cours/quiz";
 import { Blocks } from "@/components/cours/rich";
+import { SourceList } from "@/components/cours/sources";
 import { COURSE, COURSE_BY_SLUG, partOf } from "@/lib/help/course";
 
 export const dynamicParams = false;
@@ -59,11 +60,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapit
         {c.sources && c.sources.length > 0 && (
           <aside className="rounded-xl border border-border bg-muted/30 p-4 text-xs text-muted-foreground">
             <p className="eyebrow mb-1">Sources</p>
-            <ul className="list-disc space-y-1 pl-4">
-              {c.sources.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
+            <SourceList refs={c.sources} />
           </aside>
         )}
         <Quiz key={c.slug} slug={c.slug} questions={c.quiz} />
