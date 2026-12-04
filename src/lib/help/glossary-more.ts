@@ -65,7 +65,14 @@ export const EXTRA_TERMS: GlossaryEntry[] = [
     id: "comcyber-mi",
     term: "COMCYBER-MI",
     short: "Commandement du ministère de l'intérieur dans le cyberespace : il coordonne la lutte contre la cybercriminalité et forme les enquêteurs (CNF-Cyber).",
+    long: "Créé fin 2023, il a pris la suite, avec l'Unité nationale cyber de la gendarmerie (UNCyber), de l'ancien commandement de la gendarmerie dans le cyberespace (ComCyberGend).",
     see: ["c3n"],
+  },
+  {
+    id: "uncyber",
+    term: "UNCyber",
+    short: "Unité nationale cyber de la gendarmerie : enquêtes et appui technique cyber d'envergure nationale, créée fin 2023.",
+    see: ["c3n", "comcyber-mi"],
   },
   {
     id: "c3n",

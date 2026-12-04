@@ -555,7 +555,7 @@ export const MORE_CHAPTERS: Chapter[] = [
         rows: [
           ["Proximité", "Votre référent Fintech local ; la communauté Fintech (groupe Tchap)"],
           ["Gendarmerie", "[[guti|GUTI]] (guichet unique téléphonie et internet), CYBER.A.I.D.E, [[c3n|C3N]] et son groupe crypto"],
-          ["Police", "PUMA, BAEN, OFAC (office anti-cybercriminalité)"],
+          ["Police", "Office anti-cybercriminalité (OFAC, à ne pas confondre avec le service américain des sanctions)"],
           ["Ministère", "Groupe crypto du [[comcyber-mi|COMCYBER-MI]] (demande par la boîte organique)"],
           ["Saisie", "Agrasc, à contacter avant toute saisie : crypto.agrasc@agrasc.gouv.fr"],
         ],
@@ -793,7 +793,7 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "list",
         items: [
           "**Cartes crypto** : dépenser ou retirer des euros depuis un portefeuille crypto, partout dans le monde.",
-          "**Distributeurs** : acheter des cryptos contre des espèces. Un opérateur non enregistré comme PSAN encourt 2 ans d'emprisonnement et 30 000 € d'amende.",
+          "**Distributeurs** : acheter des cryptos contre des espèces. Un opérateur sans l'agrément requis (MiCA depuis le 1er juillet 2026, enregistrement PSAN auparavant) encourt 2 ans d'emprisonnement et 30 000 € d'amende (<<src:cmf-l572-23|art. L. 572-23 CMF>>).",
           "**Minage** : du matériel payé avec de l'argent sale produit des cryptos « neuves ».",
           "**NFT** : achat puis revente, ventes fictives entre complices.",
           "**Hawala** : compensation entre espèces et cryptos, sans transfert visible.",
@@ -814,8 +814,8 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Service", "Rôle"],
         rows: [
-          ["UNCyber et [[c3n|C3N]] (gendarmerie)", "Enquêtes cyber du haut du spectre ; groupe crypto : traçage, appui aux unités"],
-          ["[[cnac|CNAC]] et [[guti|GUTI]] (ComCyberGend)", "Appui technique à distance ou sur place, notamment pour les actifs numériques"],
+          ["[[uncyber|UNCyber]] et [[c3n|C3N]] (gendarmerie)", "Enquêtes cyber du haut du spectre ; groupe crypto : traçage, appui aux unités"],
+          ["[[cnac|CNAC]] et [[guti|GUTI]] (gendarmerie)", "Appui technique à distance ou sur place, notamment pour les actifs numériques"],
           ["OFAC (police)", "Office anti-cybercriminalité, saisi pour les rançongiciels"],
           ["[[bl2c|BL2C]] (préfecture de police)", "Cybercriminalité à Paris, appui aux saisies d'actifs numériques"],
           ["[[piac|PIAC]]", "Identification des avoirs criminels, bureau de recouvrement des avoirs (réseau [[carin|CARIN]])"],

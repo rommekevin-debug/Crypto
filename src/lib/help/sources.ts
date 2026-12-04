@@ -71,6 +71,12 @@ export const SOURCES: Source[] = [
     url: LF + "LEGIARTI000038509570",
   },
   {
+    id: "cmf-l572-23",
+    title: "Article L. 572-23 du code monétaire et financier",
+    publisher: LEGIFRANCE,
+    url: LF + "LEGIARTI000050370482",
+  },
+  {
     id: "cmf-psca",
     title: "Code monétaire et financier, chapitre « Prestataires de services sur crypto-actifs »",
     publisher: LEGIFRANCE,
