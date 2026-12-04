@@ -5,7 +5,7 @@ import { addressRef } from "@/lib/chains/detect";
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardTitle, PageHeader } from "@/components/ui/card";
+import { Card, CardHead, PageHeader, SectionHead } from "@/components/ui/card";
 import { PrejudiceCard } from "./prejudice-card";
 import { Input } from "@/components/ui/input";
 import type { AuditRecord } from "@/lib/audit/record";
@@ -26,7 +26,8 @@ import { postJson } from "@/lib/ui/api";
 import { type ExportedFile, exportAs } from "@/lib/export/run";
 import { download, share, signExport } from "@/lib/export/deliver";
 import { Term } from "@/components/help/term";
-import { IconCheck, IconDownload, IconFolder, IconPlus, IconShield } from "@/components/ui/icons";
+import { IconCheck, IconDoc, IconDownload, IconFolder, IconPlus, IconSearch, IconShield, IconWallet } from "@/components/ui/icons";
+import { ToneLogo } from "@/components/ui/tone-logo";
 import { CATEGORY_LABELS, CERTAINTY_LABELS, short, utc } from "@/lib/ui/format";
 import { useProjects } from "./use-projects";
 
@@ -128,8 +129,7 @@ export function DossiersView() {
             <>
               {others.length > 0 && (
                 <Card>
-                  <p className="eyebrow mb-1">Dans cet appareil</p>
-                  <CardTitle>Dossiers enregistrés</CardTitle>
+                  <CardHead icon={IconFolder} tone="var(--in)" eyebrow="Dans cet appareil" title="Dossiers enregistrés" />
                   <ul className="divide-y divide-border">
                     {others.map((p) => (
                       <li key={p.id} className="flex flex-wrap items-center gap-2 py-2.5 text-sm first:pt-0 last:pb-0">
@@ -221,7 +221,9 @@ function ExportPanel({ project }: { project: Project }) {
   };
   return (
     <div className="space-y-2">
-      <p className="eyebrow">Exporter</p>
+      <SectionHead icon={IconDoc} tone="var(--hypothese)">
+        Exporter
+      </SectionHead>
       <div className="grid gap-2 sm:grid-cols-3">
         {EXPORTS.map((x) => (
           <button
@@ -329,15 +331,20 @@ function ProjectCard({ project, active }: { project: Project; active?: boolean }
   return (
     <Card className="space-y-5">
       <div>
-        <div className="flex items-center gap-2">
-          {active && <span className="size-2 rounded-full bg-in shadow-[0_0_0_3px] shadow-in/20" aria-hidden="true" />}
-          <p className="eyebrow">{active ? "Dossier ouvert" : "Dossier"}</p>
-          <span className="mono ml-auto text-[11px] text-muted-foreground">créé le {project.createdAt.slice(0, 10)}</span>
+        <div className="flex items-start gap-3">
+          <ToneLogo icon={IconFolder} tone="var(--in)" size={44} />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              {active && <span className="size-2 rounded-full bg-in shadow-[0_0_0_3px] shadow-in/20" aria-hidden="true" />}
+              <p className="eyebrow">{active ? "Dossier ouvert" : "Dossier"}</p>
+              <span className="mono ml-auto text-[11px] text-muted-foreground">créé le {project.createdAt.slice(0, 10)}</span>
+            </div>
+            <h2 className="mt-1 text-xl font-semibold">
+              <span className="mono">{project.procedureNumber}</span>
+              <span className="block text-base font-normal text-muted-foreground">{project.title}</span>
+            </h2>
+          </div>
         </div>
-        <h2 className="mt-2 text-xl font-semibold">
-          <span className="mono">{project.procedureNumber}</span>
-          <span className="block text-base font-normal text-muted-foreground">{project.title}</span>
-        </h2>
         <dl className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-border bg-border text-center">
           {[
             ["Adresses", project.addresses.length],
@@ -393,7 +400,11 @@ function AddressList({ project }: { project: Project }) {
     );
   return (
     <div>
-      <p className="eyebrow mb-2">Adresses consultées</p>
+      <div className="mb-2">
+        <SectionHead icon={IconWallet} tone="var(--etabli)">
+          Adresses consultées
+        </SectionHead>
+      </div>
       <ul className="divide-y divide-border rounded-lg border border-border">
         {project.addresses.map((a) => (
           <li key={`${a.chain}:${a.address}`} className="p-3 text-sm">
@@ -497,7 +508,7 @@ function ScratchCard({ scratch }: { scratch: Project }) {
   const [confirm, setConfirm] = useState(false);
   return (
     <Card>
-      <CardTitle>Consultation libre en cours</CardTitle>
+      <CardHead icon={IconSearch} tone="var(--etabli)" eyebrow="Sans dossier" title="Consultation libre en cours" />
       <p className="mb-3 text-xs text-muted-foreground">
         {scratch.addresses.length} adresse(s) consultée(s) hors dossier. Vous pouvez les enregistrer comme dossier (journal conservé).
       </p>
@@ -544,7 +555,7 @@ function CreateCard({ onCreated }: { onCreated: () => void }) {
   const [title, setTitle] = useState("");
   return (
     <Card>
-      <CardTitle>Nouveau dossier</CardTitle>
+      <CardHead icon={IconPlus} tone="var(--primary)" eyebrow="N° de procédure" title="Nouveau dossier" />
       <form
         className="grid gap-2"
         onSubmit={async (e) => {
@@ -570,8 +581,7 @@ function ImportCard({ onImported }: { onImported: () => void }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string; report?: IntegrityReport } | null>(null);
   return (
     <Card>
-      <p className="eyebrow mb-1">Depuis un fichier</p>
-      <CardTitle>Importer un dossier exporté</CardTitle>
+      <CardHead icon={IconDownload} tone="var(--hypothese)" eyebrow="Depuis un fichier" title="Importer un dossier exporté" />
       <p className="mb-2 text-xs text-muted-foreground">Choisissez un fichier « kryptoflux_….json » ou « traceur_….json », depuis ce téléphone, un ordinateur ou une clé.</p>
       <label htmlFor="import-file" className={buttonVariants({ variant: "outline", size: "sm" })}>
         Choisir un fichier…

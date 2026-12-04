@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { IconExternal } from "@/components/ui/icons";
+import { IconExternal, IconGraph, IconWallet } from "@/components/ui/icons";
+import { ToneLogo } from "@/components/ui/tone-logo";
 import { Card } from "@/components/ui/card";
 import { addressRef, detectAddress } from "@/lib/chains/detect";
 import { ADDRESS_KIND_LABELS, type AddressKind, type Chain, CHAIN_LABELS, type EvmChain, isEvm } from "@/lib/chains/types";
@@ -171,6 +172,9 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
       <section className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1.5">
+              <ToneLogo icon={IconWallet} tone="var(--etabli)" size={36} />
+            </span>
             <Badge variant="etabli">{CHAIN_LABELS[s.chain]}</Badge>
             <span className="text-xs text-muted-foreground">{ADDRESS_KIND_LABELS[sheet.kind as AddressKind]}</span>
             {s.isContract && (
@@ -283,7 +287,7 @@ function Guidance({ sheet }: { sheet: AddressSheet }) {
   return (
     <section className="overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex gap-3 p-4">
-        <span className="mt-0.5 w-0.5 shrink-0 self-stretch rounded-full bg-primary" aria-hidden="true" />
+        <ToneLogo icon={IconGraph} tone="var(--primary)" size={36} />
         <div className="text-sm">
           <p className="eyebrow">Prochaine étape</p>
           <p className="mt-1 leading-relaxed">{next}</p>

@@ -8,8 +8,9 @@ import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { Term } from "@/components/help/term";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { IconExternal } from "@/components/ui/icons";
+import { Card, SectionHead } from "@/components/ui/card";
+import { IconArrowIn, IconArrowOut, IconExternal, IconTransfer } from "@/components/ui/icons";
+import { ToneLogo } from "@/components/ui/tone-logo";
 import { coinJoinInfo, isBreakCategory, swapInfo } from "@/lib/breaks";
 import { addressRef, detectTxid } from "@/lib/chains/detect";
 import { type Chain, CHAIN_LABELS, EVM_CHAINS, isEvm, NATIVE_ASSET } from "@/lib/chains/types";
@@ -128,6 +129,9 @@ function TxSheet({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelBri
       <section className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1.5">
+              <ToneLogo icon={IconTransfer} tone="var(--etabli)" size={36} />
+            </span>
             <Badge variant="etabli">{CHAIN_LABELS[tx.chain]}</Badge>
             <span className="text-xs text-muted-foreground">
               <Term id="transaction">Transaction</Term>
@@ -273,7 +277,9 @@ function Movements({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelB
       : [];
   return (
     <section className="space-y-2">
-      <p className="eyebrow">Mouvements</p>
+      <SectionHead icon={IconTransfer} tone="var(--in)">
+        Mouvements
+      </SectionHead>
       {tx.movements.length === 0 ? (
         <Card className="text-sm text-muted-foreground">Aucun transfert de fonds dans cette transaction (appel de contrat sans transfert lisible).</Card>
       ) : (
@@ -313,7 +319,9 @@ function UtxoView({ tx, btc, labels }: { tx: TxDetail; btc: NonNullable<TxDetail
       : [];
   const list = (title: React.ReactNode, ios: BtcIo[], withGraph: boolean) => (
     <section className="space-y-2">
-      <p className="eyebrow">{title}</p>
+      <SectionHead icon={withGraph ? IconArrowOut : IconArrowIn} tone={withGraph ? "var(--out)" : "var(--in)"}>
+        {title}
+      </SectionHead>
       <ul className="divide-y divide-border rounded-xl border border-border bg-card">
         {ios.map((io, i) => (
           <li key={i} className="flex items-start gap-3 px-3.5 py-2.5 text-sm sm:px-4">

@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Card, CardHead } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { type Chain, isUtxo, NATIVE_ASSET } from "@/lib/chains/types";
 import { addressRef } from "@/lib/chains/detect";
@@ -21,7 +21,7 @@ import { coinJoinInfo } from "@/lib/breaks";
 import { EurValue } from "./eur-value";
 import { TraceRunner } from "@/components/graph/trace-panel";
 import type { Arrival } from "@/lib/trace/plan";
-import { IconArrowIn, IconArrowOut, IconExternal } from "@/components/ui/icons";
+import { IconArrowIn, IconArrowOut, IconExternal, IconList } from "@/components/ui/icons";
 
 interface Filters {
   from: string;
@@ -39,10 +39,7 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
   return (
     <div className="space-y-3">
       <Card>
-        <p className="eyebrow">Historique</p>
-        <CardTitle className="mt-0.5 mb-1">
-          <Term id="transaction">Transactions</Term>
-        </CardTitle>
+        <CardHead icon={IconList} tone="var(--in)" eyebrow="Historique" title={<Term id="transaction">Transactions</Term>} className="mb-1" />
         <p className="mb-3 text-[13px] text-muted-foreground">Touchez une adresse pour la suivre ; « + Graphe » ajoute la transaction au schéma.</p>
         {assets.length > 1 && (
           <div className="mb-2 inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5" role="tablist" aria-label="Actif">

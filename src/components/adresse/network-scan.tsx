@@ -1,5 +1,7 @@
 "use client";
 
+import { SectionHead } from "@/components/ui/card";
+import { IconGlobe } from "@/components/ui/icons";
 import { useEffect, useState } from "react";
 import { Term } from "@/components/help/term";
 import { CHAIN_LABELS, type EvmChain } from "@/lib/chains/types";
@@ -78,9 +80,11 @@ export function NetworkScan({
 
   return (
     <section aria-label="Réseaux" className="rounded-xl border border-border bg-card p-3.5">
-      <p className="eyebrow mb-2">
-        <Term id="reseau-evm">Où se trouve cette adresse</Term>
-      </p>
+      <div className="mb-2">
+        <SectionHead icon={IconGlobe} tone="var(--hypothese)">
+          <Term id="reseau-evm">Où se trouve cette adresse</Term>
+        </SectionHead>
+      </div>
       {active.length === 0 ? (
         <p className="text-sm">Aucune activité trouvée sur les réseaux vérifiés.</p>
       ) : (

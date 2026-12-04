@@ -129,3 +129,30 @@ export const Logo = (p: P) => (
     <circle cx="14.2" cy="14" r="1.9" fill="var(--chrome)" />
   </svg>
 );
+export const IconWallet = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 7.5a2 2 0 0 1 2-2h11.5v3" />
+    <path d="M4 7.5v9.5a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9.5a1 1 0 0 0-1-1H6a2 2 0 0 1-2-1z" />
+    <circle cx="16.5" cy="14" r="1" />
+  </svg>
+);
+export const IconTag = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0z" />
+    <circle cx="8" cy="8" r="1.4" />
+  </svg>
+);
+export const IconList = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M9 6.5h11M9 12h11M9 17.5h11" />
+    <circle cx="4.75" cy="6.5" r="0.9" />
+    <circle cx="4.75" cy="12" r="0.9" />
+    <circle cx="4.75" cy="17.5" r="0.9" />
+  </svg>
+);
+export const IconGlobe = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z" />
+  </svg>
+);

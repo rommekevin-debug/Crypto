@@ -11,8 +11,8 @@ export default function ExamPage() {
       <Link href="/cours" className="eyebrow block">
         ← Sommaire du cours
       </Link>
-      <PageHeader eyebrow="Cours" title="Évaluation finale et attestation">
-        Une question par chapitre. Réussie, elle donne une attestation de suivi à imprimer.
+      <PageHeader eyebrow="Cours" title="Évaluation finale">
+        Une question par chapitre, pour vérifier ce que vous avez retenu. Rien n&apos;est enregistré.
       </PageHeader>
       <Exam />
     </div>

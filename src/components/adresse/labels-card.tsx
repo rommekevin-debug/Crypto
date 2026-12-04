@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Card, CardHead } from "@/components/ui/card";
+import { IconTag } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { Term } from "@/components/help/term";
@@ -55,10 +56,7 @@ export function LabelsCard({ chain, address, labels, providerTags }: { chain: Ch
   };
   return (
     <Card>
-      <p className="eyebrow">Attribution</p>
-      <CardTitle className="mt-0.5">
-        <Term id="etiquette">Étiquettes</Term>
-      </CardTitle>
+      <CardHead icon={IconTag} tone="var(--probable)" eyebrow="Attribution" title={<Term id="etiquette">Étiquettes</Term>} />
       <DossierLabels chain={chain} address={address} />
       <h3 className="mt-5 mb-2 text-[13px] font-medium text-muted-foreground">Sources publiques</h3>
       {labels.length === 0 && providerTags.length === 0 && <p className="text-sm text-muted-foreground">Aucune étiquette publique connue.</p>}

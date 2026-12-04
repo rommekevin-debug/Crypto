@@ -82,9 +82,9 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapit
               {next.title}
             </Link>
           ) : (
-            <Link href="/cours/attestation" className="rounded-lg border border-border p-3 text-right text-sm hover:bg-muted">
+            <Link href="/cours/evaluation" className="rounded-lg border border-border p-3 text-right text-sm hover:bg-muted">
               <span className="block text-xs text-muted-foreground">Fin du cours →</span>
-              Évaluation finale et attestation
+              Évaluation finale
             </Link>
           )}
         </nav>
