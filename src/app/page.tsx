@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { Tour, type TourStep } from "@/components/help/tour";
+import { Welcome } from "@/components/help/welcome";
 import { WelcomeCard } from "@/components/help/welcome-card";
 import { Dashboard } from "@/components/home/dashboard";
 import { FlowIllustration } from "@/components/home/flow-illustration";
@@ -30,6 +31,7 @@ const VISITE: TourStep[] = [
 export default function Home() {
   return (
     <div className="space-y-6">
+      <Welcome />
       <Tour id="accueil" steps={VISITE} />
       <section className="space-y-4 border-b border-rule pb-6">
         <div className="grid items-center gap-4 sm:grid-cols-[1.1fr_1fr]">

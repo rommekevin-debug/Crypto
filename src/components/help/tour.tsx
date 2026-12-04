@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { WELCOME_EVENT, WELCOME_KEY, welcomeSeen } from "./welcome";
 
 /**
  * Visite guidée : met en lumière un élément de la page à la fois, avec une bulle d'explication.
@@ -24,6 +25,7 @@ export const TOUR_IDS = ["accueil", "graphe"] as const;
 export function resetTours() {
   try {
     for (const id of TOUR_IDS) localStorage.removeItem(KEY(id));
+    localStorage.removeItem(WELCOME_KEY);
   } catch {
     // stockage indisponible : rien à faire
   }
@@ -55,10 +57,27 @@ export function Tour({ id, steps }: { id: (typeof TOUR_IDS)[number]; steps: Tour
       seen = true;
     }
     if (seen) return;
-    const t = setTimeout(() => {
-      const present = steps.filter((s) => visible(s.target));
-      if (present.length) setActive(present);
-    }, 700);
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const launch = () => {
+      try {
+        if (localStorage.getItem(KEY(id)) === "vue") return; // « Commencer directement » dans la bienvenue
+      } catch {
+        // ignoré
+      }
+      t = setTimeout(() => {
+        const present = steps.filter((s) => visible(s.target));
+        if (present.length) setActive(present);
+      }, 700);
+    };
+    // Sur l'accueil, la visite suit le message de bienvenue.
+    if (id === "accueil" && !welcomeSeen()) {
+      window.addEventListener(WELCOME_EVENT, launch, { once: true });
+      return () => {
+        window.removeEventListener(WELCOME_EVENT, launch);
+        clearTimeout(t);
+      };
+    }
+    launch();
     return () => clearTimeout(t);
   }, [id, steps]);
 
@@ -193,7 +212,7 @@ export function ReplayTour() {
       }}
       className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium hover:border-foreground/40"
     >
-      Revoir la visite guidée
+      Revoir l&apos;accueil et la visite guidée
     </button>
   );
 }

@@ -285,3 +285,110 @@ details > summary::-webkit-details-marker {
     width: 50%;
   }
 }
+
+/* Message de bienvenue. */
+.welcome-in {
+  animation: welcome-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-in {
+    animation: none;
+  }
+}
+
+/* Logo K animé (message de bienvenue). */
+.wl-halo {
+  background: radial-gradient(circle, color-mix(in srgb, var(--foreground) 14%, transparent) 0%, transparent 70%);
+  animation: wl-halo 3.2s ease-in-out 1.4s infinite;
+}
+@keyframes wl-halo {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+.wl-box {
+  transform-origin: 16px 16px;
+  animation: wl-box 600ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes wl-box {
+  from {
+    transform: scale(0.4) rotate(-12deg);
+    opacity: 0;
+  }
+}
+.wl-stem,
+.wl-branch {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: wl-draw 500ms ease-out forwards;
+}
+.wl-stem {
+  animation-delay: 350ms;
+}
+.wl-branch {
+  animation-delay: 700ms;
+}
+.wl-b2 {
+  animation-delay: 820ms;
+}
+@keyframes wl-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.wl-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wl-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.5) 1.1s both;
+}
+.wl-n2 {
+  animation-delay: 1.2s;
+}
+@keyframes wl-pop {
+  from {
+    transform: scale(0);
+  }
+}
+.wl-shine {
+  animation: wl-shine 1s ease-in-out 1.3s both;
+}
+@keyframes wl-shine {
+  from {
+    transform: rotate(20deg) translateX(-10px);
+    opacity: 0.18;
+  }
+  to {
+    transform: rotate(20deg) translateX(52px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-halo,
+  .wl-box,
+  .wl-stem,
+  .wl-branch,
+  .wl-node,
+  .wl-shine {
+    animation: none;
+  }
+  .wl-stem,
+  .wl-branch {
+    stroke-dashoffset: 0;
+  }
+  .wl-shine,
+  .wl-flow {
+    display: none;
+  }
+}

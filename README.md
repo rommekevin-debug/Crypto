@@ -104,7 +104,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 
 ### Visite guidée
 
-Au premier lancement, une visite guidée met en lumière, une à une, les zones de l'accueil (recherche, lecteur de photo et QR code, tableau de bord, aide à la procédure, menu), puis celles du graphe à sa première ouverture avec des flux (schéma, liaison de deux adresses, frise, suivi automatique, export). Elle ne s'affiche qu'une fois par appareil (mémoire locale du navigateur) ; « Revoir la visite guidée » dans l'aide la relance. Échap ou « Passer » la ferme.
+Au tout premier lancement, un message de bienvenue présente l'outil (tracer, analyser, rédiger) sous le logo K animé : le K, un tronc qui se divise vers deux adresses, se dessine puis des fonds y circulent en boucle (immobile si le téléphone limite les animations). « Découvrir l'outil » lance la visite guidée, « Commencer directement » la saute. Ensuite, une visite guidée met en lumière, une à une, les zones de l'accueil (recherche, lecteur de photo et QR code, tableau de bord, aide à la procédure, menu), puis celles du graphe à sa première ouverture avec des flux (schéma, liaison de deux adresses, frise, suivi automatique, export). Elle ne s'affiche qu'une fois par appareil (mémoire locale du navigateur) ; « Revoir l'accueil et la visite guidée » dans l'aide les relance. Échap ou « Passer » la ferme.
 
 ### Lecture d'un QR code
 
