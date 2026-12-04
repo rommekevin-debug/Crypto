@@ -168,7 +168,6 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
   return (
     <>
       <SanctionAlert labels={sheet.labels} />
-      <FreezeCard chain={s.chain} address={s.address} freeze={sheet.freeze ?? []} balances={s.balances} />
       <section className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -218,6 +217,8 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
         </dl>
         <p className="eyebrow border-t border-border px-4 py-2 sm:px-5">Source · {sheet.source}</p>
       </section>
+      {/* Après la fiche : le gel ne concerne qu'un jeton, pas l'ensemble des fonds de l'adresse. */}
+      <FreezeCard chain={s.chain} address={s.address} freeze={sheet.freeze ?? []} balances={s.balances} />
       <div className="flex flex-wrap items-center justify-end gap-2">
         <span className="text-xs text-muted-foreground">Être alerté si l&apos;adresse bouge :</span>
         <WatchToggle chain={s.chain} address={s.address} sheet={sheet} />

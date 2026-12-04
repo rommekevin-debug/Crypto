@@ -47,16 +47,16 @@ export function FreezeCard({ chain, address, freeze, balances }: { chain: Chain;
         return (
           <div key={f.contract} role="alert" className="rounded-xl border border-probable/50 bg-probable/10 p-4 shadow-[inset_3px_0_0] shadow-probable">
             <p className="eyebrow text-probable">
-              Fonds encore présents · <Term id="gel">gel possible</Term>
+              {f.asset} encore présents · <Term id="gel">gel possible</Term>
             </p>
             <p className="mt-1 font-semibold">
-              <span className="mono">{amt}</span>
-              {eur} sur cette adresse
+              Part gelable : <span className="mono">{amt}</span>
+              {eur}
             </p>
             <p className="mt-1 text-sm">
               {f.frozen === false
-                ? `L'adresse n'est pas bloquée. ${f.issuer} peut geler ces ${f.asset} sur demande d'une autorité : agissez vite, ils peuvent être déplacés à tout moment.`
-                : `Vérification du gel impossible pour le moment. ${f.issuer} peut geler ces ${f.asset} sur demande d'une autorité.`}
+                ? `Seuls les ${f.asset} de cette adresse peuvent être gelés, par leur émetteur ${f.issuer}, sur demande d'une autorité. L'adresse n'est pas bloquée : agissez vite, ils peuvent être déplacés à tout moment. Les autres fonds (voir le solde ci-dessus) ne sont pas concernés.`
+                : `Vérification du gel impossible pour le moment. Seuls les ${f.asset} de cette adresse peuvent être gelés, par leur émetteur ${f.issuer}, sur demande d'une autorité.`}
             </p>
             <Link href={`/requisition#gel:${f.asset}:${addressRef(chain, address)}`} className="mt-2 inline-block text-sm font-medium text-primary underline underline-offset-2">
               Préparer la demande de gel →
