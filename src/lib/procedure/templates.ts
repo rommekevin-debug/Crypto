@@ -439,7 +439,7 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
       { t: "p", text: "Dans le tableau joint, pour chaque cryptomonnaie, il est fait mention des frais (fees) et du montant réellement transmis sur les adresses du wallet de l'AGRASC." },
       { t: "p", text: "Disons documenter nos opérations, les copies écran figurent en annexe à la présente pièce." },
       { t: "p", text: "Le tableau situé ci-dessous récapitule l'ensemble des transactions effectuées." },
-      { t: "p", text: "Nous transmettons à l'AGRASC copie du présent procès-verbal (saisine@agrasc.gouv.fr)." },
+      { t: "p", text: "Nous transmettons à l'AGRASC copie du présent procès-verbal (crypto.agrasc@agrasc.gouv.fr)." },
       { t: "p", text: `Nous informons le juge d'instruction près le tribunal judiciaire de ${v(a.tribunal, 16)} du résultat de nos opérations.` },
       { t: "p", text: `Les opérations se terminent le ${dots(10)} à ${dots(6)}.` },
       { t: "p", text: "Après lecture faite par elle-même, la personne présente signe avec nous le présent procès-verbal." },

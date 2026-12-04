@@ -56,7 +56,7 @@ describe("trames de PV", () => {
     expect(t).toContain("Vu l'article 131-21 du Code Pénal");
     expect(t).toContain("Saisie N°1");
     expect(t).not.toContain("Saisie N°2");
-    expect(t).toContain("saisine@agrasc.gouv.fr");
+    expect(t).toContain("crypto.agrasc@agrasc.gouv.fr");
     expect(pvText(buildPv("transfert", input("vierge")))).toContain("Saisie N°2");
   });
 
