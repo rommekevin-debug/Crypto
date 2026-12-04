@@ -96,11 +96,11 @@ export function getProvider(chain: Chain): Entry {
       entry = {
         provider: new AnkrProvider(
           env.ANKR_API_BASE,
-          env.ANKR_API_KEY ?? "",
+          env.ANKR_API_KEY,
           "bsc",
           env.BSC_RPC_BASE,
           env.BSC_EXPLORER_BASE,
-          `Ankr et nœud public BNB Chain (${new URL(env.BSC_RPC_BASE).host})`,
+          env.ANKR_API_KEY ? `Ankr et nœud public BNB Chain (${new URL(env.BSC_RPC_BASE).host})` : `Nœud public BNB Chain (${new URL(env.BSC_RPC_BASE).host})`,
           "bsc",
         ),
         queue: new ProviderQueue(env.BSC_MIN_INTERVAL_MS),
@@ -136,9 +136,6 @@ export function chainDisabledReason(chain: Chain): string | null {
   }
   if ((chain === "base" || chain === "arbitrum") && !env.BLOCKSCOUT_API_KEY) {
     return `Le réseau ${CHAIN_LABELS[chain]} nécessite une clé gratuite Blockscout (variable BLOCKSCOUT_API_KEY, voir le README).`;
-  }
-  if (chain === "bsc" && !env.ANKR_API_KEY) {
-    return "Le réseau BNB Chain nécessite une clé gratuite Ankr (variable ANKR_API_KEY, voir le README).";
   }
   return null;
 }

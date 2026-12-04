@@ -1,21 +1,24 @@
 import { z } from "zod";
 import { type EvmChain, NATIVE_ASSET } from "@/lib/chains/types";
-import { UpstreamError } from "@/lib/http/errors";
+import { UpstreamError, ValidationError } from "@/lib/http/errors";
 import { EVM_TOKENS, decodeCursor, encodeCursor } from "./blockscout";
 import { decodeAbiString } from "./etherscan";
 import type { AddressSummary, AssetAmount, AssetOption, ChainActivity, ChainProvider, HttpGetter, Movement, Transfer, TransferPage, TxDetail } from "../types";
 
 /**
- * BNB Chain (BSC) : aucune source gratuite n'offre l'historique complet sans clé
+ * BNB Chain (BSC) : aucune source gratuite n'offre l'historique complet sans compte
  * (Etherscan le réserve à ses offres payantes, Blockscout ne couvre pas ce réseau).
- *  - Historique (transactions et transferts de jetons) : API avancée d'Ankr, offre gratuite
- *    « Freemium » (jeton ANKR_API_KEY, placé dans le chemin de l'URL et masqué au journal).
+ *  - Historique (transactions et transferts de jetons) : FACULTATIF, API avancée d'Ankr, offre
+ *    gratuite « Freemium » (jeton ANKR_API_KEY, placé dans le chemin de l'URL et masqué au journal).
+ *    Sans jeton, la fiche donne soldes, nombre de transactions envoyées et détail par txid.
  *  - Soldes, nature de l'adresse (contrat ou non) et détail d'une transaction : nœud public
  *    officiel de BNB Chain (JSON-RPC standard, sans clé).
  * Les deux reçoivent l'adresse dans le corps de la requête (POST), jamais dans l'URL.
  */
 
 const PAGE_SIZE = 50;
+export const NO_HISTORY =
+  "Historique des transactions indisponible sur BNB Chain : aucune source gratuite sans compte ne le fournit. Les soldes et la recherche par identifiant de transaction (txid) restent disponibles ; pour l'historique, consultez bscscan.com (lien « Explorateur » de la fiche).";
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
 /* ---------- Schémas ---------- */
@@ -206,7 +209,7 @@ export class AnkrProvider implements ChainProvider {
 
   constructor(
     private readonly ankrBase: string,
-    private readonly ankrKey: string,
+    private readonly ankrKey: string | null,
     /** Nom du réseau chez Ankr (« bsc »). */
     private readonly ankrChain: string,
     private readonly rpcBase: string,
@@ -229,6 +232,7 @@ export class AnkrProvider implements ChainProvider {
   }
 
   private async ankr(http: HttpGetter, address: string, ttlSeconds: number, method: string, params: Record<string, unknown>) {
+    if (!this.ankrKey) throw new ValidationError(NO_HISTORY);
     return http.getJson(`${this.ankrBase}/${this.ankrKey}`, { ttlSeconds, address, body: this.body(method, { blockchain: this.ankrChain, ...params }) });
   }
 
@@ -272,10 +276,21 @@ export class AnkrProvider implements ChainProvider {
     return (desc ? dates.at(-1) : dates[0]) ?? null;
   }
 
+  /** Nombre de transactions envoyées par l'adresse (« nonce »), lu sur le nœud public. */
+  private async sentCount(address: string, http: HttpGetter): Promise<number | null> {
+    try {
+      const n = await this.rpc(http, address, 120, "eth_getTransactionCount", [address, "latest"]);
+      return typeof n === "string" ? Number(hexToDec(n)) : null;
+    } catch {
+      return null;
+    }
+  }
+
   async getActivity(address: string, http: HttpGetter): Promise<ChainActivity> {
     const balances = await this.balances(address, http);
-    const last = await this.edge(address, http, true);
-    return { active: !!last || balances.some((b) => b.raw !== "0"), balances, txCount: null };
+    const sent = await this.sentCount(address, http);
+    const last = this.ankrKey ? await this.edge(address, http, true) : null;
+    return { active: !!last || (sent ?? 0) > 0 || balances.some((b) => b.raw !== "0"), balances, txCount: null };
   }
 
   async getAddressSummary(address: string, http: HttpGetter): Promise<AddressSummary> {
@@ -287,8 +302,13 @@ export class AnkrProvider implements ChainProvider {
     } catch {
       isContract = null;
     }
-    const firstSeen = await this.edge(address, http, false);
+    const firstSeen = this.ankrKey ? await this.edge(address, http, false) : null;
     const lastSeen = firstSeen ? await this.edge(address, http, true) : null;
+    let firstSeenNote: string | null = null;
+    if (!this.ankrKey) {
+      const sent = await this.sentCount(address, http);
+      firstSeenNote = `Dates non disponibles sans historique${sent === null ? "" : ` · ${sent} transaction${sent > 1 ? "s" : ""} envoyée${sent > 1 ? "s" : ""}`}`;
+    }
     return {
       chain: this.chain,
       address,
@@ -297,7 +317,7 @@ export class AnkrProvider implements ChainProvider {
       tokenTransferCount: null,
       firstSeen,
       lastSeen,
-      firstSeenNote: null,
+      firstSeenNote,
       isContract,
       providerTags: [],
       explorerUrl: `${this.explorerBase}/address/${address}`,

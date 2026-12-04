@@ -40,7 +40,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
    | `TRONGRID_API_KEY` | votre clé gratuite TronGrid | recommandé |
    | `BLOCKSCOUT_API_KEY` | clé gratuite `proapi_…` (dev.blockscout.com) | nécessaire pour Arbitrum ; Base n'est accessible qu'avec une offre payante Blockscout |
    | `ETHERSCAN_API_KEY` | clé gratuite (compte sur etherscan.io, rubrique API Keys) | nécessaire pour Polygon |
-   | `ANKR_API_KEY` | jeton gratuit (compte « Freemium » sur ankr.com, jeton de l'API avancée) | nécessaire pour BNB Chain |
+   | `ANKR_API_KEY` | jeton gratuit (compte « Freemium » sur ankr.com, jeton de l'API avancée) | facultatif : ajoute l'historique des transactions sur BNB Chain |
 
    - **Sans `APP_PASSWORD`**, toute personne qui connaît l'adresse du site peut l'utiliser.
    - **Avec `APP_PASSWORD`**, le site demande ce mot de passe une fois par semaine et par appareil. Communiquez-le aux seules personnes autorisées.
@@ -223,7 +223,7 @@ Vérifiées le 3 décembre 2026.
 | TronGrid | Tron | gratuite (facultative ; fonctionne sans, avec des limites plus basses) | quotas non publiés ; erreur 429 ou 403 en cas d'excès, gérée par une attente automatique | |
 | litecoinspace.org | Litecoin | aucune | non chiffrées (API compatible mempool) | |
 | Blockscout PRO (api.blockscout.com) | Base, Arbitrum, Polygon | **obligatoire**, gratuite (`proapi_…`) | selon l'offre gratuite Blockscout | La documentation Blockscout est contradictoire sur Base (peut-être réservé aux offres payantes) : un message clair s'affiche en cas de refus |
-| Ankr, API avancée (rpc.ankr.com) | BNB Chain : historique des transactions et des transferts de jetons | **obligatoire**, gratuite (offre « Freemium », sans carte) | 200 millions de crédits par mois, 700 crédits par appel (environ 285 000 appels) | Le jeton figure dans le chemin de l'URL : il est masqué au journal d'audit. Non testé en conditions réelles depuis l'environnement de développement |
+| Ankr, API avancée (rpc.ankr.com) | BNB Chain : historique des transactions et des transferts de jetons | **facultative**, gratuite (offre « Freemium », sans carte) ; sans elle, pas d'historique BNB Chain (soldes, nombre de transactions envoyées et recherche par txid restent disponibles) | 200 millions de crédits par mois, 700 crédits par appel (environ 285 000 appels) | Le jeton figure dans le chemin de l'URL : il est masqué au journal d'audit. Non testé en conditions réelles depuis l'environnement de développement |
 | Nœud public BNB Chain (bsc-dataseed.bnbchain.org) | BNB Chain : soldes, nature de l'adresse, détail d'une transaction | aucune | non chiffrées | Nœud officiel de BNB Chain |
 | Kraken (API publique) | cours en euros | aucune | 1 requête par seconde ; résultats gardés 6 heures en mémoire | cours journaliers (720 derniers jours), hebdomadaires au-delà |
 | Liste OFAC SDN | sanctions | aucune | fichier public, environ 30 Mo, téléchargé une fois par semaine par GitHub Actions | |

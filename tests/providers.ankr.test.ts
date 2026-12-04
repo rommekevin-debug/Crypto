@@ -181,3 +181,30 @@ describe("Journal : le jeton Ankr placé dans le chemin est masqué", () => {
     expect(JSON.stringify(logged)).not.toContain(KEY);
   });
 });
+
+describe("BNB Chain sans clé Ankr", () => {
+  const noKey = () => new AnkrProvider("https://rpc.ankr.com/multichain", null, "bsc", "https://bsc-dataseed.bnbchain.org", EXP, SRC, "bsc");
+
+  it("fiche : soldes et nombre de transactions envoyées, sans appel à Ankr", async () => {
+    const { http, calls } = fakeHttp((_u, b) => {
+      if (b.method === "eth_getTransactionCount") return rpc("0x3");
+      if (b.method === "eth_getCode") return rpc("0x");
+      return rpc("0x0");
+    });
+    const s = await noKey().getAddressSummary(V, http);
+    expect(s.firstSeen).toBeNull();
+    expect(s.firstSeenNote).toContain("3 transactions envoyées");
+    expect(calls.some((c) => c.url.includes("ankr"))).toBe(false);
+  });
+
+  it("analyse multi-réseaux : active si l'adresse a envoyé des transactions", async () => {
+    const { http } = fakeHttp((_u, b) => rpc(b.method === "eth_getTransactionCount" ? "0x1" : "0x0"));
+    expect((await noKey().getActivity(V, http)).active).toBe(true);
+  });
+
+  it("historique : message clair, sans requête", async () => {
+    const { http, calls } = fakeHttp(() => rpc(null));
+    await expect(noKey().getTransfers(V, { asset: "native", cursor: null }, http)).rejects.toThrow(/bscscan\.com/);
+    expect(calls).toHaveLength(0);
+  });
+});

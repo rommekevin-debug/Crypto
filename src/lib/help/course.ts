@@ -1095,7 +1095,7 @@ const BASE_CHAPTERS: Chapter[] = [
           ["Blockchair", "Multi-réseaux (surtout Bitcoin)", "Recherche par adresse, txid ou bloc ; montants, entrées, sorties, frais, date, confirmations."],
           ["mempool.space", "Bitcoin", "Transactions en attente, blocs, niveau des frais ; détail d'une transaction (taille, taux en sat/vB, statut)."],
           ["Etherscan", "Ethereum", "Adresse, transaction, jeton, contrat, bloc ; champs From, To, Value et Token Transfers."],
-          ["BscScan", "BNB Smart Chain", "Même présentation qu'Etherscan, monnaie BNB. Couvert par Kryptoflux (clé Ankr gratuite côté serveur)."],
+          ["BscScan", "BNB Smart Chain", "Même présentation qu'Etherscan, monnaie BNB. Kryptoflux en lit les soldes et les transactions par txid ; pour l'historique complet d'une adresse, passez par BscScan."],
           ["DeBank", "Ethereum et réseaux EVM", "Vue d'ensemble d'une adresse sur tous les réseaux EVM : jetons, valeur, positions DeFi."],
           ["Arkham", "Multi-réseaux", "Analyse et graphe (Visualizer), étiquettes d'entités. Compte nécessaire."],
         ],
