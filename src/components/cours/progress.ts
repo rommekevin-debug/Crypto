@@ -40,3 +40,13 @@ export function useDone(): Set<string> {
   }, []);
   return done;
 }
+
+/** Efface la progression du cours (chapitres terminés). */
+export function resetProgress() {
+  try {
+    localStorage.removeItem(KEY);
+    window.dispatchEvent(new Event(EVENT));
+  } catch {
+    /* stockage indisponible : sans conséquence */
+  }
+}

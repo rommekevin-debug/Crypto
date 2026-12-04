@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PartsNav, ProgressLine } from "@/components/cours/chapter-nav";
+import { ResetProgress } from "@/components/cours/reset-progress";
 import { PageHeader } from "@/components/ui/card";
 import { COURSE } from "@/lib/help/course";
 
@@ -29,6 +30,7 @@ export default function CoursePage() {
       <p className="text-sm text-muted-foreground">
         Voir aussi le <Link href="/aide#lexique">lexique</Link> et le pas-à-pas de l&apos;<Link href="/aide">aide</Link>.
       </p>
+      <ResetProgress />
     </div>
   );
 }
