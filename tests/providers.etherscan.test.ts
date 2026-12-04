@@ -55,7 +55,7 @@ describe("Etherscan : listes", () => {
   });
 
   it("clé invalide : erreur explicite", () => {
-    expect(() => unwrapList({ status: "0", message: "NOTOK", result: "Invalid API Key (#err2)|1" }, SRC)).toThrow(/Invalid API Key/);
+    expect(() => unwrapList({ status: "0", message: "NOTOK", result: "Invalid API Key (#err2)|1" }, SRC)).toThrow(/clé d.accès absente, invalide ou refusée/);
   });
 
   it("transfert de jeton USDC", () => {

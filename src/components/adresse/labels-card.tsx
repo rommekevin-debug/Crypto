@@ -116,10 +116,10 @@ function DossierLabels({ chain, address }: { chain: Chain; address: string }) {
   if (!ready) return null;
   const working = projects.find((p) => p.id === activeId) ?? scratch;
   const labels = working?.addresses.find((a) => a.chain === chain && a.address === address)?.labels ?? [];
-  const where = working?.kind === "dossier" ? `dossier ${working.procedureNumber}` : "consultation libre";
+  const where = working?.kind === "dossier" ? `le dossier ${working.procedureNumber}` : "la consultation libre";
   return (
     <div>
-      <h3 className="mb-2 text-[13px] font-medium text-muted-foreground">Dans le {where}</h3>
+      <h3 className="mb-2 text-[13px] font-medium text-muted-foreground">Dans {where}</h3>
       {labels.length === 0 && <p className="text-sm text-muted-foreground">Aucune étiquette posée.</p>}
       <ul className="space-y-2">
         {labels.map((l) => (

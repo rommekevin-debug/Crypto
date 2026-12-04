@@ -6,6 +6,9 @@ import { getEnv } from "@/lib/env";
 import { AppError, AuthError, RateLimitedError } from "@/lib/http/errors";
 import { visitorLimited } from "@/lib/http/visitor";
 
+// Messages de validation par défaut de zod en français (ceux écrits à la main le sont déjà).
+z.config(z.locales.fr());
+
 /**
  * Revérifie l'accès dans chaque route API : session valide si un mot de passe est configuré,
  * et limite de requêtes par visiteur dans tous les cas.

@@ -28,5 +28,9 @@ export async function postJson<T>(url: string, body: unknown): Promise<ApiResult
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = "/connexion";
   }
-  return { ok: false, error: j.error ?? `Erreur ${res.status}.`, code: j.code ?? "http" };
+  const fallback =
+    res.status === 504
+      ? "Délai dépassé : la source a mis trop de temps à répondre. Réessayez dans un instant."
+      : `Erreur du serveur (code ${res.status}). Réessayez dans un instant.`;
+  return { ok: false, error: j.error ?? fallback, code: j.code ?? "http" };
 }

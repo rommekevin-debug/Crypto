@@ -87,7 +87,7 @@ describe("Ankr : listes", () => {
   });
 
   it("erreur JSON-RPC : message lisible", () => {
-    expect(() => unwrapJsonRpc({ jsonrpc: "2.0", id: 1, error: { code: -32000, message: "invalid token" } }, SRC)).toThrow(/invalid token/);
+    expect(() => unwrapJsonRpc({ jsonrpc: "2.0", id: 1, error: { code: -32000, message: "invalid token" } }, SRC)).toThrow(/clé d.accès absente, invalide ou refusée/);
   });
 });
 

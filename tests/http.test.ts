@@ -165,3 +165,17 @@ describe("client HTTP : cache, archive et journal d'audit", () => {
     expect(sha256Hex("abc")).toBe("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
   });
 });
+
+describe("Messages d'erreur des sources : toujours en français", () => {
+  it("traduit les cas connus et masque l'anglais inconnu", async () => {
+    const { frenchDetail, UpstreamError } = await import("@/lib/http/errors");
+    expect(frenchDetail('Transaction version (1) is not supported by the requesting client. Please try the request again with the following configuration parameter: "maxSupportedTransactionVersion": 1')).toBe(
+      "format de donnée non pris en charge par la source",
+    );
+    expect(frenchDetail("Max rate limit reached")).toBe("limite de requêtes de la source atteinte");
+    expect(frenchDetail("Invalid API Key")).toBe("clé d'accès absente, invalide ou refusée");
+    expect(frenchDetail("Something odd happened to the node")).toBe("erreur technique signalée par la source");
+    expect(frenchDetail("réponse dans un format inattendu")).toBe("réponse dans un format inattendu");
+    expect(new UpstreamError("X", null, "Too many requests for a specific RPC call").message).not.toMatch(/Too many/);
+  });
+});

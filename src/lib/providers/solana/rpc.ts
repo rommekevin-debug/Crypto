@@ -310,7 +310,7 @@ export class SolanaRpcProvider implements ChainProvider {
   }
 
   private async transaction(http: HttpGetter, signature: string, address: string): Promise<SolTx | null> {
-    const r = await this.rpc(http, address, 86400, "getTransaction", [signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "finalized" }]);
+    const r = await this.rpc(http, address, 86400, "getTransaction", [signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "finalized" }]);
     if (r === null) return null;
     const t = solTxSchema.safeParse(r);
     if (!t.success) fail(this.sourceName, "transaction dans un format inattendu");

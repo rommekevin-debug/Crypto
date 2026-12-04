@@ -4,7 +4,7 @@ import { detectAddress, detectTxid } from "@/lib/chains/detect";
 import { type Chain, EVM_CHAINS, type EvmChain } from "@/lib/chains/types";
 import { getEnv } from "@/lib/env";
 import { ConsultationCollector } from "@/lib/http/collector";
-import { ValidationError } from "@/lib/http/errors";
+import { AppError, ValidationError } from "@/lib/http/errors";
 import { createHttpGetter } from "@/lib/http/fetcher";
 import { findLabels, type KnownLabel } from "@/lib/labels/lookup";
 import { chainDisabledReason, getProvider } from "@/lib/providers/registry";
@@ -125,7 +125,7 @@ export async function scanEvmNetworks(rawAddress: string, includeRaw: boolean): 
         const a = await provider.getActivity(d.address, http);
         return { chain, status: a.active ? "actif" : "vide", balances: a.balances, txCount: a.txCount };
       } catch (e) {
-        return { chain, status: "erreur", reason: e instanceof Error ? e.message : "Source injoignable." };
+        return { chain, status: "erreur", reason: e instanceof AppError ? e.message : "Source injoignable pour le moment." };
       }
     }),
   );

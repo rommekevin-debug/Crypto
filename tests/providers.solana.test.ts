@@ -70,7 +70,7 @@ describe("Solana : lecture d'une transaction", () => {
   });
 
   it("erreur JSON-RPC : message lisible", () => {
-    expect(() => unwrapRpc({ jsonrpc: "2.0", id: 1, error: { code: 429, message: "Too many requests" } }, "Solana")).toThrow(/Too many requests/);
+    expect(() => unwrapRpc({ jsonrpc: "2.0", id: 1, error: { code: 429, message: "Too many requests" } }, "Solana")).toThrow(/limite de requêtes de la source atteinte/);
   });
 });
 
