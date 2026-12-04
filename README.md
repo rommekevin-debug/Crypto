@@ -104,7 +104,15 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 
 ### Lecture d'un QR code
 
-Icône QR code dans le champ de recherche : la caméra arrière s'ouvre et lit le QR code (adresse seule, `bitcoin:…?amount=…`, `tron:…`, `ethereum:…`, y compris le destinataire d'un transfert de jeton `ethereum:0xCONTRAT/transfer?address=…`), puis ouvre la fiche. Sans caméra (refusée, ordinateur), le bouton « Depuis une photo ou une capture d'écran » lit une image de la galerie. Tout se passe dans le téléphone : aucune image n'est envoyée. L'en-tête `Permissions-Policy` autorise la caméra pour le site lui-même seulement (`camera=(self)`).
+Icône QR code dans le champ de recherche : la caméra arrière s'ouvre et lit le QR code (adresse seule, `bitcoin:…?amount=…`, `tron:…`, `ethereum:…`, y compris le destinataire d'un transfert de jeton `ethereum:0xCONTRAT/transfer?address=…`), puis ouvre la fiche. Sans caméra (refusée, ordinateur), le bouton « Photo ou capture d'écran » lit une image de la galerie. Tout se passe dans le téléphone : aucune image n'est envoyée. L'en-tête `Permissions-Policy` autorise la caméra pour le site lui-même seulement (`camera=(self)`).
+
+### Adresse écrite sur une capture d'écran
+
+Si l'image ne contient pas de QR code, le texte est lu dans le téléphone (reconnaissance de caractères tesseract.js, modèle anglais, environ 15 Mo servis par le site lui-même depuis `/ocr`, téléchargés à la première utilisation puis gardés en cache). Les adresses trouvées s'affichent en liste ; on touche celle à consulter.
+
+- La lecture confond des caractères voisins (`0`/`O`, `1`/`l`, `q`/`g`…), coupe les adresses en fin de ligne et voit parfois un caractère en double. Le site essaie des corrections, mais **ne propose qu'une adresse dont la somme de contrôle est juste** (base58, bech32, casse EIP-55) : une adresse corrigée est signalée comme telle.
+- Exception : une adresse `0x` écrite tout en minuscules n'a pas de contrôle ; elle est signalée « à comparer caractère par caractère avec l'image ».
+- Les fichiers de reconnaissance sont copiés depuis `node_modules` dans `public/ocr` avant `dev` et `build` (`scripts/copy-ocr.mjs`, dossier non versionné). La reconnaissance tourne en WebAssembly : la CSP ajoute `'wasm-unsafe-eval'` (exécution de WebAssembly seulement, pas d'`eval` JavaScript) ; aucun domaine externe n'est autorisé.
 
 ### Aide à la procédure
 
@@ -115,7 +123,7 @@ Page `/procedure` (menu « Procédure » sur ordinateur ; carte sur l'accueil et
 - PV d'investigations / motivation d'ordonnance de saisie (art. 706-153 CPP) ;
 - PV de transfert d'actifs numériques vers l'AGRASC (un tableau par saisie, frais).
 
-Chaque trame s'exporte **pré-remplie** (enquêteur, cadre de la commission rogatoire, adresses et flux du dossier ouvert) ou **vierge** (trame seule, pointillés, aucune valeur ni exemple), au format OpenDocument `.odt` (LibreOffice, Word) ou PDF. Les fichiers sont produits dans le navigateur : rien n'est envoyé au serveur. L'identité de l'enquêteur et le cadre de chaque dossier sont mémorisés dans l'appareil seulement. Ce sont des projets à reprendre dans le logiciel de rédaction des procédures.
+Chaque trame s'exporte **pré-remplie** (enquêteur, cadre de la commission rogatoire, adresses et flux du dossier ouvert) ou **vierge** (trame seule, pointillés, aucune valeur ni exemple), au format OpenDocument `.odt` (LibreOffice, Word) ou PDF. Le cartouche reproduit celui des trames d'unité (bloc « GENDARMERIE NATIONALE » grisé, intitulés en italique, cases Code unité / N° P.V. / Année / N° dossier justice / N° pièce / N° feuillet), et les pages suivantes portent le bandeau « PV n° / Pièce n° / Feuillet n° ». Les fichiers sont produits dans le navigateur : rien n'est envoyé au serveur. L'identité de l'enquêteur et le cadre de chaque dossier sont mémorisés dans l'appareil seulement. Ce sont des projets à reprendre dans le logiciel de rédaction des procédures.
 
 ### Surveillance d'adresses
 
@@ -277,7 +285,9 @@ Les tests tournent aussi automatiquement sur GitHub à chaque envoi de code : on
 
 Bibliothèques utilisées, toutes libres :
 - licence MIT : Next.js, React, @xyflow/react (graphe) et ses dépendances zustand, classcat et react-compiler-runtime, zod, @noble/hashes, @scure/base, clsx, tailwind-merge, Tailwind CSS, Vitest ;
-- licence Apache-2.0 : class-variance-authority, jsQR (lecture des QR codes, chargée seulement à l'ouverture du lecteur), fake-indexeddb (tests uniquement).
+- licence Apache-2.0 : class-variance-authority, jsQR (lecture des QR codes, chargée seulement à l'ouverture du lecteur), tesseract.js et tesseract.js-core (lecture du texte d'une capture, chargés seulement si l'image n'a pas de QR code), et leurs dépendances idb-keyval et wasm-feature-detect, fake-indexeddb (tests uniquement) ;
+- licence MIT également : @tesseract.js-data/eng (modèle de lecture anglais) et les dépendances de tesseract.js bmp-js, is-url, node-fetch (avec whatwg-url, tr46), opencollective-postinstall, regenerator-runtime, zlibjs ;
+- licence BSD-2-Clause : webidl-conversions (dépendance de node-fetch).
 
 Les composants d'interface reprennent le style de shadcn/ui (MIT) et sont écrits dans le dépôt.
 

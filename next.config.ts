@@ -5,7 +5,8 @@ const dev = process.env.NODE_ENV !== "production";
 // Aucune ressource tierce : scripts, styles, polices, images et connexions limités au site lui-même.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  // 'wasm-unsafe-eval' : moteur de lecture de texte (WebAssembly) servi par le site lui-même.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",

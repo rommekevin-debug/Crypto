@@ -42,3 +42,6 @@ next-env.d.ts
 
 # exemple de configuration (sans secret)
 !.env.example
+
+# fichiers OCR copiés depuis node_modules (scripts/copy-ocr.mjs)
+/public/ocr/

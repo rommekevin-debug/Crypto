@@ -3,9 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { addressFromQr } from "@/lib/chains/qr";
+import type { FoundAddress } from "@/lib/chains/text-extract";
+import { CHAIN_LABELS } from "@/lib/chains/types";
 
 /**
  * Lecture d'un QR code, entièrement dans le téléphone : caméra arrière, ou photo / capture d'écran.
+ * Sur une image sans QR code, l'adresse écrite est lue (reconnaissance de texte, voir lib/ocr/read.ts).
  * Décodage par le navigateur (BarcodeDetector) quand il le sait, sinon par la bibliothèque jsQR
  * (Apache-2.0) chargée seulement à l'ouverture. Aucune image n'est envoyée au serveur.
  */
@@ -57,6 +60,8 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
   const decoder = useRef<Promise<Decoder> | null>(null);
   const [status, setStatus] = useState<"start" | "scan" | "nocam">("start");
   const [notice, setNotice] = useState<string | null>(null);
+  const [found, setFound] = useState<FoundAddress[] | null>(null);
+  const [reading, setReading] = useState<{ p: number; step: string } | null>(null);
 
   const getDecoder = () => (decoder.current ??= makeDecoder());
 
@@ -125,23 +130,37 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
 
   async function fromFile(f: File | undefined) {
     if (!f) return;
-    setNotice("Lecture de l'image…");
+    setFound(null);
+    setNotice("Recherche d'un QR code…");
+    let bmp: ImageBitmap | null = null;
     try {
-      const bmp = await createImageBitmap(f);
+      bmp = await createImageBitmap(f);
       const decode = await getDecoder();
       const text = await decode(bmp, bmp.width, bmp.height);
-      bmp.close();
-      if (!text) setNotice("Aucun QR code trouvé sur cette image. Recadrez la capture autour du QR code et réessayez.");
-      else handle(text);
+      if (text && handle(text)) return;
+      // Pas de QR code exploitable : lecture de l'adresse écrite.
+      setNotice(null);
+      setReading({ p: 0, step: "Lecture du texte" });
+      const { readAddresses } = await import("@/lib/ocr/read");
+      const list = await readAddresses(bmp, (p, step) => setReading({ p, step }));
+      setReading(null);
+      if (list.length) {
+        navigator.vibrate?.(60);
+        setFound(list);
+      } else setNotice("Aucune adresse lisible sur cette image. Recadrez la capture autour de l'adresse (ou du QR code) et réessayez.");
     } catch {
+      setReading(null);
       setNotice("Image illisible.");
+    } finally {
+      bmp?.close();
+      if (file.current) file.current.value = "";
     }
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Lire un QR code" className="fixed inset-0 z-50 flex flex-col bg-black text-white">
+    <div role="dialog" aria-modal="true" aria-label="Lire un QR code ou une capture" className="fixed inset-0 z-50 flex flex-col bg-black text-white">
       <div className="flex items-center justify-between px-4 py-3">
-        <span className="text-[15px] font-semibold">Lire un QR code</span>
+        <span className="text-[15px] font-semibold">Lire un QR code ou une capture</span>
         <button type="button" onClick={onClose} className="flex size-11 items-center justify-center rounded-full bg-white/10 text-lg" aria-label="Fermer">
           ✕
         </button>
@@ -166,12 +185,51 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
       </div>
 
       <div className="space-y-3 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+16px)]">
-        <p aria-live="polite" className="min-h-10 text-center text-[13px] text-white/85">
-          {notice ?? (status === "scan" ? "Placez le QR code dans le cadre." : status === "start" ? "Ouverture de la caméra…" : "")}
-        </p>
+        {found ? (
+          <div className="space-y-2">
+            <p className="text-center text-[13px] text-white/85">{found.length > 1 ? `${found.length} adresses lues : touchez celle à consulter.` : "Adresse lue sur l'image :"}</p>
+            <ul className="max-h-[40vh] space-y-2 overflow-y-auto">
+              {found.map((a) => (
+                <li key={a.address}>
+                  <button
+                    type="button"
+                    onClick={() => onResult(a.address)}
+                    className="w-full rounded-xl bg-white px-3.5 py-3 text-left text-black transition-transform active:scale-[0.98]"
+                  >
+                    <span className="flex items-center justify-between gap-2 text-xs font-semibold">
+                      {CHAIN_LABELS[a.chain]}
+                      <span className="font-normal text-black/60">Consulter →</span>
+                    </span>
+                    <span className="mono mt-1 block text-[13px] leading-snug break-all">{a.address}</span>
+                    {(!a.verified || a.corrected) && (
+                      <span className="mt-1 block text-[11px] text-[#8a6412]">
+                        {!a.verified
+                          ? "Adresse 0x sans contrôle intégré : comparez-la caractère par caractère avec l'image."
+                          : "Caractères mal lus corrigés : la somme de contrôle de l'adresse confirme la correction."}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : reading ? (
+          <div className="space-y-1.5" aria-live="polite">
+            <p className="text-center text-[13px] text-white/85">
+              {reading.step}… {Math.round(reading.p * 100)} %
+            </p>
+            <div className="h-1 overflow-hidden rounded-full bg-white/20">
+              <div className="h-full bg-white transition-[width]" style={{ width: `${Math.round(reading.p * 100)}%` }} />
+            </div>
+          </div>
+        ) : (
+          <p aria-live="polite" className="min-h-10 text-center text-[13px] text-white/85">
+            {notice ?? (status === "scan" ? "Placez le QR code dans le cadre." : status === "start" ? "Ouverture de la caméra…" : "")}
+          </p>
+        )}
         <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => void fromFile(e.target.files?.[0])} />
         <Button type="button" variant="outline" className="w-full border-white/60 text-white hover:bg-white hover:text-black" onClick={() => file.current?.click()}>
-          Depuis une photo ou une capture d&apos;écran
+          Photo ou capture d&apos;écran (QR code ou adresse écrite)
         </Button>
       </div>
     </div>

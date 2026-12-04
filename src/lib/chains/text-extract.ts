@@ -1,0 +1,233 @@
+import type { Chain } from "./types";
+import { detectAddress } from "./detect";
+
+/**
+ * Retrouve les adresses dans un texte lu sur une image (reconnaissance de caractères).
+ * La lecture confond parfois des caractères voisins (0/O/o, 1/l/I, 5/S, 8/B…) et coupe les
+ * adresses longues en fin de ligne. On essaie donc des variantes et des recollages, mais on ne
+ * retient QUE des adresses dont la somme de contrôle est juste : jamais une adresse « devinée ».
+ * Exception signalée : une adresse 0x écrite tout en minuscules n'a pas de somme de contrôle.
+ */
+
+export interface FoundAddress {
+  chain: Chain;
+  address: string;
+  /** false : adresse 0x sans contrôle de casse (EIP-55) : à vérifier caractère par caractère. */
+  verified: boolean;
+  /** true : des caractères ont été corrigés pour obtenir une somme de contrôle juste. */
+  corrected: boolean;
+}
+
+/** Confusions fréquentes de la reconnaissance de caractères (première alternative essayée). */
+const ALT: Record<string, string[]> = {
+  "0": ["o", "O"],
+  O: ["o", "0", "D"],
+  o: ["0", "O"],
+  D: ["0", "O"],
+  I: ["1", "l", "i"],
+  l: ["1", "I", "i"],
+  "1": ["l", "I"],
+  i: ["l", "1"],
+  "5": ["S", "s"],
+  S: ["5", "s"],
+  s: ["S", "5"],
+  "8": ["B"],
+  B: ["8"],
+  "2": ["Z", "z"],
+  Z: ["2", "z"],
+  z: ["Z", "2"],
+  "6": ["G", "b"],
+  G: ["6"],
+  b: ["6", "h"],
+  "9": ["g", "q"],
+  g: ["9", "q"],
+  q: ["g", "9"],
+  u: ["v"],
+  v: ["u"],
+  c: ["C"],
+  C: ["c"],
+  k: ["K"],
+  K: ["k"],
+  p: ["P"],
+  P: ["p"],
+  w: ["W"],
+  W: ["w"],
+  x: ["X"],
+  X: ["x"],
+};
+
+const MAX_TRIES = 6000;
+const BECH32 = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+
+function check(s: string): { chain: Chain; address: string; kind: string } | null {
+  const d = detectAddress(s);
+  return d.ok ? d : null;
+}
+
+/** Alternatives d'un caractère : confusions connues, puis l'autre casse. */
+function alts(c: string): string[] {
+  const flip = c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase();
+  return [...new Set([...(ALT[c] ?? []), ...(flip !== c ? [flip] : [])])];
+}
+
+/**
+ * Essaie 1 puis 2 corrections de caractères (dans la limite d'un budget d'essais) :
+ * n'aboutit que si la somme de contrôle de l'adresse obtenue est juste.
+ */
+function search(chars: string[], from: number, altOf: (c: string) => string[], budget: { n: number }): string | null {
+  const positions = chars.map((c, i) => (i >= from && altOf(c).length ? i : -1)).filter((i) => i >= 0);
+  const c = [...chars];
+  const rec = (picked: number[], k: number): string | null => {
+    if (budget.n <= 0) return null;
+    if (k === picked.length) {
+      budget.n--;
+      return check(c.join("")) ? c.join("") : null;
+    }
+    const i = picked[k];
+    for (const a of altOf(chars[i])) {
+      c[i] = a;
+      const r = rec(picked, k + 1);
+      if (r) return r;
+    }
+    c[i] = chars[i];
+    return null;
+  };
+  for (let n = 1; n <= 2; n++) {
+    const combos = (start: number, picked: number[]): string | null => {
+      if (picked.length === n) return rec(picked, 0);
+      for (let p = start; p < positions.length && budget.n > 0; p++) {
+        const r = combos(p + 1, [...picked, positions[p]]);
+        if (r) return r;
+      }
+      return null;
+    };
+    const r = combos(0, []);
+    if (r) return r;
+  }
+  return null;
+}
+
+/** Variantes sans caractère « doublé » (la lecture voit parfois « Xx » ou « lL » pour un seul caractère). */
+function undouble(token: string, max: number): string[] {
+  const same = (a: string, b: string) =>
+    a.toLowerCase() === b.toLowerCase() || (/[1lI|i]/.test(a) && /[1lI|i]/.test(b)) || (ALT[a] ?? []).includes(b);
+  // Chaque doublon : on retire l'un ou l'autre des deux caractères.
+  const del: number[][] = [];
+  for (let i = 1; i < token.length; i++) if (same(token[i - 1], token[i])) del.push([i - 1, i]);
+  const cut = (t: string, drop: number[]) => [...t].filter((_, i) => !drop.includes(i)).join("");
+  const out: string[] = [];
+  for (const d of del) for (const i of d) out.push(cut(token, [i]));
+  if (max >= 2)
+    for (let a = 0; a < del.length; a++)
+      for (let b = a + 1; b < del.length; b++)
+        if (del[b][0] > del[a][1]) for (const i of del[a]) for (const j of del[b]) out.push(cut(token, [i, j]));
+  return out.slice(0, 40);
+}
+
+const found = (s: string, corrected: boolean): FoundAddress | null => {
+  const d = check(s);
+  return d ? { chain: d.chain, address: d.address, verified: true, corrected } : null;
+};
+
+/** Variantes d'un jeton : d'abord tel quel, puis corrections de caractères ambigus, contrôlées par la somme de contrôle. */
+function resolve(token: string, deep: boolean): FoundAddress | null {
+  // 0x… : on corrige seulement les caractères impossibles en hexadécimal.
+  if (/^[0O]x/i.test(token)) {
+    const body = token
+      .slice(2)
+      .replace(/[Oo]/g, "0")
+      .replace(/[lIi|]/g, "1")
+      .replace(/[Ss]/g, "5")
+      .replace(/[g]/g, "9")
+      .replace(/[G]/g, "6");
+    if (!/^[0-9a-fA-F]{40}$/.test(body)) return null;
+    const mixed = /[a-f]/.test(body) && /[A-F]/.test(body);
+    const exact = check(`0x${body}`);
+    if (exact) return { chain: exact.chain, address: exact.address, verified: mixed, corrected: body !== token.slice(2) };
+    // Casse mélangée mais somme de contrôle fausse : la lecture s'est trompée de casse ou de caractère.
+    const lower = check(`0x${body.toLowerCase()}`);
+    return lower ? { chain: lower.chain, address: lower.address, verified: false, corrected: true } : null;
+  }
+
+  const direct = found(token, false);
+  if (direct) return direct;
+
+  // bech32 (bc1…, ltc1…) : « 1 » souvent lu « l », minuscules, et caractères hors alphabet bech32.
+  const b32 = /^(bc|ltc)[1lI|i]/i.exec(token);
+  if (b32) {
+    const hrp = `${b32[1].toLowerCase()}1`;
+    const altOf = (c: string) => alts(c).map((a) => a.toLowerCase()).filter((a) => a !== c && BECH32.includes(a));
+    const attempt = (rest: string, n: number): FoundAddress | null => {
+      const fixed = hrp + rest.toLowerCase().replace(/o/g, "0").replace(/[1i|]/g, "l").replace(/b/g, "6");
+      const d = found(fixed, fixed !== token);
+      if (d) return d;
+      if (!deep) return null;
+      const r = search([...fixed], hrp.length, altOf, { n });
+      return r ? found(r, true) : null;
+    };
+    const rest = token.slice(b32[0].length);
+    const first = attempt(rest, MAX_TRIES);
+    if (first || !deep) return first;
+    // Caractère doublé à la lecture (« qg » pour « q ») : bc1q… fait 42 ou 62 caractères.
+    for (const v of undouble(rest, 2)) {
+      const d = attempt(v, 300);
+      if (d) return d;
+    }
+    return null;
+  }
+
+  // base58 (1…, 3…, T…, L…, M…) : 0, O, I et l n'existent pas : remplacements forcés, puis essais.
+  const forced = token.replace(/[0O]/g, "o").replace(/[Il]/g, "1");
+  const altOf = (c: string) => alts(c).filter((a) => !/[0OIl]/.test(a));
+  const tryOne = (t: string, n = MAX_TRIES): FoundAddress | null => {
+    const d = found(t, true);
+    if (d || !deep) return d;
+    const r = search([...t], 1, altOf, { n });
+    return r ? found(r, true) : null;
+  };
+  const first = tryOne(forced);
+  if (first || !deep) return first;
+  // Caractère doublé à la lecture : une adresse TRON fait 34 caractères, une adresse bitcoin 26 à 35.
+  const max = /^T/.test(forced) ? forced.length - 34 : 2;
+  if (max > 0) {
+    for (const v of undouble(token, max)) {
+      const f = v.replace(/[0O]/g, "o").replace(/[Il|]/g, "1");
+      const d = tryOne(f, 300);
+      if (d) return d;
+    }
+  }
+  return null;
+}
+
+const LIKELY = /^(0x|[0O]x|bc[1lI|i]|ltc[1lI|i]|[13LMT])/i;
+
+export function addressesFromText(text: string): FoundAddress[] {
+  // Jetons alphanumériques, dans l'ordre de lecture (les retours à la ligne peuvent couper une adresse).
+  const seq = text
+    .split(/[^0-9A-Za-z|\]]+/)
+    .filter(Boolean)
+    .map((t) => t.replace(/[|\]]/g, "l"));
+  const out = new Map<string, FoundAddress>();
+  // Un mot ordinaire (« Montant », « TRANSFERT », « 2026 ») ne justifie pas la recherche de corrections, coûteuse :
+  // il faut au moins un morceau qui mêle chiffres et lettres, ou des majuscules au milieu.
+  const wordlike = (t: string) => /^([A-Z]?[a-z]+|[A-Z]+|\d+)$/.test(t);
+  const consider = (cand: string, deep: boolean) => {
+    if (cand.length < 25 || cand.length > 90 || !LIKELY.test(cand)) return false;
+    const r = resolve(cand, deep);
+    if (r && !out.has(r.address.toLowerCase())) out.set(r.address.toLowerCase(), r);
+    return !!r;
+  };
+  for (let i = 0; i < seq.length; i++) {
+    if (seq[i].length < 3) continue;
+    let cand = "";
+    let deep = false;
+    // Le jeton seul, puis recollé aux 3 suivants (adresse coupée en fin de ligne ou par des espaces).
+    for (let span = 0; span < 5 && i + span < seq.length; span++) {
+      cand += seq[i + span];
+      deep ||= !wordlike(seq[i + span]);
+      if (cand.length > 90) break;
+      if (consider(cand, deep)) break;
+    }
+  }
+  return [...out.values()];
+}
