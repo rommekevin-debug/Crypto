@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Kryptoflux",
     description: "Suivi de fonds crypto à partir de sources ouvertes.",
     lang: "fr",
-    start_url: "/recherche",
+    start_url: "/",
     display: "standalone",
     background_color: "#efeee9",
     theme_color: "#fbfbf9",

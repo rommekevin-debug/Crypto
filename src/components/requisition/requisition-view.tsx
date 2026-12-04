@@ -118,7 +118,7 @@ export function RequisitionView() {
           <p className="text-sm text-muted-foreground">Chargement du dossier…</p>
         ) : list.length === 0 && !fromHash ? (
           <p className="text-sm text-muted-foreground">
-            Aucune adresse dans le dossier ouvert. Consultez les adresses depuis la <Link href="/recherche">recherche</Link> : elles
+            Aucune adresse dans le dossier ouvert. Consultez les adresses depuis la <Link href="/">recherche</Link> : elles
             apparaîtront ici, avec les transactions ajoutées au graphe.
           </p>
         ) : (

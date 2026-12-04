@@ -384,9 +384,9 @@ function AddressList({ project }: { project: Project }) {
     return (
       <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
         Aucune adresse consultée pour l&apos;instant.{" "}
-        <a href="/recherche" className="text-foreground underline underline-offset-4">
+        <Link href="/" className="text-foreground underline underline-offset-4">
           Rechercher
-        </a>
+        </Link>
       </p>
     );
   return (

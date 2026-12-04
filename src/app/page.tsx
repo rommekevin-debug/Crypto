@@ -12,7 +12,7 @@ type Step = { n: number; title: string; text: string; href: string; link: string
 
 /** Le parcours type d'une enquête, de la première adresse à la réquisition. */
 const PARCOURS: Step[] = [
-  { n: 1, title: "Coller une adresse", text: "Le réseau est reconnu tout seul : solde, historique, étiquettes, alertes.", href: "/recherche", link: "Rechercher", icon: IconSearch, tone: "var(--etabli)" },
+  { n: 1, title: "Coller une adresse", text: "Le réseau est reconnu tout seul : solde, historique, étiquettes, alertes.", href: "/#recherche", link: "Rechercher", icon: IconSearch, tone: "var(--etabli)" },
   { n: 2, title: "Suivre l'argent", text: "« Suivre » sur une transaction : l'outil enchaîne les sauts et dessine le graphe.", href: "/graphe", link: "Voir le graphe", icon: IconGraph, tone: "var(--hypothese)" },
   { n: 3, title: "Surveiller", text: "Les fonds dorment encore ? Soyez prévenu dès qu'ils bougent.", href: "/surveillance", link: "Surveillance", icon: IconEye, tone: "var(--probable)" },
   { n: 4, title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF signé.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)" },
@@ -33,7 +33,9 @@ export default function Home() {
           </div>
           <FlowIllustration className="mx-auto w-full max-w-[360px]" />
         </div>
-        <SearchForm />
+        <div id="recherche" className="scroll-mt-20">
+          <SearchForm />
+        </div>
         <div>
           <p className="eyebrow mb-2">Blockchains prises en charge</p>
           <ul className="flex flex-wrap gap-1.5">

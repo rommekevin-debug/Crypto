@@ -49,7 +49,7 @@ export function AddressView() {
   const detected = detectAddress(address);
   return (
     <div className="space-y-4">
-      <Link href="/recherche" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
+      <Link href="/" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
         ← Nouvelle recherche
       </Link>
       <ProjectBanner />

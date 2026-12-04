@@ -82,7 +82,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapit
               {next.title}
             </Link>
           ) : (
-            <Link href="/recherche" className="rounded-lg border border-border p-3 text-right text-sm hover:bg-muted">
+            <Link href="/" className="rounded-lg border border-border p-3 text-right text-sm hover:bg-muted">
               <span className="block text-xs text-muted-foreground">Fin du cours →</span>
               Passer à la pratique
             </Link>

@@ -58,7 +58,7 @@ export function Dashboard() {
 
   return (
     <div className="grid grid-cols-2 gap-3">
-      <Tile title="Recherche" icon={IconSearch} tone="var(--etabli)" href="/recherche" n={dash ?? consulted.length} label="adresse(s) consultée(s)">
+      <Tile title="Recherche" icon={IconSearch} tone="var(--etabli)" href="/#recherche" n={dash ?? consulted.length} label="adresse(s) consultée(s)">
         {consulted[0] ? <span className="mono block truncate">{short(consulted[0].address, 6)}</span> : "Collez une adresse"}
       </Tile>
       <Tile

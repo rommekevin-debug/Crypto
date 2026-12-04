@@ -21,7 +21,7 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     title: "Rechercher l'adresse de départ",
     body: (
       <>
-        Menu <Link href="/recherche">Recherche</Link> : collez l&apos;adresse donnée par la victime (copier-coller, jamais recopiée à la main).
+        Menu <Link href="/">Recherche</Link> : collez l&apos;adresse donnée par la victime (copier-coller, jamais recopiée à la main).
         Le site reconnaît seul la blockchain (Bitcoin, Litecoin, Ethereum et réseaux compatibles, Tron). Un identifiant de transaction (txid) fonctionne aussi.
       </>
     ),
