@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createContext, type RefObject, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { tabClass, tabListClass } from "@/components/ui/tabs";
+import { AnimatedTabs } from "@/components/ui/animated-tabs";
 import { Card, CardHead } from "@/components/ui/card";
 import { fieldClass, Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -57,23 +57,16 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
         <CardHead icon={IconList} tone="var(--in)" eyebrow="Historique" title={<Term id="transaction">Transactions</Term>} className="mb-1" />
         <p className="mb-3 text-[13px] text-muted-foreground">Touchez une adresse pour la suivre ; « + Graphe » ajoute la transaction au schéma.</p>
         {assets.length > 1 && (
-          <div className={`mb-2 ${tabListClass}`} role="tablist" aria-label="Actif">
-            {assets.map((a) => (
-              <button
-                key={a.id}
-                type="button"
-                onClick={() => {
-                  setAsset(a.id);
-                  setMatch(null);
-                }}
-                role="tab"
-                aria-selected={a.id === asset}
-                className={tabClass(a.id === asset)}
-              >
-                {a.label}
-              </button>
-            ))}
-          </div>
+          <AnimatedTabs
+            label="Actif"
+            className="mb-2"
+            value={asset}
+            onChange={(id) => {
+              setAsset(id);
+              setMatch(null);
+            }}
+            items={assets.map((a) => ({ id: a.id, label: a.label }))}
+          />
         )}
         {assets.length > 1 && (
           <p className="mb-2 text-xs text-muted-foreground">

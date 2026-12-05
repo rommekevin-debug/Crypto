@@ -27,6 +27,7 @@ import { type ExportedFile, exportAs } from "@/lib/export/run";
 import { download, share, signExport } from "@/lib/export/deliver";
 import { Term } from "@/components/help/term";
 import { IconCheck, IconDoc, IconDownload, IconFolder, IconPlus, IconSearch, IconShield, IconWallet } from "@/components/ui/icons";
+import { AnimatedTabs } from "@/components/ui/animated-tabs";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ToneLogo } from "@/components/ui/tone-logo";
 import { CATEGORY_LABELS, CERTAINTY_LABELS, short, utcParis, pl } from "@/lib/ui/format";
@@ -79,31 +80,28 @@ export function DossiersView() {
         Enregistrés dans cet appareil uniquement.
       </PageHeader>
       <div className="grid gap-4 md:grid-cols-[13rem_1fr] md:items-start">
-        <nav
-          aria-label="Sections des dossiers"
-          role="tablist"
-          aria-orientation="vertical"
-          className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-muted p-1 md:sticky md:top-20 md:flex-col md:overflow-visible"
-        >
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              role="tab"
-              aria-selected={tab === t.id}
-              onClick={() => go(t.id)}
-              className={`flex min-h-11 flex-1 shrink-0 items-center justify-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] transition-[background-color,color,transform,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 md:flex-none md:justify-start ${
-                tab === t.id ? "bg-primary font-semibold text-primary-foreground shadow-sm [&_.mono]:text-primary-foreground/80" : "font-medium text-foreground/80 hover:bg-card hover:text-foreground"
-              }`}
-            >
-              <span className="hidden md:inline">{t.icon}</span>
-              <span className="min-w-0">
-                <span className="block whitespace-nowrap md:hidden">{t.short}</span>
-                <span className="hidden whitespace-nowrap md:block">{t.label}</span>
-                <span className="mono hidden truncate text-[11px] font-normal text-muted-foreground md:block">{t.hint}</span>
-              </span>
-            </button>
-          ))}
-        </nav>
+        <AnimatedTabs
+          label="Sections des dossiers"
+          vertical
+          pillClassName="rounded-lg"
+          value={tab}
+          onChange={go}
+          className="flex rounded-xl md:sticky md:top-20 md:flex-col md:overflow-visible"
+          tabClassName="flex min-h-11 flex-1 items-center justify-center gap-2.5 rounded-lg px-3 py-2 text-left md:flex-none md:justify-start"
+          items={tabs.map((t) => ({
+            id: t.id,
+            label: (
+              <>
+                <span className="hidden md:inline">{t.icon}</span>
+                <span className="min-w-0">
+                  <span className="block whitespace-nowrap md:hidden">{t.short}</span>
+                  <span className="hidden whitespace-nowrap md:block">{t.label}</span>
+                  <span className={`mono hidden truncate text-[11px] font-normal md:block ${tab === t.id ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{t.hint}</span>
+                </span>
+              </>
+            ),
+          }))}
+        />
         <div className="min-w-0 space-y-4" role="tabpanel">
           <StorageNotice />
           {error && <Card className="border-destructive text-sm text-destructive">{error}</Card>}

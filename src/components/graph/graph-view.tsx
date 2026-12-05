@@ -23,7 +23,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
-import { tabClass, tabListClass } from "@/components/ui/tabs";
+import { AnimatedTabs } from "@/components/ui/animated-tabs";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Term } from "@/components/help/term";
 import { useProjects } from "@/components/dossiers/use-projects";
@@ -381,25 +381,17 @@ function GraphInner({ project }: { project: Project | null }) {
   return (
     <div className="space-y-3">
       <Tour id="graphe" steps={VISITE_GRAPHE} />
-      <div role="tablist" aria-label="Affichage" data-tour="affichage" className={tabListClass}>
-        {(
-          [
-            ["schema", "Schéma"],
-            ["frise", "Frise chronologique"],
-          ] as const
-        ).map(([k, l]) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            aria-selected={view === k}
-            onClick={() => setView(k)}
-            className={tabClass(view === k, "text-sm")}
-          >
-            {l}
-          </button>
-        ))}
-      </div>
+      <AnimatedTabs
+        label="Affichage"
+        data-tour="affichage"
+        value={view}
+        onChange={setView}
+        tabClassName="text-sm"
+        items={[
+          { id: "schema", label: "Schéma" },
+          { id: "frise", label: "Frise chronologique" },
+        ]}
+      />
       {view === "frise" ? (
         <Timeline flows={flows} />
       ) : (
