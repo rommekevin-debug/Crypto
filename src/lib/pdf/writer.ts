@@ -102,11 +102,16 @@ const pdfString = (bytes: string) => {
 
 interface Page {
   ops: string[];
-  links: { x: number; y: number; w: number; h: number; url: string }[];
+  links: { x: number; y: number; w: number; h: number; url?: string; dest?: string }[];
 }
+
+/** Nom de destination interne accepté (lettres, chiffres, tiret). */
+const DEST = /^[A-Za-z0-9-]{1,64}$/;
 
 export class PdfDoc {
   private pages: Page[] = [];
+  private dests = new Map<string, { page: number; y: number }>();
+  private outline: { title: string; dest: string }[] = [];
   constructor(private readonly info: { title: string; createdAt: Date }) {}
 
   get pageCount() {
@@ -133,8 +138,8 @@ export class PdfDoc {
     );
   }
 
-  line(x1: number, y1: number, x2: number, y2: number, o: LineOpts = {}) {
-    this.page().ops.push(
+  line(x1: number, y1: number, x2: number, y2: number, o: LineOpts = {}, pageIndex?: number) {
+    this.page(pageIndex).ops.push(
       `q ${rgb(o.color ?? [0, 0, 0])} RG ${num(o.width ?? 0.5)} w [${(o.dash ?? []).map(num).join(" ")}] 0 d ${num(x1)} ${num(A4.h - y1)} m ${num(x2)} ${num(A4.h - y2)} l S Q`,
     );
   }
@@ -159,6 +164,25 @@ export class PdfDoc {
     this.page().links.push({ x, y, w, h, url });
   }
 
+  /** Point d'arrivée nommé (titre, définition) sur la page en cours, à la hauteur y. */
+  anchor(name: string, y: number) {
+    if (DEST.test(name) && !this.dests.has(name)) this.dests.set(name, { page: this.pages.length - 1, y });
+  }
+
+  hasAnchor(name: string) {
+    return this.dests.has(name);
+  }
+
+  /** Zone cliquable menant à un point du document (voir anchor) ; ignorée si ce point n'existe pas. */
+  internalLink(x: number, y: number, w: number, h: number, dest: string) {
+    if (DEST.test(dest)) this.page().links.push({ x, y, w, h, dest });
+  }
+
+  /** Signet (panneau latéral des lecteurs PDF) vers un point du document. */
+  bookmark(title: string, dest: string) {
+    if (DEST.test(dest)) this.outline.push({ title, dest });
+  }
+
   /** Sérialise le document (PDF 1.4, flux non compressés). */
   output(): Uint8Array {
     const objects: string[] = [];
@@ -175,11 +199,15 @@ export class PdfDoc {
     for (const p of this.pages) {
       const content = p.ops.join("\n");
       const contentObj = add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
-      const annots = p.links.map((l) =>
-        add(
-          `<< /Type /Annot /Subtype /Link /Rect [${num(l.x)} ${num(A4.h - l.y - l.h)} ${num(l.x + l.w)} ${num(A4.h - l.y)}] /Border [0 0 0] /A << /S /URI /URI ${pdfString(l.url)} >> >>`,
-        ),
-      );
+      const annots = p.links
+        .filter((l) => l.url || (l.dest && this.dests.has(l.dest)))
+        .map((l) =>
+          add(
+            `<< /Type /Annot /Subtype /Link /Rect [${num(l.x)} ${num(A4.h - l.y - l.h)} ${num(l.x + l.w)} ${num(A4.h - l.y)}] /Border [0 0 0] ${
+              l.url ? `/A << /S /URI /URI ${pdfString(l.url)} >>` : `/Dest /${l.dest}`
+            } >>`,
+          ),
+        );
       kids.push(
         add(
           `<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${A4.w} ${A4.h}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >> >> /Contents ${contentObj} 0 R${
@@ -188,7 +216,26 @@ export class PdfDoc {
         ),
       );
     }
-    objects[catalog - 1] = `<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
+    const destArray = (name: string) => {
+      const d = this.dests.get(name)!;
+      return `[${kids[d.page]} 0 R /XYZ 0 ${num(A4.h - d.y + 6)} null]`;
+    };
+    let extra = "";
+    if (this.dests.size) extra += ` /Dests << ${[...this.dests.keys()].map((k) => `/${k} ${destArray(k)}`).join(" ")} >>`;
+    const marks = this.outline.filter((o) => this.dests.has(o.dest));
+    if (marks.length) {
+      const root = add("");
+      const first = objects.length + 1;
+      marks.forEach((m, i) => {
+        const n = first + i;
+        add(
+          `<< /Title ${pdfString(toWinAnsi(m.title))} /Parent ${root} 0 R${i > 0 ? ` /Prev ${n - 1} 0 R` : ""}${i < marks.length - 1 ? ` /Next ${n + 1} 0 R` : ""} /Dest ${destArray(m.dest)} >>`,
+        );
+      });
+      objects[root - 1] = `<< /Type /Outlines /First ${first} 0 R /Last ${first + marks.length - 1} 0 R /Count ${marks.length} >>`;
+      extra += ` /Outlines ${root} 0 R /PageMode /UseOutlines`;
+    }
+    objects[catalog - 1] = `<< /Type /Catalog /Pages ${pagesObj} 0 R${extra} >>`;
     objects[pagesObj - 1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(" ")}] /Count ${kids.length} >>`;
     const d = this.info.createdAt.toISOString();
     const pdfDate = `D:${d.slice(0, 4)}${d.slice(5, 7)}${d.slice(8, 10)}${d.slice(11, 13)}${d.slice(14, 16)}${d.slice(17, 19)}Z`;

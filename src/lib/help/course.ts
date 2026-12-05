@@ -140,7 +140,7 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       {
         type: "p",
-        text: "C'est le grand paradoxe pour l'enquêteur : **on voit tout l'argent, mais on ne sait pas à qui il appartient**. Le travail consiste à suivre les fonds jusqu'à un point où une identité est connue : le plus souvent une [[plateforme]] d'échange, qui a vérifié l'identité de ses clients.",
+        text: "C'est le grand paradoxe pour l'enquêteur : **on voit tout l'argent, mais on ne sait pas à qui il appartient**. Le travail consiste à suivre les fonds jusqu'à un point où une identité est connue : le plus souvent une [[plateforme]], qui a vérifié l'identité de ses clients.",
       },
       { type: "h", text: "La valeur" },
       {
@@ -208,7 +208,7 @@ const BASE_CHAPTERS: Chapter[] = [
       { type: "h", text: "Les confirmations" },
       {
         type: "p",
-        text: "Une transaction envoyée mais pas encore dans un bloc est « en attente ». Une fois incluse, elle a une [[confirmation]] ; chaque nouveau bloc ajouté ensuite en ajoute une. Au-delà de quelques confirmations, la transaction est considérée comme définitive.",
+        text: "Une transaction envoyée mais pas encore dans un bloc est « en attente ». Une fois incluse, elle a une [[confirmation|confirmation]] ; chaque nouveau bloc ajouté ensuite en ajoute une. Au-delà de quelques confirmations, la transaction est considérée comme définitive.",
       },
       { type: "h", text: "Le temps : toujours en UTC" },
       {
@@ -903,7 +903,7 @@ const BASE_CHAPTERS: Chapter[] = [
     blocks: [
       {
         type: "p",
-        text: "Une [[plateforme]] d'échange (Binance, Coinbase, Kraken, OKX…) permet d'acheter et vendre des cryptomonnaies contre des euros. Pour cela, elle vérifie l'identité de ses clients (« KYC ») et relie leur compte à un compte bancaire.",
+        text: "Une [[plateforme]] (Binance, Coinbase, Kraken, OKX…) permet d'acheter et vendre des cryptomonnaies contre des euros. Pour cela, elle vérifie l'identité de ses clients (« KYC ») et relie leur compte à un compte bancaire.",
       },
       { type: "h", text: "Les adresses de dépôt" },
       {
@@ -1039,7 +1039,7 @@ const BASE_CHAPTERS: Chapter[] = [
         items: [
           "**Faux placement** (souvent après une rencontre en ligne) : la victime voit des gains fictifs sur un faux site, puis paie des « frais » pour retirer. Fonds en USDT sur Tron, très souvent, vers une plateforme asiatique.",
           "**Faux conseiller / faux support** : un prétendu conseiller de plateforme ou de banque fait transférer les fonds vers une adresse « sécurisée ».",
-          "**Empoisonnement d'adresse** : l'escroc envoie un montant nul depuis une adresse [[sosie]] ; la victime la recopie dans son historique lors du paiement suivant.",
+          "**Empoisonnement d'adresse** : l'escroc envoie un montant nul depuis une adresse [[sosie|piège]] ; la victime la recopie dans son historique lors du paiement suivant.",
           "**Autorisation malveillante (« drainer »)** : la victime signe sur un faux site une autorisation qui permet de vider ses jetons. Le txid montre une fonction « approve » ou « transferFrom ».",
           "**Rançongiciel et sextorsion** : paiement demandé en bitcoins vers une adresse donnée dans le message. Une même adresse peut servir à des centaines de victimes : recherchez-la.",
           "**Achat via distributeur ou coupon** : la victime achète des cryptomonnaies en espèces ou en coupon, puis les envoie : le point d'achat peut avoir des traces (vidéo, ticket).",
@@ -1282,7 +1282,8 @@ export const COURSE_BY_SLUG: Record<string, Chapter> = Object.fromEntries(COURSE
 export type Inline =
   | { t: "text"; v: string }
   | { t: "bold"; v: string }
-  | { t: "term"; id: string; v: string }
+  /** Terme du lexique ; bold si le libellé est écrit en gras ([[id|**texte**]]). */
+  | { t: "term"; id: string; v: string; bold?: boolean }
   | { t: "link"; href: string; v: string }
   /** Source externe (texte de loi, règlement, autorité) : registre src/lib/help/sources.ts. */
   | { t: "source"; id: string; v: string };
@@ -1294,7 +1295,10 @@ export function parseInline(s: string): Inline[] {
   let last = 0;
   for (const m of s.matchAll(re)) {
     if (m.index > last) out.push({ t: "text", v: s.slice(last, m.index) });
-    if (m[1]) out.push({ t: "term", id: m[1], v: m[2] ?? "" });
+    if (m[1]) {
+      const b = m[2]?.match(/^\*\*(.+)\*\*$/);
+      out.push(b ? { t: "term", id: m[1], v: b[1], bold: true } : { t: "term", id: m[1], v: m[2] ?? "" });
+    }
     else if (m[3]?.startsWith("src:")) out.push({ t: "source", id: m[3].slice(4), v: m[4] });
     else if (m[3]) out.push({ t: "link", href: m[3], v: m[4] });
     else out.push({ t: "bold", v: m[5] });

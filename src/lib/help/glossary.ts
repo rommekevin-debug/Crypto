@@ -575,3 +575,13 @@ export const GLOSSARY: GlossaryEntry[] = [
 ];
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(GLOSSARY.map((g) => [g.id, g]));
+
+/**
+ * Libellé d'un terme cité sans texte ([[id]]) au fil d'une phrase : l'intitulé sans sa précision entre
+ * parenthèses, avec une minuscule initiale sauf pour les noms propres et sigles (CoinJoin, USDT…).
+ */
+export function termLabel(id: string): string {
+  const t = GLOSSARY_BY_ID[id]?.term.replace(/\s*\([^)]*\)$/, "") ?? "";
+  const first = t.split(" ")[0];
+  return first.length > 1 && first.slice(1) === first.slice(1).toLowerCase() ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+}

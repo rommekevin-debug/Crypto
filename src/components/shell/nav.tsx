@@ -205,7 +205,7 @@ export function TabBar() {
  * Bouton flottant discret : il se cache quand on fait défiler vers le bas (lecture) et revient dès qu'on
  * remonte, ou en bas de page.
  */
-function useHideOnScroll(): boolean {
+export function useHideOnScroll(): boolean {
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
     let last = window.scrollY;

@@ -625,3 +625,217 @@ textarea {
     animation: none;
   }
 }
+
+/* ===== Cours ===== */
+
+/* Coche qui se dessine. */
+.check-draw path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: check-draw 450ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Jalon du parcours en cours : halo qui respire. */
+.path-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  opacity: 0;
+  animation: path-pulse 2.2s ease-out infinite;
+}
+@keyframes path-pulse {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+/* Volets du sommaire : ouverture et fermeture en glissement (navigateurs récents ; sinon instantané). */
+.volet {
+  interpolate-size: allow-keywords;
+}
+.volet::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 320ms cubic-bezier(0.25, 1, 0.5, 1),
+    content-visibility 320ms allow-discrete;
+}
+.volet[open]::details-content {
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check-draw path,
+  .path-pulse::after {
+    animation: none;
+  }
+  .volet::details-content {
+    transition: none;
+  }
+}
+
+/* Blocs du chapitre qui apparaissent au défilement (seulement ceux qui étaient sous l'écran). */
+.reveal-pending {
+  opacity: 0;
+  translate: 0 14px;
+}
+.reveal-in {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 500ms ease-out,
+    translate 600ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.reveal-in .note-icon {
+  animation: note-pop 500ms cubic-bezier(0.3, 1.6, 0.5, 1) 150ms both;
+}
+@keyframes note-pop {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+/* Flèche « chapitre suivant » qui invite à avancer. */
+.next-nudge {
+  animation: next-nudge 2.4s ease-in-out infinite;
+}
+@keyframes next-nudge {
+  0%,
+  70%,
+  100% {
+    translate: 0 0;
+  }
+  80% {
+    translate: 5px 0;
+  }
+  90% {
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pending {
+    opacity: 1;
+    translate: none;
+  }
+  .next-nudge,
+  .reveal-in .note-icon {
+    animation: none;
+  }
+}
+@media print {
+  .reveal-pending {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* Cas pratique : chaque étape arrive en glissant. */
+.step-in-right {
+  animation: step-in-right 320ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.step-in-left {
+  animation: step-in-left 320ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+@keyframes step-in-right {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+@keyframes step-in-left {
+  from {
+    opacity: 0;
+    translate: -24px 0;
+  }
+}
+/* Schéma qui arrive à l'écran : ses éléments apparaissent l'un après l'autre. */
+.reveal-in .diagram-svg svg > * {
+  animation: diag-in 450ms ease-out both;
+}
+.reveal-in .diagram-svg svg > :nth-child(2) { animation-delay: 80ms; }
+.reveal-in .diagram-svg svg > :nth-child(3) { animation-delay: 160ms; }
+.reveal-in .diagram-svg svg > :nth-child(4) { animation-delay: 240ms; }
+.reveal-in .diagram-svg svg > :nth-child(5) { animation-delay: 320ms; }
+.reveal-in .diagram-svg svg > :nth-child(6) { animation-delay: 400ms; }
+.reveal-in .diagram-svg svg > :nth-child(7) { animation-delay: 480ms; }
+.reveal-in .diagram-svg svg > :nth-child(8) { animation-delay: 560ms; }
+.reveal-in .diagram-svg svg > :nth-child(9) { animation-delay: 640ms; }
+.reveal-in .diagram-svg svg > :nth-child(10) { animation-delay: 720ms; }
+.reveal-in .diagram-svg svg > :nth-child(n + 11) { animation-delay: 800ms; }
+@keyframes diag-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-in-right,
+  .step-in-left,
+  .reveal-in .diagram-svg svg > * {
+    animation: none;
+  }
+}
+
+/* Quiz : bonne réponse (halo vert), mauvaise (léger tremblement). */
+.quiz-good {
+  animation: quiz-good 700ms ease-out;
+}
+@keyframes quiz-good {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--in) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--in) 0%, transparent);
+  }
+}
+.quiz-bad {
+  animation: quiz-bad 380ms ease-in-out;
+}
+@keyframes quiz-bad {
+  20% {
+    translate: -6px 0;
+  }
+  40% {
+    translate: 5px 0;
+  }
+  60% {
+    translate: -3px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
+}
+/* Score réussi : halo discret. */
+.score-glow::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 9999px;
+  animation: score-glow 1.2s ease-out both;
+}
+@keyframes score-glow {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--in) 40%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 22px color-mix(in srgb, var(--in) 0%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiz-good,
+  .quiz-bad,
+  .score-glow::before {
+    animation: none;
+  }
+}

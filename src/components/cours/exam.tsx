@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 import { Rich } from "./inline";
 import { pl } from "@/lib/ui/format";
 import { useDone } from "./progress";
+import { recordAnswer } from "./mistakes";
+import { ScoreRing } from "./score-ring";
 
 /** Évaluation finale : une question par chapitre, corrections à la fin. Rien n'est enregistré. */
 export function Exam() {
@@ -24,6 +26,7 @@ export function Exam() {
 
   function submit() {
     setSubmitted(true);
+    questions.forEach((q, i) => recordAnswer(q.slug, q.q, picked[i] === q.answer));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -53,19 +56,13 @@ export function Exam() {
       )}
 
       {submitted && (
-        <div role="status" className={cn("rounded-xl border p-4", score >= need ? "border-in/40 bg-in/10" : "border-probable/40 bg-probable/10")}>
-          <p className="display text-[28px] leading-none">
-            {score} / {questions.length}
-          </p>
-          <p className="mt-1.5 text-sm">
-            {score >= need
-              ? "Objectif atteint. Les éventuelles erreurs sont corrigées ci-dessous."
-              : `Il manque ${need - score} ${need - score > 1 ? "bonnes réponses" : "bonne réponse"} pour atteindre l'objectif. Relisez les chapitres indiqués, puis réessayez : les questions changent à chaque tentative.`}
-          </p>
-          <Button className="mt-3" variant={score >= need ? "outline" : "default"} onClick={again}>
-            Nouvelle tentative
-          </Button>
-        </div>
+        <ExamResult
+          score={score}
+          total={questions.length}
+          need={need}
+          toReview={[...new Map(questions.filter((q, i) => picked[i] !== q.answer).map((q) => [q.slug, q.chapter])).entries()]}
+          onAgain={again}
+        />
       )}
 
       <ol className="space-y-4">
@@ -127,5 +124,48 @@ export function Exam() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Résultat de l'évaluation : anneau du score avec le seuil de 80 %, chapitres à revoir en cartes. */
+function ExamResult({ score, total, need, toReview, onAgain }: { score: number; total: number; need: number; toReview: [string, string][]; onAgain: () => void }) {
+  const ok = score >= need;
+  return (
+    <section role="status" className={cn("step-in-right space-y-4 rounded-xl border p-4 text-center sm:p-5", ok ? "border-in/40 bg-in/5" : "border-probable/40 bg-probable/5")}>
+      <p className="eyebrow">{ok ? "Objectif atteint" : "Objectif non atteint"}</p>
+      <ScoreRing score={score} total={total} need={need} />
+      <p className="mono text-xs text-muted-foreground">
+        Seuil : {need} sur {total} (80 %) · repère noir sur l&apos;anneau
+      </p>
+      <p className="text-sm">
+        {ok
+          ? toReview.length
+            ? "Bravo. Quelques points restent à consolider : les corrections sont ci-dessous."
+            : "Sans faute. Bravo."
+          : `Il manque ${need - score} ${need - score > 1 ? "bonnes réponses" : "bonne réponse"}. Relisez les chapitres ci-dessous, puis réessayez : les questions changent à chaque tentative.`}
+      </p>
+      {toReview.length > 0 && (
+        <div className="space-y-1.5 text-left">
+          <p className="eyebrow">À revoir</p>
+          <ul className="grid gap-1.5 sm:grid-cols-2">
+            {toReview.map(([slug, title]) => (
+              <li key={slug}>
+                <Link href={`/cours/${slug}`} className="tap-card flex min-h-12 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
+                  <span className="mono text-[11px] text-muted-foreground">{COURSE.findIndex((c) => c.slug === slug) + 1}</span>
+                  <span className="min-w-0 flex-1">{title}</span>
+                  <span className="chevron" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-muted-foreground">
+            Les questions ratées sont aussi dans <Link href="/cours/revision">Réviser mes erreurs</Link>.
+          </p>
+        </div>
+      )}
+      <Button variant={ok ? "outline" : "default"} onClick={onAgain}>
+        Nouvelle tentative
+      </Button>
+    </section>
   );
 }

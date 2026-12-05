@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChapterNav } from "@/components/cours/chapter-nav";
 import { Quiz } from "@/components/cours/quiz";
-import { Blocks } from "@/components/cours/rich";
+import { CoursePdfButton } from "@/components/cours/pdf-button";
+import { plainText } from "@/components/cours/plain";
+import { ChapterToc, NextChapterCard, ReadingAids, RevealOnScroll } from "@/components/cours/reading";
+import { Blocks, sectionId } from "@/components/cours/rich";
 import { SourceList } from "@/components/cours/sources";
 import { COURSE, COURSE_BY_SLUG, partOf } from "@/lib/help/course";
 
@@ -26,33 +29,49 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapit
   const prev = COURSE[i - 1];
   const next = COURSE[i + 1];
   const part = partOf(c.slug);
+  const nextPart = next ? partOf(next.slug) : null;
+  const toc = [
+    ...c.blocks.flatMap((b, k) => (b.type === "h" ? [{ id: sectionId(k), title: plainText(b.text) }] : [])),
+    { id: "quiz-section", title: "Vérifiez vos acquis (quiz)" },
+  ];
   return (
     <div className="md:grid md:grid-cols-[15rem_1fr] md:gap-8">
       <aside className="hidden md:block">
-        <nav aria-label="Chapitres du cours" className="sticky top-20 space-y-2">
+        <nav aria-label="Chapitres du cours" className="sticky top-20 max-h-[calc(100dvh-6rem)] space-y-5 overflow-y-auto pb-4">
           <Link href="/cours" className="eyebrow block px-2.5">
             ← Sommaire du cours
           </Link>
-          <ChapterNav current={c.slug} compact />
+          <ChapterToc toc={toc} />
+          <details className="plain">
+            <summary className="eyebrow px-2.5">Tous les chapitres ▾</summary>
+            <ChapterNav current={c.slug} compact />
+          </details>
         </nav>
       </aside>
-      <article className="min-w-0 space-y-6">
+      <article id="chapitre" className="min-w-0 space-y-6">
+        <ReadingAids articleId="chapitre" minutes={c.minutes} toc={toc} />
+        <RevealOnScroll rootId="chapitre" />
         <header
           className="space-y-1 rounded-xl border border-border p-4"
           style={part ? { background: `color-mix(in srgb, ${part.color} 8%, var(--card))`, borderColor: `color-mix(in srgb, ${part.color} 35%, var(--border))` } : undefined}
         >
-          {part && (
-            <p className="text-xs font-semibold" style={{ color: part.color }}>
-              Partie {part.index + 1} · {part.title}
-            </p>
-          )}
-          <p className="eyebrow">
-            <Link href="/cours" className="md:hidden">
-              Cours
-            </Link>
-            <span className="md:hidden"> · </span>
-            Chapitre {i + 1} sur {COURSE.length} · {c.minutes} min
-          </p>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              {part && (
+                <p className="text-xs font-semibold" style={{ color: part.color }}>
+                  Partie {part.index + 1} · {part.title}
+                </p>
+              )}
+              <p className="eyebrow">
+                <Link href="/cours" className="md:hidden">
+                  Cours
+                </Link>
+                <span className="md:hidden"> · </span>
+                Chapitre {i + 1} sur {COURSE.length} · {c.minutes} min
+              </p>
+            </div>
+            <CoursePdfButton slug={c.slug} />
+          </div>
           <h1 className="text-2xl font-semibold">{c.title}</h1>
           <p className="text-sm text-muted-foreground">{c.summary}</p>
         </header>
@@ -63,25 +82,18 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapit
             <SourceList refs={c.sources} />
           </aside>
         )}
-        <Quiz key={c.slug} slug={c.slug} questions={c.quiz} />
-        <nav aria-label="Chapitre précédent ou suivant" className="grid grid-cols-2 gap-2">
-          {prev ? (
-            <Link href={`/cours/${prev.slug}`} className="rounded-lg border border-border p-3 text-sm hover:bg-muted">
-              <span className="block text-xs text-muted-foreground">← Précédent</span>
-              {prev.title}
-            </Link>
-          ) : (
-            <span />
-          )}
+        <div id="quiz-section" className="scroll-mt-20">
+          <Quiz key={c.slug} slug={c.slug} questions={c.quiz} />
+        </div>
+        <nav aria-label="Chapitre précédent ou suivant" className="space-y-2">
           {next ? (
-            <Link href={`/cours/${next.slug}`} className="rounded-lg border border-border p-3 text-right text-sm hover:bg-muted">
-              <span className="block text-xs text-muted-foreground">Suivant →</span>
-              {next.title}
-            </Link>
+            <NextChapterCard href={`/cours/${next.slug}`} eyebrow={`Chapitre suivant · ${i + 2} sur ${COURSE.length}`} title={next.title} color={nextPart?.color} />
           ) : (
-            <Link href="/cours/evaluation" className="rounded-lg border border-border p-3 text-right text-sm hover:bg-muted">
-              <span className="block text-xs text-muted-foreground">Fin du cours →</span>
-              Évaluation finale
+            <NextChapterCard href="/cours/evaluation" eyebrow="Fin du cours" title="Évaluation finale" color="var(--in)" />
+          )}
+          {prev && (
+            <Link href={`/cours/${prev.slug}`} className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground hover:text-foreground">
+              ← Chapitre précédent : {prev.title}
             </Link>
           )}
         </nav>

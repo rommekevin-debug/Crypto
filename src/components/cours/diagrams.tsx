@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { DiagramId } from "@/lib/help/course";
 import { Arrow, Box, C, Label, MONO } from "./diagram-kit";
+import { ZoomableFigure } from "./content-fx";
 import { MORE_DIAGRAMS } from "./diagrams-more";
 
 /**
@@ -356,9 +357,12 @@ const DIAGRAMS: Record<DiagramId, () => ReactNode> = {
 export function Diagram({ id, caption }: { id: DiagramId; caption: string }) {
   const D = DIAGRAMS[id];
   return (
-    <figure className="overflow-hidden rounded-xl border border-border bg-card">
+    <figure className="relative overflow-hidden rounded-xl border border-border bg-card">
+      <ZoomableFigure caption={caption}>
+        <D />
+      </ZoomableFigure>
       <div className="dot-grid px-3 pt-3 pb-1">
-        <div className="mx-auto max-w-md [&_svg]:h-auto [&_svg]:w-full" role="img" aria-label={caption}>
+        <div className="diagram-svg mx-auto max-w-md [&_svg]:h-auto [&_svg]:w-full" role="img" aria-label={caption}>
           <D />
         </div>
       </div>
