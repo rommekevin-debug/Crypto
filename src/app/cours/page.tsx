@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PartsNav, ProgressLine } from "@/components/cours/chapter-nav";
 import { ResetProgress } from "@/components/cours/reset-progress";
 import { PageHeader } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
 import { COURSE } from "@/lib/help/course";
 
 export const metadata: Metadata = { title: "Cours — Kryptoflux" };
@@ -15,15 +16,14 @@ export default function CoursePage() {
         {COURSE.length} chapitres · environ {Math.round(minutes / 5) * 5} min · un quiz par chapitre.
       </PageHeader>
       <ProgressLine />
-      <Link
-        href={`/cours/${COURSE[0].slug}`}
-        className="inline-flex min-h-11 items-center rounded-lg bg-foreground px-4 text-sm font-medium text-background"
-      >
-        Commencer le cours →
-      </Link>
-      <Link href="/cours/evaluation" className="ml-2 inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium hover:border-foreground/40">
-        Évaluation finale
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link href={`/cours/${COURSE[0].slug}`} className={buttonVariants()}>
+          Commencer le cours →
+        </Link>
+        <Link href="/cours/evaluation" className={buttonVariants({ variant: "outline" })}>
+          Évaluation finale
+        </Link>
+      </div>
       <nav aria-label="Chapitres du cours">
         <PartsNav />
       </nav>
