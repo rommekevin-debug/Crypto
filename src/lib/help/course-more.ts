@@ -8,7 +8,7 @@ export const MORE_CHAPTERS: Chapter[] = [
   {
     slug: "chiffrement",
     title: "Le chiffrement : empreintes, clés et signatures",
-    minutes: 9,
+    minutes: 8,
     summary: "Les trois outils mathématiques qui protègent une blockchain : l'empreinte, la paire de clés et la signature.",
     blocks: [
       {
@@ -137,7 +137,7 @@ export const MORE_CHAPTERS: Chapter[] = [
   {
     slug: "bitcoin",
     title: "Bitcoin en détail : minage, halving et forks",
-    minutes: 10,
+    minutes: 7,
     summary: "D'où vient Bitcoin, comment les mineurs ajoutent les blocs, pourquoi il n'y aura jamais plus de 21 millions de bitcoins, et ce qu'est un fork.",
     sources: [{ id: "livre-blanc-btc" }],
     blocks: [
@@ -262,7 +262,7 @@ export const MORE_CHAPTERS: Chapter[] = [
   {
     slug: "ethereum",
     title: "Ethereum : contrats, gas et validateurs",
-    minutes: 9,
+    minutes: 6,
     summary: "L'ordinateur mondial : contrats intelligents, jetons, frais en gas et preuve d'enjeu.",
     sources: [{ id: "livre-blanc-eth" }],
     blocks: [
@@ -281,7 +281,7 @@ export const MORE_CHAPTERS: Chapter[] = [
       },
       {
         type: "p",
-        text: "Le projet a été financé par une [[ico|ICO]] en juillet 2014 : des investisseurs ont envoyé des bitcoins contre de futurs ethers. Le tout premier bloc, le « genesis block », attribuait environ 72 millions d'ethers (60 millions vendus, 12 millions pour les fondateurs) ; il se consulte sur etherscan.io/block/0.",
+        text: "Le projet a été financé par une [[ico|ICO]] (« initial coin offering », une levée de fonds en cryptomonnaies) en juillet 2014 : des investisseurs ont envoyé des bitcoins contre de futurs ethers. Le tout premier bloc, le « genesis block », attribuait environ 72 millions d'ethers (60 millions vendus, 12 millions pour les fondateurs) ; il se consulte sur etherscan.io/block/0.",
       },
       { type: "h", text: "Un ordinateur partagé : l'EVM" },
       {
@@ -366,7 +366,7 @@ export const MORE_CHAPTERS: Chapter[] = [
   {
     slug: "defi-nft",
     title: "Applications décentralisées : DeFi, ponts et NFT",
-    minutes: 8,
+    minutes: 5,
     summary: "Échanger, prêter ou changer de réseau sans intermédiaire, et les jetons uniques (NFT).",
     blocks: [
       {
@@ -457,7 +457,7 @@ export const MORE_CHAPTERS: Chapter[] = [
   {
     slug: "enquete",
     title: "Les cryptos dans l'enquête : des faits aux réquisitions",
-    minutes: 11,
+    minutes: 8,
     summary: "Analyser les faits, recueillir les bons éléments, qualifier, se renseigner sur une adresse et savoir à qui demander de l'aide.",
     sources: [
       { id: "cpp-60-1" },
@@ -502,7 +502,7 @@ export const MORE_CHAPTERS: Chapter[] = [
             "Escroquerie (faux placement), blanchiment",
             "Réquisition à la plateforme (identité, IP, retraits), traçage des retraits, comptes bancaires",
           ],
-          ["Compte crypto en ligne piraté ; la victime affirme n'avoir rien fait.", "Accès frauduleux à un système ([[stad|STAD]]), vol", "Connexions et IP auprès de la plateforme, hameçonnage, traçage des fonds"],
+          ["Compte crypto en ligne piraté ; la victime affirme n'avoir rien fait.", "Accès frauduleux à un système de traitement automatisé de données ([[stad|STAD]]), vol", "Connexions et IP auprès de la plateforme, hameçonnage, traçage des fonds"],
           ["La victime utilise Electrum sur son ordinateur ; un jour, le portefeuille est vide.", "Extraction frauduleuse de données (logiciel malveillant)", "Examen de l'ordinateur (faux Electrum, virus), traçage des fonds sortants"],
           ["Vente d'une moto payée « par un [[portefeuille-materiel|Ledger]] avec les BTC dessus » ; le lendemain, plus rien.", "Escroquerie", "Traçage depuis l'adresse du Ledger, plateformes de sortie"],
         ],
@@ -533,7 +533,7 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Côté faits", "Côté crypto"],
         rows: [
-          ["Affaires similaires : [[taj|TAJ]], [[pharos|Pharos]], <<src:amf-listes-noires|listes noires de l'AMF>>, autres unités saisies", "Analyse des adresses : DeBank, Rabby, WalletExplorer (montants, réseaux, jetons, NFT, staking)"],
+          ["Affaires similaires : [[taj|TAJ]] (traitement d'antécédents judiciaires), [[pharos|Pharos]] (plateforme de signalement des contenus illicites en ligne), <<src:amf-listes-noires|listes noires de l'AMF>>, autres unités saisies", "Analyse des adresses : DeBank, Rabby, WalletExplorer (montants, réseaux, jetons, NFT, staking)"],
           ["Signalements publics : Chainabuse, hacked.slowmist (piratages), Arkham Intelligence", "Adresses de plateformes, de ponts, d'interaction : qui a envoyé, qui a reçu"],
           ["kycnot.me : services crypto sans vérification d'identité", "Contrats : créateur, propriétaire (Etherscan, de.fi scanner, Certik)"],
         ],
@@ -588,7 +588,7 @@ export const MORE_CHAPTERS: Chapter[] = [
           ["Proximité", "Votre référent Fintech local ; la communauté Fintech (groupe Tchap)"],
           ["Gendarmerie", "[[guti|GUTI]] (guichet unique téléphonie et internet), CYBER.A.I.D.E, [[c3n|C3N]] et son groupe crypto"],
           ["Police", "Office anti-cybercriminalité (OFAC, à ne pas confondre avec le service américain des sanctions)"],
-          ["Ministère", "Groupe crypto du [[comcyber-mi|COMCYBER-MI]] (demande par la boîte organique)"],
+          ["Ministère", "Groupe crypto du [[comcyber-mi|COMCYBER-MI]] (commandement du ministère de l'Intérieur dans le cyberespace) (demande par la boîte organique)"],
           ["Saisie", "Agrasc, à contacter avant toute saisie : crypto.agrasc@agrasc.gouv.fr"],
         ],
       },
@@ -617,7 +617,7 @@ export const MORE_CHAPTERS: Chapter[] = [
   {
     slug: "perquisition",
     title: "La perquisition : trouver les cryptos",
-    minutes: 10,
+    minutes: 8,
     summary: "Préparer l'équipe, repérer phrases, boîtiers et applications, constater sur un appareil allumé et rédiger le PV d'identification.",
     sources: [
       { id: "cpp-56" },
@@ -705,7 +705,7 @@ export const MORE_CHAPTERS: Chapter[] = [
         title: "la phrase à 0 ETH",
         text: "Vous trouvez une phrase de 12 mots. Restaurée dans MetaMask, elle affiche un solde de 0 ETH.",
         question: "Quelles sont les causes possibles, et que faire ?",
-        answer: "MetaMask n'affiche que le réseau choisi et le premier compte. Les fonds peuvent être sur un autre réseau (Bitcoin, Tron, BNB Chain, Polygon…), sur un autre compte ou chemin de dérivation, derrière une passphrase, ou déjà partis (l'historique le dira). À faire : tester les autres réseaux et plusieurs adresses avec un outil adapté, hors ligne (Electrum, outil [[bip39|BIP39]]), chercher une passphrase dans les documents saisis et lire l'historique des adresses.",
+        answer: "MetaMask n'affiche que le réseau choisi et le premier compte. Les fonds peuvent être sur un autre réseau (Bitcoin, Tron, BNB Chain, Polygon…), sur un autre compte ou chemin de dérivation, derrière une passphrase, ou déjà partis (l'historique le dira). À faire : tester les autres réseaux et plusieurs adresses avec un outil adapté, hors ligne (Electrum, outil [[bip39|BIP39]], du nom de la norme des phrases de récupération), chercher une passphrase dans les documents saisis et lire l'historique des adresses.",
       },
       {
         type: "cas",
@@ -798,7 +798,7 @@ export const MORE_CHAPTERS: Chapter[] = [
       { type: "h", text: "Les plateformes : PSAN, CASP et « exchangers »" },
       {
         type: "p",
-        text: "Jusqu'au 30 juin 2026, une plateforme qui conservait des cryptos pour ses clients, les achetait ou vendait contre des euros, les échangeait ou exploitait une bourse devait être enregistrée auprès de l'[[amf|AMF]], après avis de l'[[acpr|ACPR]] : c'était un [[psan|PSAN]]. Le <<src:mica|règlement européen MiCA>>, applicable depuis le 30 décembre 2024, crée un agrément valable dans toute l'Union : le [[casp|prestataire de services sur crypto-actifs]] (PSCA, ou CASP en anglais). Depuis le 1er juillet 2026, fin de la période transitoire, seuls les prestataires agréés MiCA peuvent servir des clients en France ; les dossiers plus anciens parlent encore de PSAN. Une plateforme étrangère qui ne vise pas la France n'a pas d'obligation d'enregistrement : par convention, on l'appelle « exchanger ».",
+        text: "Jusqu'au 30 juin 2026, une plateforme qui conservait des cryptos pour ses clients, les achetait ou vendait contre des euros, les échangeait ou exploitait une bourse devait être enregistrée auprès de l'[[amf|AMF]] (Autorité des marchés financiers), après avis de l'[[acpr|ACPR]] (Autorité de contrôle prudentiel et de résolution, adossée à la Banque de France) : c'était un [[psan|PSAN]], prestataire de services sur actifs numériques. Le <<src:mica|règlement européen MiCA>>, applicable depuis le 30 décembre 2024, crée un agrément valable dans toute l'Union : le [[casp|prestataire de services sur crypto-actifs]] (PSCA, ou CASP en anglais). Depuis le 1er juillet 2026, fin de la période transitoire, seuls les prestataires agréés MiCA peuvent servir des clients en France ; les dossiers plus anciens parlent encore de PSAN. Une plateforme étrangère qui ne vise pas la France n'a pas d'obligation d'enregistrement : par convention, on l'appelle « exchanger ».",
       },
       {
         type: "table",
@@ -839,19 +839,19 @@ export const MORE_CHAPTERS: Chapter[] = [
       },
       {
         type: "p",
-        text: "Le [[gafi|GAFI]] fixe à 1 000 € le seuil au-delà duquel une transaction n'est plus « occasionnelle ». [[tracfin|TRACFIN]], la cellule française de renseignement financier, dispose d'une cellule cyber qui analyse les flux sur la blockchain.",
+        text: "Le [[gafi|GAFI]] (Groupe d'action financière, l'organisme international qui fixe les normes de lutte contre le blanchiment) fixe à 1 000 € le seuil au-delà duquel une transaction n'est plus « occasionnelle ». [[tracfin|TRACFIN]], la cellule française de renseignement financier (elle reçoit les déclarations de soupçon des banques et des plateformes), dispose d'une cellule cyber qui analyse les flux sur la blockchain.",
       },
       { type: "h", text: "Les services spécialisés" },
       {
         type: "table",
         head: ["Service", "Rôle"],
         rows: [
-          ["[[uncyber|UNCyber]] et [[c3n|C3N]] (gendarmerie)", "Enquêtes cyber du haut du spectre ; groupe crypto : traçage, appui aux unités"],
-          ["[[cnac|CNAC]] et [[guti|GUTI]] (gendarmerie)", "Appui technique à distance ou sur place, notamment pour les actifs numériques"],
+          ["[[uncyber|UNCyber]] (unité nationale cyber) et le [[c3n|C3N]] (centre de lutte contre les criminalités numériques), gendarmerie", "Enquêtes cyber du haut du spectre ; groupe crypto : traçage, appui aux unités"],
+          ["[[cnac|CNAC]] (centre national d'assistance cyber) et [[guti|GUTI]] (guichet unique téléphonie et internet), gendarmerie", "Appui technique à distance ou sur place, notamment pour les actifs numériques"],
           ["OFAC (police)", "Office anti-cybercriminalité, saisi pour les rançongiciels"],
-          ["[[bl2c|BL2C]] (préfecture de police)", "Cybercriminalité à Paris, appui aux saisies d'actifs numériques"],
-          ["[[piac|PIAC]]", "Identification des avoirs criminels, bureau de recouvrement des avoirs (réseau [[carin|CARIN]])"],
-          ["Cyberdouane, [[onaf|ONAF]], [[dnef|DNEF]]", "Fraudes douanières et fiscales en ligne, blanchiment"],
+          ["[[bl2c|BL2C]] (brigade de lutte contre la cybercriminalité, préfecture de police de Paris)", "Cybercriminalité à Paris, appui aux saisies d'actifs numériques"],
+          ["[[piac|PIAC]] (plateforme d'identification des avoirs criminels)", "Repérer les biens à saisir en France et à l'étranger ; bureau de recouvrement des avoirs, membre du réseau international [[carin|CARIN]]"],
+          ["Cyberdouane, [[onaf|ONAF]] (office national antifraude), [[dnef|DNEF]] (direction nationale d'enquêtes fiscales)", "Fraudes douanières et fiscales en ligne, blanchiment"],
           ["Agrasc", "Gestion, vente et restitution des actifs saisis ; assistance aux enquêteurs et magistrats"],
           ["Europol, Eurojust", "Coopération européenne, liste des exchangers"],
         ],
@@ -885,7 +885,7 @@ export const MORE_CHAPTERS: Chapter[] = [
   {
     slug: "saisie",
     title: "Saisir et confisquer les cryptos",
-    minutes: 12,
+    minutes: 10,
     summary: "Les trois questions avant de saisir, les trois façons de saisir, le PV de transfert, puis vente, restitution et confiscation, avec l'Agrasc.",
     sources: [
       { id: "cp-131-21" },

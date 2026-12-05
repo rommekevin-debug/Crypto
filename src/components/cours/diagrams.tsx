@@ -360,17 +360,19 @@ export function Diagram({ id, caption }: { id: DiagramId; caption: string }) {
   const D = DIAGRAMS[id];
   return (
     <figure className="relative overflow-hidden rounded-xl border border-border bg-card">
-      <ZoomableFigure caption={caption}>
-        <D />
-      </ZoomableFigure>
       <div className="dot-grid px-3 pt-3 pb-1">
         <div className="diagram-svg mx-auto max-w-md [&_svg]:h-auto [&_svg]:w-full" role="img" aria-label={caption}>
           <D />
         </div>
       </div>
-      <figcaption className="border-t border-border bg-muted/40 px-3.5 py-2 text-[13px] text-muted-foreground">
-        <span className="eyebrow mr-1.5 !text-primary">Schéma</span>
-        {caption}
+      <figcaption className="flex items-start gap-3 border-t border-border bg-muted/40 px-3.5 py-2 text-[13px] text-muted-foreground">
+        <span className="min-w-0 flex-1">
+          <span className="eyebrow mr-1.5 !text-primary">Schéma</span>
+          {caption}
+        </span>
+        <ZoomableFigure caption={caption}>
+          <D />
+        </ZoomableFigure>
       </figcaption>
     </figure>
   );

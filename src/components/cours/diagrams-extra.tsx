@@ -49,20 +49,20 @@ function BanqueRegistre() {
         Crypto : le registre partout
       </Label>
       {[
-        [210, 30],
-        [292, 30],
-        [190, 92],
-        [312, 92],
-        [251, 120],
+        [200, 28],
+        [286, 28],
+        [186, 90],
+        [300, 90],
+        [243, 118],
       ].map(([x, y], k) => (
         <Node key={k} x={x} y={y} color={C.in} />
       ))}
       {[
-        "M264,49 L290,49",
-        "M237,70 L225,90",
-        "M319,70 L332,90",
-        "M244,112 L258,120",
-        "M312,112 L298,120",
+        "M254,47 L284,47",
+        "M227,70 L215,88",
+        "M313,70 L325,88",
+        "M235,112 L250,118",
+        "M300,112 L290,118",
       ].map((d, k) => (
         <path key={k} d={d} stroke={C.in} strokeWidth={1.2} strokeDasharray="3 3" fill="none" />
       ))}
@@ -224,7 +224,7 @@ function ContratJeton() {
       </text>
       <Card x={4} y={34} w={96} h={68} color={C.primary} title="Envoyer" lines={["= demander au", "contrat de changer", "deux lignes"]} />
       <Arrow id="cj-1" d="M100,68 L118,68" color={C.primary} />
-      <Card x={260} y={34} w={96} h={68} color={C.danger} title="Geler" lines={["Tether inscrit", "l'adresse : ses", "jetons ne bougent plus"]} />
+      <Card x={260} y={34} w={96} h={68} color={C.danger} title="Geler" lines={["Tether inscrit", "l'adresse : plus", "rien ne bouge"]} />
       <Arrow id="cj-2" d="M260,68 L242,118" color={C.danger} />
       <Lines
         x={180}
@@ -250,21 +250,82 @@ function Garde() {
         Compte sur une plateforme
       </Label>
       <Box x={24} y={40} w={130} h={32} title="La plateforme" sub="garde les clés" color={C.in} />
-      <Box x={24} y={84} w={130} h={32} title="Le client" sub="identifiant + mot de passe" />
+      <Box x={24} y={84} w={130} h={32} title="Le client" sub="mot de passe" />
       <Lines x={89} y={132} lines={["Identité connue (KYC) · gel possible"]} size={9} color={C.in} />
 
       <rect x={186} y={8} width={170} height={140} rx={10} fill={C.out} fillOpacity={0.06} stroke={C.out} strokeWidth={1.5} />
       <Label x={271} y={28} size={11} weight={600} color={C.out}>
         Portefeuille personnel
       </Label>
-      <Box x={206} y={40} w={130} h={32} title="Le détenteur" sub="garde lui-même les clés" color={C.out} />
-      <Box x={206} y={84} w={130} h={32} title="Phrase de 12/24 mots" sub="= tous les fonds" />
+      <Box x={206} y={40} w={130} h={32} title="Le détenteur" sub="ses propres clés" color={C.out} />
+      <Box x={206} y={84} w={130} h={32} title="Phrase 12 ou 24 mots" sub="= tous les fonds" />
       <Lines x={271} y={132} lines={["Personne à requérir · saisir les clés"]} size={9} color={C.out} />
 
       <Lines
         x={180}
         y={170}
         lines={["Qui détient les clés détient les fonds. Sur une plateforme, c'est elle :", "on la requiert. Sinon, il faut trouver la phrase, l'appareil ou le code."]}
+        size={9.5}
+        gap={13}
+      />
+    </svg>
+  );
+}
+
+/** Chaîne d'épluchage (« peel chain ») : à chaque saut, une petite part part vers une plateforme, le gros continue. */
+function Peel() {
+  const hops = [0, 1, 2, 3];
+  return (
+    <svg viewBox="0 0 360 214">
+      {hops.map((k) => {
+        const x = 6 + k * 88;
+        const amount = ["10 BTC", "9,2 BTC", "8,5 BTC", "7,9 BTC"][k];
+        return (
+          <g key={k}>
+            <Box x={x} y={30} w={72} h={40} title={amount} sub={`adresse ${k + 1}`} color={C.out} />
+            {k < 3 && <Arrow id={`peel-${k}`} d={`M${x + 72},50 L${x + 86},50`} color={C.out} />}
+            {k > 0 && (
+              <g>
+                <Arrow id={`peel-d${k}`} d={`M${x + 36},70 L${x + 36},108`} color={C.in} dashed="3 3" />
+                <text x={x + 40} y={92} fontSize={8.5} fontFamily={MONO} fill={C.in}>
+                  {["", "0,8", "0,7", "0,6"][k]}
+                </text>
+                <rect x={x + 6} y={110} width={60} height={30} rx={6} fill={C.in} fillOpacity={0.1} stroke={C.in} strokeWidth={1.3} />
+                <Lines x={x + 36} y={122} lines={["plateforme", ["A", "B", "C"][k - 1]]} size={8.5} color={C.in} gap={10} />
+              </g>
+            )}
+          </g>
+        );
+      })}
+      <Label x={180} y={18} size={10} weight={600} color={C.out}>
+        Le gros montant continue, saut après saut…
+      </Label>
+      <Lines
+        x={180}
+        y={166}
+        lines={["…et à chaque saut une petite part est « épluchée » vers une plateforme.", "Suivre la grosse sortie, et requérir chaque plateforme touchée."]}
+        size={9.5}
+        gap={13}
+      />
+    </svg>
+  );
+}
+
+/** Autorisation malveillante : la victime signe « approve », le contrat de l'escroc vide ensuite ses jetons. */
+function Drainer() {
+  return (
+    <svg viewBox="0 0 360 214">
+      <Card x={4} y={14} w={104} h={74} color={C.primary} title="1. Faux site" lines={["« Réclamez votre", "airdrop » : la victime", "signe un message"]} />
+      <Arrow id="dr-1" d="M108,51 L126,51" color={C.danger} />
+      <Card x={128} y={14} w={104} h={74} color={C.danger} title="2. approve" lines={["« J'autorise le", "contrat X à dépenser", "mes USDT »"]} tint />
+      <Arrow id="dr-2" d="M232,51 L250,51" color={C.danger} />
+      <Card x={252} y={14} w={104} h={74} color={C.danger} title="3. transferFrom" lines={["Plus tard, X vide", "le portefeuille", "sans autre signature"]} tint />
+      <rect x={10} y={108} width={340} height={40} rx={8} fill={C.probable} fillOpacity={0.1} stroke={C.probable} strokeWidth={1.3} />
+      <Lines x={180} y={124} lines={["Sur l'explorateur : chercher la transaction « approve »", "et l'adresse « spender » autorisée : c'est le contrat de l'escroc"]} size={9.5} color={C.fg} gap={12} />
+      <Lines
+        x={180}
+        y={170}
+        lines={["La victime n'a jamais « envoyé » ses fonds : elle a signé une autorisation.", "Révoquer les autorisations restantes protège ce qui reste."]}
         size={9.5}
         gap={13}
       />
@@ -279,4 +340,6 @@ export const EXTRA_DIAGRAMS: Record<ExtraDiagramId, () => ReactNode> = {
   pseudonyme: Pseudonyme,
   "contrat-jeton": ContratJeton,
   garde: Garde,
+  peel: Peel,
+  drainer: Drainer,
 };

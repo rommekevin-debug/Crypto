@@ -33,7 +33,7 @@ export const MORE_DIAGRAM_IDS = [
   "blanchiment",
 ] as const;
 /** Schémas des notions de base, ajoutés en approfondissant le cours (src/components/cours/diagrams-extra.tsx). */
-export const EXTRA_DIAGRAM_IDS = ["banque-registre", "noeuds", "vie-tx", "pseudonyme", "contrat-jeton", "garde"] as const;
+export const EXTRA_DIAGRAM_IDS = ["banque-registre", "noeuds", "vie-tx", "pseudonyme", "contrat-jeton", "garde", "peel", "drainer"] as const;
 export const DIAGRAM_IDS = [...BASE_DIAGRAM_IDS, ...MORE_DIAGRAM_IDS, ...EXTRA_DIAGRAM_IDS] as const;
 export type DiagramId = (typeof DIAGRAM_IDS)[number];
 export type MoreDiagramId = (typeof MORE_DIAGRAM_IDS)[number];
@@ -109,7 +109,7 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "cryptomonnaie",
     title: "Qu'est-ce qu'une cryptomonnaie ?",
-    minutes: 10,
+    minutes: 9,
     summary: "Une monnaie numérique sans banque : adresses, transactions et clés, ce qui change pour l'enquêteur, et où l'argent rencontre une identité.",
     blocks: [
       {
@@ -226,7 +226,7 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "blockchain",
     title: "La blockchain, le registre public",
-    minutes: 11,
+    minutes: 12,
     summary: "Le registre partagé, les nœuds, les blocs enchaînés, qui les écrit, la vie d'une transaction, et ce qu'on peut y lire.",
     blocks: [
       {
@@ -402,7 +402,7 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "blockchains",
     title: "Les principales blockchains",
-    minutes: 10,
+    minutes: 7,
     summary: "Bitcoin, Ethereum et ses réseaux compatibles, Tron, Solana, Litecoin, Monero : reconnaître chacune.",
     blocks: [
       {
@@ -497,7 +497,7 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "jetons",
     title: "Jetons et stablecoins (USDT, USDC)",
-    minutes: 10,
+    minutes: 9,
     summary: "Des « monnaies dans la monnaie », émises par des sociétés qui peuvent les geler.",
     blocks: [
       {
@@ -621,7 +621,7 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "portefeuilles",
     title: "Portefeuilles, clés et phrase de récupération",
-    minutes: 10,
+    minutes: 7,
     summary: "Ce qu'est vraiment un portefeuille, ce qui donne accès aux fonds, et ce qu'il faut saisir.",
     blocks: [
       {
@@ -724,7 +724,7 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "cles-adresses",
     title: "Des 12 mots aux adresses : clés et dérivation",
-    minutes: 9,
+    minutes: 6,
     summary: "Comment une phrase de récupération donne des clés puis des adresses, et reconnaître les formats d'adresse Bitcoin.",
     blocks: [
       {
@@ -851,7 +851,7 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "logiciels-portefeuille",
     title: "Les logiciels de portefeuille",
-    minutes: 7,
+    minutes: 5,
     summary: "Electrum, Sparrow, MetaMask, Rabby : les reconnaître et savoir ce qu'ils montrent.",
     blocks: [
       {
@@ -868,10 +868,20 @@ const BASE_CHAPTERS: Chapter[] = [
           ["Rabby", "Ethereum et réseaux EVM", "Extension de navigateur", "Proche de MetaMask, affiche d'emblée les soldes sur plusieurs réseaux."],
         ],
       },
+      { type: "h", text: "Sur un téléphone" },
+      {
+        type: "p",
+        text: "Les portefeuilles les plus courants chez les particuliers sont des applications mobiles multi-réseaux : Trust Wallet, Exodus, Coinbase Wallet (à ne pas confondre avec le compte Coinbase : c'est un portefeuille personnel, Coinbase n'a pas les clés), ou, pour Tron et l'USDT, TronLink, imToken ou TokenPocket, très répandus dans les escroqueries en USDT. Ils sont souvent protégés par un code ou par l'empreinte digitale. Une fois ouverts, ils affichent les adresses (bouton « Recevoir »), les soldes et l'historique ; leurs réglages permettent en général d'afficher la phrase de récupération, après une nouvelle saisie du code.",
+      },
+      { type: "h", text: "Les applications des portefeuilles matériels" },
+      {
+        type: "p",
+        text: "Un boîtier Ledger ou Trezor s'utilise avec une application sur ordinateur ou téléphone (Ledger Live, Trezor Suite). L'application affiche les comptes et les soldes ; le boîtier, lui, garde les clés et doit être branché et déverrouillé par son code PIN pour signer. Trouver Ledger Live sur un ordinateur indique donc qu'un boîtier existe quelque part, et l'historique de l'application montre les adresses utilisées, même sans le boîtier.",
+      },
       { type: "h", text: "Electrum : la limite d'adresses" },
       {
         type: "p",
-        text: "Un portefeuille n'affiche que les adresses qu'il a déjà utilisées, plus une petite réserve (20 par défaut, la « gap limit »). Si le suspect a créé beaucoup d'adresses, certaines peuvent ne pas apparaître. Dans la console d'Electrum (menu Affichage → Console), la commande wallet.change_gap_limit(100) fait afficher les 100 premières adresses.",
+        text: "Une phrase de récupération peut produire un nombre illimité d'adresses, dans l'ordre (1re, 2e, 3e…). Quand on restaure un portefeuille, le logiciel ne peut pas toutes les vérifier : il parcourt les adresses dans l'ordre et s'arrête après 20 adresses vides d'affilée (la « gap limit », limite d'écart). Si le suspect a créé beaucoup d'adresses sans les utiliser, par exemple pour les donner à ses victimes, des adresses plus lointaines peuvent contenir des fonds sans apparaître. Dans la console d'Electrum (menu Affichage → Console), la commande wallet.change_gap_limit(100) fait afficher les 100 premières adresses.",
       },
       {
         type: "note",
@@ -924,22 +934,38 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "transactions",
     title: "Lire une transaction",
-    minutes: 8,
+    minutes: 7,
     summary: "Txid, expéditeur, destinataire, montant, frais : décoder ce que montre la fiche.",
     blocks: [
       {
         type: "p",
-        text: "Chaque [[transaction]] a un identifiant unique, le [[txid]] (64 caractères, parfois précédés de 0x). C'est la référence à citer dans un procès-verbal et dans une réquisition, avec la date UTC et le montant.",
+        text: "Chaque [[transaction]] a un identifiant unique, le [[txid]] : 64 caractères (chiffres et lettres de a à f), précédés de 0x sur Ethereum et les réseaux compatibles. C'est l'empreinte de la transaction : elle la désigne sans ambiguïté, sur toute la planète. C'est la référence à citer dans un procès-verbal et dans une réquisition, avec la date UTC et le montant.",
+      },
+      {
+        type: "p",
+        text: "Toutes les blockchains ne décrivent pas un paiement de la même façon. Il existe deux grandes manières de tenir le registre, et il faut savoir laquelle on lit : la lecture d'une fiche, et le suivi des fonds, en dépendent.",
       },
       { type: "h", text: "Modèle « comptes » : Ethereum, Tron" },
       {
         type: "p",
-        text: "C'est simple : une adresse « de » envoie un montant à une adresse « vers ». Un transfert de jeton (USDT) apparaît comme un mouvement du contrat du jeton.",
+        text: "C'est le modèle le plus intuitif, celui d'un compte bancaire : chaque adresse a un solde, et une transaction dit qu'une adresse « de » (From) envoie un montant à une adresse « vers » (To). Le solde de l'une baisse, celui de l'autre monte.",
+      },
+      {
+        type: "p",
+        text: "Une fiche de transaction Ethereum ou Tron montre en plus : les frais payés (en ETH ou TRX), le bloc et l'heure, le statut (réussie ou échouée : une transaction échouée est inscrite quand même, et ses frais sont perdus, mais aucun fonds n'a bougé) et le « nonce », un compteur qui numérote les transactions envoyées par l'adresse (la 1re, la 2e…).",
+      },
+      {
+        type: "p",
+        text: "Piège classique : pour un transfert de jeton, le champ « To » n'est pas le destinataire mais **le contrat du jeton** (celui de l'USDT, par exemple), et le champ « Value » vaut 0. Le vrai destinataire et le vrai montant figurent dans la partie « Token Transfers » (transferts de jetons) : la transaction est une demande adressée au contrat, qui déplace les jetons d'une ligne à l'autre de son registre. Kryptoflux affiche directement le destinataire et le montant réels.",
       },
       { type: "h", text: "Modèle « pièces » : Bitcoin, Litecoin" },
       {
         type: "p",
-        text: "Une transaction Bitcoin consomme des [[entrees-sorties|entrées]] (des fonds reçus auparavant) et crée des sorties. Comme on ne peut pas couper une pièce, l'excédent revient à l'expéditeur : c'est la [[monnaie-rendue|monnaie rendue]], souvent vers une nouvelle adresse lui appartenant.",
+        text: "Bitcoin fonctionne comme un porte-monnaie rempli de billets et de pièces de toutes valeurs. Chaque somme reçue reste une « pièce » distincte, d'un montant précis, tant qu'elle n'est pas dépensée. Pour payer, on donne des pièces entières : elles forment les [[entrees-sorties|entrées]] de la transaction. La transaction crée de nouvelles pièces, les sorties : une pour le destinataire et, comme on ne peut pas couper une pièce, une autre qui rend l'excédent à l'expéditeur. C'est la [[monnaie-rendue|monnaie rendue]], envoyée le plus souvent vers une adresse neuve qui lui appartient.",
+      },
+      {
+        type: "p",
+        text: "Les frais ne sont écrits nulle part : c'est la différence entre le total des entrées et le total des sorties, que le mineur empoche.",
       },
       {
         type: "p",
@@ -947,6 +973,10 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       { type: "diagram", id: "utxo", caption: "Une transaction Bitcoin : des entrées entières, une sortie vers le destinataire et la monnaie rendue." },
       { type: "video", id: "video-transaction", title: "Une transaction bitcoin, pas à pas" },
+      {
+        type: "p",
+        text: "Pour l'enquêteur, la question clé est donc : **laquelle des sorties est la monnaie rendue ?** C'est elle qui continue la piste de l'expéditeur. Plusieurs indices aident, aucun n'est une certitude : le paiement est souvent un montant rond (0,1 BTC, ou l'équivalent rond en euros) alors que la monnaie rendue a des décimales quelconques ; la monnaie rendue part vers une adresse neuve, du même type que les adresses d'entrée (bc1q… si les entrées sont en bc1q…) ; et elle est souvent dépensée plus tard avec d'autres fonds de l'expéditeur.",
+      },
       {
         type: "note",
         tone: "retenir",
@@ -964,11 +994,15 @@ const BASE_CHAPTERS: Chapter[] = [
       { type: "h", text: "UTXO et frais Bitcoin" },
       {
         type: "p",
-        text: "Sur Bitcoin, un solde n'est pas un nombre inscrit quelque part : c'est la somme des [[utxo|UTXO]], les montants reçus et pas encore dépensés. Une transaction consomme des UTXO entiers et en crée de nouveaux.",
+        text: "Les « pièces » de Bitcoin ont un nom technique : les [[utxo|UTXO]] (Unspent Transaction Outputs, sorties de transaction non dépensées). Le solde d'une adresse n'est pas un nombre inscrit quelque part : c'est la somme de ses UTXO. Une transaction consomme des UTXO entiers et en crée de nouveaux.",
       },
       {
         type: "p",
-        text: "Les frais se mesurent en [[sat-vb|sat/vB]] (satoshis par unité de taille). Sur mempool.space, une transaction affiche : entrées, sorties, montants, frais, taille et poids, taux de frais, bloc et statut. Un taux très élevé trahit souvent une personne pressée de déplacer les fonds.",
+        text: "Sur Bitcoin, les frais ne dépendent pas du montant envoyé mais de la place que la transaction occupe dans le bloc (plus elle a d'entrées, plus elle est lourde). Ils se mesurent en [[sat-vb|sat/vB]] : satoshis (le cent-millionième de bitcoin) par unité de taille. Comme la place dans chaque bloc est limitée, les mineurs choisissent les transactions qui paient le plus par unité : payer plus, c'est passer plus vite.",
+      },
+      {
+        type: "p",
+        text: "Sur mempool.space, une transaction affiche : entrées, sorties, montants, frais, taille et poids, taux de frais, bloc et statut. Un taux très élevé par rapport aux autres transactions du moment trahit souvent une personne pressée de déplacer les fonds, par exemple juste après une escroquerie ou à l'annonce d'une enquête.",
       },
     ],
     quiz: [
@@ -1001,7 +1035,7 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "tracage",
     title: "Suivre l'argent : la méthode",
-    minutes: 10,
+    minutes: 6,
     summary: "Du versement de la victime jusqu'à une plateforme, saut par saut, en qualifiant chaque lien.",
     blocks: [
       {
@@ -1018,7 +1052,6 @@ const BASE_CHAPTERS: Chapter[] = [
         ],
       },
       { type: "diagram", id: "parcours", caption: "Saut après saut, chaque flèche est qualifiée : établi, probable ou hypothèse, jusqu'à une plateforme ou un point de rupture." },
-      { type: "video", id: "video-escroquerie", title: "Le trajet de l'argent d'une escroquerie" },
       { type: "h", text: "Reconnaître les fonds de la victime" },
       {
         type: "p",
@@ -1036,15 +1069,16 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       {
         type: "p",
-        text: "Voir [[certitude]]. Ces niveaux apparaissent dans le rapport : ils protègent la procédure en distinguant ce qui est constaté de ce qui est déduit.",
+        text: "Pourquoi ces [[certitude|niveaux de certitude]] ? Parce qu'un traçage mélange deux choses de nature différente : ce que la blockchain montre (une transaction de A vers B existe, c'est un fait) et ce que l'enquêteur en déduit (ces fonds-là sont ceux de la victime, ces deux adresses sont au même homme). Une défense attaquera d'abord les déductions présentées comme des faits. Qualifier chaque lien protège la procédure : ce qui est établi l'est sans discussion, ce qui est probable est argumenté, ce qui est une hypothèse est signalé comme tel et pourra être confirmé par une réquisition. Ces niveaux apparaissent dans le graphe et dans le rapport.",
       },
       { type: "h", text: "Les pièges classiques" },
       {
         type: "list",
         items: [
-          "**Adresse sosie** : un escroc crée une adresse qui commence et finit comme une vraie ([[sosie]]). Comparez toujours l'adresse entière.",
-          "**Explosion des pistes** : une adresse de plateforme a des millions de transactions. Arrêtez-vous à la plateforme : c'est elle qu'on requiert.",
-          "**Poussière** : de minuscules montants envoyés à des milliers d'adresses (publicité, empoisonnement). Ignorez-les.",
+          "**Adresse sosie** : un escroc crée une adresse qui commence et finit par les mêmes caractères qu'une vraie ([[sosie|adresse piège]]), en espérant qu'on ne vérifie que le début et la fin. Comparez toujours l'adresse entière, caractère par caractère, ou mieux, copiez-collez.",
+          "**Explosion des pistes** : une adresse de plateforme a des millions de transactions, et suivre ses sorties revient à suivre tous les clients de la plateforme. Arrêtez-vous à l'adresse de dépôt de la plateforme : c'est elle qu'on requiert.",
+          "**Poussière** (« dust ») : de minuscules montants, quelques centimes, envoyés à des milliers d'adresses, pour faire de la publicité, pour préparer un empoisonnement d'adresse ou pour tenter de pister les portefeuilles. Ces envois ne disent rien des fonds de la victime : ignorez-les.",
+          "**Les fonds mélangés** : quand l'adresse de l'escroc reçoit d'autres fonds avant de renvoyer, on ne peut pas dire quelle part de chaque sortie vient de la victime. Raisonnez sur les montants et la chronologie, et qualifiez « probable » plutôt qu'« établi ».",
         ],
       },
       {
@@ -1099,17 +1133,29 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "plateformes",
     title: "Plateformes d'échange et réquisitions",
-    minutes: 8,
+    minutes: 5,
     summary: "Là où le traçage débouche sur une identité : ce qu'une plateforme sait et comment le demander.",
     blocks: [
       {
         type: "p",
-        text: "Une [[plateforme]] (Binance, Coinbase, Kraken, OKX…) permet d'acheter et vendre des cryptomonnaies contre des euros. Pour cela, elle vérifie l'identité de ses clients (« KYC ») et relie leur compte à un compte bancaire.",
+        text: "Une [[plateforme]] d'échange (Binance, Coinbase, Kraken, OKX…) est une entreprise qui permet d'acheter et vendre des cryptomonnaies contre des euros, et de les échanger entre elles. C'est le point de passage obligé de la plupart des fonds criminels : tôt ou tard, il faut convertir les cryptos en monnaie utilisable.",
+      },
+      {
+        type: "p",
+        text: "Les plateformes régulées sont soumises aux règles de lutte contre le blanchiment : avant d'ouvrir un compte, elles vérifient l'identité du client (« [[kyc|KYC]] », Know Your Customer : pièce d'identité, selfie, parfois justificatif de domicile et origine des fonds), relient le compte à un compte bancaire et surveillent les opérations. Elles doivent aussi signaler les opérations suspectes à la cellule de renseignement financier (Tracfin en France).",
       },
       { type: "h", text: "Les adresses de dépôt" },
       {
         type: "p",
-        text: "Chaque client reçoit une [[adresse-depot|adresse de dépôt]] personnelle. Quand les fonds arrivent dessus, la plateforme sait à quel client ils sont crédités, puis les regroupe dans ses grands portefeuilles. C'est l'adresse de dépôt et le txid qu'il faut indiquer dans la réquisition.",
+        text: "Une plateforme fonctionne comme une banque : le client n'a pas de clés, seulement un compte. Pour qu'il puisse y verser des cryptos, la plateforme lui attribue une [[adresse-depot|adresse de dépôt]] personnelle, qu'elle contrôle. Quand des fonds arrivent sur cette adresse, la plateforme crédite le compte du client correspondant.",
+      },
+      {
+        type: "p",
+        text: "Puis, régulièrement, elle vide les adresses de dépôt de tous ses clients vers ses grands portefeuilles communs : des adresses qui reçoivent et envoient des milliers de transactions par jour. À partir de là, les fonds de tous les clients sont mélangés, et suivre ces adresses n'a plus de sens. C'est pourquoi **on s'arrête à l'adresse de dépôt** : elle désigne un seul client. C'est elle, avec le txid, qu'il faut indiquer dans la réquisition.",
+      },
+      {
+        type: "p",
+        text: "De même, ce qui se passe à l'intérieur de la plateforme n'apparaît pas sur la blockchain : un achat, une vente, un virement d'un client à un autre ne sont inscrits que dans les livres de la plateforme. Seule la réquisition permet de les voir. Quand le client retire des fonds, ils repartent d'un portefeuille commun de la plateforme vers l'adresse de son choix : la piste reprend sur la blockchain, à partir des adresses de retrait que la plateforme communique.",
       },
       { type: "h", text: "Ce qu'on peut obtenir" },
       {
@@ -1181,9 +1227,59 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "obstacles",
     title: "Les obstacles : mélangeurs, ponts, échanges",
-    minutes: 8,
+    minutes: 9,
     summary: "Les techniques qui cassent la piste, et comment les reconnaître.",
     blocks: [
+      {
+        type: "p",
+        text: "Celui qui veut cacher l'origine de fonds sait que la blockchain garde tout. Il ne peut pas effacer la trace ; il cherche donc à la **casser** (rendre impossible le lien entre ce qui entre et ce qui sort) ou à la **noyer** (la multiplier jusqu'à décourager le suiveur). Chaque technique a sa signature, et presque toutes laissent une piste. Les reconnaître évite deux erreurs : s'arrêter trop tôt, ou affirmer un lien qui n'est qu'une hypothèse.",
+      },
+      { type: "h", text: "Les mélangeurs" },
+      {
+        type: "p",
+        text: "Un [[melangeur|mélangeur]] (« mixer ») met en commun les fonds de nombreux utilisateurs puis les redistribue. L'utilisateur dépose, attend, puis retire la même somme (moins une commission) vers une adresse neuve. Comme des centaines de personnes déposent et retirent les mêmes montants, on ne peut plus dire quel retrait correspond à quel dépôt.",
+      },
+      {
+        type: "p",
+        text: "Il en existe deux sortes. Les mélangeurs centralisés sont des sociétés, souvent clandestines, qui reçoivent les fonds et en renvoient d'autres : plusieurs ont été démantelés par les autorités, et leurs serveurs saisis ont parfois permis de relier dépôts et retraits. Les mélangeurs décentralisés, comme [[tornado-cash|Tornado Cash]] sur Ethereum, sont des contrats : on y dépose des montants fixes (0,1, 1, 10 ou 100 ETH), et on retire plus tard avec un code secret, vers n'importe quelle adresse.",
+      },
+      { type: "diagram", id: "melangeur", caption: "Un mélangeur mêle les fonds de nombreuses personnes : le lien entre entrée et sortie est cassé." },
+      {
+        type: "p",
+        text: "Ce qu'on peut faire : noter précisément l'entrée (montant, heure, txid) ; chercher des retraits de même montant dans les heures ou jours suivants, surtout s'ils partent vers des adresses neuves qui rejoignent ensuite une plateforme ; et rester prudent, car tout rapprochement est une **hypothèse**. Le passage par un mélangeur est en lui-même un élément d'enquête : il caractérise souvent une volonté de dissimulation, donc du blanchiment.",
+      },
+      { type: "h", text: "Le CoinJoin" },
+      {
+        type: "p",
+        text: "Le [[coinjoin|CoinJoin]] est la version Bitcoin du mélange, sans intermédiaire qui garde les fonds : plusieurs utilisateurs signent ensemble une seule grosse transaction, qui a beaucoup d'entrées et beaucoup de sorties de **montants identiques**. On ne sait pas quelle sortie revient à quelle entrée. Certains logiciels de portefeuille le proposent en un clic. On le reconnaît à sa forme : des dizaines d'entrées, des dizaines de sorties au montant rond identique. Attention : la règle de l'entrée commune (plusieurs adresses en entrée = un même détenteur) ne s'y applique pas.",
+      },
+      { type: "h", text: "Les ponts entre blockchains" },
+      {
+        type: "p",
+        text: "Un [[pont]] (« bridge ») fait passer des fonds d'une blockchain à une autre, par exemple de l'USDT d'Ethereum vers Tron, ou de l'ETH vers Arbitrum. En réalité rien ne voyage : le pont bloque les fonds dans un contrat du premier réseau et libère ou crée l'équivalent sur le second. La piste ne se casse pas, elle **change de registre** : il faut aller chercher l'arrivée sur l'autre blockchain, avec le même montant (moins les frais), quelques minutes plus tard, souvent vers la même adresse 0x….",
+      },
+      { type: "diagram", id: "pont", caption: "Le pont verrouille les jetons sur le premier réseau et les libère sur le second : la piste continue sur l'autre blockchain." },
+      { type: "h", text: "Les échanges de jetons" },
+      {
+        type: "p",
+        text: "Changer d'USDT en ETH, ou d'ETH en USDC, sur un échange décentralisé ([[swap]]) ne casse rien : la transaction d'échange est publique et montre ce qui entre et ce qui sort. Il faut simplement continuer à suivre le nouveau jeton. Les services d'échange instantané (sites où l'on envoie une crypto et reçoit une autre, sans ouvrir de compte) sont des sociétés : parfois peu regardantes sur l'identité, elles gardent au moins les adresses de départ et d'arrivée, l'adresse IP et parfois un courriel. Une réquisition est possible si la société est identifiée.",
+      },
+      { type: "h", text: "La chaîne d'épluchage (« peel chain »)" },
+      {
+        type: "p",
+        text: "Une grosse somme passe d'adresse en adresse ; à chaque saut, une petite partie est détachée vers une plateforme ou un autre service, et le reste continue vers une adresse neuve. Sur des dizaines de sauts, les fonds sont dispersés par petites sommes, chacune trop faible pour attirer l'attention. Pour suivre : à chaque saut, le gros montant (la monnaie rendue) est la suite de la chaîne, et chaque petite sortie vers une plateforme est une réquisition possible.",
+      },
+      { type: "diagram", id: "peel", caption: "À chaque saut, une petite part part vers une plateforme, le reste continue : suivre le gros montant, requérir chaque plateforme touchée." },
+      { type: "h", text: "Les autres techniques" },
+      {
+        type: "list",
+        items: [
+          "**Le fractionnement** : une somme est découpée en dizaines de petits envois vers autant d'adresses, puis regroupée plus loin. Cherchez le point de regroupement.",
+          "**Les adresses jetables** : une adresse neuve à chaque étape. Elles n'ont qu'une entrée et une sortie : c'est justement ce qui les signale.",
+          "**La conversion en Monero** : les fonds deviennent invisibles sur la blockchain. Il reste la plateforme ou le service qui a fait la conversion.",
+          "**Les échanges de particulier à particulier** (« P2P ») : la crypto est vendue contre un virement bancaire ou des espèces à un autre particulier. Si cela passe par l'espace P2P d'une plateforme, celle-ci connaît les deux parties ; sinon, le virement bancaire est la piste.",
+        ],
+      },
       {
         type: "table",
         head: ["Technique", "Principe", "Ce qu'on peut faire"],
@@ -1193,19 +1289,18 @@ const BASE_CHAPTERS: Chapter[] = [
           ["Pont (« bridge »)", "Les fonds quittent une blockchain et réapparaissent sur une autre", "Retrouver la transaction d'arrivée sur l'autre réseau (même montant, quelques minutes après)"],
           ["Échange décentralisé (swap)", "Un jeton est échangé contre un autre (USDT → ETH)", "Le txid montre ce qui entre et ce qui sort : la piste continue"],
           ["Service d'échange instantané", "Société qui échange sans compte (parfois sans KYC)", "Réquisition possible si la société est identifiée"],
-          ["Chaîne de « peel »", "Une grosse somme est écrémée petit à petit sur des dizaines de sauts", "Suivre la grosse sortie (la monnaie rendue) à chaque saut"],
+          ["Chaîne d'épluchage (« peel »)", "Une grosse somme est écrémée petit à petit sur des dizaines de sauts", "Suivre la grosse sortie (la monnaie rendue) à chaque saut"],
           ["Conversion en Monero", "Les fonds deviennent invisibles", "Travailler sur la plateforme de conversion"],
         ],
       },
       {
         type: "p",
-        text: "Kryptoflux signale les adresses que les listes publiques attribuent à un mélangeur ou à un service connu. Un passage par un mélangeur n'est pas une fin d'enquête : il doit être noté, car il caractérise souvent une volonté de dissimulation (blanchiment).",
+        text: "Kryptoflux signale les adresses que les listes publiques attribuent à un mélangeur, un pont ou un service connu, et les marque comme points de rupture dans le graphe.",
       },
-      { type: "diagram", id: "melangeur", caption: "Un mélangeur mêle les fonds de nombreuses personnes : le lien entre entrée et sortie est cassé." },
       {
         type: "note",
         tone: "attention",
-        text: "Tout lien « de l'autre côté » d'un mélangeur ou d'un pont reste une hypothèse tant qu'un élément extérieur (réquisition, saisie) ne le confirme pas. Indiquez-le comme tel dans le graphe.",
+        text: "Tout lien « de l'autre côté » d'un mélangeur ou d'un CoinJoin reste une hypothèse tant qu'un élément extérieur (réquisition, saisie) ne le confirme pas. Indiquez-le comme tel dans le graphe. Pour un pont ou un swap, le lien peut en revanche être établi : la blockchain le montre.",
       },
     ],
     quiz: [
@@ -1236,20 +1331,66 @@ const BASE_CHAPTERS: Chapter[] = [
     summary: "Reconnaître le scénario aide à savoir où chercher les fonds.",
     blocks: [
       {
+        type: "p",
+        text: "La plupart des plaintes suivent quelques scénarios bien rodés. Les reconnaître aide à poser les bonnes questions à la victime, à savoir quelles traces chercher et à agir dans le bon ordre : d'abord ce qui peut encore être gelé, ensuite le traçage.",
+      },
+      { type: "h", text: "Le faux placement" },
+      {
+        type: "p",
+        text: "C'est l'escroquerie la plus lourde en montants. Le contact naît sur un réseau social, une application de rencontre, une publicité utilisant l'image d'une personnalité, ou un « mauvais numéro » qui devient une conversation amicale. Après des jours ou des semaines de mise en confiance, l'escroc présente une « opportunité » : un site ou une application d'investissement, d'apparence professionnelle.",
+      },
+      {
+        type: "p",
+        text: "La victime achète des cryptos (le plus souvent des USDT) sur une vraie plateforme, puis les envoie à l'adresse indiquée par le faux site. Le site affiche des gains fictifs ; un premier petit retrait est parfois honoré pour rassurer. Puis la victime investit davantage, et quand elle veut tout retirer, on lui réclame des « taxes », des « frais de déblocage » ou une « caution ». Aucun retrait n'arrive jamais.",
+      },
+      {
         type: "list",
         items: [
-          "**Faux placement** (souvent après une rencontre en ligne) : la victime voit des gains fictifs sur un faux site, puis paie des « frais » pour retirer. Fonds en USDT sur Tron, très souvent, vers une plateforme asiatique.",
-          "**Faux conseiller / faux support** : un prétendu conseiller de plateforme ou de banque fait transférer les fonds vers une adresse « sécurisée ».",
-          "**Empoisonnement d'adresse** : l'escroc envoie un montant nul depuis une adresse [[sosie|piège]] ; la victime la recopie dans son historique lors du paiement suivant.",
-          "**Autorisation malveillante (« drainer »)** : la victime signe sur un faux site une autorisation qui permet de vider ses jetons. Le txid montre une fonction « approve » ou « transferFrom ».",
-          "**Rançongiciel et sextorsion** : paiement demandé en bitcoins vers une adresse donnée dans le message. Une même adresse peut servir à des centaines de victimes : recherchez-la.",
-          "**Achat via distributeur ou coupon** : la victime achète des cryptomonnaies en espèces ou en coupon, puis les envoie : le point d'achat peut avoir des traces (vidéo, ticket).",
+          "**Traces** : les adresses de dépôt fournies par le faux site (souvent une par versement), les txid dans l'historique de la plateforme de la victime, le nom de domaine du site, les comptes de messagerie.",
+          "**Fonds** : USDT sur Tron, très souvent, regroupés vite puis envoyés vers des plateformes, fréquemment hors d'Europe.",
+          "**Priorité** : vérifier si des USDT sont encore sur les adresses, pour demander un gel.",
         ],
+      },
+      { type: "video", id: "video-escroquerie", title: "Le trajet de l'argent d'une escroquerie" },
+      { type: "h", text: "Le faux conseiller, le faux support" },
+      {
+        type: "p",
+        text: "Un faux conseiller bancaire, un faux agent de la plateforme ou un faux policier appelle la victime : son compte serait piraté, il faut « mettre l'argent en sécurité ». Il la guide pour acheter des cryptos et les envoyer vers une adresse « sécurisée », qui est la sienne. Variante : un faux support technique prend la main sur l'ordinateur à distance. Traces : le numéro appelant (souvent usurpé), les logiciels de prise en main à distance installés, l'adresse destinataire.",
+      },
+      { type: "h", text: "L'empoisonnement d'adresse" },
+      {
+        type: "p",
+        text: "L'escroc repère une victime qui fait des paiements réguliers. Il crée une adresse qui commence et finit par les mêmes caractères qu'une adresse que la victime utilise ([[sosie|adresse piège]]), puis lui envoie un montant nul ou minuscule depuis cette adresse. L'adresse piège apparaît ainsi dans l'historique de la victime. Au paiement suivant, la victime copie l'adresse depuis son historique sans tout vérifier, et paie l'escroc. Signe caractéristique : dans l'historique, une transaction de 0 juste après un vrai paiement, depuis une adresse ressemblante.",
+      },
+      { type: "h", text: "L'autorisation malveillante (« drainer »)" },
+      {
+        type: "p",
+        text: "Sur les réseaux compatibles Ethereum, un contrat peut être autorisé à dépenser les jetons d'une adresse : c'est la fonction « approve ». Les escrocs créent de faux sites (faux airdrop, faux NFT, fausse plateforme) qui demandent à la victime de « connecter son portefeuille » et de signer. Ce qu'elle signe, c'est une autorisation. Plus tard, le contrat de l'escroc vide ses jetons avec « transferFrom », sans qu'elle ait rien envoyé elle-même.",
+      },
+      { type: "diagram", id: "drainer", caption: "La victime signe une autorisation sur un faux site ; le contrat de l'escroc vide ensuite ses jetons sans autre signature." },
+      {
+        type: "p",
+        text: "Sur l'explorateur, on cherche la transaction « approve » (ou une signature « permit ») et l'adresse autorisée (« spender ») : c'est le point de départ du traçage. Conseillez à la victime de révoquer les autorisations restantes pour protéger ce qui reste.",
+      },
+      { type: "h", text: "Rançongiciel et sextorsion" },
+      {
+        type: "p",
+        text: "Un rançongiciel chiffre les fichiers d'une entreprise ou d'une collectivité et réclame une rançon en bitcoins. La sextorsion par courriel prétend détenir des images compromettantes et exige un paiement. Dans les deux cas, l'adresse de paiement est donnée dans le message. Les campagnes de sextorsion envoient le même message à des milliers de personnes : une même adresse peut concerner des centaines de victimes. Recherchez-la sur internet et dans les bases de plaintes : d'autres procédures peuvent exister.",
+      },
+      { type: "h", text: "La fausse récupération" },
+      {
+        type: "p",
+        text: "Après une première escroquerie, la victime est recontactée par de faux avocats, de faux « hackers éthiques », de faux enquêteurs ou de fausses autorités qui promettent de récupérer ses fonds contre des frais. C'est une seconde escroquerie, souvent menée par le même réseau, qui connaît déjà la victime. Prévenez systématiquement les victimes : aucun service sérieux ne garantit la récupération de cryptos contre paiement d'avance.",
+      },
+      { type: "h", text: "Achat en espèces ou par coupon" },
+      {
+        type: "p",
+        text: "Certaines victimes achètent des cryptos en espèces dans un distributeur, ou avec un coupon acheté en bureau de tabac, puis les envoient à l'escroc. Le point d'achat peut avoir des traces : ticket, vidéosurveillance, numéro de coupon, données du fournisseur du service.",
       },
       {
         type: "note",
         tone: "terrain",
-        text: "Demandez toujours à la victime : capture du paiement, adresse destinataire copiée (pas recopiée), date et heure, plateforme utilisée pour acheter. Sa propre plateforme peut fournir le txid exact.",
+        text: "Demandez toujours à la victime : capture du paiement, adresse destinataire copiée (pas recopiée), date et heure, plateforme utilisée pour acheter, captures du faux site et des conversations. Sa propre plateforme peut fournir le txid exact. Dites-lui de ne plus rien payer.",
       },
       {
         type: "cas",
@@ -1273,6 +1414,18 @@ const BASE_CHAPTERS: Chapter[] = [
         why: "L'USDT sur Tron est rapide et peu coûteux : c'est le standard de ces fraudes.",
       },
       {
+        q: "Les jetons d'une victime ont été vidés sans qu'elle envoie rien. Que chercher sur l'explorateur ?",
+        options: ["Un mélangeur", "Une transaction « approve » et l'adresse autorisée", "Un pont"],
+        answer: 1,
+        why: "Elle a signé une autorisation sur un faux site : l'adresse autorisée (« spender ») est le point de départ.",
+      },
+      {
+        q: "Un « cabinet d'avocats » propose à la victime de récupérer ses fonds contre 2 000 € de frais. C'est…",
+        options: ["Une démarche normale", "Probablement une seconde escroquerie", "Une procédure judiciaire"],
+        answer: 1,
+        why: "Les fausses récupérations visent les victimes déjà escroquées ; personne ne garantit une récupération contre paiement d'avance.",
+      },
+      {
         q: "Pourquoi rechercher l'adresse d'une sextorsion sur Internet ?",
         options: ["Elle est souvent réutilisée pour de nombreuses victimes", "Pour la geler", "Ce n'est pas utile"],
         answer: 0,
@@ -1283,7 +1436,7 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "explorateurs",
     title: "Explorateurs et outils d'analyse",
-    minutes: 8,
+    minutes: 5,
     summary: "Blockchair, mempool.space, Etherscan, BscScan, DeBank, Arkham : quoi chercher où, et avec quelles précautions.",
     blocks: [
       {
@@ -1301,6 +1454,22 @@ const BASE_CHAPTERS: Chapter[] = [
           ["Solana Explorer", "Solana", "Explorateur officiel du réseau : adresse, transaction (« signature »), comptes de jetons."],
           ["DeBank", "Ethereum et réseaux EVM", "Vue d'ensemble d'une adresse sur tous les réseaux EVM : jetons, valeur, positions DeFi."],
           ["Arkham", "Multi-réseaux", "Analyse et graphe (Visualizer), étiquettes d'entités. Compte nécessaire."],
+        ],
+      },
+      { type: "h", text: "Lire la fiche d'une adresse" },
+      {
+        type: "p",
+        text: "Quel que soit l'explorateur, la fiche d'une adresse donne à peu près les mêmes informations, et chacune raconte quelque chose :",
+      },
+      {
+        type: "list",
+        items: [
+          "**Le solde** : ce que l'adresse détient au moment de la consultation. Un solde non nul chez l'escroc, c'est peut-être une saisie ou un gel possible.",
+          "**Le total reçu et le total envoyé** : l'ordre de grandeur de l'activité. Une adresse qui a reçu des millions n'est pas celle d'un particulier.",
+          "**Le nombre de transactions** : quelques-unes pour une adresse jetable, des milliers ou des millions pour une plateforme ou un service.",
+          "**La première et la dernière activité** : une adresse créée la veille du premier versement de la victime, et vidée le lendemain du dernier, a sans doute été créée pour l'escroquerie.",
+          "**Les jetons détenus** (Ethereum, Tron…) : USDT, USDC et autres, chacun avec son contrat.",
+          "**L'étiquette** éventuelle (« Binance 14 », « Tornado Cash ») : une attribution par l'explorateur, à vérifier.",
         ],
       },
       { type: "h", text: "Lire une transaction Ethereum" },
@@ -1359,7 +1528,7 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "outils",
     title: "Les outils à disposition",
-    minutes: 6,
+    minutes: 5,
     summary: "Ce que fait Kryptoflux, et les autres ressources : explorateurs, listes, services spécialisés.",
     blocks: [
       { type: "h", text: "Kryptoflux" },
@@ -1418,13 +1587,14 @@ const BASE_CHAPTERS: Chapter[] = [
       {
         type: "list",
         items: [
-          "**Copier-coller**, jamais recopier : un seul caractère faux désigne une autre adresse. Kryptoflux vérifie la [[somme-controle|somme de contrôle]] quand elle existe.",
-          "**Comparer l'adresse entière** (pas seulement le début et la fin).",
-          "**Tout dater en UTC** et citer le txid.",
-          "**Distinguer constaté et déduit** (établi / probable / hypothèse).",
-          "**Ne jamais envoyer de fonds** vers une adresse suspecte, même un centime « pour tester » : c'est une interaction visible par l'escroc.",
-          "**Exporter régulièrement le dossier** : il n'est enregistré que dans l'appareil.",
-          "**Agir vite** : des USDT encore présents peuvent être gelés, mais ils peuvent partir dans l'heure.",
+          "**Copier-coller**, jamais recopier : un seul caractère faux désigne une autre adresse, qui existe peut-être et appartient à quelqu'un d'autre. Les derniers caractères de la plupart des adresses servent de [[somme-controle|somme de contrôle]] (ils sont calculés à partir des autres) : Kryptoflux la vérifie et signale une adresse mal recopiée.",
+          "**Comparer l'adresse entière**, pas seulement le début et la fin : c'est exactement ce que les escrocs exploitent avec les adresses pièges.",
+          "**Tout dater en UTC** et citer le txid : une heure sans fuseau est ambiguë, un txid ne l'est jamais.",
+          "**Distinguer constaté et déduit** (établi / probable / hypothèse) : c'est ce qui rend le travail opposable devant un juge.",
+          "**Ne jamais envoyer de fonds** vers une adresse suspecte, même un centime « pour tester » : c'est une interaction visible par l'escroc, qui peut l'alerter, et l'adresse de l'enquêteur entre dans son historique.",
+          "**Rester discret** : consulter une adresse sur un site tiers peut être vu par ce site, et certains suspects surveillent leurs adresses. Kryptoflux interroge les sources depuis son serveur.",
+          "**Exporter régulièrement le dossier** : il n'est enregistré que dans l'appareil, et un téléphone perdu ou réinitialisé l'emporte avec lui.",
+          "**Agir vite** : des USDT encore présents peuvent être gelés, mais ils peuvent partir dans l'heure. Le gel d'abord, le traçage complet ensuite.",
         ],
       },
       { type: "h", text: "La valeur probante" },

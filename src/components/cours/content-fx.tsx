@@ -164,7 +164,7 @@ export function ZoomableFigure({ caption, children }: { caption: string; childre
           setZoom(1);
           setOpen(true);
         }}
-        className="absolute top-2 right-2 z-10 flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-card/90 px-3 text-xs font-medium shadow-sm backdrop-blur active:scale-95"
+        className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-medium text-foreground shadow-sm active:scale-95"
         aria-label={`Agrandir le schéma : ${caption}`}
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
