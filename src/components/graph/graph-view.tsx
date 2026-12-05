@@ -31,7 +31,7 @@ import { CopyButton } from "@/components/adresse/copy-button";
 import { IconDownload, IconGraph, IconList, IconRoute, IconSearch, IconWallet } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/empty-state";
 import { toast } from "@/components/ui/toast";
-import { GrabHandle, useSwipeDown } from "@/components/ui/swipe";
+import { Sheet, SheetClose } from "@/components/ui/sheet";
 import { formatFr } from "@/lib/amounts";
 import { CHAIN_LABELS, type Chain } from "@/lib/chains/types";
 import { layout, type LayoutNode, looseEnds, nodeId } from "@/lib/graph/flows";
@@ -684,18 +684,14 @@ function NodePanel({ project, data, arrival, onLink, onClose }: { project: Proje
   const [follow, setFollow] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (window.matchMedia("(min-width: 640px)").matches) ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [data.address]);
-  const swipe = useSwipeDown(onClose);
   return (
     <div ref={ref}>
-      <Card className="fade-in space-y-3 border-primary/40 shadow-[var(--shadow)]" style={swipe.style}>
-        <GrabHandle {...swipe.bind} />
+      <Sheet onClose={onClose} label={`Adresse ${CHAIN_LABELS[data.chain]}`} className="border-primary/40">
         <div className="flex items-start justify-between gap-2">
           <CardTitle icon={IconWallet} className="mb-0">Adresse {CHAIN_LABELS[data.chain]}</CardTitle>
-          <button className="min-h-9 px-2 text-sm text-muted-foreground" onClick={onClose} aria-label="Fermer">
-            ✕
-          </button>
+          <SheetClose />
         </div>
         <p className="mono break-all text-sm">{data.address}</p>
         {[...data.mine.map((l) => ({ ...l, from: "dossier" })), ...data.pub.map((l) => ({ label: l.label, certainty: l.certainty, category: l.category, from: l.source }))].map((l, i) => (
@@ -788,7 +784,7 @@ function NodePanel({ project, data, arrival, onLink, onClose }: { project: Proje
         >
           Retirer cette adresse du graphe
         </button>
-      </Card>
+      </Sheet>
     </div>
   );
 }
@@ -798,22 +794,18 @@ const actionCls =
 
 function EdgePanel({ project, flows, onClose }: { project: Project; flows: Flow[]; onClose: () => void }) {
   const f0 = flows[0];
-  const swipe = useSwipeDown(onClose);
   return (
-    <Card className="fade-in space-y-3 shadow-[var(--shadow)]" style={swipe.style}>
-      <GrabHandle {...swipe.bind} />
-      <div className="flex items-start justify-between gap-2">
-        <CardTitle>
-          {flows.length} flux de {short(f0.from, 6)} vers {short(f0.to, 6)}
-        </CardTitle>
-        <button className="min-h-9 px-2 text-sm text-muted-foreground" onClick={onClose} aria-label="Fermer">
-          ✕
-        </button>
-      </div>
-      {flows.map((f) => (
-        <FlowItem key={f.id} projectId={project.id} f={f} />
-      ))}
-    </Card>
+    <Sheet onClose={onClose} label={`${flows.length} flux de ${short(f0.from, 6)} vers ${short(f0.to, 6)}`}>
+          <div className="flex items-start justify-between gap-2">
+            <CardTitle>
+              {flows.length} flux de {short(f0.from, 6)} vers {short(f0.to, 6)}
+            </CardTitle>
+            <SheetClose />
+          </div>
+          {flows.map((f) => (
+            <FlowItem key={f.id} projectId={project.id} f={f} />
+          ))}
+    </Sheet>
   );
 }
 
@@ -895,7 +887,7 @@ function LinkDialog({ from, to, onDone, onCancel }: { from: LayoutNode; to: Layo
   const [msg, setMsg] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (window.matchMedia("(min-width: 640px)").matches) ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, []);
   const sameChain = from.chain === to.chain;
   return (

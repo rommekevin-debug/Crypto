@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { IconScale } from "@/components/ui/icons";
+import { CountUp } from "@/components/ui/count-up";
 import { ToneLogo } from "@/components/ui/tone-logo";
 import { CHAIN_LABELS } from "@/lib/chains/types";
 import { nodeId } from "@/lib/graph/flows";
@@ -144,14 +145,14 @@ function Result({ r }: { r: Prejudice }) {
   return (
     <div className="space-y-3">
       <p>
-        <span className="display text-[26px] leading-none">{eur(r.total)}</span>{" "}
+        <CountUp cents={r.total} className="display text-[26px] leading-none" />{" "}
         <span className="text-xs text-muted-foreground">
           sortis de {r.victims.length > 1 ? `${r.victims.length} adresses` : "l'adresse"} de la victime
         </span>
       </p>
       {r.total > BigInt(0) && (
         <>
-          <div className="flex h-3 overflow-hidden rounded-full bg-muted" role="img" aria-label={parts.map((x) => `${x.label} : ${eur(x.c)}`).join(", ")}>
+          <div className="bar-grow flex h-3 overflow-hidden rounded-full bg-muted" role="img" aria-label={parts.map((x) => `${x.label} : ${eur(x.c)}`).join(", ")}>
             {parts.map((x) => (
               <span key={x.k} style={{ width: `${pct(x.c, r.total)}%`, background: x.tone }} />
             ))}
@@ -161,7 +162,7 @@ function Result({ r }: { r: Prejudice }) {
               <li key={x.k} className="flex items-center gap-2 text-sm">
                 <span className="size-2.5 shrink-0 rounded-full" style={{ background: x.tone }} aria-hidden />
                 <span className="flex-1">{x.label}</span>
-                <span className="mono">{eur(x.c)}</span>
+                <CountUp cents={x.c} className="mono" duration={1100} />
                 <span className="w-12 text-right text-xs text-muted-foreground">{pct(x.c, r.total).toLocaleString("fr-FR")} %</span>
               </li>
             ))}

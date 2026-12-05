@@ -518,3 +518,110 @@ textarea {
     display: none;
   }
 }
+
+/* Barre de répartition (préjudice) : se remplit de gauche à droite à l'affichage. */
+.bar-grow {
+  transform-origin: left;
+  animation: bar-grow 900ms cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Frise chronologique : le fil se dessine et les flux apparaissent au fil du défilement. */
+.tl-line {
+  transform-origin: top;
+  transform: scaleY(0);
+  transition: transform 900ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.tl-item {
+  opacity: 0;
+  translate: -10px 8px;
+  transition:
+    opacity 450ms ease-out,
+    translate 550ms cubic-bezier(0.25, 1.2, 0.5, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.tl-dot {
+  scale: 0;
+  transition: scale 400ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  transition-delay: calc(var(--i, 0) * 70ms + 120ms);
+}
+[data-shown] > .tl-line {
+  transform: scaleY(1);
+}
+[data-shown] .tl-item {
+  opacity: 1;
+  translate: 0 0;
+}
+[data-shown] .tl-dot {
+  scale: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar-grow {
+    animation: none;
+  }
+  .tl-line,
+  .tl-item,
+  .tl-dot {
+    transition: none;
+    transform: none;
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+}
+@media print {
+  .tl-line,
+  .tl-item,
+  .tl-dot {
+    transform: none;
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+}
+
+/* Fiche qui monte du bas de l'écran (téléphone) : glissement avec léger rebond. */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+.backdrop-in {
+  animation: backdrop-in 200ms ease-out;
+}
+@media (max-width: 639.98px) {
+  .sheet-up {
+    animation: sheet-up 420ms cubic-bezier(0.25, 1.12, 0.4, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-up,
+  .backdrop-in {
+    animation: none;
+  }
+}
+
+/* Palette de recherche : apparition avec léger zoom. */
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+}
+.palette-in {
+  animation: palette-in 180ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .palette-in {
+    animation: none;
+  }
+}

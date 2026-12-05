@@ -1,3 +1,4 @@
+import { CommandPalette } from "@/components/shell/command-palette";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { logout } from "./connexion/actions";
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span className="display text-[19px] tracking-[-0.01em]">Kryptoflux</span>
                           </Link>
             <TopNav />
+            <CommandPalette />
             {protectedAccess && (
               <form action={logout}>
                 <button className="rounded-md px-2 py-1.5 text-sm text-chrome-muted hover:text-chrome-foreground" type="submit" title="Déconnexion">
