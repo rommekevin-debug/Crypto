@@ -8,25 +8,33 @@ export const MORE_CHAPTERS: Chapter[] = [
   {
     slug: "chiffrement",
     title: "Le chiffrement : empreintes, clés et signatures",
-    minutes: 6,
+    minutes: 9,
     summary: "Les trois outils mathématiques qui protègent une blockchain : l'empreinte, la paire de clés et la signature.",
     blocks: [
       {
         type: "p",
-        text: "La cryptographie (d'où vient le mot « crypto ») regroupe les techniques qui protègent une information. Sur une blockchain, elle garantit trois choses :",
+        text: "La cryptographie (d'où vient le mot « crypto ») regroupe les techniques mathématiques qui protègent une information. Une cryptomonnaie ne repose sur aucune autorité : ce sont ces techniques qui remplacent la banque. Elles garantissent trois choses :",
       },
       {
         type: "list",
         items: [
-          "**Intégrité** : la donnée n'a pas été modifiée. Outil : le [[hachage]].",
-          "**Authenticité** : elle vient bien de la bonne personne. Outil : la [[signature]].",
+          "**Intégrité** : la donnée n'a pas été modifiée. Outil : l'empreinte, ou [[hachage]].",
+          "**Authenticité** : elle vient bien de la bonne personne. Outil : la [[signature|signature numérique]].",
           "**Confidentialité** : seules les personnes autorisées peuvent la lire. Outil : le [[chiffrement-asymetrique|chiffrement asymétrique]].",
         ],
+      },
+      {
+        type: "p",
+        text: "Les deux premières sont au cœur des cryptomonnaies. La troisième, la confidentialité, n'y est presque pas utilisée : les transactions ne sont pas secrètes, elles sont publiques. Le mot « crypto » ne veut donc pas dire « caché ».",
       },
       { type: "h", text: "L'empreinte (hash)" },
       {
         type: "p",
-        text: "Une fonction de hachage, comme [[sha256|SHA-256]], transforme n'importe quelle donnée (un mot, un fichier, un bloc entier) en une empreinte de taille fixe : toujours 64 caractères pour SHA-256, que l'entrée fasse trois lettres ou un film entier.",
+        text: "Une fonction de hachage est un calcul qui transforme n'importe quelle donnée (un mot, un fichier, un bloc entier de transactions) en une courte suite de caractères, toujours de la même longueur : l'empreinte, ou « hash ». La plus utilisée, [[sha256|SHA-256]] (celle de Bitcoin), produit toujours 64 caractères, que l'entrée fasse trois lettres ou un film entier.",
+      },
+      {
+        type: "p",
+        text: "On peut la comparer à une empreinte digitale : elle identifie la donnée sans la contenir. Deux copies identiques d'un fichier ont exactement la même empreinte ; si une seule lettre change, l'empreinte n'a plus rien à voir. Et à partir de l'empreinte, impossible de reconstituer la donnée.",
       },
       {
         type: "table",
@@ -45,17 +53,21 @@ export const MORE_CHAPTERS: Chapter[] = [
       },
       {
         type: "p",
-        text: "Dans une blockchain, chaque bloc contient l'empreinte du bloc précédent. Modifier une ancienne transaction changerait son empreinte, donc celle de tous les blocs suivants : la fraude se verrait aussitôt (voir <</cours/blockchain|le registre public>>).",
+        text: "Les empreintes servent partout dans une blockchain : chaque bloc contient l'empreinte du bloc précédent, ce qui enchaîne les blocs et rend toute modification visible (voir <</cours/blockchain|le registre public>>) ; chaque transaction est désignée par son empreinte, le [[txid]] ; et le [[minage]] de Bitcoin consiste à chercher, par milliards d'essais, une empreinte d'une forme particulière.",
       },
       {
         type: "note",
         tone: "terrain",
-        text: "Kryptoflux fait la même chose avec ses exports : l'empreinte SHA-256 de chaque fichier est inscrite au [[journal]]. Recalculez-la plus tard : si elle est identique, le fichier n'a pas été modifié.",
+        text: "Kryptoflux fait la même chose avec ses exports : l'empreinte SHA-256 de chaque fichier est inscrite au [[journal]]. Recalculez-la plus tard : si elle est identique, le fichier n'a pas été modifié. C'est un moyen simple de prouver qu'une pièce versée en procédure est intacte.",
       },
       { type: "h", text: "La paire de clés" },
       {
         type: "p",
-        text: "Le chiffrement asymétrique utilise deux clés liées mathématiquement : une [[cle-privee|clé privée]], gardée secrète, et une [[cle-publique|clé publique]], que l'on peut donner à tout le monde. Ce que l'une fait, seule l'autre peut le vérifier ou le défaire.",
+        text: "Le chiffrement asymétrique utilise deux clés liées mathématiquement, créées ensemble : une [[cle-privee|clé privée]], gardée secrète, et une [[cle-publique|clé publique]], que l'on peut donner à tout le monde. Ce que l'une fait, seule l'autre peut le vérifier ou le défaire. Et l'on ne peut pas retrouver la clé privée à partir de la clé publique.",
+      },
+      {
+        type: "p",
+        text: "Une image aide : la clé publique est un cadenas ouvert que l'on distribue à tout le monde ; n'importe qui peut fermer une boîte avec, mais seul le propriétaire de la clé privée peut la rouvrir. À l'inverse, pour signer, le propriétaire appose un cachet que lui seul peut fabriquer (clé privée), mais que tout le monde peut reconnaître (clé publique).",
       },
       { type: "diagram", id: "asymetrique", caption: "En haut, on chiffre pour que seul le destinataire lise. En bas, on signe pour que tout le monde puisse vérifier l'auteur." },
       {
@@ -66,14 +78,28 @@ export const MORE_CHAPTERS: Chapter[] = [
           ["Signer (authenticité)", "Sa propre clé privée", "Tout le monde peut vérifier, avec la clé publique"],
         ],
       },
+      { type: "h", text: "Une clé privée, concrètement" },
       {
         type: "p",
-        text: "Les cryptomonnaies utilisent surtout la signature. Envoyer des bitcoins, c'est publier un message « telle adresse paie telle somme à telle autre », signé avec la clé privée. Les [[noeud|nœuds]] du réseau vérifient la signature avec la clé publique : sans la clé privée, personne ne peut dépenser les fonds.",
+        text: "Une clé privée n'est rien d'autre qu'un très grand nombre tiré au hasard : un nombre de 78 chiffres environ. Le nombre de clés possibles s'écrit lui-même avec 78 chiffres : il y en a tant que deux personnes n'en tirent jamais la même, et qu'il est impossible d'en deviner une en essayant. C'est toute la sécurité du système : ce nombre ne doit jamais sortir du portefeuille.",
+      },
+      {
+        type: "p",
+        text: "Comme un nombre de 78 chiffres est impossible à recopier sans erreur, les portefeuilles le présentent sous une forme plus pratique : la [[seed|phrase de récupération]] de 12 ou 24 mots courants, qui permet de recalculer toutes les clés du portefeuille. Le chapitre <</cours/cles-adresses|Des 12 mots aux adresses>> détaille ce mécanisme.",
+      },
+      { type: "h", text: "De la clé à l'adresse, et la signature" },
+      {
+        type: "p",
+        text: "Le portefeuille calcule la clé publique à partir de la clé privée, puis l'adresse à partir de la clé publique (en la passant par des fonctions de hachage et en l'écrivant dans un format lisible). Chaque étape est à sens unique : connaître l'adresse ne permet pas de remonter à la clé privée. C'est pour cela qu'on peut publier son adresse sans risque.",
+      },
+      {
+        type: "p",
+        text: "Envoyer des bitcoins, c'est publier un message « telle adresse paie telle somme à telle autre », accompagné d'une signature fabriquée avec la clé privée. Les [[noeud|nœuds]] du réseau vérifient la signature avec la clé publique : elle prouve que le message a été autorisé par le détenteur de la clé, et qu'il n'a pas été modifié en route (changer le montant invaliderait la signature). Sans la clé privée, personne ne peut dépenser les fonds ; avec elle, n'importe qui le peut.",
       },
       {
         type: "note",
         tone: "retenir",
-        text: "Les transactions ne sont pas chiffrées : elles sont **signées et publiques**. C'est pour cela qu'un enquêteur peut toutes les lire.",
+        text: "Les transactions ne sont pas chiffrées : elles sont **signées et publiques**. C'est pour cela qu'un enquêteur peut toutes les lire. Ce qui est secret, c'est la clé privée, et c'est elle qu'il faut trouver pour saisir des fonds.",
       },
       {
         type: "note",
@@ -99,6 +125,12 @@ export const MORE_CHAPTERS: Chapter[] = [
         options: ["Reste la même", "Change un peu", "Change complètement"],
         answer: 2,
         why: "C'est la sensibilité du hachage : le moindre détail donne une empreinte sans rapport.",
+      },
+      {
+        q: "Peut-on retrouver la clé privée à partir d'une adresse publiée sur un site ?",
+        options: ["Oui, avec un logiciel spécialisé", "Non, chaque étape de calcul est à sens unique", "Oui, si l'adresse a déjà servi"],
+        answer: 1,
+        why: "Clé privée → clé publique → adresse : chaque étape est à sens unique. On peut publier son adresse sans risque.",
       },
     ],
   },

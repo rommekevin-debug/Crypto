@@ -32,9 +32,12 @@ export const MORE_DIAGRAM_IDS = [
   "trois-saisies",
   "blanchiment",
 ] as const;
-export const DIAGRAM_IDS = [...BASE_DIAGRAM_IDS, ...MORE_DIAGRAM_IDS] as const;
+/** Schémas des notions de base, ajoutés en approfondissant le cours (src/components/cours/diagrams-extra.tsx). */
+export const EXTRA_DIAGRAM_IDS = ["banque-registre", "noeuds", "vie-tx", "pseudonyme", "contrat-jeton", "garde"] as const;
+export const DIAGRAM_IDS = [...BASE_DIAGRAM_IDS, ...MORE_DIAGRAM_IDS, ...EXTRA_DIAGRAM_IDS] as const;
 export type DiagramId = (typeof DIAGRAM_IDS)[number];
 export type MoreDiagramId = (typeof MORE_DIAGRAM_IDS)[number];
+export type ExtraDiagramId = (typeof EXTRA_DIAGRAM_IDS)[number];
 /** Vidéos en schémas animés (src/components/cours/videos.tsx). */
 export const VIDEO_IDS = ["video-transaction", "video-escroquerie", "video-saisie"] as const;
 export type VideoId = (typeof VIDEO_IDS)[number];
@@ -106,17 +109,18 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "cryptomonnaie",
     title: "Qu'est-ce qu'une cryptomonnaie ?",
-    minutes: 5,
-    summary: "Une monnaie numérique sans banque, dont tous les mouvements sont inscrits dans un registre public.",
+    minutes: 10,
+    summary: "Une monnaie numérique sans banque : adresses, transactions et clés, ce qui change pour l'enquêteur, et où l'argent rencontre une identité.",
     blocks: [
       {
         type: "p",
-        text: "Une cryptomonnaie est une monnaie qui n'existe que sous forme numérique. Il n'y a ni pièce, ni billet, ni banque centrale, ni banque qui tient les comptes. À la place, des milliers d'ordinateurs dans le monde conservent chacun une copie d'un même registre : la [[blockchain]].",
+        text: "Une cryptomonnaie est une monnaie qui n'existe que sous forme numérique. Il n'y a ni pièce, ni billet, ni banque centrale qui l'émet, ni banque qui tient les comptes. Elle n'existe que comme une suite d'inscriptions dans un grand registre de comptes, recopié à l'identique sur des milliers d'ordinateurs dans le monde. Ce registre s'appelle la [[blockchain]] (le chapitre suivant explique en détail comment il fonctionne).",
       },
       {
         type: "p",
-        text: "Ce registre dit, pour chaque [[adresse]], combien elle détient et d'où viennent ses fonds. Quand quelqu'un paie, une [[transaction]] est ajoutée au registre ; elle y reste pour toujours et tout le monde peut la lire.",
+        text: "Le bitcoin, lancé en 2009, est la première. Il en existe aujourd'hui des milliers, mais le principe est toujours le même : au lieu de faire confiance à une banque pour tenir les comptes, on fait confiance à un registre que tout le monde peut vérifier et que personne ne peut modifier seul.",
       },
+      { type: "diagram", id: "banque-registre", caption: "À gauche, la banque tient seule le registre et peut bloquer un virement. À droite, chaque ordinateur du réseau garde la même copie : personne ne peut bloquer ni annuler." },
       {
         type: "chiffres",
         items: [
@@ -126,35 +130,63 @@ const BASE_CHAPTERS: Chapter[] = [
           { value: "0", label: "banque pour bloquer ou annuler un paiement" },
         ],
       },
+      { type: "h", text: "Adresse, transaction, clé : les trois mots à connaître" },
+      {
+        type: "p",
+        text: "**L'adresse** est l'équivalent d'un numéro de compte : une suite de lettres et de chiffres, par exemple bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq pour Bitcoin. Le registre indique, pour chaque [[adresse]], combien elle a reçu, combien elle a envoyé, et à qui. Mais contrairement à un IBAN, une adresse se crée en une seconde, gratuitement, sans donner son nom ni passer par personne. Une même personne peut en avoir des centaines.",
+      },
+      {
+        type: "p",
+        text: "**La transaction** est un paiement : une ligne ajoutée au registre qui dit « telle adresse envoie tel montant à telle autre adresse ». Une fois inscrite, une [[transaction]] y reste pour toujours et tout le monde peut la lire, en direct, depuis n'importe où.",
+      },
+      {
+        type: "p",
+        text: "**La clé** est ce qui permet de dépenser. Chaque adresse est contrôlée par un code secret, la [[cle-privee|clé privée]] : seul celui qui la détient peut signer une transaction au départ de cette adresse. On ne possède donc pas des bitcoins comme on possède des billets ; on possède **la clé** qui permet de déplacer les bitcoins inscrits à une adresse. Qui a la clé a les fonds : c'est pourquoi, en perquisition, on cherche les clés (ou la phrase de 12 ou 24 mots qui permet de les retrouver).",
+      },
       { type: "h", text: "Ce qui change par rapport à un compte bancaire" },
       {
         type: "table",
         head: ["", "Compte bancaire", "Cryptomonnaie"],
         rows: [
           ["Qui tient le compte ?", "La banque", "Personne : le registre est partagé"],
+          ["Ouvrir un compte", "Pièce d'identité, justificatifs", "Une seconde, sans rien demander à personne"],
           ["Identité du titulaire", "Connue de la banque", "Inconnue : on ne voit qu'une adresse"],
           ["Qui voit les opérations ?", "La banque (réquisition)", "Tout le monde, en direct"],
           ["Annuler un virement", "Parfois possible", "Impossible"],
+          ["Bloquer le compte", "La banque, sur décision", "Personne (sauf pour certains jetons, voir plus loin)"],
           ["Frontières", "Virements contrôlés", "Aucune : envoi mondial en minutes"],
         ],
       },
       {
         type: "p",
-        text: "C'est le grand paradoxe pour l'enquêteur : **on voit tout l'argent, mais on ne sait pas à qui il appartient**. Le travail consiste à suivre les fonds jusqu'à un point où une identité est connue : le plus souvent une [[plateforme]], qui a vérifié l'identité de ses clients.",
+        text: "Pourquoi un paiement ne peut-il pas être annulé ? Parce qu'il n'y a personne à qui le demander. La seule façon de récupérer des fonds envoyés est que le détenteur de l'adresse qui les a reçus les renvoie, de gré ou de force (saisie). C'est aussi pour cela que les escrocs aiment les cryptos : une fois l'argent parti, la victime n'a aucun recours technique.",
+      },
+      {
+        type: "p",
+        text: "C'est le grand paradoxe pour l'enquêteur : **on voit tout l'argent, mais on ne sait pas à qui il appartient**. Le travail consiste à suivre les fonds jusqu'à un point où une identité est connue.",
+      },
+      { type: "h", text: "Où l'argent rencontre une identité" },
+      {
+        type: "p",
+        text: "Pour acheter des cryptos avec des euros, ou les revendre contre des euros, presque tout le monde passe par une [[plateforme]] d'échange : une entreprise comme Coinbase, Binance ou Kraken, qui fonctionne comme un bureau de change en ligne. La loi l'oblige à vérifier l'identité de ses clients avant de les laisser acheter ou vendre (c'est le « [[kyc|KYC]] », pour Know Your Customer : pièce d'identité, selfie, IBAN). Elle garde ces informations et répond aux réquisitions.",
+      },
+      {
+        type: "p",
+        text: "Les plateformes sont donc les portes d'entrée et de sortie entre l'euro et les cryptos. Un escroc peut faire circuler les fonds d'adresse en adresse aussi longtemps qu'il veut ; tôt ou tard, s'il veut dépenser l'argent, il doit le convertir, et c'est souvent là qu'il se fait identifier.",
       },
       { type: "h", text: "La valeur" },
       {
         type: "p",
-        text: "Le prix d'une cryptomonnaie varie à chaque instant, parfois de 10 % dans la journée. Un même nombre de bitcoins peut valoir 20 000 € une année et 80 000 € la suivante. Il faut donc toujours dater une [[valeur-euros|valeur en euros]] : Kryptoflux affiche une estimation au cours du jour de la transaction.",
+        text: "Une cryptomonnaie n'a pas de prix officiel. Son cours est fixé, à chaque instant, par ce que les acheteurs et les vendeurs acceptent de payer sur les plateformes. Il varie beaucoup : parfois de 10 % dans la journée. Un même nombre de bitcoins peut valoir 20 000 € une année et 80 000 € la suivante. Il faut donc toujours dater une [[valeur-euros|valeur en euros]] : Kryptoflux affiche une estimation au cours du jour de la transaction.",
       },
       {
         type: "p",
-        text: "Certaines cryptomonnaies sont conçues pour garder une valeur fixe, en général 1 dollar : ce sont les [[stablecoin|stablecoins]], comme l'[[usdt|USDT]]. Ce sont aujourd'hui les plus utilisées dans les escroqueries.",
+        text: "Pour échapper à ces variations, certaines cryptos sont conçues pour garder une valeur fixe, en général 1 dollar : ce sont les [[stablecoin|stablecoins]] (« monnaies stables »). Une société les émet et promet de détenir, en réserve, l'équivalent en dollars. Les deux principaux sont l'[[usdt|USDT]], émis par la société Tether, et l'USDC, émis par Circle. Ce sont aujourd'hui les cryptos les plus utilisées dans les escroqueries, et une bonne nouvelle pour les enquêteurs : comme ils ont un émetteur, celui-ci peut **geler** des fonds (chapitre <</cours/jetons|Jetons et stablecoins>>).",
       },
       {
         type: "note",
         tone: "retenir",
-        text: "Une cryptomonnaie, c'est un registre public : chaque paiement y est visible et définitif. L'anonymat n'est pas dans le registre, il est dans l'absence de nom derrière les adresses.",
+        text: "Une cryptomonnaie, c'est un registre public : chaque paiement y est visible et définitif. L'anonymat n'est pas dans le registre, il est dans l'absence de nom derrière les adresses. On ne possède pas des cryptos, on possède les clés qui permettent de les dépenser.",
       },
       {
         type: "cas",
@@ -170,6 +202,12 @@ const BASE_CHAPTERS: Chapter[] = [
         options: ["Seulement son propriétaire", "La banque centrale", "N'importe qui, avec un explorateur"],
         answer: 2,
         why: "La blockchain est publique : tout le monde peut la consulter, sans autorisation.",
+      },
+      {
+        q: "Que faut-il détenir pour pouvoir dépenser les bitcoins d'une adresse ?",
+        options: ["Le nom du titulaire", "La clé privée de l'adresse (ou la phrase qui permet de la retrouver)", "Le numéro de l'adresse"],
+        answer: 1,
+        why: "L'adresse est publique ; seule la clé privée permet de signer un paiement. Qui a la clé a les fonds.",
       },
       {
         q: "La victime a payé par erreur : peut-on annuler la transaction ?",
@@ -188,66 +226,140 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "blockchain",
     title: "La blockchain, le registre public",
-    minutes: 6,
-    summary: "Blocs, confirmations, explorateurs : comment le registre est construit et comment le lire.",
+    minutes: 11,
+    summary: "Le registre partagé, les nœuds, les blocs enchaînés, qui les écrit, la vie d'une transaction, et ce qu'on peut y lire.",
     blocks: [
       {
         type: "p",
-        text: "Les transactions sont regroupées par paquets appelés [[bloc|blocs]]. Chaque bloc est scellé et accroché au précédent, ce qui forme une chaîne : d'où le nom « blockchain ». Modifier un ancien bloc obligerait à refaire tous ceux qui suivent, ce qui est en pratique impossible.",
+        text: "Sans banque, qui tient les comptes ? La réponse de Bitcoin, reprise par toutes les cryptomonnaies, tient en une idée : **tout le monde tient le même cahier de comptes**. Ce cahier, c'est la [[blockchain]]. Il contient toutes les opérations depuis le premier jour, dans l'ordre, et il est recopié à l'identique sur des milliers d'ordinateurs à travers le monde.",
+      },
+      { type: "h", text: "Un registre, des milliers de copies" },
+      {
+        type: "p",
+        text: "Chaque ordinateur qui garde une copie complète du registre s'appelle un [[noeud|nœud]]. N'importe qui peut en installer un, gratuitement, chez soi. Un nœud ne fait confiance à personne : il reçoit les nouvelles opérations, les vérifie lui-même (le payeur avait-il bien ces fonds ? la signature est-elle valable ?) et refuse tout ce qui ne respecte pas les règles.",
+      },
+      {
+        type: "p",
+        text: "C'est ce qui rend le registre si solide : pour falsifier une opération, il ne suffit pas de modifier sa propre copie ; les autres nœuds la compareraient à la leur et la rejetteraient. Il n'y a ni serveur central à pirater, ni directeur à convaincre, ni bouton « annuler ».",
+      },
+      { type: "diagram", id: "noeuds", caption: "Chaque nœud vérifie lui-même les blocs : une copie modifiée ne correspond plus à celle des autres et elle est rejetée." },
+      { type: "h", text: "Des pages appelées « blocs »" },
+      {
+        type: "p",
+        text: "Les opérations ne sont pas inscrites une par une, mais par pages. Chaque page s'appelle un [[bloc]]. Un bloc Bitcoin réunit en général plusieurs milliers de transactions ; il porte aussi un numéro (sa « hauteur » : le bloc 800 000 est le 800 000e après le premier), une date et une heure.",
+      },
+      {
+        type: "p",
+        text: "Surtout, chaque bloc porte **l'empreinte du bloc précédent**. Une empreinte (on dit aussi « [[hachage]] ») est un code d'une soixantaine de caractères calculé à partir de tout le contenu d'un bloc. Le calcul a une propriété précieuse : si une seule virgule du bloc change, l'empreinte devient complètement différente. Les blocs sont donc accrochés les uns aux autres comme les maillons d'une chaîne, d'où le nom « block-chain », chaîne de blocs.",
       },
       { type: "diagram", id: "registre", caption: "Des blocs enchaînés : chacun porte l'empreinte du précédent, ce qui rend le registre infalsifiable." },
       {
+        type: "p",
+        text: "Conséquence : modifier une transaction ancienne changerait l'empreinte de son bloc ; le bloc suivant ne « tiendrait » plus, ni le suivant, et ainsi de suite jusqu'au dernier. Il faudrait refaire toute la suite de la chaîne, plus vite que le reste du réseau qui continue d'avancer. En pratique, c'est impossible : **ce qui est inscrit reste inscrit**, et c'est une bonne nouvelle pour l'enquêteur. Les traces ne s'effacent pas.",
+      },
+      {
         type: "chiffres",
         items: [
-          { value: "10 min", label: "un bloc Bitcoin" },
+          { value: "10 min", label: "en moyenne entre deux blocs Bitcoin" },
           { value: "2 min 30", label: "un bloc Litecoin" },
           { value: "12 s", label: "un bloc Ethereum" },
           { value: "3 s", label: "un bloc Tron" },
         ],
       },
-      { type: "h", text: "Les confirmations" },
+      { type: "h", text: "Qui écrit la page suivante ?" },
       {
         type: "p",
-        text: "Une transaction envoyée mais pas encore dans un bloc est « en attente ». Une fois incluse, elle a une [[confirmation|confirmation]] ; chaque nouveau bloc ajouté ensuite en ajoute une. Au-delà de quelques confirmations, la transaction est considérée comme définitive.",
-      },
-      { type: "h", text: "Le temps : toujours en UTC" },
-      {
-        type: "p",
-        text: "La blockchain date chaque bloc en heure universelle ([[utc|UTC]]). En hiver, l'heure française est UTC + 1, en été UTC + 2. Une victime qui dit « j'ai payé à 15 h » en juillet cherche donc une transaction vers 13 h UTC.",
-      },
-      { type: "h", text: "Pseudonyme, pas anonyme" },
-      {
-        type: "p",
-        text: "On ne voit pas de nom, mais chaque adresse garde tout son historique. Il suffit qu'une seule adresse soit rattachée à une personne (réquisition, saisie, déclaration, publication sur un réseau social) pour que tout son passé devienne lisible.",
-      },
-      { type: "h", text: "Les explorateurs" },
-      {
-        type: "p",
-        text: "Un [[explorateur]] est un site qui affiche la blockchain de façon lisible : mempool.space pour Bitcoin, Blockscout ou Etherscan pour Ethereum, Tronscan pour Tron. Kryptoflux interroge ces sources pour vous, garde la trace de chaque consultation et met les résultats en forme.",
+        text: "Il faut bien que quelqu'un rassemble les transactions en attente et écrive le bloc suivant. Si n'importe qui pouvait le faire à tout moment, chacun écrirait sa version. Chaque blockchain a donc une règle, appelée « mécanisme de consensus », pour désigner qui écrit la prochaine page. Il en existe deux grandes familles.",
       },
       {
-        type: "note",
-        tone: "terrain",
-        text: "Notez toujours les heures en UTC dans vos procès-verbaux, en précisant « UTC ». C'est l'heure qui fait foi sur la blockchain et chez les plateformes étrangères.",
-      },
-      { type: "h", text: "Qui écrit les blocs ?" },
-      {
-        type: "p",
-        text: "Personne n'est « propriétaire » du registre. Des milliers de [[noeud|nœuds]] (ordinateurs) en gardent chacun une copie et vérifient chaque transaction. Les transactions envoyées attendent d'abord dans la [[mempool|mempool]], puis sont regroupées dans un bloc. Chaque bloc est scellé par une empreinte ([[hachage|hachage]]) qui dépend de tout son contenu et du bloc précédent : modifier une seule ligne casserait toute la suite.",
+        type: "list",
+        items: [
+          "**La preuve de travail** ([[pow|PoW]], Bitcoin et Litecoin) : des ordinateurs spécialisés, les mineurs, font une course de calcul (trouver par essais successifs un nombre qui donne au bloc une empreinte d'un format exigé). Le premier qui trouve écrit le bloc et touche une récompense en monnaie neuve, plus les frais des transactions. Tricher demanderait plus de puissance de calcul que tout le reste du réseau réuni : c'est ce qui protège le registre. On appelle cela le [[minage]].",
+          "**La preuve d'enjeu** ([[pos|PoS]], Ethereum et la plupart des réseaux récents) : pas de course de calcul. Des [[validateur|validateurs]] bloquent de la monnaie en garantie (32 ETH sur Ethereum) ; le réseau en tire un au sort pour proposer chaque bloc, les autres vérifient. Celui qui triche perd une partie de sa mise.",
+        ],
       },
       {
         type: "table",
         head: ["", "Preuve de travail (PoW)", "Preuve d'enjeu (PoS)"],
         rows: [
           ["Blockchains", "Bitcoin, Litecoin", "Ethereum (et la plupart des réseaux récents)"],
-          ["Qui ajoute les blocs ?", "Les mineurs ([[minage|minage]])", "Les [[validateur|validateurs]]"],
+          ["Qui ajoute les blocs ?", "Les mineurs, par une course de calcul", "Les validateurs, tirés au sort"],
           ["Ce qu'ils engagent", "De l'électricité et des machines", "De la monnaie bloquée en garantie"],
           ["Leur rémunération", "Monnaie neuve + frais", "Récompenses + frais"],
         ],
       },
       {
         type: "p",
-        text: "Pour l'enquêteur, la différence compte peu : dans les deux cas, une transaction incluse dans un bloc est publique et définitive. Voir [[pow]] et [[pos]].",
+        text: "Pour l'enquêteur, la différence compte peu : dans les deux cas, une transaction inscrite dans un bloc est publique et définitive. Elle compte surtout pour comprendre ce qu'on saisit parfois en perquisition (des machines de minage, ou des fonds bloqués en garantie, appelés [[staking]]).",
+      },
+      { type: "h", text: "La vie d'une transaction" },
+      {
+        type: "p",
+        text: "Quand quelqu'un « envoie » des cryptos, voici ce qui se passe réellement :",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "**Il signe** : son logiciel rédige l'ordre (« telle adresse envoie tel montant à telle adresse ») et le signe avec la clé secrète qui contrôle les fonds. Sans cette clé, aucun ordre n'est accepté.",
+          "**Il diffuse** : l'ordre signé est envoyé à quelques nœuds, qui le relaient aux autres. En quelques secondes, tout le réseau le connaît.",
+          "**La transaction attend** : elle patiente dans la [[mempool]], la « salle d'attente » des transactions non encore inscrites. Elle y est déjà visible par tous, avec la mention « en attente » ou « non confirmée ».",
+          "**Elle entre dans un bloc** : un mineur ou un validateur la choisit (il prend en priorité celles qui paient le plus de [[frais]]) et l'inscrit dans le bloc suivant. Elle a alors **une** [[confirmation|confirmation]].",
+          "**Les confirmations s'accumulent** : chaque nouveau bloc posé par-dessus ajoute une confirmation. Plus il y en a, plus la transaction est impossible à défaire. Les plateformes attendent en général plusieurs confirmations avant de créditer un client.",
+        ],
+      },
+      { type: "diagram", id: "vie-tx", caption: "Signée, diffusée, en attente dans la mempool, puis inscrite dans un bloc : chaque bloc suivant ajoute une confirmation." },
+      {
+        type: "p",
+        text: "Chaque transaction reçoit un identifiant unique, le [[txid]] : une suite de 64 caractères qui permet de la retrouver sans ambiguïté. Avec un txid, on retrouve l'expéditeur, le destinataire, le montant, les frais, le bloc et l'heure.",
+      },
+      { type: "h", text: "Le temps : toujours en UTC" },
+      {
+        type: "p",
+        text: "La blockchain date chaque bloc en temps universel ([[utc|UTC]]), l'heure de référence internationale, sans heure d'été. En hiver, l'heure française est UTC + 1, en été UTC + 2. Une victime qui dit « j'ai payé à 15 h » en juillet cherche donc une transaction vers 13 h UTC.",
+      },
+      {
+        type: "p",
+        text: "Attention aussi à la différence entre l'heure du clic et l'heure du bloc : la transaction n'est datée qu'au moment où elle entre dans un bloc. Sur Bitcoin, si les frais payés étaient bas, cela peut prendre de quelques minutes à plusieurs heures. Cherchez donc un peu après l'heure indiquée par la victime, jamais avant.",
+      },
+      {
+        type: "note",
+        tone: "terrain",
+        text: "Notez toujours les heures en UTC dans vos procès-verbaux, en précisant « UTC ». C'est l'heure qui fait foi sur la blockchain et chez les plateformes étrangères.",
+      },
+      { type: "h", text: "Ce qu'on lit, ce qu'on ne lit pas" },
+      {
+        type: "table",
+        head: ["Visible par tous", "Invisible"],
+        rows: [
+          ["Les adresses d'envoi et de réception", "Le nom de la personne derrière une adresse"],
+          ["Le montant exact, au plus petit centième de centime", "L'adresse IP, le téléphone, l'appareil utilisé"],
+          ["La date et l'heure du bloc (UTC)", "Le motif du paiement (aucun libellé)"],
+          ["Les frais payés", "Ce qui se passe à l'intérieur d'une plateforme"],
+          ["Tout l'historique de chaque adresse", "Les clés secrètes"],
+        ],
+      },
+      {
+        type: "p",
+        text: "On dit que la blockchain est **pseudonyme**, pas anonyme : chacun agit sous un pseudonyme (son adresse), mais ce pseudonyme garde tout son passé. Il suffit qu'une seule adresse soit rattachée à une personne (par une réquisition à une plateforme, une saisie, une déclaration, une publication sur un réseau social) pour que tout ce qu'elle a fait devienne lisible, et souvent celui de ses autres adresses.",
+      },
+      { type: "diagram", id: "pseudonyme", caption: "On ne voit que des adresses ; dès que l'une d'elles mène à une plateforme qui connaît son client, la chaîne entière prend un nom." },
+      {
+        type: "note",
+        tone: "retenir",
+        text: "La blockchain est un registre public, recopié partout, organisé en blocs enchaînés : ce qui y est inscrit est visible par tous et ne s'efface jamais. Ce qui manque, ce sont les noms. Le travail d'enquête consiste à les retrouver, aux endroits où l'argent touche le monde réel.",
+      },
+      { type: "h", text: "Lire la blockchain : les explorateurs" },
+      {
+        type: "p",
+        text: "Pas besoin d'installer un nœud pour lire le registre. Un [[explorateur]] est un site web gratuit qui l'affiche de façon lisible : on y colle une adresse, un txid ou un numéro de bloc, et il montre le solde, l'historique et le détail de chaque transaction. Exemples : mempool.space pour Bitcoin, Blockscout ou Etherscan pour Ethereum, Tronscan pour Tron. Kryptoflux interroge ces sources pour vous, garde la trace de chaque consultation et met les résultats en forme.",
+      },
+      {
+        type: "cas",
+        title: "« la transaction est en attente »",
+        text: "Une victime vous montre son application : l'envoi de 0,05 BTC vers l'adresse de l'escroc est affiché « en attente » depuis vingt minutes. Elle vous demande si elle peut encore l'annuler.",
+        question: "Que lui répondez-vous, et que vérifiez-vous ?",
+        answer: "La transaction est signée et diffusée : elle attend dans la mempool. Personne ne peut l'annuler à sa place ; elle sera presque certainement inscrite dans un des prochains blocs. Certains portefeuilles permettent de la remplacer par une autre en payant plus de frais, mais c'est technique et rarement possible pour une victime. Notez l'**adresse destinataire** et le **txid**, vérifiez sur un explorateur qu'elle passe en « confirmée », et relevez l'heure du bloc en **UTC**.",
       },
     ],
     quiz: [
@@ -255,43 +367,57 @@ const BASE_CHAPTERS: Chapter[] = [
         q: "Une victime a payé à 21 h 30 (heure de Paris) le 15 janvier. Quelle heure chercher sur la blockchain ?",
         options: ["21 h 30 UTC", "20 h 30 UTC", "19 h 30 UTC"],
         answer: 1,
-        why: "En hiver, Paris = UTC + 1 : on retire une heure.",
+        why: "En hiver, Paris = UTC + 1 : on retire une heure. Puis on cherche un peu après, car la transaction est datée à son entrée dans un bloc.",
       },
       {
         q: "Que signifie « 0 confirmation » ?",
         options: ["La transaction a échoué", "La transaction n'est pas encore dans un bloc", "La transaction est annulée"],
         answer: 1,
-        why: "Elle est en attente ; elle sera en général incluse dans un des prochains blocs.",
+        why: "Elle attend dans la mempool ; elle sera en général incluse dans un des prochains blocs.",
+      },
+      {
+        q: "Pourquoi est-il impossible de modifier une transaction ancienne ?",
+        options: [
+          "Parce qu'un juge doit l'autoriser",
+          "Parce que son bloc changerait d'empreinte et casserait toute la suite de la chaîne, que les autres nœuds rejetteraient",
+          "Parce que les transactions anciennes sont effacées",
+        ],
+        answer: 1,
+        why: "Chaque bloc porte l'empreinte du précédent : modifier un bloc obligerait à refaire tous les suivants, plus vite que tout le réseau.",
       },
       {
         q: "Pourquoi dit-on que la blockchain est « pseudonyme » ?",
-        options: ["Les noms sont cachés mais déchiffrables", "On voit des adresses, pas des identités", "Les montants sont masqués"],
+        options: ["Les noms sont cachés mais déchiffrables", "On voit des adresses, pas des identités, mais chaque adresse garde tout son historique", "Les montants sont masqués"],
         answer: 1,
-        why: "Les adresses sont visibles, mais rien n'indique à qui elles appartiennent.",
+        why: "Une adresse est un pseudonyme : dès qu'elle est rattachée à une personne, tout son passé devient lisible.",
       },
       {
         q: "Une transaction est « dans la mempool ». Cela signifie…",
         options: ["Qu'elle est définitive", "Qu'elle attend d'être incluse dans un bloc", "Qu'elle a été bloquée par la police"],
         answer: 1,
-        why: "La mempool est la salle d'attente : la transaction n'a encore aucune confirmation.",
+        why: "La mempool est la salle d'attente : la transaction est visible mais n'a encore aucune confirmation.",
       },
     ],
   },
   {
     slug: "blockchains",
     title: "Les principales blockchains",
-    minutes: 7,
+    minutes: 10,
     summary: "Bitcoin, Ethereum et ses réseaux compatibles, Tron, Solana, Litecoin, Monero : reconnaître chacune.",
     blocks: [
       {
         type: "p",
-        text: "Il existe des milliers de cryptomonnaies, mais une poignée de blockchains concentre l'essentiel des affaires. Chacune a son format d'adresse : Kryptoflux le reconnaît seul quand vous collez une adresse.",
+        text: "Il existe des milliers de cryptomonnaies, mais une poignée de blockchains concentre l'essentiel des affaires. Chacune est un registre séparé, avec ses propres règles, sa propre monnaie et son propre format d'adresse. Des fonds ne passent jamais « tout seuls » d'une blockchain à une autre : il faut un intermédiaire (une plateforme, un service d'échange ou un pont, vus plus loin).",
+      },
+      {
+        type: "p",
+        text: "Reconnaître la blockchain d'une adresse est donc le premier geste : on ne cherche pas une adresse Tron sur un explorateur Bitcoin. Le format suffit presque toujours. Kryptoflux le reconnaît seul quand vous collez une adresse, et vérifie sa **somme de contrôle** : les derniers caractères d'une adresse sont calculés à partir des autres, si bien qu'une faute de frappe est presque toujours détectée.",
       },
       {
         type: "table",
         head: ["Blockchain", "Monnaie", "Adresses", "Ce qu'il faut savoir"],
         rows: [
-          ["Bitcoin", "BTC", "1…, 3…, bc1q…, bc1p…", "La plus ancienne (2009). Rançongiciels, sextorsion, [[darknet]]."],
+          ["Bitcoin", "BTC", "1…, 3…, bc1q…, bc1p…", "La plus ancienne (2009). Rançongiciels, sextorsion, marchés du [[darknet]]."],
           ["Ethereum", "ETH", "0x + 40 caractères", "Héberge des jetons (USDT, USDC…) et des contrats."],
           ["Base, Arbitrum, Polygon, BNB Chain", "ETH, [[pol|POL]] ou BNB", "0x… (même format)", "Réseaux « compatibles Ethereum » : une même adresse peut exister sur chacun."],
           ["Tron", "TRX", "T + 33 caractères", "Frais très bas : réseau favori pour l'USDT des escroqueries."],
@@ -300,16 +426,39 @@ const BASE_CHAPTERS: Chapter[] = [
           ["Monero", "XMR", "4… ou 8…, 95 caractères", "Conçue pour être intraçable : montants et adresses cachés."],
         ],
       },
-      { type: "h", text: "Les réseaux compatibles Ethereum" },
+      { type: "h", text: "Bitcoin" },
       {
         type: "p",
-        text: "Une adresse 0x… n'indique pas son réseau : la même suite de caractères peut avoir des fonds sur Ethereum, Base, Arbitrum, Polygon, BNB Chain (et d'autres). Sur une fiche Ethereum, Kryptoflux propose de basculer vers les autres réseaux : vérifiez-les tous. Voir [[reseau-evm]].",
+        text: "Bitcoin ne sert qu'à une chose : transférer des bitcoins. Pas de jetons, pas de programmes complexes. Son registre ne tient pas de « soldes » par adresse : il suit des « pièces » reçues puis dépensées (le chapitre <</cours/transactions|Lire une transaction>> explique ce modèle, essentiel pour suivre les fonds). Le préfixe de l'adresse indique sa génération : **1…** pour les plus anciennes, **3…** pour des adresses à conditions particulières (par exemple plusieurs signatures exigées), **bc1q…** pour le format moderne (SegWit, frais réduits) et **bc1p…** pour le plus récent (Taproot). Toutes désignent le même réseau.",
+      },
+      { type: "h", text: "Ethereum et les réseaux compatibles" },
+      {
+        type: "p",
+        text: "Ethereum, lancé en 2015, est une blockchain « programmable » : on peut y déposer des programmes, appelés contrats, qui créent des jetons (USDT, USDC…) ou des services (échanges, prêts). Ici, le registre tient un solde par adresse, comme un compte. Une adresse Ethereum commence toujours par 0x suivi de 40 caractères (chiffres et lettres de a à f).",
+      },
+      {
+        type: "p",
+        text: "D'autres réseaux ont repris exactement la même technique : BNB Chain (créée par Binance), Polygon, et des réseaux dits de « seconde couche » comme Base (créé par Coinbase) ou Arbitrum, qui traitent les transactions à part, pour moins cher, et inscrivent régulièrement un résumé sur Ethereum. Tous utilisent le même format d'adresse. Conséquence importante : **une adresse 0x… n'indique pas son réseau**. La même suite de caractères, contrôlée par la même clé, peut avoir des fonds sur Ethereum, Base, Arbitrum, Polygon, BNB Chain et d'autres, avec des historiques différents sur chacun. Sur une fiche Ethereum, Kryptoflux propose de basculer vers les autres réseaux : vérifiez-les tous ([[reseau-evm]]).",
       },
       { type: "diagram", id: "evm", caption: "La même adresse 0x… peut détenir des fonds différents sur chaque réseau compatible Ethereum." },
+      { type: "h", text: "Tron" },
+      {
+        type: "p",
+        text: "Tron fonctionne sur le même principe qu'Ethereum (contrats et jetons) avec des adresses qui commencent par T. Ses frais sont très bas (payés en TRX, sa monnaie, et réduits pour qui en a bloqué en garantie). C'est pourquoi l'USDT circule massivement sur Tron : c'est aujourd'hui l'un des réseaux les plus fréquents dans les escroqueries à l'investissement et le blanchiment par stablecoins. Bonne nouvelle : l'USDT sur Tron peut être gelé par Tether (chapitre suivant).",
+      },
+      { type: "h", text: "Solana et Litecoin" },
+      {
+        type: "p",
+        text: "[[solana|Solana]] est un réseau très rapide et peu cher, connu pour ses « memecoins », des jetons créés en quelques clics, souvent à des fins spéculatives, et pour les arnaques qui les accompagnent. Ses adresses sont des suites de 32 à 44 lettres et chiffres, sans préfixe. Litecoin, créé en 2011, est une copie de Bitcoin avec des blocs quatre fois plus rapides ; il se trace exactement de la même façon.",
+      },
       { type: "h", text: "Monero et les monnaies privées" },
       {
         type: "p",
-        text: "Sur [[monero|Monero]], on ne voit ni l'expéditeur, ni le destinataire, ni le montant. On ne trace pas les fonds sur la blockchain : on travaille sur les points d'entrée et de sortie (plateforme où des euros ont été changés en Monero, ou l'inverse) et sur le matériel saisi (portefeuille, « clé de visualisation »).",
+        text: "[[monero|Monero]] a été conçue pour l'anonymat. Trois techniques s'y combinent : chaque paiement part d'un groupe de pièces dont une seule est la vraie (on ne sait pas laquelle) ; chaque paiement arrive sur une adresse à usage unique, différente de l'adresse publiée ; et les montants sont masqués. Résultat : on ne voit ni l'expéditeur, ni le destinataire, ni le montant.",
+      },
+      {
+        type: "p",
+        text: "On ne trace donc pas les fonds sur la blockchain Monero : on travaille sur les points d'entrée et de sortie (plateforme où des euros, des bitcoins ou des USDT ont été changés en Monero, ou l'inverse) et sur le matériel saisi. Un portefeuille Monero saisi, ou sa « clé de visualisation » (qui permet de voir les paiements reçus sans pouvoir les dépenser), révèle son historique. De nombreuses plateformes régulées ont cessé de proposer Monero.",
       },
       {
         type: "note",
@@ -348,21 +497,44 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "jetons",
     title: "Jetons et stablecoins (USDT, USDC)",
-    minutes: 6,
+    minutes: 10,
     summary: "Des « monnaies dans la monnaie », émises par des sociétés qui peuvent les geler.",
     blocks: [
       {
         type: "p",
-        text: "Sur Ethereum, Tron et les réseaux compatibles, n'importe qui peut créer un [[jeton]] grâce à un [[contrat]] (programme inscrit dans la blockchain). Le jeton circule d'adresse en adresse comme la monnaie principale, mais il est géré par son contrat.",
+        text: "Sur Ethereum, Tron et les réseaux compatibles, il n'y a pas que la monnaie du réseau (ETH, TRX…). N'importe qui peut y créer sa propre « monnaie dans la monnaie » : un [[jeton]] (token en anglais). Il en existe des centaines de milliers ; quelques-uns, comme l'USDT, pèsent des dizaines de milliards de dollars.",
+      },
+      { type: "h", text: "Un jeton, c'est un contrat" },
+      {
+        type: "p",
+        text: "Pour créer un jeton, on dépose sur la blockchain un [[contrat]] (« smart contract ») : un petit programme qui a sa propre adresse et qui s'exécute tout seul, exactement comme il a été écrit, chaque fois qu'on l'appelle. Le contrat d'un jeton tient un registre très simple : une liste d'adresses avec, en face, le nombre de jetons de chacune.",
       },
       {
         type: "p",
-        text: "Les plus importants sont les [[stablecoin|stablecoins]] : [[usdt|USDT]] (émis par Tether) et [[usdc|USDC]] (émis par Circle), qui valent environ 1 dollar. Ils existent sur plusieurs blockchains : USDT sur Tron ([[trc20|TRC-20]]) et sur Ethereum ([[erc20|ERC-20]]) sont les plus fréquents.",
+        text: "Le jeton n'est donc pas « dans » le portefeuille de son détenteur : c'est une ligne dans le registre du contrat. Envoyer 100 USDT, c'est demander au contrat USDT de retirer 100 à une ligne et d'ajouter 100 à une autre. Le contrat vérifie que la demande est bien signée par le détenteur, puis met à jour les deux lignes.",
+      },
+      { type: "diagram", id: "contrat-jeton", caption: "Le contrat USDT tient le registre des soldes ; envoyer, c'est lui demander de modifier deux lignes. Tether peut inscrire une adresse sur la liste noire : ses jetons ne bougent plus." },
+      {
+        type: "p",
+        text: "Pour que tous les portefeuilles et toutes les plateformes sachent lire tous les jetons, les contrats suivent des modèles communs : [[erc20|ERC-20]] sur Ethereum et les réseaux compatibles, [[trc20|TRC-20]] sur Tron. C'est pour cela qu'on parle d'« USDT ERC-20 » ou d'« USDT TRC-20 » : le même jeton, émis sur deux blockchains différentes, qui ne communiquent pas entre elles.",
+      },
+      { type: "h", text: "Les stablecoins" },
+      {
+        type: "p",
+        text: "Les jetons les plus importants sont les [[stablecoin|stablecoins]], conçus pour valoir toujours environ 1 dollar : [[usdt|USDT]], émis par la société Tether, et [[usdc|USDC]], émis par la société Circle. Le principe : quand un client important remet des dollars à l'émetteur, celui-ci crée la même quantité de jetons ; quand on lui rend des jetons, il les détruit et rend les dollars. L'émetteur garde des réserves (trésorerie, bons du Trésor américain) censées couvrir tous les jetons en circulation.",
+      },
+      {
+        type: "p",
+        text: "Les stablecoins combinent ce que les escrocs recherchent : la stabilité du dollar, la rapidité et l'absence de frontières des cryptos. Ils sont devenus le moyen de paiement dominant des escroqueries à l'investissement et du blanchiment. USDT sur Tron et sur Ethereum sont les plus fréquents.",
       },
       { type: "h", text: "Le gel : une chance pour les victimes" },
       {
         type: "p",
-        text: "Contrairement au bitcoin, l'USDT et l'USDC ont un émetteur qui peut **bloquer une adresse** : les jetons qui y sont ne peuvent plus bouger. Tether et Circle le font sur demande des autorités. Kryptoflux lit directement dans le contrat si une adresse est déjà gelée et signale quand des fonds sont encore présents : voir [[gel]].",
+        text: "Contrairement au bitcoin, qui n'a ni émetteur ni propriétaire, l'USDT et l'USDC ont une société derrière eux, et leur contrat contient une fonction de **liste noire** : l'émetteur peut y inscrire une adresse, et les jetons qui s'y trouvent ne peuvent plus bouger. Tether et Circle le font sur demande des autorités. Le gel ne rend pas l'argent à la victime, mais il l'immobilise en attendant une décision de justice.",
+      },
+      {
+        type: "p",
+        text: "Kryptoflux lit directement dans le contrat si une adresse est déjà gelée et signale quand des fonds gelables sont encore présents : voir [[gel]].",
       },
       { type: "diagram", id: "gel", caption: "L'émetteur d'un stablecoin peut bloquer une adresse : les jetons qui s'y trouvent ne bougent plus." },
       {
@@ -370,44 +542,49 @@ const BASE_CHAPTERS: Chapter[] = [
         tone: "terrain",
         text: "Si des USDT de la victime dorment encore sur une adresse, la demande de gel est urgente : ils peuvent partir à tout moment. La page <</requisition|Réquisition>> prépare un projet de demande.",
       },
-      { type: "h", text: "Les frais" },
+      { type: "h", text: "Les frais : payés dans la monnaie du réseau" },
       {
         type: "p",
-        text: "Pour envoyer un jeton, il faut payer des [[frais]] dans la monnaie du réseau (ETH sur Ethereum, TRX sur Tron). Une adresse qui reçoit un petit montant de TRX juste avant de vider ses USDT a souvent été « rechargée » par quelqu'un : c'est une piste.",
+        text: "Pour envoyer un jeton, il faut payer des [[frais]] au réseau, et ils se paient **dans la monnaie du réseau**, pas en jetons : en ETH sur Ethereum, en TRX sur Tron. Une adresse qui ne détient que des USDT, sans un peu d'ETH ou de TRX, ne peut donc pas les envoyer.",
+      },
+      {
+        type: "p",
+        text: "C'est une piste d'enquête : une adresse qui reçoit un petit montant de TRX juste avant de vider ses USDT a souvent été « rechargée » par quelqu'un qui la contrôle, ou par un complice. L'adresse qui a envoyé ces TRX mérite d'être examinée.",
       },
       {
         type: "note",
         tone: "attention",
-        text: "N'importe qui peut créer un faux jeton nommé « USDT ». Seul le contrat officiel compte : Kryptoflux ne valorise en euros que les contrats officiels.",
+        text: "N'importe qui peut créer un faux jeton nommé « USDT », avec le même logo. Seul compte le contrat officiel, identifié par son adresse. Les escrocs envoient parfois de faux USDT à leurs victimes pour leur faire croire à des gains. Kryptoflux ne valorise en euros que les contrats officiels.",
       },
       { type: "h", text: "Contrats, gas et finance décentralisée" },
       {
         type: "p",
-        text: "Un [[contrat]] (« smart contract ») est un programme déposé dans la blockchain qui s'exécute tout seul : il gère un jeton, un échange, un prêt… La machine qui les exécute sur Ethereum s'appelle l'EVM ; les réseaux qui reprennent cette machine (Base, Arbitrum, Polygon, BNB Chain…) sont dits « compatibles EVM » : c'est pour cela que la même adresse 0x… existe sur tous ([[reseau-evm]]).",
+        text: "Les contrats ne servent pas qu'aux jetons : ils font fonctionner des services entiers, sans société ni guichet. La machine qui les exécute sur Ethereum s'appelle l'EVM (Ethereum Virtual Machine) ; les réseaux qui reprennent cette machine (Base, Arbitrum, Polygon, BNB Chain…) sont dits « compatibles EVM » : c'est pour cela que la même adresse 0x… existe sur tous ([[reseau-evm]]).",
       },
       {
         type: "p",
-        text: "Chaque opération consomme du [[gas|gas]] : plus elle est complexe (un swap plutôt qu'un simple envoi), plus elle coûte. Le gas se paie dans la monnaie du réseau.",
+        text: "Chaque opération demandée à un contrat consomme une quantité de calcul mesurée en [[gas|gas]] : un simple envoi en consomme peu, un échange de jetons beaucoup plus. Le prix se paie dans la monnaie du réseau. L'ensemble de ces services s'appelle la finance décentralisée, ou [[defi|DeFi]] :",
       },
       {
         type: "list",
         items: [
-          "[[swap|Swap]] : échanger directement un jeton contre un autre (ex. ETH → USDC) sur une plateforme décentralisée comme Uniswap.",
-          "[[pool-liquidite|Pool de liquidité]] : réserve de deux jetons déposée dans un contrat, qui rend les swaps possibles.",
-          "[[staking|Staking]] : immobiliser des fonds pour toucher une rémunération.",
+          "[[swap|Swap]] : échanger directement un jeton contre un autre (ex. ETH → USDC) sur un service comme Uniswap, sans compte ni vérification d'identité. Le contrat fait l'échange instantanément.",
+          "[[pool-liquidite|Pool de liquidité]] : réserve de deux jetons déposée dans un contrat par des particuliers, qui rend les swaps possibles ; les déposants touchent une part des frais.",
+          "[[staking|Staking]] : immobiliser des fonds dans un contrat pour toucher une rémunération. Ils sortent du solde visible mais restent la propriété du déposant.",
         ],
       },
       {
         type: "note",
         tone: "terrain",
-        text: "Des fonds qui « disparaissent » d'une adresse sans aller vers une autre personne ont peut-être été placés dans la [[defi|DeFi]] (pool, staking, prêt). Ils ne figurent plus dans le solde mais restent au suspect : un outil comme DeBank affiche ces positions (voir le chapitre <</cours/explorateurs|Explorateurs et outils d'analyse>>).",
+        text: "Des fonds qui « disparaissent » d'une adresse sans aller vers une autre personne ont peut-être été placés dans la DeFi (pool, staking, prêt). Ils ne figurent plus dans le solde mais restent au suspect : un outil comme DeBank affiche ces positions (voir le chapitre <</cours/explorateurs|Explorateurs et outils d'analyse>>).",
       },
       {
         type: "cards",
         items: [
+          { front: "Jeton", back: "Ligne dans le registre d'un contrat, qui circule d'adresse en adresse." },
           { front: "USDT", back: "Stablecoin de Tether, ≈ 1 $. Peut être [[gel|gelé]] par Tether." },
           { front: "USDC", back: "Stablecoin de Circle, ≈ 1 $. Peut aussi être gelé." },
-          { front: "Contrat", back: "Programme inscrit dans la blockchain qui gère un jeton ou un service." },
+          { front: "Contrat", back: "Programme inscrit dans la blockchain, à sa propre adresse, qui gère un jeton ou un service." },
           { front: "Gas", back: "Frais payés dans la monnaie du réseau pour faire exécuter une opération." },
           { front: "Swap", back: "Échange direct d'un jeton contre un autre, sans compte." },
           { front: "Staking", back: "Fonds immobilisés pour toucher une rémunération ; ils restent au déposant." },
@@ -444,32 +621,46 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "portefeuilles",
     title: "Portefeuilles, clés et phrase de récupération",
-    minutes: 8,
+    minutes: 10,
     summary: "Ce qu'est vraiment un portefeuille, ce qui donne accès aux fonds, et ce qu'il faut saisir.",
     blocks: [
       {
         type: "p",
-        text: "Un [[portefeuille]] (wallet en anglais) ne contient pas d'argent : l'argent est dans la blockchain. Le portefeuille contient les **clés** qui permettent de dépenser les fonds de certaines adresses.",
+        text: "Le mot est trompeur : un [[portefeuille]] (wallet en anglais) ne contient pas d'argent. L'argent est inscrit dans la blockchain, à des adresses. Le portefeuille contient les **clés** qui permettent de dépenser les fonds de ces adresses. Il ressemble plutôt à un trousseau : perdre le trousseau ne fait pas disparaître l'argent, mais empêche d'y accéder ; le trouver donne accès à tout.",
       },
+      {
+        type: "p",
+        text: "Concrètement, un portefeuille est le plus souvent une application (sur téléphone ou ordinateur) ou un petit boîtier. Il fait trois choses : il garde les clés, il affiche le solde des adresses (en lisant la blockchain) et il signe les paiements quand l'utilisateur le demande.",
+      },
+      { type: "h", text: "Les trois éléments à connaître" },
       {
         type: "list",
         items: [
-          "**L'adresse** : publique, on la donne pour être payé (comme un RIB).",
-          "**La clé privée** : secrète, elle signe les paiements. Qui l'a, a l'argent.",
-          "**La phrase de récupération** (12 ou 24 mots anglais, ou [[seed|seed]]) : elle permet de recréer toutes les clés d'un portefeuille sur n'importe quel appareil (détail au chapitre <</cours/cles-adresses|Des 12 mots aux adresses>>).",
+          "**L'adresse** : publique, on la donne pour être payé, comme un RIB. La connaître ne permet rien d'autre que d'envoyer des fonds et de lire l'historique.",
+          "**La clé privée** : secrète, elle signe les paiements. Qui l'a, a l'argent. L'utilisateur ne la voit presque jamais : le portefeuille la garde pour lui.",
+          "**La phrase de récupération** (12 ou 24 mots anglais, ou [[seed|seed]]) : c'est la sauvegarde de toutes les clés du portefeuille. Si le téléphone est perdu, on installe l'application sur un autre appareil, on tape les mots, et toutes les adresses et tous les fonds réapparaissent. Détail au chapitre <</cours/cles-adresses|Des 12 mots aux adresses>>.",
         ],
       },
       {
         type: "note",
         tone: "retenir",
-        text: "Celui qui connaît la phrase de récupération contrôle les fonds, où qu'il soit dans le monde. Une phrase de 12 ou 24 mots trouvée sur un papier, dans des notes de téléphone ou une photo est un élément capital.",
+        text: "Celui qui connaît la phrase de récupération contrôle les fonds, où qu'il soit dans le monde, sans avoir besoin du téléphone ni du boîtier. Une phrase de 12 ou 24 mots trouvée sur un papier, dans des notes de téléphone, une photo ou un gestionnaire de mots de passe est un élément capital.",
+      },
+      {
+        type: "p",
+        text: "Certains utilisateurs ajoutent à leur phrase un mot de passe supplémentaire, appelé [[passphrase]] ou « 25e mot » : la même phrase ouvre alors un portefeuille différent selon le mot de passe. Une phrase trouvée qui ouvre un portefeuille vide peut donc cacher un second portefeuille, protégé par ce mot de passe.",
       },
       { type: "h", text: "Une personne, beaucoup d'adresses" },
       {
         type: "p",
-        text: "Un portefeuille moderne crée une nouvelle adresse à chaque réception (surtout sur Bitcoin). Une seule personne peut donc avoir des dizaines d'adresses, toutes issues de la même phrase.",
+        text: "Une même phrase peut produire un nombre illimité d'adresses. Les portefeuilles Bitcoin modernes en créent une nouvelle à chaque réception, pour préserver la discrétion de l'utilisateur. Une seule personne peut donc avoir des dizaines d'adresses, toutes issues de la même phrase, sans que rien ne les relie à première vue. La saisie du portefeuille, elle, les révèle toutes d'un coup.",
       },
-      { type: "h", text: "Les deux grandes familles" },
+      { type: "h", text: "Qui garde les clés ? Les deux grandes familles" },
+      {
+        type: "p",
+        text: "C'est la question décisive pour l'enquêteur. Quand on a un compte sur une plateforme d'échange (Binance, Coinbase, Kraken…), ce n'est pas le client qui garde les clés, c'est la plateforme : le client n'a qu'un identifiant et un mot de passe, comme pour une banque en ligne. On parle de portefeuille « hébergé » (ou « custodial »). À l'inverse, avec un portefeuille « personnel » (application ou boîtier), l'utilisateur garde seul ses clés et personne d'autre ne peut toucher aux fonds.",
+      },
+      { type: "diagram", id: "garde", caption: "Sur une plateforme, c'est elle qui garde les clés et connaît le client : on la requiert. Dans un portefeuille personnel, il faut trouver la phrase, l'appareil ou le code." },
       {
         type: "table",
         head: ["", "Portefeuille « hébergé »", "Portefeuille « personnel »"],
@@ -479,24 +670,34 @@ const BASE_CHAPTERS: Chapter[] = [
           ["Identité", "Vérifiée (pièce d'identité)", "Aucune"],
           ["Réquisition", "Possible et efficace", "Inutile : personne à requérir"],
           ["Gel", "Par la plateforme", "Impossible (sauf USDT/USDC par l'émetteur)"],
+          ["Saisie", "Par réquisition et ordonnance", "En trouvant la phrase ou l'appareil et son code"],
         ],
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "L'éditeur d'un portefeuille personnel (MetaMask, Trust Wallet, Exodus, Ledger…) n'a ni les clés ni, en général, l'identité de ses utilisateurs : une réquisition ne lui permet pas de bloquer ou de rendre des fonds. Il faut suivre les fonds jusqu'à une plateforme, ou saisir le portefeuille.",
       },
       { type: "h", text: "Chaud ou froid" },
       {
         type: "p",
-        text: "Un portefeuille « chaud » est une application connectée (téléphone, extension de navigateur). Un portefeuille « froid » garde les clés hors ligne, souvent sur une clé USB spéciale (Ledger, Trezor). Lors d'une perquisition, ces petits objets ressemblent à des clés USB ordinaires.",
+        text: "Un portefeuille « chaud » garde ses clés sur un appareil connecté à internet : application de téléphone, logiciel d'ordinateur, extension de navigateur (MetaMask s'installe dans Chrome ou Firefox). C'est pratique, mais exposé aux virus et au piratage.",
+      },
+      {
+        type: "p",
+        text: "Un portefeuille « froid » garde les clés hors ligne. Le plus courant est le portefeuille matériel : un petit boîtier (Ledger, Trezor…) qui ressemble à une clé USB ou à une carte bancaire épaisse, protégé par un code PIN. Les clés ne sortent jamais du boîtier : il signe les paiements à l'intérieur. Sans le code PIN, le boîtier se bloque après quelques essais ; mais la phrase de récupération, si on la trouve, permet de tout recréer sans lui.",
       },
       {
         type: "note",
         tone: "terrain",
-        text: "En perquisition, cherchez : applications de portefeuille sur les téléphones, extensions de navigateur, clés matérielles, papiers ou plaques métalliques avec 12 ou 24 mots, gestionnaires de mots de passe. Ne transférez jamais de fonds sans protocole validé et sans un portefeuille de saisie de l'État : rapprochez-vous de votre référent et de l'Agrasc.",
+        text: "En perquisition, cherchez : applications de portefeuille sur les téléphones, extensions de navigateur, boîtiers matériels, papiers ou plaques métalliques avec 12 ou 24 mots, gestionnaires de mots de passe, photos de mots. Ne transférez jamais de fonds sans l'accord du magistrat et sans l'adresse de réception fournie par l'Agrasc : voir le chapitre <</cours/saisie|Saisir et confisquer>>.",
       },
       {
         type: "cas",
         title: "perquisition",
         text: "Dans un tiroir, vous trouvez une plaque métallique gravée de 24 mots anglais, et sur le bureau un petit boîtier USB marqué « Ledger ».",
         question: "Qu'avez-vous trouvé, et quelle précaution prendre ?",
-        answer: "Une **phrase de récupération** et un **portefeuille matériel** : ensemble, ils donnent accès aux fonds. Placez-les sous scellé, photographiez sans diffuser, ne tapez jamais les mots sur un site ou une application, et faites appel à votre référent et à l'Agrasc avant tout transfert.",
+        answer: "Une **phrase de récupération** et un **portefeuille matériel** : ensemble, ils donnent accès aux fonds. Placez-les sous scellé, photographiez sans diffuser, ne tapez jamais les mots sur un site ou une application, et contactez le magistrat et l'Agrasc avant tout transfert.",
       },
     ],
     quiz: [

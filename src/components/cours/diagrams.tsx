@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { DiagramId } from "@/lib/help/course";
 import { Arrow, Box, C, Label, MONO } from "./diagram-kit";
 import { ZoomableFigure } from "./content-fx";
+import { EXTRA_DIAGRAMS } from "./diagrams-extra";
 import { MORE_DIAGRAMS } from "./diagrams-more";
 
 /**
@@ -352,6 +353,7 @@ const DIAGRAMS: Record<DiagramId, () => ReactNode> = {
   "eth-tx": EthTx,
   "cex-dex": CexDex,
   ...MORE_DIAGRAMS,
+  ...EXTRA_DIAGRAMS,
 };
 
 export function Diagram({ id, caption }: { id: DiagramId; caption: string }) {
