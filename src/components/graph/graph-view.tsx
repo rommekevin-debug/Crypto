@@ -1,6 +1,6 @@
 "use client";
 
-import { fieldClass } from "@/components/ui/input";
+import { checkClass, fieldClass } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 import { addressRef } from "@/lib/chains/detect";
@@ -854,7 +854,7 @@ function FlowItem({ projectId, f }: { projectId: string; f: Flow }) {
         </select>
       </label>
       <label className="flex items-center gap-2 text-xs">
-        <input type="checkbox" className="size-4" checked={f.highlight} onChange={(e) => void updateFlow(projectId, f.id, { highlight: e.target.checked })} />
+        <input type="checkbox" className={checkClass} checked={f.highlight} onChange={(e) => void updateFlow(projectId, f.id, { highlight: e.target.checked })} />
         Mettre cette flèche en évidence (trait épais)
       </label>
       <textarea
@@ -937,7 +937,7 @@ function LinkDialog({ from, to, onDone, onCancel }: { from: LayoutNode; to: Layo
               </legend>
               {(["etabli", "probable", "hypothese"] as const).map((c) => (
                 <label key={c} className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2 text-sm ${certainty === c ? "border-primary bg-primary/5" : "border-border"}`}>
-                  <input type="radio" name="certainty" className="mt-1" checked={certainty === c} onChange={() => setCertainty(c)} />
+                  <input type="radio" name="certainty" className={cn(checkClass, "mt-0.5")} checked={certainty === c} onChange={() => setCertainty(c)} />
                   <span>
                     <strong>{CERTAINTY_LABELS[c]}</strong> <span className="text-xs text-muted-foreground">— {CERTAINTY_HELP[c]}</span>
                   </span>

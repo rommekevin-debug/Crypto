@@ -259,9 +259,8 @@ function ActionBar({ actions, hidden }: { actions: BarAction[]; hidden: boolean 
     );
   };
   return (
-    <div
+    <nav
       aria-label="Actions de la page"
-      role="toolbar"
       className={cn(
         "fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 px-2 pt-1 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] backdrop-blur transition-[translate] duration-200 ease-out motion-reduce:transition-none",
         hidden && "translate-y-full",
@@ -273,6 +272,6 @@ function ActionBar({ actions, hidden }: { actions: BarAction[]; hidden: boolean 
         <div className="w-20 shrink-0" aria-hidden />
         <div className="flex flex-1 gap-1">{right.map(item)}</div>
       </div>
-    </div>
+    </nav>
   );
 }

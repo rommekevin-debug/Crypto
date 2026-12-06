@@ -12,11 +12,12 @@ export function ProjectPill() {
   const { ready, error, projects, activeId } = useProjects();
   if (!ready) return null;
   const active = projects.find((p) => p.id === activeId);
+  // Le nom accessible commence par le texte visible (commande vocale « toucher Sans dossier »).
   const label = error
-    ? `${error} Les consultations ne seront pas enregistrées.`
+    ? `Stockage indisponible : ${error} Les consultations ne seront pas enregistrées.`
     : active
-      ? `Dossier ouvert : ${active.procedureNumber} · ${active.title}. Ouvrir les dossiers`
-      : "Aucun dossier ouvert : consultation libre. Ouvrir ou créer un dossier";
+      ? `${active.procedureNumber} : dossier ouvert${active.title ? `, ${active.title}` : ""}. Ouvrir les dossiers`
+      : "Sans dossier : consultation libre. Ouvrir ou créer un dossier";
   return (
     <Link
       href="/dossiers"

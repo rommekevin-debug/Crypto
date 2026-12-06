@@ -1,6 +1,6 @@
 "use client";
 
-import { fieldClass } from "@/components/ui/input";
+import { checkClass, fieldClass, Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 import { type ComponentType, type ReactNode, type SVGProps, useEffect, useMemo, useState } from "react";
@@ -9,7 +9,6 @@ import { useProjects } from "@/components/dossiers/use-projects";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { IconDoc, IconDownload, IconScale, IconSearch, IconTransfer } from "@/components/ui/icons";
-import { Input } from "@/components/ui/input";
 import { CHAIN_LABELS } from "@/lib/chains/types";
 import { deliver } from "@/lib/export/deliver";
 import type { Project } from "@/lib/local/model";
@@ -351,10 +350,10 @@ export function ProcedureView() {
               <fieldset className="space-y-1.5">
                 <legend className="mb-1 text-[13px] text-muted-foreground">Mission : éléments demandés</legend>
                 {MISSION_ITEMS.map((m) => (
-                  <label key={m} className="flex items-start gap-2.5 text-sm">
+                  <label key={m} className="flex min-h-11 cursor-pointer items-center gap-2.5 py-1 text-sm">
                     <input
                       type="checkbox"
-                      className="mt-0.5 size-4 accent-[var(--primary)]"
+                      className={checkClass}
                       checked={mission.includes(m)}
                       onChange={(e) => setMission((cur) => (e.target.checked ? MISSION_ITEMS.filter((x) => x === m || cur.includes(x)) : cur.filter((x) => x !== m)))}
                     />
@@ -375,8 +374,8 @@ export function ProcedureView() {
               <ul className="divide-y divide-border">
                 {list.slice(0, 40).map((c) => (
                   <li key={c.ref} className="space-y-1.5 py-2">
-                    <label className="flex items-center gap-2.5 text-sm">
-                      <input type="checkbox" className="size-4 accent-[var(--primary)]" checked={selected.has(c.ref)} onChange={() => toggle(c.ref)} />
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm">
+                      <input type="checkbox" className={checkClass} checked={selected.has(c.ref)} onChange={() => toggle(c.ref)} />
                       <span className="mono min-w-0 flex-1 truncate">{short(c.item.address, 8)}</span>
                       <span className="shrink-0 text-xs text-muted-foreground">{c.label ?? CHAIN_LABELS[c.item.chain]}</span>
                     </label>
@@ -411,7 +410,7 @@ export function ProcedureView() {
         </div>
         <p className="text-xs text-muted-foreground">Fichier .odt modifiable. Projet à reprendre dans le logiciel de rédaction des procédures.</p>
         <details>
-          <summary className="cursor-pointer text-sm font-medium">Aperçu</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Aperçu</summary>
           <pre className="mono mt-2 max-h-96 overflow-auto rounded-lg border border-border bg-background p-3 text-[11px] leading-relaxed whitespace-pre-wrap">
             {pvText(doc)}
           </pre>
@@ -419,7 +418,7 @@ export function ProcedureView() {
       </Card>
 
       <details className="rounded-xl border border-border bg-card px-4 py-3">
-        <summary className="cursor-pointer text-[15px] font-semibold">Conseils de rédaction</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-semibold">Conseils de rédaction</summary>
         <ul className="mt-2 space-y-1.5 text-sm">
           {TIPS[tpl].map((t) => (
             <li key={t} className="flex gap-2">

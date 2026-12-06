@@ -1,14 +1,14 @@
 "use client";
 
 import { choiceClass } from "@/components/ui/choice";
-import { fieldClass } from "@/components/ui/input";
+import { checkClass, fieldClass, Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { Button } from "@/components/ui/button";
 import { IconDoc, IconGlobe, IconTag, IconWallet } from "@/components/ui/icons";
 import { Card, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { detectAddress } from "@/lib/chains/detect";
 import { type Chain, CHAIN_LABELS } from "@/lib/chains/types";
 import { NO_CHANNEL_ADVICE, PLATFORMS, PLATFORMS_CHECKED_AT } from "@/lib/help/platforms";
@@ -133,7 +133,7 @@ export function RequisitionView() {
               {list.map((c) => (
                 <li key={c.ref}>
                   <label className="flex cursor-pointer items-start gap-3 px-3 py-2.5 text-sm">
-                    <input type="checkbox" className="mt-1 size-4" checked={selected.has(c.ref)} onChange={() => toggle(c.ref)} />
+                    <input type="checkbox" className={cn(checkClass, "mt-0.5")} checked={selected.has(c.ref)} onChange={() => toggle(c.ref)} />
                     <span className="min-w-0 flex-1">
                       <span className="mono block truncate" title={c.item.address}>
                         {short(c.item.address, 10)}
@@ -225,7 +225,7 @@ export function RequisitionView() {
             Télécharger (.txt)
           </Button>
         </div>
-        <pre aria-label="Projet de réquisition" className="mono mt-3 max-h-[28rem] overflow-auto rounded-lg border border-border bg-muted/40 p-3 text-xs whitespace-pre-wrap">
+        <pre tabIndex={0} aria-label="Projet de réquisition" className="mono mt-3 max-h-[28rem] overflow-auto rounded-lg border border-border bg-muted/40 p-3 text-xs whitespace-pre-wrap">
           {text}
         </pre>
       </Card>
