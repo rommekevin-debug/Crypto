@@ -175,7 +175,7 @@ export function ZoomableFigure({ caption, children }: { caption: string; childre
       {open && (
         <div role="dialog" aria-modal="true" aria-label={caption} className="palette-in fixed inset-0 z-[60] flex flex-col bg-card">
           <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-            <p className="min-w-0 flex-1 truncate text-sm font-medium">{caption}</p>
+            <p className="min-w-0 flex-1 truncate text-sm font-medium">Schéma</p>
             <button type="button" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} aria-label="Dézoomer" className="flex size-10 items-center justify-center rounded-lg border border-border text-lg">
               −
             </button>
