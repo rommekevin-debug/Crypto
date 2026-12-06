@@ -1,5 +1,8 @@
 "use client";
 
+import { fieldClass } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+
 import { useMemo, useState } from "react";
 import { QrScanner } from "@/components/recherche/qr-scanner";
 import { Button } from "@/components/ui/button";
@@ -76,7 +79,7 @@ export function SearchForm() {
             autoCorrect="off"
             spellCheck={false}
             autoComplete="off"
-            className="mono block min-h-13 w-full resize-none rounded-lg py-3.5 pr-14 pl-11 text-[15px] placeholder:text-muted-foreground/75 border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20"
+            className={cn(fieldClass, "mono block min-h-13 resize-none py-3.5 pr-14 pl-11 text-[15px]")}
             aria-describedby="detect"
           />
           <button

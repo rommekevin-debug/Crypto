@@ -27,18 +27,22 @@ export function WatchCenter() {
   if (error) return <p className="text-sm text-destructive">{error}</p>;
   const watched = current?.addresses.filter((a) => a.watch) ?? [];
   const alerts = watched.filter((a) => a.watch?.alert).length;
+  const elsewhere = others.reduce((n, p) => n + p.addresses.filter((a) => a.watch).length, 0);
 
   return (
     <div className="space-y-5">
-      <ul className="grid grid-cols-3 gap-2" aria-label="Résumé">
-        <Stat value={watched.length} label={watched.length > 1 ? "surveillées dans ce dossier" : "surveillée dans ce dossier"} />
-        <Stat value={alerts} label={alerts > 1 ? "mouvements à lire" : "mouvement à lire"} tone={alerts ? "var(--probable)" : undefined} />
-        <Stat value={others.reduce((n, p) => n + p.addresses.filter((a) => a.watch).length, 0)} label="dans d'autres dossiers" />
-      </ul>
+      {/* Compteurs seulement quand il y a quelque chose à compter : une page vide commence par le champ d'ajout. */}
+      {watched.length + elsewhere > 0 && (
+        <ul className="grid grid-cols-3 gap-2" aria-label="Résumé">
+          <Stat value={watched.length} label={watched.length > 1 ? "surveillées dans ce dossier" : "surveillée dans ce dossier"} />
+          <Stat value={alerts} label={alerts > 1 ? "mouvements à lire" : "mouvement à lire"} tone={alerts ? "var(--probable)" : undefined} />
+          <Stat value={elsewhere} label="dans d'autres dossiers" />
+        </ul>
+      )}
 
       <Card className="space-y-3">
-        <CardTitle className="mb-0">{current ? projectName(current) : "Aucun dossier ouvert"}</CardTitle>
-        {current && <AddWatch />}
+        <CardTitle className="mb-0">{current ? projectName(current) : "Consultation libre"}</CardTitle>
+        <AddWatch />
         {watched.length === 0 ? (
           <EmptyState icon={IconEye} tone="var(--probable)" title="Aucune adresse surveillée" className="py-5">
             Collez une adresse ci-dessus, ou touchez « Surveiller cette adresse » sur une fiche d&apos;adresse : utile pour un portefeuille
@@ -157,21 +161,22 @@ function WatchRow({ project, a }: { project: Project; a: ProjectAddress }) {
 /** Ajout direct d'une adresse : l'état de référence est relevé tout de suite par une première consultation. */
 function AddWatch() {
   const [value, setValue] = useState("");
-  const [state, setState] = useState<{ busy: boolean; msg: string | null }>({ busy: false, msg: null });
+  const [state, setState] = useState<{ busy: boolean; msg: string | null; err?: boolean }>({ busy: false, msg: null });
   return (
     <form
       className="flex flex-col gap-2 sm:flex-row sm:flex-wrap"
       onSubmit={async (e) => {
         e.preventDefault();
+        if (!value.trim()) return setState({ busy: false, msg: "Collez d'abord l'adresse à surveiller.", err: true });
         const d = detectAddress(value);
-        if (!d.ok) return setState({ busy: false, msg: d.error });
+        if (!d.ok) return setState({ busy: false, msg: d.error, err: true });
         setState({ busy: true, msg: null });
         await setWatch(d.chain, d.address, true);
         const p = (await getActiveProject()) ?? (await getScratch());
         const a = p?.addresses.find((x) => x.chain === d.chain && x.address === d.address);
         const r = p && a ? await checkWatched(p.id, a) : { ok: false as const, error: "Dossier introuvable." };
         setValue("");
-        setState({ busy: false, msg: r.ok ? `Adresse ${CHAIN_LABELS[d.chain]} ajoutée : état de référence relevé.` : `Ajoutée, mais premier contrôle impossible : ${r.error}` });
+        setState({ busy: false, msg: r.ok ? `Adresse ${CHAIN_LABELS[d.chain]} ajoutée : état de référence relevé.` : `Ajoutée, mais premier contrôle impossible : ${r.error}`, err: !r.ok });
       }}
     >
       <label className="sr-only" htmlFor="watch-add">
@@ -186,11 +191,11 @@ function AddWatch() {
         spellCheck={false}
         className={cn(fieldClass, "mono flex-1 text-sm")}
       />
-      <Button type="submit" variant="accent" disabled={state.busy || !value.trim()}>
+      <Button type="submit" variant="accent" disabled={state.busy}>
         {state.busy ? "Ajout…" : "Surveiller"}
       </Button>
       {state.msg && (
-        <p role="status" className="text-xs sm:basis-full">
+        <p role="status" className={cn("text-xs sm:basis-full", state.err && "text-destructive")}>
           {state.msg}
         </p>
       )}

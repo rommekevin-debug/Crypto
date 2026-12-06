@@ -7,6 +7,7 @@ import { WatchBanner } from "@/components/watch/watch";
 import { Toaster } from "@/components/ui/toast";
 import { OfflineSupport } from "@/components/shell/offline";
 import { Logo } from "@/components/ui/icons";
+import { ProjectPill } from "@/components/dossiers/project-banner";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -37,7 +38,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="mr-auto flex items-center gap-2.5" aria-label="Kryptoflux — accueil">
               <Logo className="text-foreground" />
               <span className="display text-[19px] tracking-[-0.01em]">Kryptoflux</span>
-                          </Link>
+            </Link>
+            <ProjectPill />
             <TopNav />
             <CommandPalette />
             {protectedAccess && (

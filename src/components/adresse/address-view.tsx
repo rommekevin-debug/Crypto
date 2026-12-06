@@ -4,21 +4,21 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { IconCopy, IconExternal, IconGraph, IconList, IconWallet } from "@/components/ui/icons";
+import { IconExternal, IconGraph, IconList, IconWallet } from "@/components/ui/icons";
 import { useActionBar } from "@/components/shell/action-bar";
 import { rememberSheet } from "@/lib/local/recent";
 import { ToneLogo } from "@/components/ui/tone-logo";
-import { Card } from "@/components/ui/card";
+import { Card, PageHeader } from "@/components/ui/card";
+import { SearchForm } from "@/app/recherche/search-form";
 import { addressRef, detectAddress } from "@/lib/chains/detect";
 import { ADDRESS_KIND_LABELS, type AddressKind, type Chain, CHAIN_LABELS, type EvmChain, isEvm } from "@/lib/chains/types";
 import type { AddressSheet } from "@/lib/service/lookup";
 import { consult } from "@/lib/local/consult";
-import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { paris } from "@/lib/ui/format";
 import { Amount } from "@/components/ui/amount";
 import { SheetSkeleton } from "@/components/ui/skeleton";
 import { Term } from "@/components/help/term";
-import { copy, CopyText } from "./copy-button";
+import { CopyText } from "./copy-button";
 import { EurValue } from "./eur-value";
 import { WatchToggle } from "@/components/watch/watch";
 import { FreezeCard } from "./freeze-card";
@@ -54,14 +54,24 @@ export function AddressView() {
   const detected = detectAddress(address);
   return (
     <div className="space-y-5">
-      <Link href="/" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
-        ← Nouvelle recherche
-      </Link>
-      <ProjectBanner />
-      {!detected.ok ? (
-        <Card className="border-destructive">
-          <p className="text-sm text-destructive">{address ? detected.error : "Aucune adresse indiquée."}</p>
-        </Card>
+      <PageHeader eyebrow="Consultation" title="Fiche d'adresse">
+        Solde, historique et étiquettes de l&apos;adresse.{" "}
+        <Link href="/" className="whitespace-nowrap text-foreground underline underline-offset-2">
+          Nouvelle recherche
+        </Link>
+      </PageHeader>
+      {!address.trim() ? (
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">Collez l&apos;adresse à consulter : le réseau est reconnu tout seul.</p>
+          <SearchForm />
+        </div>
+      ) : !detected.ok ? (
+        <div className="space-y-3">
+          <Card className="border-destructive">
+            <p className="text-sm text-destructive">{detected.error}</p>
+          </Card>
+          <SearchForm />
+        </div>
       ) : (
         detected.kind === "evm" ? (
           <EvmAddress
@@ -174,7 +184,7 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
   useEffect(() => rememberSheet({ kind: "adresse", chain: s.chain, id: s.address, ref }), [s.chain, s.address, ref]);
   useActionBar(
     [
-      { label: "Copier", icon: IconCopy, onClick: () => void copy(s.address, "Adresse") },
+      // Sur téléphone, ces actions ne sont qu'ici (« Copier » est à côté de l'adresse, « Explorateur » est masqué dans la fiche).
       { label: "Explorateur", icon: IconExternal, href: s.explorerUrl, external: true },
       { label: "Liste", icon: IconList, onClick: () => document.getElementById("transactions")?.scrollIntoView({ behavior: "smooth", block: "start" }) },
       { label: "Graphe", icon: IconGraph, href: "/graphe" },
@@ -199,7 +209,7 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
             )}
           </div>
           <CopyText text={s.address} what="Adresse" className="mt-3" />
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="mt-3 hidden flex-wrap items-center gap-2 sm:flex">
             <a className={buttonVariants({ size: "sm", variant: "outline" })} href={s.explorerUrl} target="_blank" rel="noreferrer noopener">
               Explorateur <IconExternal width={14} height={14} />
             </a>

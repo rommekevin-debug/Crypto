@@ -1,5 +1,8 @@
 "use client";
 
+import { fieldClass } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+
 import { addressRef } from "@/lib/chains/detect";
 import "@xyflow/react/style.css";
 import {
@@ -764,7 +767,7 @@ function NodePanel({ project, data, arrival, onLink, onClose }: { project: Proje
             onBlur={() => void updateAddressNote(project.id, data.chain, data.address, note)}
             placeholder="Ex. « portefeuille du suspect, PV n° … », « compte Binance identifié par réquisition »"
             rows={2}
-            className="w-full rounded-md p-2 text-sm font-normal border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20"
+            className={cn(fieldClass, "min-h-0 rounded-md p-2 text-sm font-normal")}
           />
           
         </label>
@@ -841,7 +844,7 @@ function FlowItem({ projectId, f }: { projectId: string; f: Flow }) {
         <select
           value={f.certainty}
           onChange={(e) => void updateFlow(projectId, f.id, { certainty: e.target.value as Certainty })}
-          className="min-h-10 rounded-md px-2 border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20"
+          className={cn(fieldClass, "min-h-10 rounded-md px-2")}
         >
           {(Object.keys(CERTAINTY_LABELS) as Certainty[]).map((c) => (
             <option key={c} value={c}>
@@ -860,7 +863,7 @@ function FlowItem({ projectId, f }: { projectId: string; f: Flow }) {
         onBlur={() => void updateFlow(projectId, f.id, { note })}
         placeholder="Note sur ce flux (ex. « versement de la victime, PV n° … »)"
         rows={2}
-        className="w-full rounded-md p-2 text-sm border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20"
+        className={cn(fieldClass, "min-h-0 rounded-md p-2 text-sm")}
       />
       <button
         type="button"
@@ -948,7 +951,7 @@ function LinkDialog({ from, to, onDone, onCancel }: { from: LayoutNode; to: Layo
                 onChange={(e) => setNote(e.target.value)}
                 rows={2}
                 placeholder="Ex. « même personne : réquisition Binance du 12/03 », « remise d'espèces selon l'audition de la victime »"
-                className="w-full rounded-md p-2 text-sm font-normal border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20"
+                className={cn(fieldClass, "min-h-0 rounded-md p-2 text-sm font-normal")}
               />
             </label>
             {msg && <p className="text-xs text-destructive">{msg}</p>}

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeader } from "@/components/ui/card";
+import { LinkCard, PageHeader } from "@/components/ui/card";
+import { HelpTabs } from "@/components/help/help-tabs";
+import { GlossaryFilter } from "@/components/help/glossary-filter";
+import { IconBook, IconDoc } from "@/components/ui/icons";
 import { ReplayTour } from "@/components/help/tour";
 import { EXAMPLES } from "@/lib/help/examples";
 import { SourceList } from "@/components/cours/sources";
@@ -128,149 +131,158 @@ const FAQ: { q: string; a: string }[] = [
 ];
 
 export default function AidePage() {
+  const prose = "text-sm leading-relaxed [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2";
   return (
-    <div className="space-y-8 text-sm leading-relaxed [&_a]:text-primary [&_a]:underline">
-      <div className="space-y-3">
-        <PageHeader eyebrow="Aide" title="Prise en main" />
-        <ReplayTour />
-        <Link
-          href="/cours"
-          className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 no-underline transition-colors hover:bg-muted"
-        >
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold text-foreground">Nouveau dans les cryptomonnaies ?</span>
-            <span className="block text-sm text-muted-foreground">
-              Le cours explique tout depuis le début : blockchain, portefeuilles, jetons, traçage, plateformes, escroqueries, outils.
-            </span>
-          </span>
-          <span className="shrink-0 text-sm font-medium text-primary">Cours →</span>
-        </Link>
-        <Link
-          href="/procedure"
-          className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 no-underline transition-colors hover:bg-muted"
-        >
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold text-foreground">Aide à la procédure</span>
-            <span className="block text-sm text-muted-foreground">Trames de PV (réquisition, investigations, motivation de saisie, transfert Agrasc), pré-remplies ou vierges.</span>
-          </span>
-          <span className="shrink-0 text-sm font-medium text-primary">Trames →</span>
-        </Link>
-        <nav className="flex gap-1.5 overflow-x-auto pb-1 [&_a]:no-underline" aria-label="Sections">
-          {[
-            ["#tutoriel", "Tutoriel"],
-            ["#exemples", "Exemples"],
-            ["#pratiques", "Bonnes pratiques"],
-            ["#faq", "Questions"],
-            ["#lexique", "Lexique"],
-          ].map(([h, l]) => (
-            <a key={h} href={h} className="shrink-0 rounded-full border border-border bg-card px-3 py-1.5 text-[13px] text-foreground! hover:bg-muted">
-              {l}
-            </a>
-          ))}
-        </nav>
+    <div className="space-y-5">
+      <PageHeader eyebrow="Aide" title="Prise en main">
+        Tutoriel, exercices, bonnes pratiques, questions fréquentes et lexique.
+      </PageHeader>
+      <div className="grid gap-2.5 sm:grid-cols-2">
+        <LinkCard href="/cours" icon={IconBook} tone="var(--primary)" title="Nouveau dans les cryptomonnaies ?">
+          Le cours explique tout depuis le début.
+        </LinkCard>
+        <LinkCard href="/procedure" icon={IconDoc} tone="var(--out)" title="Aide à la procédure">
+          Trames de PV pré-remplies ou vierges.
+        </LinkCard>
       </div>
+      <ReplayTour />
 
-      <section id="tutoriel" className="scroll-mt-16">
-        <h2 className="mb-3 text-lg font-semibold">Tutoriel : suivre des fonds en 8 étapes</h2>
-        <p className="mb-3 text-muted-foreground">
-          Aucune connaissance en cryptomonnaie n&apos;est nécessaire. Les mots soulignés en pointillés dans l&apos;outil s&apos;expliquent
-          d&apos;un toucher.
-        </p>
-        <ol className="space-y-3">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="flex gap-3 rounded-xl border border-border bg-card p-3.5">
-              <span className="mono flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-foreground text-xs font-semibold text-background">
-                {i + 1}
-              </span>
-              <div>
-                <p className="font-semibold">{s.title}</p>
-                <p>{s.body}</p>
+      <HelpTabs
+        sections={[
+          {
+            id: "tutoriel",
+            label: "Tutoriel",
+            content: (
+              <div className={prose}>
+                <h2 className="mb-1 text-lg font-semibold">Suivre des fonds en 8 étapes</h2>
+                <p className="mb-3 text-muted-foreground">
+                  Aucune connaissance en cryptomonnaie n&apos;est nécessaire. Les mots soulignés en pointillés dans l&apos;outil
+                  s&apos;expliquent d&apos;un toucher.
+                </p>
+                <ol className="space-y-2.5">
+                  {STEPS.map((s, i) => (
+                    <li key={s.title} className="flex gap-3 rounded-xl border border-border bg-card p-3.5">
+                      <span className="mono flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                        {i + 1}
+                      </span>
+                      <div>
+                        <p className="font-semibold">{s.title}</p>
+                        <p>{s.body}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
               </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section id="exemples" className="scroll-mt-16">
-        <h2 className="mb-3 text-lg font-semibold">S&apos;exercer avec des adresses publiques</h2>
-        <p className="mb-2 text-muted-foreground">Adresses célèbres, sans lien avec une affaire. Touchez pour ouvrir leur fiche.</p>
-        <ul className="space-y-2">
-          {EXAMPLES.map((e) => (
-            <li key={e.address} className="rounded-xl border border-border bg-card p-3.5">
-              <span className="font-medium">{e.chain}</span> — {e.note}
-              <br />
-              <a className="mono break-all" href={`/adresse#${e.address}`}>
-                {e.address}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section id="pratiques" className="scroll-mt-16">
-        <h2 className="mb-3 text-lg font-semibold">Bonnes pratiques</h2>
-        <ul className="list-disc space-y-1 pl-5">
-          {PRACTICES.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section id="faq" className="scroll-mt-16">
-        <h2 className="mb-3 text-lg font-semibold">Questions fréquentes</h2>
-        <div className="space-y-2">
-          {FAQ.map((f) => (
-            <details key={f.q} className="rounded-xl border border-border bg-card p-3.5">
-              <summary className="cursor-pointer font-medium">{f.q}</summary>
-              <p className="mt-2">{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section id="lexique" className="scroll-mt-16">
-        <h2 className="mb-3 text-lg font-semibold">Lexique</h2>
-        <p className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-          {[...GLOSSARY]
-            .sort((a, b) => a.term.localeCompare(b.term, "fr"))
-            .map((g) => (
-              <a key={g.id} href={`#${g.id}`}>
-                {g.term}
-              </a>
-            ))}
-        </p>
-        <dl className="space-y-3">
-          {GLOSSARY.map((g) => (
-            <div key={g.id} id={g.id} className="scroll-mt-16 rounded-xl border border-border bg-card p-3.5 target:border-primary target:ring-4 target:ring-primary/10">
-              <dt className="font-semibold">{g.term}</dt>
-              <dd>
-                <p>{g.short}</p>
-                {g.long && <p className="mt-1 text-muted-foreground">{g.long}</p>}
-                {g.example && <p className="mt-1 rounded-md bg-muted p-2 text-xs">Exemple : {g.example}</p>}
-                {g.see && g.see.length > 0 && (
-                  <p className="mt-1 text-xs">
-                    Voir aussi :{" "}
-                    {g.see
-                      .filter((id) => GLOSSARY_BY_ID[id])
-                      .map((id, i) => (
-                        <span key={id}>
-                          {i > 0 && ", "}
-                          <a href={`#${id}`}>{GLOSSARY_BY_ID[id].term}</a>
-                        </span>
-                      ))}
-                  </p>
-                )}
-                {g.sources && g.sources.length > 0 && (
-                  <div className="mt-1.5 text-xs">
-                    <span className="font-medium">Sources :</span>
-                    <SourceList refs={g.sources.map((id) => ({ id }))} className="mt-0.5 space-y-1" />
-                  </div>
-                )}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+            ),
+          },
+          {
+            id: "exemples",
+            label: "Exemples",
+            content: (
+              <div className={prose}>
+                <h2 className="mb-1 text-lg font-semibold">S&apos;exercer avec des adresses publiques</h2>
+                <p className="mb-3 text-muted-foreground">Adresses célèbres, sans lien avec une affaire. Touchez pour ouvrir leur fiche.</p>
+                <ul className="space-y-2">
+                  {EXAMPLES.map((e) => (
+                    <li key={e.address}>
+                      <a href={`/adresse#${e.address}`} className="tap-card block rounded-xl border border-border bg-card p-3.5 text-foreground! no-underline!">
+                        <span className="block font-medium">{e.chain}</span>
+                        <span className="block text-muted-foreground">{e.note}</span>
+                        <span className="mono mt-1 block text-xs break-all text-primary">{e.address}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ),
+          },
+          {
+            id: "pratiques",
+            label: "Bonnes pratiques",
+            content: (
+              <div className={prose}>
+                <h2 className="mb-3 text-lg font-semibold">Bonnes pratiques</h2>
+                <ul className="space-y-2">
+                  {PRACTICES.map((p) => (
+                    <li key={p} className="flex gap-2.5 rounded-xl border border-border bg-card p-3.5">
+                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
+                      <span>{p}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ),
+          },
+          {
+            id: "faq",
+            label: "Questions",
+            content: (
+              <div className={prose}>
+                <h2 className="mb-3 text-lg font-semibold">Questions fréquentes</h2>
+                <div className="space-y-2">
+                  {FAQ.map((f) => (
+                    <details key={f.q} className="group rounded-xl border border-border bg-card p-3.5">
+                      <summary className="flex cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
+                        <span className="flex-1">{f.q}</span>
+                        <span className="chevron shrink-0 transition-transform group-open:rotate-90" aria-hidden />
+                      </summary>
+                      <p className="mt-2">{f.a}</p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            ),
+          },
+          {
+            id: "lexique",
+            label: "Lexique",
+            content: (
+              <div className={`space-y-3 ${prose}`}>
+                <h2 className="text-lg font-semibold">Lexique</h2>
+                <GlossaryFilter total={GLOSSARY.length} />
+                <dl className="space-y-2.5">
+                  {[...GLOSSARY]
+                    .sort((a, b) => a.term.localeCompare(b.term, "fr"))
+                    .map((g) => (
+                      <div
+                        key={g.id}
+                        id={g.id}
+                        data-term={`${g.term} ${g.short}`}
+                        className="scroll-mt-32 rounded-xl border border-border bg-card p-3.5 target:border-primary target:ring-4 target:ring-primary/10"
+                      >
+                        <dt className="font-semibold">{g.term}</dt>
+                        <dd>
+                          <p>{g.short}</p>
+                          {g.long && <p className="mt-1 text-muted-foreground">{g.long}</p>}
+                          {g.example && <p className="mt-1 rounded-md bg-muted p-2 text-xs">Exemple : {g.example}</p>}
+                          {g.see && g.see.length > 0 && (
+                            <p className="mt-1 text-xs">
+                              Voir aussi :{" "}
+                              {g.see
+                                .filter((id) => GLOSSARY_BY_ID[id])
+                                .map((id, i) => (
+                                  <span key={id}>
+                                    {i > 0 && ", "}
+                                    <a href={`#${id}`}>{GLOSSARY_BY_ID[id].term}</a>
+                                  </span>
+                                ))}
+                            </p>
+                          )}
+                          {g.sources && g.sources.length > 0 && (
+                            <div className="mt-1.5 text-xs">
+                              <span className="font-medium">Sources :</span>
+                              <SourceList refs={g.sources.map((id) => ({ id }))} className="mt-0.5 space-y-1" />
+                            </div>
+                          )}
+                        </dd>
+                      </div>
+                    ))}
+                </dl>
+              </div>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

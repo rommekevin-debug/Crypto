@@ -1,36 +1,37 @@
 "use client";
 
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { useProjects } from "./use-projects";
 
-/** Indique où sont enregistrées les consultations en cours. */
-export function ProjectBanner() {
+/**
+ * Pastille de l'en-tête : dossier ouvert (où s'enregistrent les consultations), ou « Sans dossier ».
+ * Présente sur toutes les pages, elle remplace les bandeaux répétés en haut des pages.
+ */
+export function ProjectPill() {
   const { ready, error, projects, activeId } = useProjects();
   if (!ready) return null;
-  if (error) return <p className="rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive">{error} Les consultations ne seront pas enregistrées.</p>;
   const active = projects.find((p) => p.id === activeId);
+  const label = error
+    ? `${error} Les consultations ne seront pas enregistrées.`
+    : active
+      ? `Dossier ouvert : ${active.procedureNumber} · ${active.title}. Ouvrir les dossiers`
+      : "Aucun dossier ouvert : consultation libre. Ouvrir ou créer un dossier";
   return (
     <Link
       href="/dossiers"
-      className="tap-card flex min-h-14 items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 text-[13px]"
+      aria-label={label}
+      title={label}
+      className={cn(
+        "flex h-8 max-w-[11rem] min-w-0 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors",
+        error ? "border-destructive/50 text-destructive" : "border-border bg-card text-foreground hover:border-foreground/40",
+      )}
     >
-      <span className={`size-2 shrink-0 rounded-full ${active ? "bg-in shadow-[0_0_0_3px] shadow-in/20" : "bg-muted-foreground/40"}`} aria-hidden="true" />
-      <span className="min-w-0 flex-1">
-        {active ? (
-          <>
-            <span className="eyebrow block">Dossier ouvert</span>
-            <span className="block truncate font-medium">
-              <span className="mono">{active.procedureNumber}</span> · {active.title}
-            </span>
-          </>
-        ) : (
-          <>
-            <span className="eyebrow block">Aucun dossier ouvert</span>
-            <span className="block truncate text-muted-foreground">Consultation libre — ouvrir ou créer un dossier</span>
-          </>
-        )}
-      </span>
-      <span className="chevron" aria-hidden="true" />
+      <span
+        className={cn("size-2 shrink-0 rounded-full", error ? "bg-destructive" : active ? "bg-in shadow-[0_0_0_3px] shadow-in/20" : "bg-muted-foreground/40")}
+        aria-hidden="true"
+      />
+      <span className={cn("truncate", active && !error && "mono")}>{error ? "Stockage indisponible" : active ? active.procedureNumber : "Sans dossier"}</span>
     </Link>
   );
 }

@@ -1,5 +1,8 @@
 "use client";
 
+import { fieldClass } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+
 import { type ComponentType, type ReactNode, type SVGProps, useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { useProjects } from "@/components/dossiers/use-projects";
@@ -30,6 +33,9 @@ import {
 } from "@/lib/procedure/templates";
 import { candidates } from "@/lib/requisition/build";
 import { short } from "@/lib/ui/format";
+import { AnimatedTabs } from "@/components/ui/animated-tabs";
+import { ToneLogo } from "@/components/ui/tone-logo";
+import { choiceClass } from "@/components/ui/choice";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 const ICONS: Record<TemplateId, { icon: Icon; tone: string }> = {
@@ -195,15 +201,9 @@ export function ProcedureView() {
                 setPicked(null);
                 history.replaceState(null, "", `#${id}`);
               }}
-              className={`flex flex-col gap-2.5 rounded-xl border bg-card p-3.5 text-left transition-colors ${on ? "border-foreground ring-1 ring-foreground" : "border-border hover:border-foreground/40"}`}
+              className={choiceClass(on, "flex flex-col gap-2.5 p-3.5")}
             >
-              <span
-                className="flex size-10 items-center justify-center rounded-[10px] border"
-                style={{ color: tone, background: `color-mix(in srgb, ${tone} 12%, var(--card))`, borderColor: `color-mix(in srgb, ${tone} 30%, transparent)` }}
-                aria-hidden
-              >
-                <I width={20} height={20} strokeWidth={1.7} />
-              </span>
+              <ToneLogo icon={I} tone={tone} size={40} />
               <span className="text-[15px] leading-tight font-semibold">{TEMPLATES[id].label}</span>
             </button>
           );
@@ -211,26 +211,27 @@ export function ProcedureView() {
       </div>
       <p className="-mt-2 text-sm text-muted-foreground">{TEMPLATES[tpl].when}</p>
 
-      <div role="radiogroup" aria-label="Version" className="grid grid-cols-2 overflow-hidden rounded-lg border border-border">
-        {(
+      <AnimatedTabs
+        label="Version"
+        value={mode}
+        onChange={setMode}
+        className="grid w-full grid-cols-2"
+        tabClassName="py-2 whitespace-normal"
+        items={(
           [
             ["prerempli", "Pré-remplie", "avec le dossier"],
             ["vierge", "Vierge", "à remplir à la main"],
           ] as const
-        ).map(([m, label, hint]) => (
-          <button
-            key={m}
-            type="button"
-            role="radio"
-            aria-checked={mode === m}
-            onClick={() => setMode(m)}
-            className={`px-3 py-2.5 text-center transition-colors ${mode === m ? "bg-foreground text-background" : "bg-card hover:bg-muted"}`}
-          >
-            <span className="block text-sm font-semibold">{label}</span>
-            <span className={`block text-[11px] ${mode === m ? "opacity-80" : "text-muted-foreground"}`}>{hint}</span>
-          </button>
-        ))}
-      </div>
+        ).map(([m, label, hint]) => ({
+          id: m,
+          label: (
+            <>
+              <span className="block text-sm">{label}</span>
+              <span className={`block text-[11px] font-normal ${mode === m ? "opacity-85" : "text-muted-foreground"}`}>{hint}</span>
+            </>
+          ),
+        }))}
+      />
 
       {mode === "prerempli" && (
         <div className="space-y-3">
@@ -320,7 +321,7 @@ export function ProcedureView() {
                       onChange={(e) => setS("requerons", e.target.value)}
                       rows={3}
                       maxLength={1500}
-                      className="block w-full rounded-lg px-3 py-2 text-base border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20"
+                      className={cn(fieldClass, "min-h-0 block py-2")}
                     />
                   </label>
                 </>

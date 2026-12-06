@@ -1,5 +1,6 @@
 "use client";
 
+import { choiceClass } from "@/components/ui/choice";
 import { SectionHead } from "@/components/ui/card";
 import { IconGlobe } from "@/components/ui/icons";
 import { useEffect, useState } from "react";
@@ -107,10 +108,7 @@ export function NetworkScan({
                 <a
                   href={link(n.chain, address)}
                   aria-current={on ? "page" : undefined}
-                  className={cn(
-                    "flex min-h-12 items-center gap-2.5 rounded-lg border px-3 py-2 text-sm",
-                    on ? "border-[1.5px] border-primary bg-primary-soft" : "tap-card border-border bg-card",
-                  )}
+                  className={choiceClass(on, "flex min-h-12 items-center gap-2.5 px-3 py-2 text-sm")}
                 >
                   <span className="size-2 shrink-0 rounded-full bg-in" aria-hidden />
                   <span className="min-w-0 flex-1">

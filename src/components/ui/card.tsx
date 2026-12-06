@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from "react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { type ToneIcon, ToneLogo } from "./tone-logo";
 
@@ -61,5 +62,38 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow: string; titl
       <h1 className="text-[28px] leading-tight sm:text-[34px]">{title}</h1>
       {children && <div className="max-w-2xl text-sm leading-relaxed text-muted-foreground">{children}</div>}
     </header>
+  );
+}
+
+/**
+ * Carte-lien vers une autre rubrique : pastille d'icône colorée, titre, une ligne d'explication, chevron.
+ * Le même modèle partout (accueil, aide…) : jamais de carte entièrement soulignée.
+ */
+export function LinkCard({
+  href,
+  icon,
+  tone,
+  title,
+  children,
+  className,
+  ...rest
+}: {
+  href: string;
+  icon: ToneIcon;
+  tone: string;
+  title: string;
+  children?: React.ReactNode;
+  className?: string;
+  "data-tour"?: string;
+}) {
+  return (
+    <Link href={href} data-tour={rest["data-tour"]} className={cn("tap-card flex items-center gap-3 rounded-xl border border-border bg-card p-3.5 no-underline", className)}>
+      <ToneLogo icon={icon} tone={tone} size={40} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold text-foreground">{title}</span>
+        {children && <span className="block text-xs text-muted-foreground">{children}</span>}
+      </span>
+      <span className="chevron" aria-hidden />
+    </Link>
   );
 }

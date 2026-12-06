@@ -1,5 +1,8 @@
 "use client";
 
+import { fieldClass } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -180,14 +183,14 @@ function AddLabelForm({ chain, address, prefill, open }: { chain: Chain; address
       >
         <Input name="label" placeholder="Libellé (ex. Binance — compte de M. X)" defaultValue={prefill?.label ?? ""} maxLength={300} aria-label="Libellé" />
         <div className="grid grid-cols-2 gap-2">
-          <select name="category" defaultValue={prefill?.category ?? "autre"} aria-label="Catégorie" className="min-h-12 rounded-lg px-2 text-sm border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20">
+          <select name="category" defaultValue={prefill?.category ?? "autre"} aria-label="Catégorie" className={cn(fieldClass, "w-auto px-2 text-sm")}>
             {CATEGORY_CHOICES.map((c) => (
               <option key={c} value={c}>
                 {CATEGORY_LABELS[c]}
               </option>
             ))}
           </select>
-          <select name="certainty" defaultValue={prefill ? "etabli" : "hypothese"} aria-label="Niveau de certitude" className="min-h-12 rounded-lg px-2 text-sm border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20">
+          <select name="certainty" defaultValue={prefill ? "etabli" : "hypothese"} aria-label="Niveau de certitude" className={cn(fieldClass, "w-auto px-2 text-sm")}>
             {(Object.keys(CERTAINTY_LABELS) as CertaintyKey[]).map((c) => (
               <option key={c} value={c}>
                 {CERTAINTY_LABELS[c]}

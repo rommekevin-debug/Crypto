@@ -1,5 +1,7 @@
 "use client";
 
+import { fieldClass } from "@/components/ui/input";
+
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -51,7 +53,7 @@ export function CaseStepper({ title, situation, question, answer }: { title: str
               Votre réponse (facultatif, pour réfléchir ; rien n&apos;est enregistré)
               <textarea
                 rows={2}
-                className="mt-1 w-full rounded-md border-[1.5px] border-foreground/25 bg-card p-2 text-sm text-foreground outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20"
+                className={cn(fieldClass, "min-h-0 mt-1 rounded-md p-2 text-sm text-foreground")}
               />
             </label>
           </>

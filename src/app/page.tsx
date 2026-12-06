@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Tour, type TourStep } from "@/components/help/tour";
 import { Welcome } from "@/components/help/welcome";
 import { Dashboard } from "@/components/home/dashboard";
@@ -8,6 +7,7 @@ import { Parcours } from "@/components/home/parcours";
 import { IconDoc, IconShield } from "@/components/ui/icons";
 import { CHAIN_CHIPS } from "@/lib/chains-display";
 import { SearchForm } from "./recherche/search-form";
+import { LinkCard } from "@/components/ui/card";
 
 const VISITE: TourStep[] = [
   { target: '[data-tour="recherche"]', title: "Rechercher une adresse", text: "Collez ici l'adresse ou le numéro de transaction (txid) donné par la victime. Le réseau est reconnu tout seul." },
@@ -54,20 +54,9 @@ export default function Home() {
 
       <Dashboard />
 
-      <Link href="/procedure" data-tour="procedure" className="tap-card -mt-3 flex items-center gap-3 rounded-xl border border-border bg-card p-3.5">
-        <span
-          className="flex size-10 shrink-0 items-center justify-center rounded-[10px] border"
-          style={{ color: "var(--out)", background: "color-mix(in srgb, var(--out) 12%, var(--card))", borderColor: "color-mix(in srgb, var(--out) 30%, transparent)" }}
-          aria-hidden
-        >
-          <IconDoc width={20} height={20} strokeWidth={1.7} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold">Aide à la procédure</span>
-          <span className="block text-xs text-muted-foreground">Trames de PV pré-remplies ou vierges</span>
-        </span>
-        <span className="chevron" aria-hidden />
-      </Link>
+      <LinkCard href="/procedure" data-tour="procedure" icon={IconDoc} tone="var(--out)" title="Aide à la procédure" className="-mt-3">
+        Trames de PV pré-remplies ou vierges.
+      </LinkCard>
 
       <Parcours />
 

@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { EurValue } from "@/components/adresse/eur-value";
-import { copy, CopyText } from "@/components/adresse/copy-button";
+import { CopyText } from "@/components/adresse/copy-button";
 import { useActionBar } from "@/components/shell/action-bar";
 import { rememberSheet } from "@/lib/local/recent";
 import { SheetSkeleton } from "@/components/ui/skeleton";
-import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { Term } from "@/components/help/term";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, SectionHead } from "@/components/ui/card";
-import { IconArrowIn, IconArrowOut, IconCopy, IconExternal, IconGraph, IconHome, IconTransfer } from "@/components/ui/icons";
+import { Card, PageHeader, SectionHead } from "@/components/ui/card";
+import { SearchForm } from "@/app/recherche/search-form";
+import { AnimatedTabs } from "@/components/ui/animated-tabs";
+import { IconArrowIn, IconArrowOut, IconExternal, IconGraph, IconTransfer } from "@/components/ui/icons";
 import { ToneLogo } from "@/components/ui/tone-logo";
 import { coinJoinInfo, isBreakCategory, swapInfo } from "@/lib/breaks";
 import { addressRef, detectTxid } from "@/lib/chains/detect";
@@ -46,14 +47,26 @@ export function TransactionView() {
   const d = detectTxid(ref);
   return (
     <div className="space-y-5">
-      <Link href="/" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
-        ← Nouvelle recherche
-      </Link>
-      <ProjectBanner />
-      {!d || !d.ok ? (
-        <Card className="border-destructive">
-          <p className="text-sm text-destructive">{d && !d.ok ? d.error : "Identifiant de transaction non reconnu."}</p>
-        </Card>
+      <PageHeader eyebrow="Consultation" title="Fiche de transaction">
+        Date, montants, expéditeurs et destinataires.{" "}
+        <Link href="/" className="whitespace-nowrap text-foreground underline underline-offset-2">
+          Nouvelle recherche
+        </Link>
+      </PageHeader>
+      {!ref.trim() ? (
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Collez l&apos;identifiant de la transaction (<Term id="txid">txid</Term>) : le réseau est reconnu tout seul.
+          </p>
+          <SearchForm />
+        </div>
+      ) : !d || !d.ok ? (
+        <div className="space-y-3">
+          <Card className="border-destructive">
+            <p className="text-sm text-destructive">{d && !d.ok ? d.error : "Identifiant de transaction non reconnu."}</p>
+          </Card>
+          <SearchForm />
+        </div>
       ) : (
         <TxLoader key={ref} reference={ref} txid={d.txid} candidates={d.candidates} />
       )}
@@ -87,18 +100,14 @@ function TxLoader({ reference, txid, candidates }: { reference: string; txid: st
           <p className="eyebrow">
             <Term id="reseau-evm">Réseau</Term>
           </p>
-          <div className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5">
-            {EVM_CHAINS.map((c) => (
-              <a
-                key={c}
-                href={`/transaction#${c === "ethereum" ? txid : `${c}:${txid}`}`}
-                aria-current={c === current ? "page" : undefined}
-                className={`shrink-0 rounded-md px-3 py-1.5 text-[13px] ${c === current ? "bg-card font-medium shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
-              >
-                {CHAIN_LABELS[c]}
-              </a>
-            ))}
-          </div>
+          <AnimatedTabs
+            label="Réseau de la transaction"
+            value={current}
+            onChange={(c) => {
+              window.location.hash = c === "ethereum" ? txid : `${c}:${txid}`;
+            }}
+            items={EVM_CHAINS.map((c) => ({ id: c, label: CHAIN_LABELS[c] }))}
+          />
         </nav>
       )}
       {state.loading && <SheetSkeleton label="Recherche de la transaction… (quelques secondes)" />}
@@ -131,9 +140,8 @@ function TxSheet({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelBri
   useEffect(() => rememberSheet({ kind: "transaction", chain: tx.chain, id: tx.txid, ref }), [tx.chain, tx.txid, ref]);
   useActionBar(
     [
-      { label: "Copier", icon: IconCopy, onClick: () => void copy(tx.txid, "Txid") },
+      // Sur téléphone, ces actions ne sont qu'ici (« Copier » est à côté du txid, l'accueil est le bouton rond).
       { label: "Explorateur", icon: IconExternal, href: tx.explorerUrl, external: true },
-      { label: "Accueil", icon: IconHome, href: "/" },
       { label: "Graphe", icon: IconGraph, href: "/graphe" },
     ],
     `tx:${ref}`,
@@ -153,7 +161,7 @@ function TxSheet({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelBri
             {STATUS[tx.status] && <Badge variant={tx.status === "failed" ? "danger" : "default"}>{STATUS[tx.status]}</Badge>}
           </div>
           <CopyText text={tx.txid} what="Txid" className="mt-3 break-all" />
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="mt-3 hidden flex-wrap items-center gap-2 sm:flex">
             <a className={buttonVariants({ size: "sm", variant: "outline" })} href={tx.explorerUrl} target="_blank" rel="noreferrer noopener">
               Explorateur <IconExternal width={14} height={14} />
             </a>

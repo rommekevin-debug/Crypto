@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { GraphView } from "@/components/graph/graph-view";
 import { PageHeader } from "@/components/ui/card";
 
@@ -11,7 +10,6 @@ export default function GraphePage() {
       <PageHeader eyebrow="Graphe" title="Schéma des flux">
         Une case = une adresse. Une flèche = de l&apos;argent qui passe.
       </PageHeader>
-      <ProjectBanner />
       <GraphView />
     </div>
   );

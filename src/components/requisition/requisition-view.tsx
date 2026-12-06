@@ -1,5 +1,7 @@
 "use client";
 
+import { choiceClass } from "@/components/ui/choice";
+import { fieldClass } from "@/components/ui/input";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useProjects } from "@/components/dossiers/use-projects";
@@ -15,8 +17,7 @@ import { buildRequest, candidates, FRAMES, type Frame, type RequestInput } from 
 import { short } from "@/lib/ui/format";
 
 const FIELD = "block space-y-1 text-sm";
-const SELECT =
-  "min-h-12 w-full rounded-lg px-3 text-base border-[1.5px] border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20";
+const SELECT = fieldClass;
 
 /** Lecture du fragment « #gel:USDT:réseau:adresse » posé par la carte « gel possible » d'une fiche. */
 function readHash(): { asset: "USDT" | "USDC"; chain: Chain; address: string } | null {
@@ -95,7 +96,7 @@ export function RequisitionView() {
               role="radio"
               aria-checked={effectiveKind === k}
               onClick={() => setKind(k)}
-              className={`rounded-lg border p-3 text-left transition-colors ${effectiveKind === k ? "border-primary bg-primary/5" : "border-border hover:bg-muted"}`}
+              className={choiceClass(effectiveKind === k, "p-3")}
             >
               <span className="block text-sm font-medium">{title}</span>
               <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ProjectBanner } from "@/components/dossiers/project-banner";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { IconClock, IconFolder, IconGraph, IconTransfer, IconWallet } from "@/components/ui/icons";
 import { type ToneIcon, ToneLogo } from "@/components/ui/tone-logo";
@@ -49,7 +48,7 @@ export function Resume() {
   const working = active ?? scratch;
   const flows = working?.flows.length ?? 0;
   const ends = looseEnds(working?.flows ?? []).length;
-  if (error || (!sheet && !active && flows === 0)) return <ProjectBanner />;
+  if (error || (!sheet && !active && flows === 0)) return null;
 
   return (
     <section aria-labelledby="reprendre" className="fade-in rounded-xl border border-border bg-card p-3.5 sm:p-4">

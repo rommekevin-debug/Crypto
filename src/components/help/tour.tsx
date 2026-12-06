@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { WELCOME_EVENT, WELCOME_KEY, welcomeSeen } from "./welcome";
+import { buttonVariants } from "@/components/ui/button";
 
 /**
  * Visite guidée : met en lumière un élément de la page à la fois, avec une bulle d'explication.
@@ -210,7 +211,7 @@ export function ReplayTour() {
         resetTours();
         router.push("/");
       }}
-      className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium hover:border-foreground/40"
+      className={buttonVariants({ variant: "outline", size: "sm" })}
     >
       Revoir l&apos;accueil et la visite guidée
     </button>

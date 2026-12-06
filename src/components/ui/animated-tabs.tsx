@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export type TabItem<T extends string> = { id: T; label: ReactNode };
@@ -34,10 +34,20 @@ export function AnimatedTabs<T extends string>({
   "data-tour"?: string;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
+  /** Fondu sur le bord où d'autres onglets sont cachés : montre qu'on peut faire défiler la barre. */
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const measureEdges = useCallback(() => {
+    const l = listRef.current;
+    if (!l) return;
+    const left = l.scrollLeft > 8;
+    const right = l.scrollLeft + l.clientWidth < l.scrollWidth - 8;
+    setEdges((e) => (e.left === left && e.right === right ? e : { left, right }));
+  }, []);
   const pillRef = useRef<HTMLSpanElement>(null);
   const placed = useRef(false);
 
   const place = useCallback(() => {
+    measureEdges();
     const list = listRef.current;
     const pill = pillRef.current;
     const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
@@ -52,13 +62,16 @@ export function AnimatedTabs<T extends string>({
       pill.style.transition = "";
       placed.current = true;
     }
-  }, []);
+  }, [measureEdges]);
 
   useLayoutEffect(() => {
     place();
     const tab = listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
     tab?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [value, place]);
+    measureEdges();
+    const r = requestAnimationFrame(measureEdges);
+    return () => cancelAnimationFrame(r);
+  }, [value, place, measureEdges]);
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -91,6 +104,14 @@ export function AnimatedTabs<T extends string>({
       aria-label={label}
       aria-orientation={vertical ? "vertical" : "horizontal"}
       onKeyDown={onKey}
+      onScroll={measureEdges}
+      style={
+        edges.left || edges.right
+          ? {
+              maskImage: `linear-gradient(to right, ${edges.left ? "transparent, #000 28px" : "#000"}, ${edges.right ? "#000 calc(100% - 28px), transparent" : "#000"})`,
+            }
+          : undefined
+      }
       data-tour={rest["data-tour"]}
       className={cn("relative isolate inline-flex max-w-full gap-1 overflow-x-auto rounded-lg border border-border bg-muted p-1", className)}
     >
