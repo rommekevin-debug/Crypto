@@ -154,7 +154,7 @@ function Parcours() {
       <Label x={134} y={22} size={8} color={C.primary}>
         établi
       </Label>
-      <Box x={152} y={10} w={110} h={40} color={C.out} title="Adresse 1" sub="donnée à la victime" />
+      <Box x={152} y={10} w={110} h={40} color={C.out} title="Adresse 1" sub="reçoit les fonds" />
       <Arrow id="p2" d="M207,50 L207,74" color={C.primary} />
       <Box x={152} y={76} w={110} h={40} color={C.out} title="Adresse 2" sub="regroupement" />
       <Arrow id="p3" d="M152,96 L120,130" color={C.probable} dashed="6 4" />
@@ -342,7 +342,7 @@ function CexDex() {
   );
 }
 
-const DIAGRAMS: Record<DiagramId, () => ReactNode> = {
+export const DIAGRAMS: Record<DiagramId, () => ReactNode> = {
   registre: Registre,
   cles: Cles,
   utxo: Utxo,

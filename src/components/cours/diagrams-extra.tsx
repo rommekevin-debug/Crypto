@@ -66,7 +66,7 @@ function BanqueRegistre() {
       ].map((d, k) => (
         <path key={k} d={d} stroke={C.in} strokeWidth={1.2} strokeDasharray="3 3" fill="none" />
       ))}
-      <Lines x={270} y={176} lines={["Chaque ordinateur garde la même copie.", "Personne ne peut bloquer ni annuler."]} size={9.5} gap={12} />
+      <Lines x={270} y={176} lines={["Chaque ordinateur a la même copie,", "nul ne peut bloquer ni annuler."]} size={9.5} gap={12} />
     </svg>
   );
 }
@@ -85,6 +85,8 @@ function Noeuds() {
       {pos.map(([x, y], k) => (
         <path key={k} d={`M${x + 27},${y + 22} L180,${86}`} stroke={k === 4 ? C.danger : C.line} strokeWidth={1.3} strokeDasharray={k === 4 ? "3 3" : undefined} />
       ))}
+      {/* Fond opaque : les traits ne doivent pas passer sous le texte. */}
+      <circle cx={180} cy={86} r={30} fill={C.card} />
       <circle cx={180} cy={86} r={30} fill={C.in} fillOpacity={0.1} stroke={C.in} strokeWidth={1.5} />
       <Lines x={180} y={82} lines={["Bloc 812", "identique ?"]} size={10} color={C.fg} weight={600} gap={13} />
       {pos.map(([x, y], k) => (

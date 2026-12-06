@@ -103,6 +103,23 @@ const pdfString = (bytes: string) => {
 interface Page {
   ops: string[];
   links: { x: number; y: number; w: number; h: number; url?: string; dest?: string }[];
+  images: Set<number>;
+}
+
+/** Image JPEG (octets du fichier) et ses dimensions en pixels. */
+export interface JpegImage {
+  bytes: Uint8Array;
+  width: number;
+  height: number;
+}
+
+/** Vérifie la signature JPEG (FF D8 … FF D9) : un fichier tronqué ou d'un autre format est refusé. */
+export function isJpeg(img: JpegImage): boolean {
+  const b = img.bytes;
+  return (
+    b.length > 4 && b[0] === 0xff && b[1] === 0xd8 && b[b.length - 2] === 0xff && b[b.length - 1] === 0xd9 &&
+    Number.isInteger(img.width) && Number.isInteger(img.height) && img.width > 0 && img.height > 0
+  );
 }
 
 /** Nom de destination interne accepté (lettres, chiffres, tiret). */
@@ -112,6 +129,8 @@ export class PdfDoc {
   private pages: Page[] = [];
   private dests = new Map<string, { page: number; y: number }>();
   private outline: { title: string; dest: string }[] = [];
+  private images: JpegImage[] = [];
+  private imageIndex = new Map<JpegImage, number>();
   constructor(private readonly info: { title: string; createdAt: Date }) {}
 
   get pageCount() {
@@ -119,7 +138,7 @@ export class PdfDoc {
   }
 
   addPage(): number {
-    this.pages.push({ ops: [], links: [] });
+    this.pages.push({ ops: [], links: [], images: new Set() });
     return this.pages.length - 1;
   }
 
@@ -183,6 +202,19 @@ export class PdfDoc {
     if (DEST.test(dest)) this.outline.push({ title, dest });
   }
 
+  /** Image JPEG dans le rectangle (x, y, w, h), y depuis le haut de la page. Une même image n'est stockée qu'une fois. */
+  image(img: JpegImage, x: number, y: number, w: number, h: number) {
+    if (!isJpeg(img)) throw new Error("Image JPEG invalide.");
+    let i = this.imageIndex.get(img);
+    if (i === undefined) {
+      i = this.images.push(img) - 1;
+      this.imageIndex.set(img, i);
+    }
+    const p = this.page();
+    p.images.add(i);
+    p.ops.push(`q ${num(w)} 0 0 ${num(h)} ${num(x)} ${num(A4.h - y - h)} cm /Im${i} Do Q`);
+  }
+
   /** Sérialise le document (PDF 1.4, flux non compressés). */
   output(): Uint8Array {
     const objects: string[] = [];
@@ -195,6 +227,13 @@ export class PdfDoc {
     const f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
     const f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
     const f3 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>");
+    const imageObjs = this.images.map((img) => {
+      let raw = "";
+      for (let k = 0; k < img.bytes.length; k++) raw += String.fromCharCode(img.bytes[k]);
+      return add(
+        `<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.bytes.length} >>\nstream\n${raw}\nendstream`,
+      );
+    });
     const kids: number[] = [];
     for (const p of this.pages) {
       const content = p.ops.join("\n");
@@ -210,7 +249,9 @@ export class PdfDoc {
         );
       kids.push(
         add(
-          `<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${A4.w} ${A4.h}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >> >> /Contents ${contentObj} 0 R${
+          `<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${A4.w} ${A4.h}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >>${
+            p.images.size ? ` /XObject << ${[...p.images].map((i) => `/Im${i} ${imageObjs[i]} 0 R`).join(" ")} >>` : ""
+          } >> /Contents ${contentObj} 0 R${
             annots.length ? ` /Annots [${annots.map((a) => `${a} 0 R`).join(" ")}]` : ""
           } >>`,
         ),

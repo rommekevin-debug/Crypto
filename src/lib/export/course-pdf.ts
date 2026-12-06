@@ -1,13 +1,14 @@
-import { type Block, type Chapter, COURSE, NOTE_TITLES, parseInline, PARTS, partOf } from "@/lib/help/course";
+import { type Block, type Chapter, COURSE, type DiagramId, NOTE_TITLES, parseInline, PARTS, partOf } from "@/lib/help/course";
 import { GLOSSARY_BY_ID, termLabel } from "@/lib/help/glossary";
 import { SOURCES_BY_ID, type SourceRef } from "@/lib/help/sources";
 import { VIDEO_SCRIPTS } from "@/lib/help/video-scripts";
-import { A4, PdfDoc, type Rgb, textWidth } from "@/lib/pdf/writer";
+import { A4, isJpeg, type JpegImage, PdfDoc, type Rgb, textWidth } from "@/lib/pdf/writer";
 
 /**
  * Export PDF du cours (un chapitre ou le cours entier), pour le lire hors ligne.
- * Les éléments interactifs (schémas, vidéos, cartes à retourner, cas pratiques, quiz) n'ont pas leur place
- * dans un PDF : ils sont repris en texte, sans perte d'information (légende du schéma, commentaire de
+ * Les schémas sont repris en image (dessinés dans le navigateur, voir `diagram-images.ts`) ; à défaut
+ * d'image, leur légende est écrite à leur place. Les autres éléments interactifs (vidéos, cartes à
+ * retourner, cas pratiques, quiz) sont repris en texte, sans perte d'information (commentaire de
  * chaque plan des vidéos, recto et verso des cartes, situation, question et réponse du cas, questions du
  * quiz avec la bonne réponse et l'explication). Chaque terme du lexique renvoie, par un lien cliquable, à
  * sa définition en annexe ; les sources officielles sont des liens vers Légifrance, EUR-Lex, etc.
@@ -22,6 +23,8 @@ export interface CoursePdfInput {
   generatedAt: Date;
   /** Adresse du site (https uniquement) : rend cliquables les liens vers les pages de Kryptoflux. */
   origin?: string;
+  /** Image de chaque schéma (JPEG). Un schéma sans image est remplacé par sa légende. */
+  diagrams?: Partial<Record<DiagramId, JpegImage>>;
 }
 
 const M = 50;
@@ -73,6 +76,7 @@ class CourseWriter {
     title: string,
     at: Date,
     private readonly origin: string | null,
+    private readonly diagrams: Partial<Record<DiagramId, JpegImage>> = {},
   ) {
     this.doc = new PdfDoc({ title, createdAt: at });
     this.newPage();
@@ -330,12 +334,26 @@ class CourseWriter {
         for (const t of b.items) this.checkbox(t);
         this.gap();
         return;
-      case "diagram":
+      case "diagram": {
+        const img = this.diagrams[b.id];
+        if (img && isJpeg(img)) {
+          // Même largeur relative qu'à l'écran (le schéma est dessiné pour 360 unités de large).
+          const w = Math.min(W, 380);
+          const h = (w * img.height) / img.width;
+          this.ensure(h + 8);
+          const x = M + (W - w) / 2;
+          this.doc.image(img, x, this.y, w, h);
+          this.doc.rect(x, this.y, w, h, { stroke: BORDER, width: 0.6 });
+          this.y += h;
+          this.gap(10);
+          return;
+        }
         this.ensure(LH * 2);
         this.rich(`Schéma : ${b.caption}`, { base: { italic: true } });
         this.online(slug, "le schéma");
         this.gap();
         return;
+      }
       case "video": {
         const v = VIDEO_SCRIPTS[b.id];
         this.ensure(LH * 3);
@@ -459,7 +477,7 @@ export function buildCoursePdf(input: CoursePdfInput): Uint8Array {
   const origin = input.origin && /^https:\/\/[A-Za-z0-9.-]+(:\d+)?$/.test(input.origin) ? input.origin : null;
   const whole = input.chapters.length > 1;
   const title = whole ? `${COURSE_TITLE} (cours complet)` : `${input.chapters[0]?.title ?? COURSE_TITLE} (cours Kryptoflux)`;
-  const w = new CourseWriter(title, input.generatedAt, origin);
+  const w = new CourseWriter(title, input.generatedAt, origin, input.diagrams);
 
   if (whole) {
     w.gap(60);

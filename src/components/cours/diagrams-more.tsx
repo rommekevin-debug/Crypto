@@ -125,7 +125,7 @@ function Asymetrique() {
       {lane(
         108,
         "Authenticité : signer",
-        [{ t: "Message", s: "paie 1 BTC" }, { t: "", key: [C.danger, "clé privée"] }, { t: "Signé", s: "signature" }, { t: "", key: [C.in, "clé publique"] }, { t: "Vérifié ✓", s: "authentique" }],
+        [{ t: "Message", s: "paiement" }, { t: "", key: [C.danger, "clé privée"] }, { t: "Signé", s: "signature" }, { t: "", key: [C.in, "clé publique"] }, { t: "Vérifié ✓", s: "valide" }],
         "s",
         C.in,
       )}
@@ -472,18 +472,18 @@ function Pont() {
       <Label x={64} y={26} size={11} weight={700} color={C.primary}>
         Réseau A
       </Label>
-      <Box x={16} y={38} w={96} h={34} title="0xAbc…" sub="envoie 1 000 USDC" />
-      <Box x={16} y={98} w={96} h={40} title="Contrat du pont" sub="USDC bloqués" color={C.primary} />
+      <Box x={10} y={38} w={108} h={34} title="0xAbc…" sub="envoie 1 000 USDC" />
+      <Box x={10} y={98} w={108} h={40} title="Contrat du pont" sub="USDC bloqués" color={C.primary} />
       <Arrow id="pont-a" d="M64,72 L64,96" color={C.primary} />
       <rect x={236} y={8} width={120} height={150} rx={10} fill={C.in} fillOpacity={0.05} stroke={C.in} strokeOpacity={0.5} />
       <Label x={296} y={26} size={11} weight={700} color={C.in}>
         Réseau B
       </Label>
-      <Box x={248} y={98} w={96} h={40} title="Contrat du pont" sub="libère 999 USDC" color={C.in} />
-      <Box x={248} y={38} w={96} h={34} title="0xAbc… ?" sub="souvent la même" />
+      <Box x={242} y={98} w={108} h={40} title="Contrat du pont" sub="libère 999 USDC" color={C.in} />
+      <Box x={242} y={38} w={108} h={34} title="0xAbc… ?" sub="souvent la même" />
       <Arrow id="pont-c" d="M296,96 L296,74" color={C.in} />
-      <path d="M112,118 C160,118 200,118 246,118" fill="none" stroke={C.hyp} strokeWidth={2} strokeDasharray="5 4" />
-      <Arrow id="pont-b" d="M220,118 L246,118" color={C.hyp} />
+      <path d="M118,118 C160,118 200,118 240,118" fill="none" stroke={C.hyp} strokeWidth={2} strokeDasharray="5 4" />
+      <Arrow id="pont-b" d="M216,118 L240,118" color={C.hyp} />
       <Label x={180} y={110} size={10} weight={700} color={C.hyp}>
         message du pont
       </Label>
