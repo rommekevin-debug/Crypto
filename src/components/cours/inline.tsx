@@ -1,39 +1,63 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { Term } from "@/components/help/term";
 import { parseInline } from "@/lib/help/course";
 import { termLabel } from "@/lib/help/glossary";
-import { ChainIcon } from "@/components/ui/crypto-icon";
+import { ChainIcon, CoinIcon, type OtherCoin } from "@/components/ui/crypto-icon";
 import type { Chain } from "@/lib/chains/types";
 import { SourceLink } from "./sources";
 
-/** Noms de réseaux repérés dans le texte (« Base » est exclu : mot trop courant). */
-const CHAIN_WORDS: Record<string, Chain> = {
-  Bitcoin: "bitcoin",
-  Litecoin: "litecoin",
-  Ethereum: "ethereum",
-  Arbitrum: "arbitrum",
-  Polygon: "polygon",
-  "BNB Chain": "bsc",
-  Tron: "tron",
-  Solana: "solana",
+/**
+ * Réseaux et monnaies repérés dans le texte. « Base » n'est reconnu que dans une énumération de réseaux
+ * ou suivi de « (créé par Coinbase) » : seul, c'est un mot courant.
+ */
+type Icon = { chain: Chain } | { coin: OtherCoin };
+const NAMES: Record<string, Icon> = {
+  "Bitcoin Cash": { coin: "bch" },
+  Bitcoin: { chain: "bitcoin" },
+  Litecoin: { chain: "litecoin" },
+  Ethereum: { chain: "ethereum" },
+  Base: { chain: "base" },
+  Arbitrum: { chain: "arbitrum" },
+  Polygon: { chain: "polygon" },
+  "BNB Chain": { chain: "bsc" },
+  Tron: { chain: "tron" },
+  Solana: { chain: "solana" },
+  Monero: { coin: "xmr" },
+  XRP: { coin: "xrp" },
 };
-const CHAIN_RE = /\b(Bitcoin|Litecoin|Ethereum|Arbitrum|Polygon|BNB Chain|Tron|Solana)\b/;
+const NAME_RE = /\b(Bitcoin Cash|Bitcoin|Litecoin|Ethereum|Base(?=,| \(créé| ou Arbitrum)|Arbitrum|Polygon|BNB Chain|Tron|Solana|Monero|XRP)\b/;
 
-/** Ajoute l'icône du réseau devant sa première mention dans le paragraphe (une seule fois par réseau). */
-function withChainIcons(v: string, seen: Set<Chain>, key: number) {
-  const parts = v.split(CHAIN_RE);
+const keyOf = (i: Icon) => ("chain" in i ? i.chain : i.coin);
+
+function NameIcon({ icon }: { icon: Icon }) {
+  const cls = "mr-1 inline-block align-[-3px]";
+  return "chain" in icon ? <ChainIcon chain={icon.chain} className={cls} /> : <CoinIcon coin={icon.coin} className={cls} />;
+}
+
+/** Icône devant la première mention de chaque réseau ou monnaie dans le paragraphe. */
+function withIcons(v: string, seen: Set<string>, key: number) {
+  const parts = v.split(NAME_RE);
   if (parts.length === 1) return v;
   return parts.map((p, j) => {
-    const chain = j % 2 === 1 ? CHAIN_WORDS[p] : undefined;
-    if (!chain || seen.has(chain)) return p;
-    seen.add(chain);
+    const icon = j % 2 === 1 ? NAMES[p] : undefined;
+    if (!icon || seen.has(keyOf(icon))) return p;
+    seen.add(keyOf(icon));
     return (
       <span key={`${key}-${j}`} className="whitespace-nowrap">
-        <ChainIcon chain={chain} size={16} className="mr-1 inline-block align-[-3px]" />
+        <NameIcon icon={icon} />
         {p}
       </span>
     );
   });
+}
+
+/** Même règle pour un terme du lexique dont le libellé est exactement un nom de réseau (ex. Solana, Monero). */
+function termIcon(label: string, seen: Set<string>) {
+  const icon = NAMES[label];
+  if (!icon || seen.has(keyOf(icon))) return null;
+  seen.add(keyOf(icon));
+  return <NameIcon icon={icon} />;
 }
 
 /**
@@ -41,13 +65,13 @@ function withChainIcons(v: string, seen: Set<Chain>, key: number) {
  * `chains` : icône devant la première mention d'un réseau (lecture du cours, pas les quiz).
  */
 export function Rich({ text, chains = false }: { text: string; chains?: boolean }) {
-  const seen = new Set<Chain>();
+  const seen = new Set<string>();
   return (
     <>
       {parseInline(text).map((x, i) =>
         x.t === "text" ? (
           chains ? (
-            withChainIcons(x.v, seen, i)
+            withIcons(x.v, seen, i)
           ) : (
             x.v
           )
@@ -56,9 +80,10 @@ export function Rich({ text, chains = false }: { text: string; chains?: boolean 
             {x.v}
           </strong>
         ) : x.t === "term" ? (
-          <Term key={i} id={x.id}>
-            {x.bold ? <strong className="font-semibold">{x.v}</strong> : x.v || termLabel(x.id)}
-          </Term>
+          <Fragment key={i}>
+            {chains && termIcon(x.v || termLabel(x.id), seen)}
+            <Term id={x.id}>{x.bold ? <strong className="font-semibold">{x.v}</strong> : x.v || termLabel(x.id)}</Term>
+          </Fragment>
         ) : x.t === "source" ? (
           <SourceLink key={i} id={x.id}>
             {x.v}

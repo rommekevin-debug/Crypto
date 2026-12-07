@@ -22,6 +22,16 @@ export function ChainIcon({ chain, size = 16, className }: { chain: Chain; size?
   );
 }
 
+/** Monnaies citées dans le cours mais non prises en charge par l'outil (pas de recherche possible). */
+export type OtherCoin = "xmr" | "bch" | "xrp";
+
+export function CoinIcon({ coin, size = 16, className }: { coin: OtherCoin; size?: number; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- petite icône SVG locale
+    <img src={`/crypto/token-${coin}.svg`} alt="" width={size} height={size} className={cn(ring, className)} aria-hidden />
+  );
+}
+
 /** Nom du réseau précédé de son icône. */
 export function ChainName({ chain, size = 16, className }: { chain: Chain; size?: number; className?: string }) {
   return (
