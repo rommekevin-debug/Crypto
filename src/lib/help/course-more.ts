@@ -455,6 +455,103 @@ export const MORE_CHAPTERS: Chapter[] = [
     ],
   },
   {
+    slug: "plainte",
+    title: "Recevoir la plainte d'une victime",
+    minutes: 7,
+    summary: "Cinq conseils pour une plainte exploitable : plateforme ou protocole, rôle de la crypto, transaction réelle ou non, bonnes questions, résumé des faits.",
+    sources: [{ id: "amf-listes-blanches" }, { id: "amf-listes-noires" }],
+    blocks: [
+      {
+        type: "p",
+        text: "Une plainte bien prise fait gagner des semaines : elle oriente les réquisitions, permet de rapprocher les affaires et alimente le renseignement criminel. Cinq réflexes suffisent.",
+      },
+      { type: "h", text: "1. Distinguer la plateforme et le protocole" },
+      {
+        type: "p",
+        text: "D'un côté, les réseaux ([[blockchain|blockchains]]) sur lesquels circulent les cryptos ; de l'autre, les intermédiaires commerciaux (plateformes, applications) qui achètent, vendent, conservent ou échangent pour le compte de leurs clients. Sans intermédiaire, la victime agit directement sur la blockchain : elle doit alors être la seule à connaître sa clé privée ou sa [[seed|phrase de récupération]].",
+      },
+      {
+        type: "note",
+        tone: "terrain",
+        text: "La victime cite une plateforme absente de la <<src:amf-listes-blanches|liste des prestataires autorisés de l'AMF>> ? C'est probablement un **site fictif** : escroquerie au faux investissement. Vérifier aussi la <<src:amf-listes-noires|liste noire de l'AMF>>.",
+      },
+      { type: "h", text: "2. Comprendre le rôle de chaque crypto dans l'infraction" },
+      {
+        type: "table",
+        head: ["Rôle", "Exemple"],
+        rows: [
+          ["Prétexte", "Un faux placement en ether (ETH) sert d'appât ; en réalité, l'escroc collecte des euros."],
+          ["Objet", "Des SOL sont volés sur le portefeuille de la victime."],
+          ["Moyen de paiement", "Un maître chanteur exige d'être payé en bitcoins (BTC)."],
+          ["Outil de blanchiment", "Le produit d'un trafic de stupéfiants est converti ensuite en USDT."],
+        ],
+      },
+      { type: "h", text: "3. Vérifier qu'une transaction crypto a bien eu lieu" },
+      {
+        type: "p",
+        text: "Sous une même qualification, les modes opératoires diffèrent. Dans le **faux service client**, l'escroc se fait passer pour une société connue et pousse la victime à envoyer ses cryptos de son portefeuille vers le sien : des cryptos ont réellement circulé sur une blockchain. Dans le **faux investissement**, l'escroc collecte souvent des euros (virement, carte) pour un placement « en crypto » qui n'existe que sur un faux site : la victime n'a perdu que des euros.",
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "Dans le logiciel de rédaction, ne choisir un préjudice « bitcoin », « monnaie virtuelle » ou « autre devise » que si des cryptos ont réellement été perdues. Dans tous les cas, indiquer dans le résumé des faits et dans le commentaire du préjudice le **montant en euros** (ou son équivalent) **et l'actif concerné**.",
+      },
+      { type: "h", text: "4. Poser les bonnes questions" },
+      {
+        type: "checklist",
+        title: "Questions sur le mode opératoire",
+        items: [
+          "Comment les auteurs ont-ils contacté la victime ? (réseau social, appel, messagerie, courriel, publicité)",
+          "Quelles applications ou quels logiciels la victime a-t-elle installés, sur son téléphone ou son ordinateur ?",
+          "Lui a-t-on fait installer un logiciel de prise en main à distance (AnyDesk, Iperius Remote…) ?",
+          "Quelle transaction a eu lieu, sous quelle forme, au profit de qui ? Quel actif a été utilisé, perdu, volé ou extorqué ?",
+          "Pour chaque adresse crypto notée en procédure : qui la contrôle, quel actif, quelle quantité, à quoi a-t-elle servi ?",
+        ],
+      },
+      { type: "h", text: "5. Rédiger un résumé des faits utile" },
+      {
+        type: "list",
+        items: [
+          "Des **phrases courtes**, sans formulation ambiguë.",
+          "Le **préjudice total en euros** (ou équivalent), puis le montant de chaque crypto utilisée, perdue, volée ou extorquée.",
+          "Les **mots-clés** du mode opératoire, en majuscules, pour que les affaires puissent être rapprochées : FAUX INVESTISSEMENT, FAUX EMPLOI, FAUX SERVICE CLIENT, FAUSSE ROMANCE, CHANTAGE, RANÇONGICIEL, EXTORSION, VIOLENCE, HAMEÇONNAGE, DRAINEUR, VOL.",
+        ],
+      },
+      {
+        type: "note",
+        tone: "retenir",
+        text: "Le résumé des faits est le champ le plus exploité pour le traitement des données judiciaires et le renseignement criminel : il doit se comprendre seul, sans relire la procédure. Ensuite, voir <</cours/enquete|Les cryptos dans l'enquête>> pour les éléments techniques à recueillir.",
+      },
+      {
+        type: "cas",
+        title: "« J'ai investi dans le bitcoin »",
+        text: "Une victime a fait trois virements de 5 000 € vers un compte bancaire lituanien pour « acheter du bitcoin » sur un site qui affiche aujourd'hui 31 000 € de gains. Elle n'a jamais eu de portefeuille ni de compte sur une plateforme.",
+        question: "Quel préjudice indiquez-vous, et quels mots-clés ?",
+        answer: "Aucune crypto n'a circulé : le préjudice est de 15 000 € en euros, pas en « monnaie virtuelle ». Résumé : FAUX INVESTISSEMENT, site absent de la liste blanche de l'AMF (vérifier la liste noire), trois virements vers un compte en Lituanie. Les premiers actes visent la banque destinataire, pas une blockchain.",
+      },
+    ],
+    quiz: [
+      {
+        q: "La victime a viré des euros vers un faux site de placement en cryptos. Le préjudice à saisir est…",
+        options: ["En « monnaie virtuelle »", "En euros, car aucune crypto n'a circulé", "Nul, puisque les gains affichés existent"],
+        answer: 1,
+        why: "Dans le faux investissement, la crypto n'est qu'un prétexte : seule de la monnaie ayant cours légal a été perdue.",
+      },
+      {
+        q: "Une plateforme citée par la victime n'apparaît pas dans la liste des prestataires autorisés de l'AMF. Hypothèse la plus probable ?",
+        options: ["Une plateforme étrangère sérieuse", "Un site fictif d'escroquerie au faux investissement", "Une erreur de l'AMF"],
+        answer: 1,
+        why: "Seuls les prestataires autorisés peuvent servir des clients en France ; l'absence de la liste est un signal fort, à confirmer par la liste noire.",
+      },
+      {
+        q: "Un rançongiciel exige un paiement en bitcoins. Quel est le rôle du bitcoin dans l'infraction ?",
+        options: ["Objet", "Moyen de paiement", "Prétexte"],
+        answer: 1,
+        why: "Le bitcoin sert à payer la rançon : c'est un moyen de paiement, à tracer depuis l'adresse fournie par l'auteur.",
+      },
+    ],
+  },
+  {
     slug: "enquete",
     title: "Les cryptos dans l'enquête : des faits aux réquisitions",
     minutes: 8,
@@ -574,6 +671,20 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "note",
         tone: "attention",
         text: "Toujours vérifier les **prête-noms** et les usurpations d'identité : le titulaire du compte n'est pas forcément l'auteur. Une réquisition donne des informations mais ne bloque rien : le gel exige une décision judiciaire (voir <</cours/saisie|Saisir et confisquer>>). Certaines plateformes étrangères peuvent prévenir leur client : prudence.",
+      },
+      { type: "h", text: "Selon le siège de la société" },
+      {
+        type: "table",
+        head: ["Société", "Demande", "Fondement"],
+        rows: [
+          ["En France", "Réquisition", "Art. <<src:cpp-60-1|60-1>>, <<src:cpp-77-1-1|77-1-1>> ou <<src:cpp-99-3|99-3>> CPP"],
+          ["Dans l'Union européenne", "[[dee|Décision d'enquête européenne]] (DEE), validée par un magistrat", "Art. 694-15 et suivants CPP"],
+          ["Hors de l'Union", "[[entraide|Demande d'entraide pénale internationale]] (DEPI)", "Traité d'entraide judiciaire (MLAT) ou réciprocité"],
+        ],
+      },
+      {
+        type: "p",
+        text: "En pratique, beaucoup de plateformes étrangères répondent à une simple réquisition pour **identifier** un client ; la DEE ou la DEPI reste nécessaire quand elles refusent, et toujours pour un gel. Les coordonnées des principales plateformes et la liste des données qu'elles communiquent sont tenues à jour par le [[guti|GUTI]].",
       },
       { type: "h", text: "L'enquête sous pseudonyme" },
       {
@@ -936,12 +1047,33 @@ export const MORE_CHAPTERS: Chapter[] = [
       },
       {
         type: "p",
-        text: "La saisie se fait sur ordonnance du juge ([[jld|juge des libertés et de la détention]] ou juge d'instruction), selon les <<src:cpp-saisies-speciales|articles 706-141 et suivants du CPP>>. Par exception, l'[[opj|OPJ]] peut saisir avec l'autorisation du magistrat (<<src:cpp-706-154|art. 706-154 CPP>>) ; le juge rend ensuite une [[ordonnance-maintien|**ordonnance de maintien dans les 10 jours**]]. Depuis 2024, l'[[opj|OPJ]] peut aussi saisir sur les fondements élargis (al. 6 et 7) quand la disparition du bien est imminente.",
+        text: "La saisie se fait sur ordonnance du juge ([[jld|juge des libertés et de la détention]] ou juge d'instruction), selon les <<src:cpp-saisies-speciales|articles 706-141 et suivants du CPP>>. Par exception, l'[[opj|OPJ]] peut saisir avec l'autorisation du magistrat (<<src:cpp-706-154|art. 706-154 CPP>>) ; le juge rend ensuite une [[ordonnance-maintien|**ordonnance de maintien dans les 10 jours**]]. Depuis la <<src:loi-warsmann|loi du 24 juin 2024>>, l'[[opj|OPJ]] peut aussi saisir sur les fondements de patrimoine (al. 6 et 7), à une condition : des raisons plausibles de soupçonner que la disparition du bien est imminente (<<src:cpp-saisies-speciales|art. 706-148 CPP>>).",
+      },
+      {
+        type: "note",
+        tone: "terrain",
+        text: "Saisie de patrimoine par OPJ : démontrer le risque de disparition **avant** la saisie, par exemple dans un PV préalable au PV de saisie, et le reprendre dans l'ordonnance de maintien. Pour des cryptos, ce risque tient souvent à leur nature : un complice laissé libre peut tout transférer en quelques secondes depuis n'importe quel appareil ; sans le mis en cause, les actifs peuvent devenir inaccessibles après la perquisition. Le PV peut viser : « Vu l'article 706-148 du code de procédure pénale et les raisons plausibles de soupçonner que la disparition des biens est imminente ».",
       },
       {
         type: "note",
         tone: "attention",
         text: "Avant de saisir : vérifier que l'Agrasc peut prendre en charge l'actif (certaines cryptos « exotiques » posent problème) et que le montant dépasse **1 000 € par type d'actif**. Ne pas convertir les cryptos en euros.",
+      },
+      {
+        type: "checklist",
+        title: "Prévenir l'Agrasc avant l'opération",
+        items: [
+          "Numéro de parquet",
+          "Tribunal judiciaire, magistrat saisi (procureur ou juge d'instruction), son courriel et son téléphone",
+          "Service enquêteur, enquêteur en charge, courriel et téléphone",
+          "Date prévue de l'interpellation ou de la perquisition",
+          "Fondements de la saisie et type de saisie envisagé",
+          "Si connus : nombre d'actifs, valeur en euros, et blockchain de chacun (par exemple ETH sur Ethereum, DAI sur Ethereum)",
+        ],
+      },
+      {
+        type: "p",
+        text: "L'Agrasc indique alors la marche à suivre, transmet ses trames et, si elle prend l'actif en charge, ouvre un portefeuille et communique une **adresse de réception** pour chaque actif et chaque réseau. C'est aussi le cas pour une plateforme établie en France : l'Agrasc doit être prévenue avant, car c'est elle qui organise ensuite le transfert avec la plateforme.",
       },
       { type: "h", text: "Trois façons de saisir" },
       { type: "diagram", id: "trois-saisies", caption: "Selon l'endroit où sont les fonds : portefeuille personnel, plateforme française ou plateforme étrangère." },
@@ -1001,6 +1133,32 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Dans l'ordonnance, le dispositif indique uniquement **le nombre** de crypto-actifs saisis, jamais une contre-valeur en euros : « Ordonnons la saisie pénale des XXX bitcoins détenus par XXX sur le portefeuille XXX ». L'équivalent en euros peut figurer dans la motivation, en précisant qu'il varie avec le cours.",
       },
+      { type: "h", text: "Le délai de 10 jours" },
+      {
+        type: "table",
+        head: ["Saisie par OPJ", "Les 10 jours courent à partir…"],
+        rows: [
+          ["Entre les mains d'une plateforme établie en France (<<src:cpp-706-154|art. 706-154 CPP>>)", "Du jour d'**envoi** du PV de saisie à la plateforme, et non du jour du transfert effectif"],
+          ["Depuis le support du mis en cause en perquisition (Ledger, MetaMask…)", "Du jour du PV de saisie et de transfert"],
+        ],
+      },
+      {
+        type: "note",
+        tone: "attention",
+        text: "Sans [[ordonnance-maintien|ordonnance de maintien]] du juge des libertés et de la détention ou du juge d'instruction dans ce délai, la saisie est **caduque**. Une nouvelle saisie est alors impossible tant que les actifs, déjà transférés à l'Agrasc, n'ont pas été restitués à la personne : des difficultés juridiques et pratiques importantes. Anticiper la requête du parquet dès le jour de la saisie.",
+      },
+      {
+        type: "checklist",
+        title: "Informer l'Agrasc après le transfert",
+        items: [
+          "Copie du PV de saisie et de transfert signé (ou de l'ordonnance du magistrat) et, pour une saisie par OPJ, l'ordonnance de maintien",
+          "Identité du mis en cause propriétaire des cryptos",
+          "Support de stockage : Ledger, compte sur une plateforme (siège en France ou à l'étranger), application ou logiciel sur l'ordinateur ou le téléphone",
+          "Type et nombre de cryptos (BTC, ETH, SOL…) et valeur en euros de chacune, sans conversion",
+          "Nombre de portefeuilles et cryptos présentes sur chacun",
+          "Remontée interne de la saisie et de l'ordonnance selon les consignes de votre direction (référents avoirs criminels de l'unité)",
+        ],
+      },
       { type: "h", text: "Après la saisie" },
       {
         type: "table",
@@ -1037,7 +1195,19 @@ export const MORE_CHAPTERS: Chapter[] = [
         q: "Après une saisie par un OPJ, le juge rend une ordonnance de maintien dans…",
         options: ["24 heures", "10 jours", "1 mois"],
         answer: 1,
-        why: "<<src:cpp-706-154|Article 706-154 CPP>> : [[ordonnance-maintien|ordonnance de maintien]] dans les dix jours à compter du PV de saisie.",
+        why: "<<src:cpp-706-154|Article 706-154 CPP>> : [[ordonnance-maintien|ordonnance de maintien]] dans les dix jours, sinon la saisie est caduque.",
+      },
+      {
+        q: "Saisie par OPJ entre les mains d'une plateforme établie en France : le délai de 10 jours court à partir…",
+        options: ["Du transfert effectif vers l'Agrasc", "De l'envoi du PV de saisie à la plateforme", "De la réception de l'ordonnance"],
+        answer: 1,
+        why: "C'est l'envoi du PV à la plateforme qui fait courir le délai, même si le transfert intervient plus tard.",
+      },
+      {
+        q: "Un OPJ veut saisir tout le patrimoine (al. 7 de l'article 131-21 CP). Que doit-il établir en plus de l'autorisation du magistrat ?",
+        options: ["Rien de plus", "Des raisons plausibles de soupçonner que la disparition des biens est imminente", "L'accord du mis en cause"],
+        answer: 1,
+        why: "Article 706-148 CPP : condition propre aux saisies de patrimoine par OPJ, à démontrer en procédure avant la saisie.",
       },
       {
         q: "Peut-on passer les cryptos par un portefeuille de service avant de les envoyer à l'Agrasc ?",

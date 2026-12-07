@@ -193,6 +193,13 @@ export const EXTRA_TERMS: GlossaryEntry[] = [
     sources: ["ue-2018-1805"],
   },
   {
+    id: "dee",
+    term: "Décision d'enquête européenne (DEE)",
+    short: "Demande validée par un magistrat pour faire exécuter un acte d'enquête dans un autre pays de l'Union, par exemple obtenir les données d'une plateforme qui y est établie.",
+    long: "Elle remplace l'entraide classique entre pays de l'Union pour les actes d'enquête (art. 694-15 et suivants du code de procédure pénale). Pour un gel, on utilise le certificat de gel.",
+    see: ["entraide", "certificat-gel"],
+  },
+  {
     id: "entraide",
     term: "Entraide pénale internationale (DEPI)",
     short: "Demande adressée par un magistrat aux autorités d'un autre État pour obtenir un acte d'enquête ou une saisie (DEPI : demande d'entraide pénale internationale).",

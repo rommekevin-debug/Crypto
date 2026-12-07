@@ -83,7 +83,7 @@ export const PARTS = [
   { title: "Les bases", text: "Monnaie, registre, chiffrement, réseaux, jetons", tone: "primary", slugs: ["cryptomonnaie", "blockchain", "chiffrement", "blockchains", "jetons"] },
   { title: "Bitcoin, Ethereum et DeFi", text: "Minage, contrats, gas, ponts, NFT", tone: "probable", slugs: ["bitcoin", "ethereum", "defi-nft"] },
   { title: "Portefeuilles et transactions", text: "Clés, logiciels, lecture d'une transaction", tone: "hypothese", slugs: ["portefeuilles", "cles-adresses", "logiciels-portefeuille", "transactions"] },
-  { title: "Enquêter", text: "Méthode, plateformes, obstacles, escroqueries, perquisition", tone: "out", slugs: ["tracage", "plateformes", "obstacles", "arnaques", "enquete", "perquisition"] },
+  { title: "Enquêter", text: "Méthode, plateformes, obstacles, escroqueries, plainte, perquisition", tone: "out", slugs: ["tracage", "plateformes", "obstacles", "arnaques", "plainte", "enquete", "perquisition"] },
   { title: "Droit et saisie", text: "Cadre juridique, saisie et confiscation avec l'Agrasc", tone: "danger", slugs: ["cadre-juridique", "saisie"] },
   { title: "Outils et réflexes", text: "Explorateurs, outils, bonnes pratiques", tone: "in", slugs: ["explorateurs", "outils", "bonnes-pratiques"] },
 ] as const;
