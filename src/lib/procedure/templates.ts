@@ -157,11 +157,14 @@ export const TIPS: Record<TemplateId, string[]> = {
     "Contexte, rappel des faits, puis le lien matériel entre le produit de l'infraction et les crypto-actifs.",
     "Lister le portefeuille visé (adresse, réseau, montant) et les mesures à venir.",
     "Conclure par la demande d'autorisation de saisie (art. 706-153 CPP).",
+    "Saisie de patrimoine par OPJ (art. 131-21 al. 6 et 7 CP) : exposer les raisons plausibles de soupçonner une disparition imminente des biens (art. 706-148 CPP).",
+    "Prévenir l'Agrasc avant l'opération (n° de parquet, magistrat, date prévue, fondements, actifs et blockchains) pour obtenir ses adresses de réception.",
   ],
   transfert: [
     "Les frais (fees) réduisent le montant reçu par l'Agrasc : les indiquer pour chaque saisie.",
     "Heures de la blockchain, hash de chaque transaction et copies d'écran en annexe.",
     "Copie du PV à l'Agrasc ; informer le magistrat du résultat.",
+    "Saisie par OPJ : ordonnance de maintien dans les 10 jours, comptés depuis le PV de saisie et de transfert (ou depuis l'envoi du PV à une plateforme établie en France).",
   ],
 };
 
