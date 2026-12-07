@@ -45,3 +45,7 @@ next-env.d.ts
 
 # fichiers OCR copiés depuis node_modules (scripts/copy-ocr.mjs)
 /public/ocr/
+
+# version locale : outils et fichier produit
+/local/node_modules/
+/local/out/

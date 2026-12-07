@@ -1,0 +1,9 @@
+{
+  "name": "kryptoflux-version-locale",
+  "private": true,
+  "description": "Outils de construction de la version locale (un seul fichier HTML) de Kryptoflux",
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.3",
+    "esbuild": "0.25.12"
+  }
+}

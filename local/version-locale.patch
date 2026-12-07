@@ -1,0 +1,321 @@
+diff -ruN a/src/app/aide/page.tsx b/src/app/aide/page.tsx
+--- a/src/app/aide/page.tsx
++++ b/src/app/aide/page.tsx
+@@ -5,6 +5,7 @@
+ import { GlossaryFilter } from "@/components/help/glossary-filter";
+ import { IconBook, IconDoc } from "@/components/ui/icons";
+ import { ReplayTour } from "@/components/help/tour";
++import { ApiKeysCard } from "../../../local/keys-card";
+ import { EXAMPLES } from "@/lib/help/examples";
+ import { SourceList } from "@/components/cours/sources";
+ import { GLOSSARY, GLOSSARY_BY_ID } from "@/lib/help/glossary";
+@@ -85,7 +86,7 @@
+       <>
+         Le dossier est enregistré dans cet appareil seulement. Exportez-le régulièrement (menu Dossiers → « Exporter ») : le fichier sert de
+         sauvegarde, se transmet à un collègue et se rouvre avec « Importer ». Son empreinte <a href="#sha256">SHA-256</a> permet de prouver
+-        qu&apos;il n&apos;a pas été modifié. Pour la procédure, « Rapport PDF » produit un document avec le schéma, les tableaux, les étiquettes et le journal ;
++        qu&apos;il n&apos;a pas été modifié. Pour la procédure, « Rapport PDF » produit un document avec le schéma, les tableaux, et les étiquettes ;
+         « Tableau CSV » liste les transactions parcourues pour un tableur.
+       </>
+     ),
+@@ -110,7 +111,7 @@
+   },
+   {
+     q: "Mes recherches sont-elles visibles par quelqu'un ?",
+-    a: "Les sources publiques (mempool.space, Blockscout, TronGrid, nœuds publics des réseaux…) reçoivent les requêtes du serveur de l'outil, pas de votre téléphone. Aucun outil de mesure d'audience. Les dossiers restent dans votre appareil.",
++    a: "Les sources publiques (mempool.space, Blockscout, TronGrid, nœuds publics des réseaux…) reçoivent les requêtes directement depuis ce poste : elles voient son adresse IP, comme lors d'une consultation manuelle de leurs sites. Aucun outil de mesure d'audience. Les dossiers restent dans votre appareil.",
+   },
+   {
+     q: "J'ai changé de téléphone ou vidé le navigateur : mon dossier a disparu ?",
+@@ -146,6 +147,7 @@
+         </LinkCard>
+       </div>
+       <ReplayTour />
++      <ApiKeysCard />
+ 
+       <HelpTabs
+         sections={[
+diff -ruN a/src/app/page.tsx b/src/app/page.tsx
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -62,7 +62,7 @@
+ 
+       <p className="flex items-center gap-2 text-[11px] text-muted-foreground">
+         <IconShield width={14} height={14} className="shrink-0" />
+-        Requêtes faites par le serveur · dossiers gardés sur cet appareil · aucun traceur
++        Requêtes faites depuis ce poste · dossiers gardés sur cet appareil · aucun traceur
+       </p>
+     </div>
+   );
+diff -ruN a/src/app/recherche/search-form.tsx b/src/app/recherche/search-form.tsx
+--- a/src/app/recherche/search-form.tsx
++++ b/src/app/recherche/search-form.tsx
+@@ -44,7 +44,7 @@
+     setValue(raw);
+     setSubmitted(true);
+     // Chargement complet volontaire : la page relit la référence après « # » à chaque ouverture.
+-    if (list.length === 1 && list[0].kind !== "erreur") window.location.assign(list[0].href);
++    if (list.length === 1 && list[0].kind !== "erreur") window.__kfNavigate(list[0].href);
+   }
+ 
+   return (
+diff -ruN a/src/components/adresse/labels-card.tsx b/src/components/adresse/labels-card.tsx
+--- a/src/components/adresse/labels-card.tsx
++++ b/src/components/adresse/labels-card.tsx
+@@ -174,7 +174,7 @@
+               basis: String(f.get("basis") ?? ""),
+               fromSource: prefill?.fromSource ?? null,
+             });
+-            setMsg("Étiquette ajoutée et inscrite au journal du dossier.");
++            setMsg("Étiquette ajoutée au dossier.");
+             form.reset();
+           } catch (err) {
+             setMsg(err instanceof Error ? err.message : "Enregistrement impossible.");
+diff -ruN a/src/components/dossiers/dossiers-view.tsx b/src/components/dossiers/dossiers-view.tsx
+--- a/src/components/dossiers/dossiers-view.tsx
++++ b/src/components/dossiers/dossiers-view.tsx
+@@ -36,9 +36,9 @@
+ /* ---------- Appels serveur : signature d'export et vérification des signatures ---------- */
+ 
+ async function verify(records: AuditRecord[]): Promise<{ total: number; valid: number }> {
+-  const r = await postJson<{ total: number; valid: number }>("/api/journal/verifier", { records });
+-  if (!r.ok) throw new Error(r.error);
+-  return r.data;
++  // Version locale : pas de journal signé, rien à vérifier côté signatures.
++  void records;
++  return { total: 0, valid: 0 };
+ }
+ 
+ type FileOut = Pick<ExportedFile, "filename" | "content" | "sha256" | "bytes"> & { mime?: string };
+@@ -194,7 +194,7 @@
+         {usage && <span className="mono ml-auto hidden text-muted-foreground sm:inline">{usage}</span>}
+       </summary>
+       <p className="px-3.5 pb-3 leading-relaxed text-muted-foreground">
+-        Les dossiers sont enregistrés uniquement dans ce navigateur, jamais sur le serveur. Ils peuvent être effacés (nettoyage, navigation
++        Les dossiers sont enregistrés uniquement dans ce navigateur, sur ce poste. Ils peuvent être effacés (nettoyage, navigation
+         privée ; sur iPhone, après 7 jours sans visite si le site n&apos;est pas ajouté à l&apos;écran d&apos;accueil). Le fichier de sauvegarde
+         se réimporte sur n&apos;importe quel appareil.
+         {usage && <span className="mt-1 block">Espace utilisé : {usage}{persisted ? " · stockage persistant accordé" : ""}</span>}
+@@ -319,15 +319,9 @@
+   const okRaw = report.raw.corrupted === 0;
+   return (
+     <div className={`rounded-md border p-2 text-xs ${okSig && okRaw ? "border-in" : "border-destructive"}`}>
+-      <p className={okSig ? "text-in" : "text-destructive"}>
+-        {okSig ? "✓" : "✗"} Signatures du journal : {report.signatures.valid}/{report.signatures.total} valides
+-      </p>
+       <p className={okRaw ? "text-in" : "text-destructive"}>
+         {okRaw ? "✓" : "✗"} Réponses brutes : {report.raw.present}/{report.raw.expected} présentes, {report.raw.corrupted} {pl(report.raw.corrupted, "altérée", "altérées")}
+       </p>
+-      <p className="mt-1 text-muted-foreground">
+-        La signature prouve que l&apos;enregistrement n&apos;a pas été modifié depuis sa création par ce serveur (clé APP_SECRET).
+-      </p>
+     </div>
+   );
+ }
+@@ -367,7 +361,6 @@
+       <PrejudiceCard project={project} active={active} />
+       <ExportPanel project={project} />
+       <AddressList project={project} />
+-      <Traceability project={project} />
+       <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+         {active && (
+           <Button size="sm" variant="outline" onClick={() => void setActive(null)}>
+@@ -407,7 +400,7 @@
+           </Link>
+         }
+       >
+-        Chaque adresse ouverte pendant que ce dossier est ouvert s&apos;inscrit ici, avec son journal.
++        Chaque adresse ouverte pendant que ce dossier est ouvert s&apos;inscrit ici.
+       </EmptyState>
+     );
+   return (
+@@ -522,7 +515,7 @@
+     <Card>
+       <CardHead icon={IconSearch} tone="var(--etabli)" eyebrow="Sans dossier" title="Consultation libre en cours" />
+       <p className="mb-3 text-xs text-muted-foreground">
+-        {scratch.addresses.length} {pl(scratch.addresses.length, "adresse consultée", "adresses consultées")} hors dossier. Vous pouvez les enregistrer comme dossier (journal conservé).
++        {scratch.addresses.length} {pl(scratch.addresses.length, "adresse consultée", "adresses consultées")} hors dossier. Vous pouvez les enregistrer comme dossier (contenu conservé).
+       </p>
+       <form
+         className="grid gap-2"
+diff -ruN a/src/components/graph/graph-view.tsx b/src/components/graph/graph-view.tsx
+--- a/src/components/graph/graph-view.tsx
++++ b/src/components/graph/graph-view.tsx
+@@ -354,7 +354,7 @@
+     try {
+       const r = await exportAs(project.id, "graphe", signExport);
+       await deliver(r);
+-      setExportMsg(`PDF du graphe exporté (${r.filename}). Empreinte SHA-256 inscrite au journal : ${r.sha256.slice(0, 16)}…`);
++      setExportMsg(`PDF du graphe exporté (${r.filename}). Empreinte SHA-256 : ${r.sha256.slice(0, 16)}…`);
+     } catch (e) {
+       setExportMsg(e instanceof Error ? e.message : "Export impossible.");
+     }
+diff -ruN a/src/components/graph/trace-panel.tsx b/src/components/graph/trace-panel.tsx
+--- a/src/components/graph/trace-panel.tsx
++++ b/src/components/graph/trace-panel.tsx
+@@ -109,7 +109,7 @@
+       </div>
+       {busy && (
+         <p role="status" className="text-muted-foreground">
+-          {progress || "Démarrage…"} (chaque consultation est inscrite au journal)
++          {progress || "Démarrage…"}
+         </p>
+       )}
+       {report && (
+diff -ruN a/src/components/home/parcours.tsx b/src/components/home/parcours.tsx
+--- a/src/components/home/parcours.tsx
++++ b/src/components/home/parcours.tsx
+@@ -13,7 +13,7 @@
+   { title: "Coller une adresse", text: "Le réseau est reconnu tout seul : solde, historique, étiquettes, alertes.", href: "/#recherche", link: "Rechercher", icon: IconSearch, tone: "var(--etabli)" },
+   { title: "Suivre l'argent", text: "« Suivre » sur une transaction : l'outil enchaîne les sauts et dessine le graphe.", href: "/graphe", link: "Voir le graphe", icon: IconGraph, tone: "var(--hypothese)" },
+   { title: "Surveiller", text: "Les fonds dorment encore ? Soyez prévenu dès qu'ils bougent.", href: "/surveillance", link: "Surveillance", icon: IconEye, tone: "var(--probable)" },
+-  { title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF signé.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)" },
++  { title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)" },
+ ];
+ 
+ const Chevron = ({ dir }: { dir: "prev" | "next" }) => (
+diff -ruN a/src/components/shell/palette-panel.tsx b/src/components/shell/palette-panel.tsx
+--- a/src/components/shell/palette-panel.tsx
++++ b/src/components/shell/palette-panel.tsx
+@@ -172,7 +172,7 @@
+     if (e.run) return void e.run();
+     if (!e.href) return;
+     // Fiches et ancres : chargement complet, la page relit la référence après « # ».
+-    if (e.href.includes("#")) window.location.assign(e.href);
++    if (e.href.includes("#")) window.__kfNavigate(e.href);
+     else router.push(e.href);
+   };
+ 
+diff -ruN a/src/components/watch/watch-center.tsx b/src/components/watch/watch-center.tsx
+--- a/src/components/watch/watch-center.tsx
++++ b/src/components/watch/watch-center.tsx
+@@ -83,7 +83,7 @@
+         </Card>
+       ))}
+ 
+-      <p className="text-xs text-muted-foreground">Application fermée = aucun contrôle. Chaque contrôle est inscrit au journal du dossier.</p>
++      <p className="text-xs text-muted-foreground">Application fermée = aucun contrôle.</p>
+     </div>
+   );
+ }
+diff -ruN a/src/lib/export/deliver.ts b/src/lib/export/deliver.ts
+--- a/src/lib/export/deliver.ts
++++ b/src/lib/export/deliver.ts
+@@ -1,7 +1,6 @@
+ "use client";
+ 
+ import type { AuditRecord } from "@/lib/audit/record";
+-import { postJson } from "@/lib/ui/api";
+ 
+ export interface Deliverable {
+   filename: string;
+@@ -11,9 +10,9 @@
+ 
+ /** Fait horodater et signer par le serveur l'empreinte d'un fichier exporté. */
+ export async function signExport(sha256: string, label: string): Promise<AuditRecord> {
+-  const r = await postJson<AuditRecord>("/api/journal/signer-export", { sha256, label });
+-  if (!r.ok) throw new Error(r.error);
+-  return r.data;
++  // Version locale : pas de serveur, donc pas de signature. Enregistrement interne seulement (journal retiré de l'interface).
++  void label;
++  return { v: 1, id: crypto.randomUUID(), action: "export", at: new Date().toISOString(), chain: null, address: null, source: "Kryptoflux (version locale)", requestUrl: null, httpStatus: null, sha256, fetchedAt: null, fromCache: false, sig: "0".repeat(64) };
+ }
+ 
+ export function download(e: Deliverable) {
+diff -ruN a/src/lib/export/report.ts b/src/lib/export/report.ts
+--- a/src/lib/export/report.ts
++++ b/src/lib/export/report.ts
+@@ -239,9 +239,8 @@
+   w.para(dossier, { size: 11, bold: true });
+   w.para(`Généré le ${utc(generatedAt.toISOString())}. Dossier créé le ${utc(p.createdAt)}, dernière modification le ${utc(p.updatedAt)}.`);
+   w.gap();
+-  const consultations = p.journal.filter((e) => e.type === "signed" && e.record.action === "consultation").length;
+   w.para(
+-    `Contenu : ${p.addresses.length} ${pl(p.addresses.length, "adresse consultée", "adresses consultées")}, ${consultations} ${pl(consultations, "consultation signée", "consultations signées")}, ${p.flows.length} flux dans le graphe, ${p.seen.length} ${pl(p.seen.length, "transaction parcourue", "transactions parcourues")}.`,
++    `Contenu : ${p.addresses.length} ${pl(p.addresses.length, "adresse consultée", "adresses consultées")}, ${p.flows.length} flux dans le graphe, ${p.seen.length} ${pl(p.seen.length, "transaction parcourue", "transactions parcourues")}.`,
+   );
+   w.gap(10);
+   w.para("Comment lire ce rapport", { size: 10, bold: true });
+@@ -254,9 +253,7 @@
+   w.para("- Les adresses et identifiants de transaction (txid) sont reproduits en entier ; un txid en bleu est un lien vers un explorateur public.");
+   w.para("- Niveaux de certitude :");
+   for (const c of ["etabli", "probable", "hypothese"] as const) w.para(`${CERTAINTY_LABELS[c]} : ${CERTAINTY_HELP[c]}`, { indent: 12 });
+-  w.para(
+-    "- Chaque consultation d'une source publique est horodatée et signée par le serveur de l'outil, avec l'empreinte SHA-256 de la réponse reçue (journal en fin de rapport). Les réponses brutes figurent dans l'export du dossier (fichier JSON).",
+-  );
++  w.para("- Les réponses brutes des sources publiques figurent dans l'export du dossier (fichier JSON).");
+   w.gap(8);
+   w.para(NOTICE, { bold: true });
+ 
+@@ -385,25 +382,9 @@
+     "Aucune transaction parcourue.",
+   );
+ 
+-  /* ---- Journal ---- */
+-  w.heading(`${5 + n}. Journal des consultations et opérations`);
+-  w.para("« Signée » : entrée horodatée et signée par le serveur (vérifiable). « Locale » : opération faite dans l'appareil.", { size: 8, color: GREY });
+-  w.gap(3);
+-  w.table(
+-    [
+-      { title: "Date (UTC)", width: 0.12, get: (e) => utc(e.type === "signed" ? e.record.at : e.at).replace(" UTC", "") },
+-      { title: "Type", width: 0.12, get: (e) => (e.type === "signed" ? (e.record.action === "consultation" ? "Consultation (signée)" : "Export (signé)") : `Locale : ${e.action}`) },
+-      { title: "Source / détail", width: 0.3, get: (e) => (e.type === "signed" ? `${e.record.source}${e.record.httpStatus ? ` — HTTP ${e.record.httpStatus}` : ""}${e.record.fromCache ? " — cache du serveur" : ""}` : e.detail) },
+-      { title: "Adresse", width: 0.22, get: (e) => (e.type === "signed" ? e.record.address : e.address) ?? "-" },
+-      { title: "Empreinte SHA-256", width: 0.24, get: (e) => (e.type === "signed" ? (e.record.sha256 ?? "-") : "-") },
+-    ],
+-    p.journal,
+-    "Journal vide.",
+-  );
+-
+   w.gap(10);
+   w.para(
+-    "Empreinte de ce fichier : l'empreinte SHA-256 du présent PDF est calculée après sa création ; elle est affichée à l'écran lors de l'export et inscrite, horodatée et signée, au journal du dossier (elle ne peut pas figurer dans le fichier lui-même).",
++    "Empreinte de ce fichier : l'empreinte SHA-256 du présent PDF est calculée après sa création et affichée à l'écran lors de l'export (elle ne peut pas figurer dans le fichier lui-même).",
+     { size: 8, color: GREY },
+   );
+ 
+diff -ruN a/src/lib/help/glossary.ts b/src/lib/help/glossary.ts
+--- a/src/lib/help/glossary.ts
++++ b/src/lib/help/glossary.ts
+@@ -283,8 +283,8 @@
+   },
+   {
+     id: "journal",
+-    term: "Journal (signé)",
+-    short: "Liste horodatée de toutes les consultations du dossier, chacune signée par le serveur : on peut prouver ce qui a été consulté, quand et auprès de quelle source.",
++    term: "Journal",
++    short: "Fonction de la version en ligne : liste horodatée et signée des consultations. Elle n'existe pas dans la version locale (fichier sur le poste).",
+   },
+   {
+     id: "reponse-brute",
+@@ -294,7 +294,7 @@
+   {
+     id: "dossier",
+     term: "Dossier",
+-    short: "Regroupe les adresses consultées, les étiquettes, le graphe, les notes et le journal d'une procédure. Enregistré dans cet appareil ; l'export en fichier sert de sauvegarde.",
++    short: "Regroupe les adresses consultées, les étiquettes, le graphe, et les notes d'une procédure. Enregistré dans cet appareil ; l'export en fichier sert de sauvegarde.",
+   },
+   {
+     id: "cle-privee",
+diff -ruN a/src/lib/ocr/read.ts b/src/lib/ocr/read.ts
+--- a/src/lib/ocr/read.ts
++++ b/src/lib/ocr/read.ts
+@@ -1,5 +1,6 @@
+ "use client";
+ 
++import { localOcrWorkerUrl } from "../../../local/ocr";
+ import { addressesFromText, type FoundAddress } from "@/lib/chains/text-extract";
+ 
+ /**
+@@ -15,9 +16,8 @@
+ function getWorker(): Promise<Worker> {
+   worker ??= import("tesseract.js").then(({ createWorker }) =>
+     createWorker("eng", 1, {
+-      workerPath: "/ocr/worker.min.js",
+-      corePath: "/ocr",
+-      langPath: "/ocr",
++      workerPath: localOcrWorkerUrl(),
++      langPath: "https://kryptoflux.local/ocr",
+       workerBlobURL: false,
+       logger: (m: { status: string; progress: number }) => {
+         const step = m.status.startsWith("recognizing") ? "Lecture du texte" : "Préparation du lecteur (la première fois seulement)";
