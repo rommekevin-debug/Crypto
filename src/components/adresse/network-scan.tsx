@@ -1,5 +1,6 @@
 "use client";
 
+import { ChainIcon } from "@/components/ui/crypto-icon";
 import { choiceClass } from "@/components/ui/choice";
 import { SectionHead } from "@/components/ui/card";
 import { IconGlobe } from "@/components/ui/icons";
@@ -110,7 +111,7 @@ export function NetworkScan({
                   aria-current={on ? "page" : undefined}
                   className={choiceClass(on, "flex min-h-12 items-center gap-2.5 px-3 py-2 text-sm")}
                 >
-                  <span className="size-2 shrink-0 rounded-full bg-in" aria-hidden />
+                  <ChainIcon chain={n.chain} size={20} />
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">{CHAIN_LABELS[n.chain]}</span>
                     <span className="mono block text-xs text-muted-foreground">{holdings(n)}</span>

@@ -1,4 +1,6 @@
 import { formatFr } from "@/lib/amounts";
+import type { Chain } from "@/lib/chains/types";
+import { AssetIcon } from "@/components/ui/crypto-icon";
 import { cn } from "@/lib/utils";
 
 /**
@@ -12,6 +14,8 @@ export function Amount({
   sign,
   size = "md",
   className,
+  chain,
+  contract = null,
 }: {
   raw: string;
   decimals: number;
@@ -19,10 +23,14 @@ export function Amount({
   sign?: "+" | "−";
   size?: "sm" | "md" | "lg";
   className?: string;
+  /** Avec le réseau, l'icône de l'actif précède le montant (logo seulement si le contrat est officiel). */
+  chain?: Chain;
+  contract?: string | null;
 }) {
   const n = formatFr(raw, decimals);
   return (
     <span className={cn("inline-flex min-w-0 items-baseline gap-1", className)} title={`${sign ?? ""}${n} ${asset}`}>
+      {chain && <AssetIcon chain={chain} contract={contract} asset={asset} size={size === "lg" ? 20 : 16} className="self-center" />}
       <span
         className={cn(
           "mono truncate font-semibold tracking-tight",

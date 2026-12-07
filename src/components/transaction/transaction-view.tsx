@@ -17,6 +17,7 @@ import { IconArrowIn, IconArrowOut, IconExternal, IconGraph, IconTransfer } from
 import { ToneLogo } from "@/components/ui/tone-logo";
 import { coinJoinInfo, isBreakCategory, swapInfo } from "@/lib/breaks";
 import { addressRef, detectTxid } from "@/lib/chains/detect";
+import { AssetIcon, ChainIcon, ChainName } from "@/components/ui/crypto-icon";
 import { type Chain, CHAIN_LABELS, EVM_CHAINS, isEvm, NATIVE_ASSET } from "@/lib/chains/types";
 import { consult } from "@/lib/local/consult";
 import { addFlows, type FlowInput } from "@/lib/local/store";
@@ -106,7 +107,7 @@ function TxLoader({ reference, txid, candidates }: { reference: string; txid: st
             onChange={(c) => {
               window.location.hash = c === "ethereum" ? txid : `${c}:${txid}`;
             }}
-            items={EVM_CHAINS.map((c) => ({ id: c, label: CHAIN_LABELS[c] }))}
+            items={EVM_CHAINS.map((c) => ({ id: c, label: <ChainName chain={c} /> }))}
           />
         </nav>
       )}
@@ -154,7 +155,10 @@ function TxSheet({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelBri
             <span className="mr-1.5">
               <ToneLogo icon={IconTransfer} tone="var(--etabli)" size={36} />
             </span>
-            <Badge variant="etabli">{CHAIN_LABELS[tx.chain]}</Badge>
+            <Badge variant="etabli">
+              <ChainIcon chain={tx.chain} size={14} />
+              {CHAIN_LABELS[tx.chain]}
+            </Badge>
             <span className="text-xs text-muted-foreground">
               <Term id="transaction">Transaction</Term>
             </span>
@@ -308,7 +312,10 @@ function Movements({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelB
           {tx.movements.map((m, i) => (
             <li key={i} className="flex items-start gap-3 px-3.5 py-3 text-sm sm:px-4">
               <div className="min-w-0 flex-1 space-y-1">
-                <p className="mono text-[15px] font-semibold">{amount(m.raw, m.decimals, m.asset)}</p>
+                <p className="mono flex items-center gap-1.5 text-[15px] font-semibold">
+                  <AssetIcon chain={tx.chain} contract={m.contract} asset={m.asset} />
+                  <span className="min-w-0 break-all">{amount(m.raw, m.decimals, m.asset)}</span>
+                </p>
                 <EurValue chain={tx.chain} contract={m.contract} raw={m.raw} decimals={m.decimals} date={tx.time?.slice(0, 10) ?? null} className="block text-xs" />
                 <p className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
                   <span className="eyebrow">De</span> <Addr chain={tx.chain} a={m.from} labels={labels} />
@@ -349,6 +356,7 @@ function UtxoView({ tx, btc, labels }: { tx: TxDetail; btc: NonNullable<TxDetail
             <div className="min-w-0 flex-1">
               <Addr chain={tx.chain} a={io.address} labels={labels} />
               <p className="mono text-[13px]">
+                <AssetIcon chain={tx.chain} contract={null} asset={symbol} size={14} className="mr-1 inline-block align-[-2px]" />
                 {amount(io.value, 8, symbol)}{" "}
                 <EurValue chain={tx.chain} contract={null} raw={io.value} decimals={8} date={tx.time?.slice(0, 10) ?? null} className="text-xs" />
               </p>

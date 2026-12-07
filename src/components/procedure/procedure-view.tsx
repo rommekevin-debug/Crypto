@@ -1,5 +1,6 @@
 "use client";
 
+import { ChainIcon } from "@/components/ui/crypto-icon";
 import { checkClass, fieldClass, Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -376,6 +377,7 @@ export function ProcedureView() {
                   <li key={c.ref} className="space-y-1.5 py-2">
                     <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm">
                       <input type="checkbox" className={checkClass} checked={selected.has(c.ref)} onChange={() => toggle(c.ref)} />
+                      <ChainIcon chain={c.item.chain} />
                       <span className="mono min-w-0 flex-1 truncate">{short(c.item.address, 8)}</span>
                       <span className="shrink-0 text-xs text-muted-foreground">{c.label ?? CHAIN_LABELS[c.item.chain]}</span>
                     </label>

@@ -8,12 +8,13 @@ import { QrScanner } from "@/components/recherche/qr-scanner";
 import { Button } from "@/components/ui/button";
 import { IconCheck, IconQr, IconSearch } from "@/components/ui/icons";
 import { addressRef, detectAddress, detectTxid } from "@/lib/chains/detect";
-import { ADDRESS_KIND_LABELS, CHAIN_LABELS } from "@/lib/chains/types";
+import { ChainIcon } from "@/components/ui/crypto-icon";
+import { ADDRESS_KIND_LABELS, type Chain, CHAIN_LABELS } from "@/lib/chains/types";
 import { short } from "@/lib/ui/format";
 
 type Item =
-  | { kind: "adresse"; href: string; text: string; label: string }
-  | { kind: "transaction"; href: string; text: string; label: string }
+  | { kind: "adresse"; href: string; text: string; label: string; chain: Chain }
+  | { kind: "transaction"; href: string; text: string; label: string; chain: Chain | null }
   | { kind: "erreur"; text: string; error: string };
 
 /** Reconnaît une adresse ou un identifiant de transaction (avec éventuel préfixe « réseau: »). */
@@ -21,11 +22,11 @@ export function classify(raw: string): Item {
   const t = detectTxid(raw);
   if (t?.ok) {
     const label = t.candidates.length === 1 ? `Transaction ${CHAIN_LABELS[t.candidates[0]]}` : "Transaction (Bitcoin, Tron ou Litecoin : recherche automatique)";
-    return { kind: "transaction", href: `/transaction#${raw.trim()}`, text: raw.trim(), label: t.candidates[0] === "ethereum" ? "Transaction Ethereum ou réseau compatible" : label };
+    return { kind: "transaction", href: `/transaction#${raw.trim()}`, text: raw.trim(), label: t.candidates[0] === "ethereum" ? "Transaction Ethereum ou réseau compatible" : label, chain: t.candidates.length === 1 ? t.candidates[0] : null };
   }
   if (t && !t.ok) return { kind: "erreur", text: raw, error: t.error };
   const a = detectAddress(raw);
-  if (a.ok) return { kind: "adresse", href: `/adresse#${addressRef(a.chain, a.address)}`, text: a.address, label: ADDRESS_KIND_LABELS[a.kind] };
+  if (a.ok) return { kind: "adresse", href: `/adresse#${addressRef(a.chain, a.address)}`, text: a.address, label: ADDRESS_KIND_LABELS[a.kind], chain: a.chain };
   return { kind: "erreur", text: raw, error: a.error };
 }
 
@@ -101,7 +102,9 @@ export function SearchForm() {
       <div id="detect" aria-live="polite" className="mt-2 min-h-5 text-[13px]">
         {single?.kind === "adresse" || single?.kind === "transaction" ? (
           <span className="inline-flex items-center gap-1.5 text-in">
-            <IconCheck width={16} height={16} strokeWidth={2.25} /> {single.label}
+            <IconCheck width={16} height={16} strokeWidth={2.25} />
+            {single.chain && <ChainIcon chain={single.chain} />}
+            {single.label}
           </span>
         ) : single?.kind === "erreur" && (submitted || value.trim().length >= 25) ? (
           <span className="text-destructive">{single.error}</span>
@@ -117,7 +120,8 @@ export function SearchForm() {
                   <span className="mono block truncate" title={it.text}>
                     {short(it.text, 10)}
                   </span>
-                  <span className={`block text-xs ${it.kind === "erreur" ? "text-destructive" : "text-muted-foreground"}`}>
+                  <span className={`flex items-center gap-1.5 text-xs ${it.kind === "erreur" ? "text-destructive" : "text-muted-foreground"}`}>
+                    {it.kind !== "erreur" && it.chain && <ChainIcon chain={it.chain} size={14} />}
                     {it.kind === "erreur" ? it.error : it.label}
                   </span>
                 </span>

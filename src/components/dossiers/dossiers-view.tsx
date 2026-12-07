@@ -1,5 +1,6 @@
 "use client";
 
+import { ChainIcon } from "@/components/ui/crypto-icon";
 import Link from "next/link";
 import { addressRef } from "@/lib/chains/detect";
 import { useEffect, useRef, useState } from "react";
@@ -421,7 +422,10 @@ function AddressList({ project }: { project: Project }) {
         {project.addresses.map((a) => (
           <li key={`${a.chain}:${a.address}`} className="p-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge>{CHAIN_LABELS[a.chain]}</Badge>
+              <Badge>
+                <ChainIcon chain={a.chain} size={14} />
+                {CHAIN_LABELS[a.chain]}
+              </Badge>
               <a className="mono text-[13px] font-medium hover:text-primary" href={`/adresse#${addressRef(a.chain, a.address)}`} title={a.address}>
                 {short(a.address, 10)}
               </a>

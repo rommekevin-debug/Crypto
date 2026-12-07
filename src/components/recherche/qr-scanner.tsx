@@ -1,5 +1,6 @@
 "use client";
 
+import { ChainIcon } from "@/components/ui/crypto-icon";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { addressFromQr } from "@/lib/chains/qr";
@@ -286,7 +287,10 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
                 <li key={a.address}>
                   <button type="button" onClick={() => onResult(a.address)} className="w-full rounded-xl bg-white px-3.5 py-3 text-left text-black transition-transform active:scale-[0.98]">
                     <span className="flex items-center justify-between gap-2 text-xs font-semibold">
-                      {CHAIN_LABELS[a.chain]}
+                      <span className="inline-flex items-center gap-1.5">
+                        <ChainIcon chain={a.chain} />
+                        {CHAIN_LABELS[a.chain]}
+                      </span>
                       <span className="font-normal text-black/60">Consulter →</span>
                     </span>
                     <span className="mono mt-1 block text-[13px] leading-snug break-all">{a.address}</span>

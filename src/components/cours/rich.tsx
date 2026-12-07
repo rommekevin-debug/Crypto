@@ -43,13 +43,13 @@ function renderBlock(b: Block, i: number) {
           case "p":
             return (
               <p key={i}>
-                <Rich text={b.text} />
+                <Rich chains text={b.text} />
               </p>
             );
           case "h":
             return (
               <h2 key={i} className="pt-2 text-lg font-semibold">
-                <Rich text={b.text} />
+                <Rich chains text={b.text} />
               </h2>
             );
           case "list": {
@@ -58,7 +58,7 @@ function renderBlock(b: Block, i: number) {
               <L key={i} className={cn("space-y-2 pl-5", b.ordered ? "list-decimal" : "list-disc")}>
                 {b.items.map((t, j) => (
                   <li key={j}>
-                    <Rich text={t} />
+                    <Rich chains text={t} />
                   </li>
                 ))}
               </L>
@@ -82,7 +82,7 @@ function renderBlock(b: Block, i: number) {
                     {NOTE_TITLES[b.tone]}
                   </p>
                   <p>
-                    <Rich text={b.text} />
+                    <Rich chains text={b.text} />
                   </p>
                 </div>
               </aside>
@@ -104,7 +104,7 @@ function renderBlock(b: Block, i: number) {
                       <KeyFigure value={x.value} />
                     </span>
                     <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
-                      <Rich text={x.label} />
+                      <Rich chains text={x.label} />
                     </span>
                   </li>
                 ))}
@@ -115,9 +115,9 @@ function renderBlock(b: Block, i: number) {
               <CaseStepper
                 key={i}
                 title={b.title}
-                situation={<Rich text={b.text} />}
-                question={<Rich text={b.question} />}
-                answer={<Rich text={b.answer} />}
+                situation={<Rich chains text={b.text} />}
+                question={<Rich chains text={b.question} />}
+                answer={<Rich chains text={b.answer} />}
               />
             );
           case "table":
@@ -128,14 +128,14 @@ function renderBlock(b: Block, i: number) {
                   {b.rows.map((r, j) => (
                     <li key={j} className="overflow-hidden rounded-xl border border-border bg-card">
                       <p className="border-b border-border bg-muted/50 px-3.5 py-2 text-sm font-semibold">
-                        <Rich text={r[0]} />
+                        <Rich chains text={r[0]} />
                       </p>
                       <dl className="divide-y divide-border text-sm">
                         {r.slice(1).map((c, k) => (
                           <div key={k} className="grid grid-cols-[minmax(6rem,38%)_1fr] gap-3 px-3.5 py-2">
                             <dt className="text-xs font-medium text-muted-foreground">{b.head[k + 1]}</dt>
                             <dd>
-                              <Rich text={c} />
+                              <Rich chains text={c} />
                             </dd>
                           </div>
                         ))}
@@ -159,7 +159,7 @@ function renderBlock(b: Block, i: number) {
                         <tr key={j} className="align-top transition-colors hover:bg-muted/40">
                           {r.map((c, k) => (
                             <td key={k} className={cn("border-b border-border px-2 py-2", k === 0 && "font-medium")}>
-                              <Rich text={c} />
+                              <Rich chains text={c} />
                             </td>
                           ))}
                         </tr>

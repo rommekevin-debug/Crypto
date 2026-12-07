@@ -1,5 +1,6 @@
 "use client";
 
+import { ChainIcon } from "@/components/ui/crypto-icon";
 import { checkClass, fieldClass } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -149,7 +150,10 @@ function AddressNode({ data, selected }: NodeProps<Node<AddrData>>) {
     >
       <Handle type="target" position={data.vertical ? Position.Top : Position.Left} isConnectable={false} className="!opacity-0" />
       <div className="flex items-center gap-1">
-        <span className="rounded bg-muted px-1 text-[10px]">{CHAIN_LABELS[data.chain]}</span>
+        <span className="inline-flex items-center gap-1 rounded bg-muted px-1 text-[10px]">
+          <ChainIcon chain={data.chain} size={12} />
+          {CHAIN_LABELS[data.chain]}
+        </span>
         {data.start && <span className="text-[10px] text-muted-foreground">départ</span>}
         {data.watched && (
           <span className="ml-auto text-[10px] text-primary" title="Adresse surveillée">

@@ -656,7 +656,7 @@ function TransferCard({ t, self, highlight, rowRef }: { t: Transfer; self: strin
         <div className="min-w-0 flex-1 space-y-1">
           <p className={t.direction === "in" ? "text-in" : t.direction === "out" ? "text-out" : ""}>
             <span className="sr-only">{d.label} : </span>
-            <Amount raw={t.raw} decimals={t.decimals} asset={t.asset} sign={t.direction === "out" ? "−" : "+"} className="max-w-full" />
+            <Amount raw={t.raw} decimals={t.decimals} asset={t.asset} chain={t.chain} contract={t.contract} sign={t.direction === "out" ? "−" : "+"} className="max-w-full" />
           </p>
           <EurValue chain={t.chain} contract={t.contract} raw={t.raw} decimals={t.decimals} date={t.time?.slice(0, 10) ?? null} className="block text-xs" />
           {t.status !== "confirmed" && (

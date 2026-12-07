@@ -1,5 +1,6 @@
 "use client";
 
+import { ChainIcon, ChainName } from "@/components/ui/crypto-icon";
 import { useState } from "react";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { Badge } from "@/components/ui/badge";
@@ -74,7 +75,7 @@ export function WatchCenter() {
               .map((a) => (
                 <li key={`${a.chain}:${a.address}`} className="flex flex-wrap items-center gap-2">
                   <span className="mono">{short(a.address)}</span>
-                  <span className="text-xs text-muted-foreground">{CHAIN_LABELS[a.chain]}</span>
+                  <ChainName chain={a.chain} size={14} className="text-xs text-muted-foreground" />
                   {a.watch?.alert && <Badge variant="probable">Mouvement</Badge>}
                 </li>
               ))}
@@ -109,7 +110,10 @@ function WatchRow({ project, a }: { project: Project; a: ProjectAddress }) {
         <a href={`/adresse#${addressRef(a.chain, a.address)}`} className="mono font-medium text-primary">
           {short(a.address, 10)}
         </a>
-        <Badge>{CHAIN_LABELS[a.chain]}</Badge>
+        <Badge>
+          <ChainIcon chain={a.chain} size={14} />
+          {CHAIN_LABELS[a.chain]}
+        </Badge>
         {label && (
           <span className="text-xs">
             {CATEGORY_LABELS[label.category] ?? label.category} · {label.label}

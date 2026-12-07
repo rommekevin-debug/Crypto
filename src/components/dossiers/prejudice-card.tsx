@@ -1,5 +1,6 @@
 "use client";
 
+import { ChainIcon } from "@/components/ui/crypto-icon";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -109,6 +110,7 @@ function VictimPicker({ project, active }: { project: Project; active?: boolean 
         <ul className="space-y-1.5">
           {sources.map((s) => (
             <li key={nodeId(s.chain, s.address)} className="flex items-center gap-2">
+              <ChainIcon chain={s.chain} />
               <span className="mono min-w-0 flex-1 truncate text-[13px]">
                 {short(s.address, 8)} <span className="text-muted-foreground">· {CHAIN_LABELS[s.chain]}</span>
               </span>

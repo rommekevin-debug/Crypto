@@ -1,5 +1,6 @@
 "use client";
 
+import { ChainName } from "@/components/ui/crypto-icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useProjects } from "@/components/dossiers/use-projects";
@@ -10,7 +11,7 @@ import { looseEnds } from "@/lib/graph/flows";
 import { ago, lastSheet, type RecentSheet } from "@/lib/local/recent";
 import { pl, short } from "@/lib/ui/format";
 
-function Row({ href, icon, tone, eyebrow, title, sub }: { href: string; icon: ToneIcon; tone: string; eyebrow: string; title: React.ReactNode; sub?: React.ReactNode }) {
+function Row({ href, icon, tone, eyebrow, title, sub }: { href: string; icon: ToneIcon; tone: string; eyebrow: React.ReactNode; title: React.ReactNode; sub?: React.ReactNode }) {
   return (
     <li>
       <Link href={href} className="tap-card flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5">
@@ -62,7 +63,12 @@ export function Resume() {
             href={`/${sheet.kind}#${sheet.ref}`}
             icon={sheet.kind === "adresse" ? IconWallet : IconTransfer}
             tone={sheet.kind === "adresse" ? "var(--etabli)" : "var(--in)"}
-            eyebrow={`${sheet.kind === "adresse" ? "Dernière adresse" : "Dernière transaction"} · ${CHAIN_LABELS[sheet.chain] ?? ""}`}
+            eyebrow={
+              <span className="inline-flex items-center gap-1.5">
+                {sheet.kind === "adresse" ? "Dernière adresse" : "Dernière transaction"} ·
+                {CHAIN_LABELS[sheet.chain] ? <ChainName chain={sheet.chain} size={14} /> : null}
+              </span>
+            }
             title={<span className="mono">{short(sheet.id, 8)}</span>}
             sub={now ? `Ouverte ${ago(sheet.at, now)}` : undefined}
           />

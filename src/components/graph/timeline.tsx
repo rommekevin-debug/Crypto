@@ -1,11 +1,11 @@
 "use client";
 
+import { ChainName } from "@/components/ui/crypto-icon";
 import { type CSSProperties, useEffect, useRef } from "react";
 import { EurValue } from "@/components/adresse/eur-value";
 import { Badge } from "@/components/ui/badge";
 import { formatFr } from "@/lib/amounts";
 import { addressRef } from "@/lib/chains/detect";
-import { CHAIN_LABELS } from "@/lib/chains/types";
 import type { Flow } from "@/lib/local/model";
 import { CERTAINTY_LABELS, short, timeUtcParis } from "@/lib/ui/format";
 
@@ -65,7 +65,7 @@ export function Timeline({ flows }: { flows: Flow[] }) {
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="mono text-xs text-muted-foreground">{f.time ? timeUtcParis(f.time) : "—"}</span>
                   <Badge variant={f.certainty}>{CERTAINTY_LABELS[f.certainty]}</Badge>
-                  <span className="text-xs text-muted-foreground">{CHAIN_LABELS[f.chain]}</span>
+                  <ChainName chain={f.chain} size={14} className="text-xs text-muted-foreground" />
                 </div>
                 <p className="mt-1">
                   <a className="mono text-primary" href={`/adresse#${addressRef(f.chain, f.from)}`} title={f.from}>

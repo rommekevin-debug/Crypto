@@ -1,5 +1,6 @@
 "use client";
 
+import { ChainIcon } from "@/components/ui/crypto-icon";
 import { choiceClass } from "@/components/ui/choice";
 import { checkClass, fieldClass, Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -138,7 +139,8 @@ export function RequisitionView() {
                       <span className="mono block truncate" title={c.item.address}>
                         {short(c.item.address, 10)}
                       </span>
-                      <span className="block text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <ChainIcon chain={c.item.chain} size={14} />
                         {CHAIN_LABELS[c.item.chain]}
                         {c.label ? ` · ${c.label}` : ""} · {c.item.movements.length} transaction{c.item.movements.length > 1 ? "s" : ""}
                       </span>

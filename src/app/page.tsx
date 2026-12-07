@@ -5,6 +5,7 @@ import { FlowIllustration } from "@/components/home/flow-illustration";
 import { Resume } from "@/components/home/resume";
 import { Parcours } from "@/components/home/parcours";
 import { IconDoc, IconShield } from "@/components/ui/icons";
+import { ChainIcon } from "@/components/ui/crypto-icon";
 import { CHAIN_CHIPS } from "@/lib/chains-display";
 import { SearchForm } from "./recherche/search-form";
 import { LinkCard } from "@/components/ui/card";
@@ -42,7 +43,7 @@ export default function Home() {
           <ul className="flex flex-wrap gap-1.5">
             {CHAIN_CHIPS.map((c) => (
               <li key={c.name} className="flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium">
-                <span className="size-2 rounded-full" style={{ background: c.color }} aria-hidden />
+                <ChainIcon chain={c.chain} />
                 {c.name}
               </li>
             ))}

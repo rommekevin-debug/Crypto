@@ -11,6 +11,7 @@ import { ToneLogo } from "@/components/ui/tone-logo";
 import { Card, PageHeader } from "@/components/ui/card";
 import { SearchForm } from "@/app/recherche/search-form";
 import { addressRef, detectAddress } from "@/lib/chains/detect";
+import { ChainIcon } from "@/components/ui/crypto-icon";
 import { ADDRESS_KIND_LABELS, type AddressKind, type Chain, CHAIN_LABELS, type EvmChain, isEvm } from "@/lib/chains/types";
 import type { AddressSheet } from "@/lib/service/lookup";
 import { consult } from "@/lib/local/consult";
@@ -200,7 +201,10 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
             <span className="mr-1.5">
               <ToneLogo icon={IconWallet} tone="var(--etabli)" size={36} />
             </span>
-            <Badge variant="etabli">{CHAIN_LABELS[s.chain]}</Badge>
+            <Badge variant="etabli">
+              <ChainIcon chain={s.chain} size={14} />
+              {CHAIN_LABELS[s.chain]}
+            </Badge>
             <span className="text-xs text-muted-foreground">{ADDRESS_KIND_LABELS[sheet.kind as AddressKind]}</span>
             {s.isContract && (
               <Badge>
@@ -220,7 +224,7 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
           <Stat label={<Term id="solde">Solde</Term>}>
             {s.balances.map((b) => (
               <span key={b.asset} className="block">
-                <Amount raw={b.raw} decimals={b.decimals} asset={b.asset} size="sm" className="max-w-full" />
+                <Amount raw={b.raw} decimals={b.decimals} asset={b.asset} chain={s.chain} contract={b.contract} size="sm" className="max-w-full" />
                 {b.raw !== "0" && (
                   <EurValue chain={s.chain} contract={b.contract} raw={b.raw} decimals={b.decimals} date={todayUtc()} className="block text-xs font-normal" />
                 )}
