@@ -14,7 +14,7 @@ export default function CoursePage() {
   const minutes = COURSE.reduce((n, c) => n + c.minutes, 0);
   return (
     <div className="space-y-5">
-      <PageHeader title="Les cryptomonnaies pour l'enquêteur">
+      <PageHeader title="Cours">
         {COURSE.length} chapitres · environ {Math.round(minutes / 5) * 5} min · un quiz par chapitre.
       </PageHeader>
       <div className="space-y-5 desk:grid desk:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] desk:grid-rows-[auto_auto_auto_1fr] desk:items-start desk:gap-x-10 desk:gap-y-5 desk:space-y-0">
