@@ -271,34 +271,6 @@ label:has(> input[type="checkbox"]) {
   color: var(--muted-foreground);
 }
 
-/* Illustration de la page d'accueil : flux qui avancent (désactivé si l'utilisateur limite les animations). */
-@keyframes flow-dash {
-  to {
-    stroke-dashoffset: -24;
-  }
-}
-.flow-anim {
-  animation: flow-dash 1.4s linear infinite;
-}
-@keyframes node-pulse {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 0.9;
-  }
-}
-.node-pulse {
-  animation: node-pulse 2.6s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .flow-anim,
-  .node-pulse {
-    animation: none;
-  }
-}
-
 /* Trame de points discrète (en-têtes). */
 .dot-grid {
   background-image: none;
@@ -1012,5 +984,22 @@ textarea {
   }
   .logo-marquee-track > [aria-hidden="true"] {
     display: none;
+  }
+}
+
+/* Accueil : voile sombre derrière le titre, pour le lire sur le registre animé du fond. */
+.hero-veil {
+  position: absolute;
+  inset: -1.25rem -1rem 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 60% at 50% 42%, rgb(21 23 27 / 0.9), rgb(21 23 27 / 0.6) 60%, rgb(21 23 27 / 0) 100%);
+}
+@media (min-width: 80rem) and (hover: hover) and (pointer: fine) {
+  .hero-veil {
+    inset: -2rem auto -2rem 50%;
+    width: min(100vw - 4rem, 90rem);
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse 50% 55% at 50% 50%, rgb(21 23 27 / 0.92), rgb(21 23 27 / 0.7) 55%, rgb(21 23 27 / 0) 100%);
   }
 }

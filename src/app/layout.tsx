@@ -1,3 +1,4 @@
+import { Backdrop } from "@/components/shell/backdrop";
 import { CommandPalette } from "@/components/shell/command-palette";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
+        <Backdrop />
         <header className="sticky top-0 z-20 border-b border-border bg-chrome text-chrome-foreground shadow-[var(--shadow-sm)]">
           <div className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4 desk:h-16 desk:max-w-none desk:gap-5 desk:px-8">
             <Link href="/" className="mr-auto flex items-center gap-2.5 desk:-order-2 desk:mr-6" aria-label="Kryptoflux — accueil">

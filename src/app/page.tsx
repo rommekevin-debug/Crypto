@@ -1,7 +1,6 @@
 import { Tour, type TourStep } from "@/components/help/tour";
 import { Welcome } from "@/components/help/welcome";
 import { Dashboard } from "@/components/home/dashboard";
-import { FlowIllustration } from "@/components/home/flow-illustration";
 import { Resume } from "@/components/home/resume";
 import { Parcours } from "@/components/home/parcours";
 import { IconDoc, IconShield } from "@/components/ui/icons";
@@ -38,22 +37,20 @@ export default function Home() {
     <div className="space-y-5">
       <Welcome />
       <Tour id="accueil" steps={VISITE} />
-      <section className="space-y-4 border-b border-rule pb-6 desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] desk:items-center desk:gap-x-16 desk:gap-y-7 desk:space-y-0 desk:pt-6 desk:pb-12">
-        <div className="grid items-center gap-4 sm:grid-cols-[1.1fr_1fr] desk:contents">
-          <div className="desk:col-start-1 desk:self-end">
-            <p className="eyebrow">Analyse de flux · sources ouvertes</p>
-            <h1 className="mt-1.5 text-[30px] leading-[1.08] sm:text-[40px] desk:mt-3 desk:text-[64px] desk:leading-[1.02]">
-              Suivre l&apos;argent,
-              <br />
-              <span className="accent-text">adresse après adresse.</span>
-            </h1>
-          </div>
-          <FlowIllustration className="mx-auto w-full max-w-[360px] desk:col-start-2 desk:row-span-3 desk:row-start-1 desk:max-w-[620px]" />
+      <section className="relative space-y-4 border-b border-rule pb-6 desk:mx-auto desk:flex desk:min-h-[calc(100dvh-15rem)] desk:max-w-4xl desk:flex-col desk:items-center desk:justify-center desk:space-y-8 desk:border-b-0 desk:pt-6 desk:pb-14 desk:text-center">
+        <div aria-hidden className="hero-veil" />
+        <div className="text-center">
+          <p className="eyebrow">Analyse de flux · sources ouvertes</p>
+          <h1 className="mt-1.5 text-[30px] leading-[1.08] sm:text-[40px] desk:mt-4 desk:text-[68px] desk:leading-[1.02] desk:tracking-[-0.025em]">
+            Suivre l&apos;argent,
+            <br />
+            <span className="accent-text">adresse après adresse.</span>
+          </h1>
         </div>
-        <div id="recherche" data-tour="recherche" className="scroll-mt-20 desk:col-start-1">
+        <div id="recherche" data-tour="recherche" className="scroll-mt-20 desk:w-full desk:max-w-2xl desk:text-left">
           <SearchForm />
         </div>
-        <div className="desk:col-start-1 desk:self-start">
+        <div className="desk:w-full">
           <p className="eyebrow mb-2">Blockchains prises en charge</p>
           <div className="-mx-4 space-y-2 sm:mx-0">
             <LogoMarquee label="Blockchains prises en charge (1 sur 2)" items={chainChips(0)} />
@@ -61,7 +58,7 @@ export default function Home() {
           </div>
           <p className="eyebrow mt-3 mb-2">Reconnues, non traçables</p>
           <ul
-            className="flex flex-wrap gap-1.5"
+            className="flex flex-wrap gap-1.5 desk:justify-center"
             title="Montants et adresses masqués : la fiche explique ce qui reste exploitable (entrées, sorties, réquisitions)."
           >
             <li className="flex items-center gap-1.5 rounded-full border border-dashed border-border px-2.5 py-1 text-xs text-muted-foreground">
