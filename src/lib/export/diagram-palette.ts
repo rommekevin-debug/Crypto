@@ -5,10 +5,10 @@
  */
 export const LIGHT_PALETTE: Record<string, string> = {
   "--foreground": "#111111",
-  "--muted-foreground": "#5d5b55",
-  "--border": "#d2cfc6",
-  "--card": "#fbfbf9",
-  "--muted": "#e7e5df",
+  "--muted-foreground": "#4e4c46",
+  "--border": "#d3d0c6",
+  "--card": "#ffffff",
+  "--muted": "#eeede7",
   "--in": "#1e6b45",
   "--out": "#8d3a2a",
   "--probable": "#8a6412",

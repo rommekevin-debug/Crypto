@@ -1,216 +1,300 @@
 "use client";
 
 import Link from "next/link";
-import { type KeyboardEvent, type MouseEvent, type PointerEvent, useRef, useState } from "react";
-import { IconEye, IconGraph, IconSearch, IconShield } from "@/components/ui/icons";
+import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { ChainIcon } from "@/components/ui/crypto-icon";
+import { IconCheck, IconEye, IconGraph, IconSearch, IconShield } from "@/components/ui/icons";
 import type { ToneIcon } from "@/components/ui/tone-logo";
 import { cn } from "@/lib/utils";
 
-type Step = { title: string; text: string; href: string; link: string; icon: ToneIcon; tone: string };
+type Step = { title: string; text: string; href: string; link: string; icon: ToneIcon; tone: string; scene: () => ReactNode };
+
+/** Durée d'une étape en lecture automatique (ms), aussi utilisée par la barre de progression (CSS). */
+const DUREE = 5200;
+
+/* ---------- Petites scènes animées (décoratives, aria-hidden) ---------- */
+
+function SceneRecherche() {
+  return (
+    <div className="flex h-full flex-col justify-center gap-2.5 px-4">
+      <div className="pc-rise flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 shadow-[var(--shadow)]">
+        <IconSearch width={15} height={15} className="shrink-0 text-muted-foreground" />
+        <span className="mono pc-type overflow-hidden text-[12px] whitespace-nowrap">bc1qxy2kgdygjrsqtzq2n0yrf2493p83</span>
+        <span className="pc-caret h-4 w-px bg-foreground" />
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="pc-pop inline-flex items-center gap-1.5 rounded-full bg-in px-2.5 py-1 text-[11px] font-semibold text-background" style={{ "--d": "1.5s" } as CSSProperties}>
+          <IconCheck width={12} height={12} strokeWidth={3} />
+          <ChainIcon chain="bitcoin" size={14} className="ring-0" />
+          Bitcoin reconnu
+        </span>
+        {["Solde", "Historique", "Étiquettes"].map((t, i) => (
+          <span
+            key={t}
+            className="pc-pop rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-medium"
+            style={{ "--d": `${2 + i * 0.25}s` } as CSSProperties}
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SceneSuivre() {
+  const N = [
+    { x: 30, y: 60, c: "var(--foreground)" },
+    { x: 110, y: 28, c: "var(--out)" },
+    { x: 110, y: 94, c: "var(--out)" },
+    { x: 190, y: 50, c: "var(--hypothese)" },
+    { x: 250, y: 60, c: "var(--in)" },
+  ];
+  const E: [number, number, string][] = [
+    [0, 1, "var(--out)"],
+    [0, 2, "var(--out)"],
+    [1, 3, "var(--hypothese)"],
+    [2, 3, "var(--hypothese)"],
+    [3, 4, "var(--in)"],
+  ];
+  return (
+    <svg viewBox="0 0 300 120" className="h-full w-full">
+      {E.map(([a, b, c], i) => {
+        const A = N[a];
+        const B = N[b];
+        const mx = (A.x + B.x) / 2;
+        return (
+          <path
+            key={i}
+            d={`M${A.x},${A.y} C${mx},${A.y} ${mx},${B.y} ${B.x},${B.y}`}
+            fill="none"
+            stroke={c}
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            pathLength={1}
+            className="pc-draw"
+            style={{ "--d": `${0.3 + i * 0.45}s` } as CSSProperties}
+          />
+        );
+      })}
+      {N.map((n, i) => (
+        <g key={i} className="pc-pop" style={{ "--d": `${i * 0.45}s`, transformOrigin: `${n.x}px ${n.y}px` } as CSSProperties}>
+          <circle cx={n.x} cy={n.y} r={i === 4 ? 14 : 9} fill="var(--card)" stroke={n.c} strokeWidth="2.5" />
+          <circle cx={n.x} cy={n.y} r={i === 4 ? 6 : 3.5} fill={n.c} />
+        </g>
+      ))}
+      <text x="250" y="96" textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--in)" className="pc-pop" style={{ "--d": "2.3s" } as CSSProperties}>
+        Plateforme
+      </text>
+    </svg>
+  );
+}
+
+function SceneSurveiller() {
+  return (
+    <div className="relative flex h-full items-center justify-center">
+      <span className="pc-radar absolute size-16 rounded-full border-2" style={{ borderColor: "var(--probable)" }} />
+      <span className="pc-radar absolute size-16 rounded-full border-2" style={{ borderColor: "var(--probable)", animationDelay: "1.1s" }} />
+      <span className="relative flex size-14 items-center justify-center rounded-full border-2 bg-card shadow-[var(--shadow)]" style={{ borderColor: "var(--probable)", color: "var(--probable)" }}>
+        <IconEye width={24} height={24} />
+      </span>
+      <span
+        className="pc-slide absolute top-3 right-3 flex items-center gap-1.5 rounded-lg bg-foreground px-2.5 py-1.5 text-[11px] font-semibold text-background shadow-[var(--shadow-lg)]"
+        style={{ "--d": "1.6s" } as CSSProperties}
+      >
+        <span className="pc-blink size-2 rounded-full bg-[#f0b429]" />
+        Les fonds ont bougé !
+      </span>
+    </div>
+  );
+}
+
+function SceneRequerir() {
+  return (
+    <div className="relative flex h-full items-center justify-center">
+      <div className="pc-rise w-36 rotate-[-3deg] rounded-md border border-border bg-card p-2.5 shadow-[var(--shadow-lg)]">
+        <p className="text-[9px] font-bold tracking-wide">RÉQUISITION</p>
+        {[90, 70, 80, 55].map((w, i) => (
+          <span
+            key={i}
+            className="pc-grow mt-1.5 block h-1.5 origin-left rounded-full bg-muted"
+            style={{ width: `${w}%`, "--d": `${0.4 + i * 0.2}s` } as CSSProperties}
+          />
+        ))}
+        <span className="pc-pop mt-2 inline-block rounded bg-[var(--in)] px-1.5 py-0.5 text-[9px] font-bold text-background" style={{ "--d": "1.4s" } as CSSProperties}>
+          PDF
+        </span>
+      </div>
+      <span
+        className="pc-stamp absolute right-[18%] bottom-4 rounded-md border-[2.5px] px-2 py-0.5 text-[12px] font-black tracking-wider uppercase"
+        style={{ borderColor: "var(--primary)", color: "var(--primary)", "--d": "1.9s" } as CSSProperties}
+      >
+        Prête
+      </span>
+    </div>
+  );
+}
 
 /** Le parcours type d'une enquête, de la première adresse à la réquisition. */
 const PARCOURS: Step[] = [
-  { title: "Coller une adresse", text: "Le réseau est reconnu tout seul : solde, historique, étiquettes, alertes.", href: "/#recherche", link: "Rechercher", icon: IconSearch, tone: "var(--etabli)" },
-  { title: "Suivre l'argent", text: "« Suivre » sur une transaction : l'outil enchaîne les sauts et dessine le graphe.", href: "/graphe", link: "Voir le graphe", icon: IconGraph, tone: "var(--hypothese)" },
-  { title: "Surveiller", text: "Les fonds dorment encore ? Soyez prévenu dès qu'ils bougent.", href: "/surveillance", link: "Surveillance", icon: IconEye, tone: "var(--probable)" },
-  { title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF signé.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)" },
+  { title: "Coller une adresse", text: "Le réseau est reconnu tout seul : solde, historique, étiquettes, alertes.", href: "/#recherche", link: "Rechercher", icon: IconSearch, tone: "var(--primary)", scene: SceneRecherche },
+  { title: "Suivre l'argent", text: "« Suivre » sur une transaction : l'outil enchaîne les sauts et dessine le graphe.", href: "/graphe", link: "Voir le graphe", icon: IconGraph, tone: "var(--hypothese)", scene: SceneSuivre },
+  { title: "Surveiller", text: "Les fonds dorment encore ? Soyez prévenu dès qu'ils bougent.", href: "/surveillance", link: "Surveillance", icon: IconEye, tone: "var(--probable)", scene: SceneSurveiller },
+  { title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF signé.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)", scene: SceneRequerir },
 ];
 
-const Chevron = ({ dir }: { dir: "prev" | "next" }) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d={dir === "prev" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+const PlayPause = ({ playing }: { playing: boolean }) => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+    {playing ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5.5v13l11-6.5z" />}
   </svg>
 );
 
-/** Pas d'un toucher-glisser : largeur d'une face = un quart de tour. */
-const QUART = 90;
-
 /**
- * « Comment ça marche » en carrousel 3D : les quatre étapes sont les faces d'un prisme que l'on fait
- * tourner au doigt (glisser), avec les flèches ou les points ; il tourne sans fin (après la quatrième,
- * la première). Aucun défilement automatique. Inspiré des carrousels 3D de 21st.dev, écrit pour
- * Kryptoflux sans dépendance : rotation CSS (perspective, faces dos masqué), rayon en unités de conteneur.
+ * « Comment ça marche » : quatre étapes façon « stories ». Chaque étape joue une courte scène animée
+ * (adresse reconnue, graphe qui se dessine, alerte, réquisition tamponnée) ; les barres du haut avancent
+ * seules (lecture automatique, en pause hors de l'écran, au survol, au toucher ou avec le bouton),
+ * un toucher sur une barre ou un glissé change d'étape. Lecture automatique coupée si le téléphone
+ * limite les animations. Écrit pour Kryptoflux, sans dépendance.
  */
 export function Parcours() {
-  const stage = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; y: number; angle: number; moved: boolean; id: number } | null>(null);
-  const [angle, setAngle] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const justDragged = useRef(false);
   const n = PARCOURS.length;
-  const active = (((-Math.round(angle / QUART)) % n) + n) % n;
+  const [active, setActive] = useState(0);
+  const [userPaused, setUserPaused] = useState(false);
+  const [hold, setHold] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
 
-  const go = (i: number) => {
-    let diff = (((i - active) % n) + n) % n; // chemin le plus court sur l'anneau
-    if (diff > n / 2) diff -= n;
-    setAngle(Math.round(angle / QUART) * QUART - diff * QUART);
-  };
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.4 });
+    if (root.current) io.observe(root.current);
+    return () => {
+      mq.removeEventListener("change", sync);
+      io.disconnect();
+    };
+  }, []);
 
-  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    drag.current = { x: e.clientX, y: e.clientY, angle, moved: false, id: e.pointerId };
-  };
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    const el = stage.current;
-    if (!d || !el || d.id !== e.pointerId) return;
-    const dx = e.clientX - d.x;
-    if (!d.moved) {
-      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - d.y)) return;
-      d.moved = true;
-      setDragging(true);
-      el.setPointerCapture(e.pointerId);
-    }
-    setAngle(d.angle + (dx / el.clientWidth) * QUART * 1.1);
-  };
-  const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    drag.current = null;
-    if (!d || !d.moved) return;
-    const dx = e.clientX - d.x;
-    setDragging(false);
-    justDragged.current = true;
-    setTimeout(() => (justDragged.current = false), 0);
-    // Un petit coup de doigt suffit pour passer à l'étape voisine.
-    const steps = Math.abs(dx) > 40 ? Math.max(1, Math.round(Math.abs(dx) / (stage.current?.clientWidth ?? 300))) * Math.sign(dx) : 0;
-    setAngle(d.angle + steps * QUART);
-  };
-  const onClickCapture = (e: MouseEvent) => {
-    if (justDragged.current) e.preventDefault();
+  const playing = visible && !userPaused && !hold && !reduced;
+  const go = (i: number) => setActive(((i % n) + n) % n);
+
+  const onDown = (e: PointerEvent) => (swipe.current = { x: e.clientX, y: e.clientY });
+  const onUp = (e: PointerEvent) => {
+    const s = swipe.current;
+    swipe.current = null;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - s.y)) go(active + (dx < 0 ? 1 : -1));
   };
 
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      go(active + 1);
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      go(active - 1);
-    }
-  };
+  const s = PARCOURS[active];
+  const Icon = s.icon;
+  const Scene = s.scene;
 
   return (
-    <section aria-labelledby="parcours" aria-roledescription="carrousel" className="overflow-hidden rounded-xl border border-border bg-card py-4 sm:py-5">
-      <div className="flex items-center justify-between gap-3 px-4 sm:px-5">
-        <h2 id="parcours" className="text-[15px] font-semibold">
-          Comment ça marche : le parcours d&apos;une enquête
-        </h2>
-        <span className="mono shrink-0 text-xs text-muted-foreground" aria-live="polite">
-          {active + 1} / {n}
-        </span>
+    <section
+      ref={root}
+      aria-labelledby="parcours"
+      aria-roledescription="carrousel"
+      className="overflow-hidden rounded-xl border border-border bg-card"
+      onMouseEnter={() => setHold(true)}
+      onMouseLeave={() => setHold(false)}
+      onFocus={() => setHold(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHold(false)}
+    >
+      <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-5">
+        <div>
+          <p className="eyebrow">Comment ça marche</p>
+          <h2 id="parcours" className="text-[17px] leading-snug font-semibold">
+            De l&apos;adresse à la réquisition, en 4 étapes
+          </h2>
+        </div>
+        {!reduced && (
+          <button
+            type="button"
+            onClick={() => setUserPaused((p) => !p)}
+            aria-label={userPaused ? "Reprendre la lecture automatique" : "Mettre en pause la lecture automatique"}
+            className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground transition-[scale] active:scale-95"
+          >
+            <PlayPause playing={!userPaused} />
+          </button>
+        )}
+      </div>
+
+      <div className="mt-3 flex gap-1.5 px-4 sm:px-5" role="group" aria-label="Choisir une étape">
+        {PARCOURS.map((p, i) => (
+          <button
+            key={p.title}
+            type="button"
+            onClick={() => go(i)}
+            aria-label={`Étape ${i + 1} : ${p.title}`}
+            aria-current={i === active ? "step" : undefined}
+            className="flex h-6 flex-1 items-center"
+          >
+            <span className="block h-1.5 w-full overflow-hidden rounded-full bg-foreground/12">
+              <span
+                key={i === active ? `on-${active}` : "off"}
+                className={cn("block h-full origin-left rounded-full", i === active && "pc-progress")}
+                onAnimationEnd={i === active ? () => go(active + 1) : undefined}
+                style={
+                  {
+                    background: p.tone,
+                    transform: i < active || (i === active && reduced) ? "scaleX(1)" : i > active ? "scaleX(0)" : undefined,
+                    animationDuration: `${DUREE}ms`,
+                    animationPlayState: playing ? "running" : "paused",
+                  } as CSSProperties
+                }
+              />
+            </span>
+          </button>
+        ))}
       </div>
 
       <div
-        className="mx-auto mt-4 w-[78%] max-w-md [perspective:900px] sm:w-[62%]"
-        onKeyDown={onKey}
-        tabIndex={0}
-        aria-label="Étapes (glissez pour faire tourner, ou utilisez les flèches)"
-        role="group"
+        className="relative mx-4 mt-2 h-36 touch-pan-y overflow-hidden rounded-lg border select-none sm:mx-5"
+        style={{
+          borderColor: `color-mix(in srgb, ${s.tone} 30%, var(--border))`,
+          background: `radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, ${s.tone} 22%, var(--card)) 0%, color-mix(in srgb, ${s.tone} 6%, var(--card)) 70%)`,
+        }}
+        onPointerDown={onDown}
+        onPointerUp={onUp}
+        onPointerCancel={() => (swipe.current = null)}
+        aria-hidden
       >
-        <div
-          ref={stage}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onClickCapture={onClickCapture}
-          className="cursor-grab touch-pan-y select-none [container-type:inline-size] active:cursor-grabbing"
+        <div key={active} className="pc-scene h-full">
+          <Scene />
+        </div>
+      </div>
+
+      <div key={active} className="pc-text flex items-start gap-3 px-4 pt-4 pb-4 sm:px-5" aria-live="polite">
+        <span
+          className="flex size-11 shrink-0 items-center justify-center rounded-full text-background shadow-[var(--shadow)]"
+          style={{ background: s.tone }}
+          aria-hidden
         >
-          <div
-            className={cn(
-              "grid [transform-style:preserve-3d] motion-reduce:transition-none",
-              !dragging && "transition-transform duration-700 ease-[cubic-bezier(0.25,1.1,0.4,1)]",
-            )}
-            style={{ transform: `translateZ(-50cqw) rotateY(${angle}deg)` }}
+          <Icon width={20} height={20} strokeWidth={2.2} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="eyebrow" style={{ color: s.tone }}>
+            Étape {active + 1} sur {n}
+          </p>
+          <h3 className="text-base leading-snug font-semibold">{s.title}</h3>
+          <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{s.text}</p>
+          <Link
+            href={s.href}
+            className="mt-2.5 inline-flex min-h-10 items-center rounded-lg px-3.5 text-[13px] font-semibold text-background shadow-[var(--shadow)] transition-[scale,filter] duration-150 hover:brightness-110 active:scale-[0.97]"
+            style={{ background: s.tone }}
           >
-            {PARCOURS.map((s, i) => {
-              const Icon = s.icon;
-              const on = i === active;
-              return (
-                <article
-                  key={s.title}
-                  aria-roledescription="étape"
-                  aria-label={`Étape ${i + 1} sur ${n} : ${s.title}`}
-                  aria-hidden={!on}
-                  className={cn(
-                    "relative flex flex-col rounded-xl border p-4 [grid-area:1/1] [backface-visibility:hidden] transition-[opacity,box-shadow] duration-500 motion-reduce:transition-none",
-                    on || dragging ? "opacity-100" : "opacity-40",
-                    on && !dragging && "shadow-[var(--shadow)]",
-                  )}
-                  style={{
-                    transform: `rotateY(${i * QUART}deg) translateZ(50cqw)`,
-                    borderColor: `color-mix(in srgb, ${s.tone} 35%, var(--border))`,
-                    background: `linear-gradient(160deg, color-mix(in srgb, ${s.tone} 9%, var(--card)) 0%, var(--card) 60%)`,
-                  }}
-                >
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="flex size-12 shrink-0 items-center justify-center rounded-full border-2 bg-card"
-                      style={{ borderColor: s.tone, color: s.tone }}
-                      aria-hidden
-                    >
-                      <Icon width={22} height={22} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="eyebrow block" style={{ color: s.tone }}>
-                        Étape {i + 1} sur {n}
-                      </span>
-                      <span className="block text-base font-semibold leading-snug">{s.title}</span>
-                    </span>
-                  </div>
-                  <p className="mt-3 flex-1 text-[13px] leading-relaxed text-muted-foreground">{s.text}</p>
-                  <Link
-                    href={s.href}
-                    tabIndex={on ? 0 : -1}
-                    draggable={false}
-                    className="mt-3 inline-flex min-h-10 items-center self-start rounded-lg border-[1.5px] px-3.5 text-[13px] font-semibold transition-[background-color,scale] duration-150 active:scale-[0.97]"
-                    style={{ color: s.tone, borderColor: `color-mix(in srgb, ${s.tone} 70%, transparent)` }}
-                  >
-                    {s.link} →
-                  </Link>
-                </article>
-              );
-            })}
-          </div>
+            {s.link} →
+          </Link>
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-center gap-4 px-4">
-        <button
-          type="button"
-          onClick={() => go(active - 1)}
-          aria-label="Étape précédente"
-          className="flex size-11 items-center justify-center rounded-full border-[1.5px] border-primary/75 bg-card text-primary transition-[background-color,scale] duration-150 hover:bg-primary-soft active:scale-95"
-        >
-          <Chevron dir="prev" />
-        </button>
-        <div className="flex items-center gap-1" role="group" aria-label="Choisir une étape">
-          {PARCOURS.map((s, i) => (
-            <button
-              key={s.title}
-              type="button"
-              onClick={() => go(i)}
-              aria-label={`Étape ${i + 1} : ${s.title}`}
-              aria-current={i === active ? "step" : undefined}
-              className="flex size-8 items-center justify-center"
-            >
-              <span
-                className={cn("block h-2 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none", i === active ? "w-6 bg-primary" : "w-2 bg-foreground/25")}
-              />
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => go(active + 1)}
-          aria-label="Étape suivante"
-          className="flex size-11 items-center justify-center rounded-full border-[1.5px] border-primary/75 bg-card text-primary transition-[background-color,scale] duration-150 hover:bg-primary-soft active:scale-95"
-        >
-          <Chevron dir="next" />
-        </button>
-      </div>
-
-      <p className="mt-3 px-4 text-xs text-muted-foreground sm:px-5">
+      <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground sm:px-5">
         Débutant ? Le{" "}
         <Link href="/cours" className="text-primary">
           cours

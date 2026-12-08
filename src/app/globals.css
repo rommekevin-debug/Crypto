@@ -1,26 +1,32 @@
 @import "tailwindcss";
 
 /*
- * Thème « registre » : encre sur papier. Une seule couleur d'interface (l'encre), filets fins, angles nets,
- * titres à empattements. La couleur est réservée au sens : entrant, sortant, certitude, alerte.
+ * Thème « registre » en relief : cartes blanches posées sur un fond papier plus soutenu, ombres en couches
+ * (bloc posé, carte cliquable qui se soulève, élément flottant), angles arrondis. Une seule couleur
+ * d'interface ; la couleur est réservée au sens : entrant, sortant, certitude, alerte.
  * Polices du système uniquement : aucune police chargée depuis un service externe.
  */
 :root {
-  --background: #efeee9;
+  --background: #e2e0d8;
   --foreground: #111111;
-  --card: #fbfbf9;
+  --card: #ffffff;
   --card-foreground: #111111;
-  --muted: #e7e5df;
-  --muted-foreground: #5d5b55;
-  --border: #d2cfc6;
+  --muted: #eeede7;
+  --muted-foreground: #4e4c46;
+  --border: #d0cdc2;
   --rule: #111111;
   --accent-2: #111111;
-  --shadow: 0 1px 2px rgb(17 17 17 / 0.06), 0 2px 6px rgb(17 17 17 / 0.05);
+  /* Relief : bloc posé (sm), carte cliquable (shadow), élément flottant (lg). */
+  --shadow-sm: 0 1px 2px rgb(17 17 17 / 0.07), 0 4px 14px -4px rgb(17 17 17 / 0.1);
+  --shadow: 0 1px 2px rgb(17 17 17 / 0.1), 0 6px 16px -4px rgb(17 17 17 / 0.14), 0 16px 32px -16px rgb(17 17 17 / 0.22);
+  --shadow-hover: 0 2px 4px rgb(17 17 17 / 0.08), 0 10px 22px -4px rgb(17 17 17 / 0.14), 0 22px 36px -18px rgb(17 17 17 / 0.2);
+  --shadow-lg: 0 4px 10px rgb(17 17 17 / 0.1), 0 18px 40px -10px rgb(17 17 17 / 0.25);
   --shadow-press: 0 0 0 rgb(17 17 17 / 0);
+  --glow: color-mix(in srgb, var(--primary) 12%, transparent);
   /* Couleur d'accent : réservée à ce qui se touche (boutons, liens, onglets actifs, sélection). */
   --primary: #2346c4;
   --primary-foreground: #ffffff;
-  --primary-soft: #e6ebfa;
+  --primary-soft: #e3e9fb;
   --ring: #2346c4;
   --destructive: #9b1c1c;
   --in: #1e6b45;
@@ -29,24 +35,29 @@
   --probable: #8a6412;
   --hypothese: #5b4a8b;
   --grid: transparent;
-  --chrome: #fbfbf9;
+  --chrome: #ffffff;
   --chrome-foreground: #111111;
   --chrome-muted: #5d5b55;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0f0f0f;
-    --foreground: #eeede8;
-    --card: #171716;
+    --background: #070707;
+    --foreground: #f1f0eb;
+    --card: #1e1e1c;
     --card-foreground: #eeede8;
-    --muted: #222220;
-    --muted-foreground: #9c9a93;
-    --border: #33322f;
+    --muted: #2a2a27;
+    --muted-foreground: #aeaca5;
+    --border: #3a3935;
     --rule: #eeede8;
     --accent-2: #eeede8;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.35);
+    /* En sombre, le relief vient d'un liseré clair en haut des cartes et d'ombres profondes. */
+    --shadow-sm: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 12px -4px rgb(0 0 0 / 0.5);
+    --shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 1px 2px rgb(0 0 0 / 0.6), 0 8px 20px -6px rgb(0 0 0 / 0.7);
+    --shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 2px 4px rgb(0 0 0 / 0.6), 0 14px 30px -8px rgb(0 0 0 / 0.8);
+    --shadow-lg: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 8px 18px rgb(0 0 0 / 0.55), 0 24px 48px -12px rgb(0 0 0 / 0.8);
     --shadow-press: 0 0 0 rgb(0 0 0 / 0);
+    --glow: color-mix(in srgb, var(--primary) 10%, transparent);
     --primary: #8eaaff;
     --primary-foreground: #0f0f0f;
     --primary-soft: #1c2338;
@@ -58,7 +69,7 @@
     --probable: #d6b25e;
     --hypothese: #ab9be0;
     --grid: transparent;
-    --chrome: #171716;
+    --chrome: #1e1e1c;
     --chrome-foreground: #eeede8;
     --chrome-muted: #9c9a93;
   }
@@ -88,11 +99,11 @@
   --color-chrome-muted: var(--chrome-muted);
   --shadow-card: var(--shadow);
   --color-rule: var(--rule);
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 3px;
-  --radius-xl: 4px;
-  --radius-2xl: 4px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
@@ -102,7 +113,9 @@ html {
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(130% 520px at 50% -160px, var(--glow), transparent 70%) no-repeat,
+    var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-text-size-adjust: 100%;
@@ -148,9 +161,14 @@ a.text-primary:not([class*="bg-"]):not([class*="border"]) {
   color: var(--muted-foreground);
 }
 
-/* Blocs d'information : contour net, sans ombre. Les blocs cliquables (.tap-card) ont une ombre. */
+/* Blocs d'information : posés sur la page (ombre légère). Les blocs cliquables (.tap-card) sont plus en relief. */
 .bg-card.border:not(.tap-card),
 .bg-card[class*="border-"]:not(.tap-card) {
+  box-shadow: var(--shadow-sm);
+}
+/* Un bloc dans un bloc reste à plat : le relief ne se cumule pas. */
+.bg-card .bg-card.border:not(.tap-card),
+.bg-card .bg-card[class*="border-"]:not(.tap-card) {
   box-shadow: none;
 }
 
@@ -168,6 +186,12 @@ a.text-primary:not([class*="bg-"]):not([class*="border"]) {
 }
 .tap-card:hover {
   border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tap-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
 }
 .tap-card:active {
   transform: scale(0.985);
@@ -837,5 +861,174 @@ textarea {
   .quiz-bad,
   .score-glow::before {
     animation: none;
+  }
+}
+
+/* « Comment ça marche » (accueil) : barres façon « stories » et petites scènes animées. */
+@keyframes pc-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.pc-progress {
+  animation-name: pc-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes pc-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+.pc-scene,
+.pc-text {
+  animation: pc-in 450ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes pc-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.pc-pop {
+  animation: pc-pop 500ms cubic-bezier(0.3, 1.4, 0.5, 1) var(--d, 0s) both;
+}
+@keyframes pc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.pc-rise {
+  animation: pc-rise 500ms ease-out var(--d, 0s) both;
+}
+@keyframes pc-type {
+  from {
+    max-width: 0;
+  }
+  to {
+    max-width: 32ch;
+  }
+}
+.pc-type {
+  animation: pc-type 1.2s steps(32, end) 0.3s both;
+}
+@keyframes pc-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.pc-caret {
+  animation: pc-caret 0.8s step-end infinite;
+}
+@keyframes pc-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+.pc-draw {
+  animation: pc-draw 600ms ease-out var(--d, 0s) both;
+}
+@keyframes pc-radar {
+  from {
+    opacity: 0.7;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+.pc-radar {
+  animation: pc-radar 2.2s ease-out infinite;
+}
+@keyframes pc-slide {
+  0% {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  70% {
+    opacity: 1;
+    transform: translateX(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.pc-slide {
+  animation: pc-slide 550ms cubic-bezier(0.2, 0.9, 0.3, 1.2) var(--d, 0s) both;
+}
+@keyframes pc-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.pc-blink {
+  animation: pc-blink 0.9s ease-in-out infinite;
+}
+@keyframes pc-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.pc-grow {
+  animation: pc-grow 450ms ease-out var(--d, 0s) both;
+}
+@keyframes pc-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.4) rotate(-24deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-10deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-12deg);
+  }
+}
+.pc-stamp {
+  animation: pc-stamp 450ms cubic-bezier(0.3, 1.3, 0.5, 1) var(--d, 0s) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-progress,
+  .pc-scene,
+  .pc-text,
+  .pc-pop,
+  .pc-rise,
+  .pc-type,
+  .pc-caret,
+  .pc-draw,
+  .pc-radar,
+  .pc-slide,
+  .pc-blink,
+  .pc-grow,
+  .pc-stamp {
+    animation: none;
+  }
+  .pc-stamp {
+    transform: rotate(-12deg);
+  }
+  .pc-radar {
+    opacity: 0.35;
   }
 }

@@ -16,9 +16,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "min-h-12 bg-primary px-5 font-semibold text-primary-foreground shadow-[0_1px_2px_rgb(0_0_0/0.18),0_3px_10px_-2px_color-mix(in_srgb,var(--primary)_45%,transparent)] hover:bg-primary/90 active:shadow-none",
+          "min-h-12 bg-primary bg-[linear-gradient(180deg,rgb(255_255_255/0.14),rgb(255_255_255/0)_60%)] px-5 font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(0_0_0/0.2),0_6px_16px_-4px_color-mix(in_srgb,var(--primary)_55%,transparent)] hover:bg-primary/90 active:shadow-none",
         accent:
-          "min-h-12 bg-primary px-5 font-semibold text-primary-foreground shadow-[0_1px_2px_rgb(0_0_0/0.18),0_3px_10px_-2px_color-mix(in_srgb,var(--primary)_45%,transparent)] hover:bg-primary/90 active:shadow-none",
+          "min-h-12 bg-primary bg-[linear-gradient(180deg,rgb(255_255_255/0.14),rgb(255_255_255/0)_60%)] px-5 font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(0_0_0/0.2),0_6px_16px_-4px_color-mix(in_srgb,var(--primary)_55%,transparent)] hover:bg-primary/90 active:shadow-none",
         outline:
           "border-[1.5px] border-primary/75 bg-card font-semibold text-primary hover:border-primary hover:bg-primary-soft active:bg-primary-soft",
         ghost: "text-foreground hover:bg-muted active:bg-muted",
