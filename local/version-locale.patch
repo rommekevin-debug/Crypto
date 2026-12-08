@@ -1,7 +1,8 @@
-diff -ruN a/src/app/aide/page.tsx b/src/app/aide/page.tsx
+diff --git a/src/app/aide/page.tsx b/src/app/aide/page.tsx
+index bc73dce..461cd3b 100644
 --- a/src/app/aide/page.tsx
 +++ b/src/app/aide/page.tsx
-@@ -5,6 +5,7 @@
+@@ -5,6 +5,7 @@ import { HelpTabs } from "@/components/help/help-tabs";
  import { GlossaryFilter } from "@/components/help/glossary-filter";
  import { IconBook, IconDoc } from "@/components/ui/icons";
  import { ReplayTour } from "@/components/help/tour";
@@ -9,7 +10,7 @@ diff -ruN a/src/app/aide/page.tsx b/src/app/aide/page.tsx
  import { EXAMPLES } from "@/lib/help/examples";
  import { SourceList } from "@/components/cours/sources";
  import { GLOSSARY, GLOSSARY_BY_ID } from "@/lib/help/glossary";
-@@ -85,7 +86,7 @@
+@@ -85,7 +86,7 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
        <>
          Le dossier est enregistré dans cet appareil seulement. Exportez-le régulièrement (menu Dossiers → « Exporter ») : le fichier sert de
          sauvegarde, se transmet à un collègue et se rouvre avec « Importer ». Son empreinte <a href="#sha256">SHA-256</a> permet de prouver
@@ -18,7 +19,7 @@ diff -ruN a/src/app/aide/page.tsx b/src/app/aide/page.tsx
          « Tableau CSV » liste les transactions parcourues pour un tableur.
        </>
      ),
-@@ -110,7 +111,7 @@
+@@ -110,7 +111,7 @@ const FAQ: { q: string; a: string }[] = [
    },
    {
      q: "Mes recherches sont-elles visibles par quelqu'un ?",
@@ -27,7 +28,7 @@ diff -ruN a/src/app/aide/page.tsx b/src/app/aide/page.tsx
    },
    {
      q: "J'ai changé de téléphone ou vidé le navigateur : mon dossier a disparu ?",
-@@ -146,6 +147,7 @@
+@@ -146,6 +147,7 @@ export default function AidePage() {
          </LinkCard>
        </div>
        <ReplayTour />
@@ -35,22 +36,24 @@ diff -ruN a/src/app/aide/page.tsx b/src/app/aide/page.tsx
  
        <HelpTabs
          sections={[
-diff -ruN a/src/app/page.tsx b/src/app/page.tsx
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 7a7ff3c..eddb00b 100644
 --- a/src/app/page.tsx
 +++ b/src/app/page.tsx
-@@ -62,7 +62,7 @@
+@@ -90,7 +90,7 @@ export default function Home() {
  
-       <p className="flex items-center gap-2 text-[11px] text-muted-foreground">
+       <p className="flex items-center gap-2 text-[11px] text-muted-foreground desk:mx-auto desk:max-w-6xl">
          <IconShield width={14} height={14} className="shrink-0" />
 -        Requêtes faites par le serveur · dossiers gardés sur cet appareil · aucun traceur
 +        Requêtes faites depuis ce poste · dossiers gardés sur cet appareil · aucun traceur
        </p>
      </div>
    );
-diff -ruN a/src/app/recherche/search-form.tsx b/src/app/recherche/search-form.tsx
+diff --git a/src/app/recherche/search-form.tsx b/src/app/recherche/search-form.tsx
+index 134c11d..964732a 100644
 --- a/src/app/recherche/search-form.tsx
 +++ b/src/app/recherche/search-form.tsx
-@@ -44,7 +44,7 @@
+@@ -72,7 +72,7 @@ export function SearchForm() {
      setValue(raw);
      setSubmitted(true);
      // Chargement complet volontaire : la page relit la référence après « # » à chaque ouverture.
@@ -59,10 +62,11 @@ diff -ruN a/src/app/recherche/search-form.tsx b/src/app/recherche/search-form.ts
    }
  
    return (
-diff -ruN a/src/components/adresse/labels-card.tsx b/src/components/adresse/labels-card.tsx
+diff --git a/src/components/adresse/labels-card.tsx b/src/components/adresse/labels-card.tsx
+index 9fc1ad7..9f0f61a 100644
 --- a/src/components/adresse/labels-card.tsx
 +++ b/src/components/adresse/labels-card.tsx
-@@ -174,7 +174,7 @@
+@@ -174,7 +174,7 @@ function AddLabelForm({ chain, address, prefill, open }: { chain: Chain; address
                basis: String(f.get("basis") ?? ""),
                fromSource: prefill?.fromSource ?? null,
              });
@@ -71,10 +75,11 @@ diff -ruN a/src/components/adresse/labels-card.tsx b/src/components/adresse/labe
              form.reset();
            } catch (err) {
              setMsg(err instanceof Error ? err.message : "Enregistrement impossible.");
-diff -ruN a/src/components/dossiers/dossiers-view.tsx b/src/components/dossiers/dossiers-view.tsx
+diff --git a/src/components/dossiers/dossiers-view.tsx b/src/components/dossiers/dossiers-view.tsx
+index e0ed18b..355dc7a 100644
 --- a/src/components/dossiers/dossiers-view.tsx
 +++ b/src/components/dossiers/dossiers-view.tsx
-@@ -36,9 +36,9 @@
+@@ -37,9 +37,9 @@ import { useProjects } from "./use-projects";
  /* ---------- Appels serveur : signature d'export et vérification des signatures ---------- */
  
  async function verify(records: AuditRecord[]): Promise<{ total: number; valid: number }> {
@@ -87,7 +92,7 @@ diff -ruN a/src/components/dossiers/dossiers-view.tsx b/src/components/dossiers/
  }
  
  type FileOut = Pick<ExportedFile, "filename" | "content" | "sha256" | "bytes"> & { mime?: string };
-@@ -194,7 +194,7 @@
+@@ -195,7 +195,7 @@ function StorageNotice() {
          {usage && <span className="mono ml-auto hidden text-muted-foreground sm:inline">{usage}</span>}
        </summary>
        <p className="px-3.5 pb-3 leading-relaxed text-muted-foreground">
@@ -96,7 +101,7 @@ diff -ruN a/src/components/dossiers/dossiers-view.tsx b/src/components/dossiers/
          privée ; sur iPhone, après 7 jours sans visite si le site n&apos;est pas ajouté à l&apos;écran d&apos;accueil). Le fichier de sauvegarde
          se réimporte sur n&apos;importe quel appareil.
          {usage && <span className="mt-1 block">Espace utilisé : {usage}{persisted ? " · stockage persistant accordé" : ""}</span>}
-@@ -319,15 +319,9 @@
+@@ -320,15 +320,9 @@ function IntegrityView({ report }: { report: IntegrityReport }) {
    const okRaw = report.raw.corrupted === 0;
    return (
      <div className={`rounded-md border p-2 text-xs ${okSig && okRaw ? "border-in" : "border-destructive"}`}>
@@ -112,7 +117,7 @@ diff -ruN a/src/components/dossiers/dossiers-view.tsx b/src/components/dossiers/
      </div>
    );
  }
-@@ -367,7 +361,6 @@
+@@ -368,7 +362,6 @@ function ProjectCard({ project, active }: { project: Project; active?: boolean }
        <PrejudiceCard project={project} active={active} />
        <ExportPanel project={project} />
        <AddressList project={project} />
@@ -120,7 +125,7 @@ diff -ruN a/src/components/dossiers/dossiers-view.tsx b/src/components/dossiers/
        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
          {active && (
            <Button size="sm" variant="outline" onClick={() => void setActive(null)}>
-@@ -407,7 +400,7 @@
+@@ -408,7 +401,7 @@ function AddressList({ project }: { project: Project }) {
            </Link>
          }
        >
@@ -129,7 +134,7 @@ diff -ruN a/src/components/dossiers/dossiers-view.tsx b/src/components/dossiers/
        </EmptyState>
      );
    return (
-@@ -522,7 +515,7 @@
+@@ -526,7 +519,7 @@ function ScratchCard({ scratch }: { scratch: Project }) {
      <Card>
        <CardHead icon={IconSearch} tone="var(--etabli)" eyebrow="Sans dossier" title="Consultation libre en cours" />
        <p className="mb-3 text-xs text-muted-foreground">
@@ -138,10 +143,11 @@ diff -ruN a/src/components/dossiers/dossiers-view.tsx b/src/components/dossiers/
        </p>
        <form
          className="grid gap-2"
-diff -ruN a/src/components/graph/graph-view.tsx b/src/components/graph/graph-view.tsx
+diff --git a/src/components/graph/graph-view.tsx b/src/components/graph/graph-view.tsx
+index 00dbbec..019b8a2 100644
 --- a/src/components/graph/graph-view.tsx
 +++ b/src/components/graph/graph-view.tsx
-@@ -354,7 +354,7 @@
+@@ -358,7 +358,7 @@ function GraphInner({ project }: { project: Project | null }) {
      try {
        const r = await exportAs(project.id, "graphe", signExport);
        await deliver(r);
@@ -150,10 +156,11 @@ diff -ruN a/src/components/graph/graph-view.tsx b/src/components/graph/graph-vie
      } catch (e) {
        setExportMsg(e instanceof Error ? e.message : "Export impossible.");
      }
-diff -ruN a/src/components/graph/trace-panel.tsx b/src/components/graph/trace-panel.tsx
+diff --git a/src/components/graph/trace-panel.tsx b/src/components/graph/trace-panel.tsx
+index fe9acc9..f0996c6 100644
 --- a/src/components/graph/trace-panel.tsx
 +++ b/src/components/graph/trace-panel.tsx
-@@ -109,7 +109,7 @@
+@@ -112,7 +112,7 @@ export function TraceRunner({
        </div>
        {busy && (
          <p role="status" className="text-muted-foreground">
@@ -162,22 +169,24 @@ diff -ruN a/src/components/graph/trace-panel.tsx b/src/components/graph/trace-pa
          </p>
        )}
        {report && (
-diff -ruN a/src/components/home/parcours.tsx b/src/components/home/parcours.tsx
+diff --git a/src/components/home/parcours.tsx b/src/components/home/parcours.tsx
+index 5f9a29e..361d041 100644
 --- a/src/components/home/parcours.tsx
 +++ b/src/components/home/parcours.tsx
-@@ -140,7 +140,7 @@
-   { title: "Coller une adresse", text: "Le réseau est reconnu tout seul : solde, historique, étiquettes, alertes.", href: "/#recherche", link: "Rechercher", icon: IconSearch, tone: "var(--primary)", scene: SceneRecherche },
+@@ -141,7 +141,7 @@ const PARCOURS: Step[] = [
+   { title: "Coller une adresse", text: "Le réseau est reconnu automatiquement : solde, historique, étiquettes, alertes.", href: "/#recherche", link: "Rechercher", icon: IconSearch, tone: "var(--primary)", scene: SceneRecherche },
    { title: "Suivre l'argent", text: "« Suivre » sur une transaction : l'outil enchaîne les sauts et dessine le graphe.", href: "/graphe", link: "Voir le graphe", icon: IconGraph, tone: "var(--hypothese)", scene: SceneSuivre },
    { title: "Surveiller", text: "Les fonds dorment encore ? Soyez prévenu dès qu'ils bougent.", href: "/surveillance", link: "Surveillance", icon: IconEye, tone: "var(--probable)", scene: SceneSurveiller },
 -  { title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF signé.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)", scene: SceneRequerir },
 +  { title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)", scene: SceneRequerir },
  ];
  
- const PlayPause = ({ playing }: { playing: boolean }) => (
-diff -ruN a/src/components/shell/palette-panel.tsx b/src/components/shell/palette-panel.tsx
+ /** Affiche une scène dessinée en SCENE_W × SCENE_H, à la largeur de la carte (agrandie au plus de 1,3 fois, centrée). */
+diff --git a/src/components/shell/palette-panel.tsx b/src/components/shell/palette-panel.tsx
+index 53980ab..75b0362 100644
 --- a/src/components/shell/palette-panel.tsx
 +++ b/src/components/shell/palette-panel.tsx
-@@ -172,7 +172,7 @@
+@@ -172,7 +172,7 @@ export default function PalettePanel({ onClose }: { onClose: () => void }) {
      if (e.run) return void e.run();
      if (!e.href) return;
      // Fiches et ancres : chargement complet, la page relit la référence après « # ».
@@ -186,10 +195,11 @@ diff -ruN a/src/components/shell/palette-panel.tsx b/src/components/shell/palett
      else router.push(e.href);
    };
  
-diff -ruN a/src/components/watch/watch-center.tsx b/src/components/watch/watch-center.tsx
+diff --git a/src/components/watch/watch-center.tsx b/src/components/watch/watch-center.tsx
+index 741a7a6..6e2394b 100644
 --- a/src/components/watch/watch-center.tsx
 +++ b/src/components/watch/watch-center.tsx
-@@ -83,7 +83,7 @@
+@@ -84,7 +84,7 @@ export function WatchCenter() {
          </Card>
        ))}
  
@@ -198,7 +208,8 @@ diff -ruN a/src/components/watch/watch-center.tsx b/src/components/watch/watch-c
      </div>
    );
  }
-diff -ruN a/src/lib/export/deliver.ts b/src/lib/export/deliver.ts
+diff --git a/src/lib/export/deliver.ts b/src/lib/export/deliver.ts
+index 38e5d55..2c677a1 100644
 --- a/src/lib/export/deliver.ts
 +++ b/src/lib/export/deliver.ts
 @@ -1,7 +1,6 @@
@@ -209,7 +220,7 @@ diff -ruN a/src/lib/export/deliver.ts b/src/lib/export/deliver.ts
  
  export interface Deliverable {
    filename: string;
-@@ -11,9 +10,9 @@
+@@ -11,9 +10,9 @@ export interface Deliverable {
  
  /** Fait horodater et signer par le serveur l'empreinte d'un fichier exporté. */
  export async function signExport(sha256: string, label: string): Promise<AuditRecord> {
@@ -222,10 +233,11 @@ diff -ruN a/src/lib/export/deliver.ts b/src/lib/export/deliver.ts
  }
  
  export function download(e: Deliverable) {
-diff -ruN a/src/lib/export/report.ts b/src/lib/export/report.ts
+diff --git a/src/lib/export/report.ts b/src/lib/export/report.ts
+index 23a5392..527eb0f 100644
 --- a/src/lib/export/report.ts
 +++ b/src/lib/export/report.ts
-@@ -239,9 +239,8 @@
+@@ -239,9 +239,8 @@ export function buildReport({ project: p, publicLabels, generatedAt, prices }: R
    w.para(dossier, { size: 11, bold: true });
    w.para(`Généré le ${utc(generatedAt.toISOString())}. Dossier créé le ${utc(p.createdAt)}, dernière modification le ${utc(p.updatedAt)}.`);
    w.gap();
@@ -236,7 +248,7 @@ diff -ruN a/src/lib/export/report.ts b/src/lib/export/report.ts
    );
    w.gap(10);
    w.para("Comment lire ce rapport", { size: 10, bold: true });
-@@ -254,9 +253,7 @@
+@@ -254,9 +253,7 @@ export function buildReport({ project: p, publicLabels, generatedAt, prices }: R
    w.para("- Les adresses et identifiants de transaction (txid) sont reproduits en entier ; un txid en bleu est un lien vers un explorateur public.");
    w.para("- Niveaux de certitude :");
    for (const c of ["etabli", "probable", "hypothese"] as const) w.para(`${CERTAINTY_LABELS[c]} : ${CERTAINTY_HELP[c]}`, { indent: 12 });
@@ -247,7 +259,7 @@ diff -ruN a/src/lib/export/report.ts b/src/lib/export/report.ts
    w.gap(8);
    w.para(NOTICE, { bold: true });
  
-@@ -385,25 +382,9 @@
+@@ -388,25 +385,9 @@ export function buildReport({ project: p, publicLabels, generatedAt, prices }: R
      "Aucune transaction parcourue.",
    );
  
@@ -274,10 +286,11 @@ diff -ruN a/src/lib/export/report.ts b/src/lib/export/report.ts
      { size: 8, color: GREY },
    );
  
-diff -ruN a/src/lib/help/glossary.ts b/src/lib/help/glossary.ts
+diff --git a/src/lib/help/glossary.ts b/src/lib/help/glossary.ts
+index 1a0234a..0165352 100644
 --- a/src/lib/help/glossary.ts
 +++ b/src/lib/help/glossary.ts
-@@ -283,8 +283,8 @@
+@@ -283,8 +283,8 @@ export const GLOSSARY: GlossaryEntry[] = [
    },
    {
      id: "journal",
@@ -288,7 +301,7 @@ diff -ruN a/src/lib/help/glossary.ts b/src/lib/help/glossary.ts
    },
    {
      id: "reponse-brute",
-@@ -294,7 +294,7 @@
+@@ -294,7 +294,7 @@ export const GLOSSARY: GlossaryEntry[] = [
    {
      id: "dossier",
      term: "Dossier",
@@ -297,7 +310,8 @@ diff -ruN a/src/lib/help/glossary.ts b/src/lib/help/glossary.ts
    },
    {
      id: "cle-privee",
-diff -ruN a/src/lib/ocr/read.ts b/src/lib/ocr/read.ts
+diff --git a/src/lib/ocr/read.ts b/src/lib/ocr/read.ts
+index 5486b9a..6718891 100644
 --- a/src/lib/ocr/read.ts
 +++ b/src/lib/ocr/read.ts
 @@ -1,5 +1,6 @@
@@ -307,7 +321,7 @@ diff -ruN a/src/lib/ocr/read.ts b/src/lib/ocr/read.ts
  import { addressesFromText, type FoundAddress } from "@/lib/chains/text-extract";
  
  /**
-@@ -15,9 +16,8 @@
+@@ -15,9 +16,8 @@ let onProgress: ((p: number, step: string) => void) | null = null;
  function getWorker(): Promise<Worker> {
    worker ??= import("tesseract.js").then(({ createWorker }) =>
      createWorker("eng", 1, {
