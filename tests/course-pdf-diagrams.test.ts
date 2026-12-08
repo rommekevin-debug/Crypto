@@ -14,11 +14,12 @@ const at = new Date("2026-12-05T10:00:00Z");
 const jpeg = { bytes: new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 0xff, 0xd9]), width: 1440, height: 760 };
 
 describe("schémas dans le PDF du cours", () => {
-  it("garde les couleurs du thème clair alignées sur globals.css", () => {
+  it("la palette d'impression couvre chaque variable du thème utilisée par les schémas", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
     const root = css.slice(css.indexOf(":root {"), css.indexOf("}", css.indexOf(":root {")));
     for (const [name, value] of Object.entries(LIGHT_PALETTE)) {
-      expect(root, name).toContain(`${name}: ${value};`);
+      expect(root, name).toContain(`${name}:`);
+      expect(value, name).toMatch(/^#[0-9a-f]{6}$/);
     }
   });
 

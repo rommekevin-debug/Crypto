@@ -13,8 +13,7 @@ const SHELL = ["/", "/adresse", "/transaction", "/dossiers", "/graphe", "/survei
 const MAX_STATIC = 400;
 
 const OFFLINE_HTML = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hors ligne — Kryptoflux</title>
-<style>body{font-family:system-ui,sans-serif;margin:0;padding:2rem 1.25rem;background:#efeee9;color:#111}main{max-width:28rem;margin:auto}h1{font-size:1.5rem}p{line-height:1.5}a{color:#2346c4;font-weight:600}
-@media (prefers-color-scheme:dark){body{background:#0f0f0f;color:#eeede8}a{color:#8eaaff}}</style></head>
+<style>body{font-family:system-ui,sans-serif;margin:0;padding:2rem 1.25rem;background:#15171b;color:#f3f2ee;color-scheme:dark}main{max-width:28rem;margin:auto}h1{font-size:1.5rem}p{line-height:1.5}a{color:#8eaaff;font-weight:600}</style></head>
 <body><main><h1>Pas de connexion réseau</h1><p>Cette page n'a pas encore été ouverte sur ce téléphone : elle n'est pas disponible hors ligne.</p>
 <p>Les pages déjà visitées et les fiches déjà consultées restent lisibles. Réessayez dès le retour du réseau.</p><p><a href="/">Revenir à l'accueil</a></p></main></body></html>`;
 

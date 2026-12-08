@@ -1,78 +1,44 @@
 @import "tailwindcss";
 
 /*
- * Thème « registre » en relief : cartes blanches posées sur un fond papier plus soutenu, ombres en couches
+ * Thème sombre unique, graphite : cartes éclairées par le haut sur un fond gris profond, ombres en couches
  * (bloc posé, carte cliquable qui se soulève, élément flottant), angles arrondis. Une seule couleur
  * d'interface ; la couleur est réservée au sens : entrant, sortant, certitude, alerte.
  * Polices du système uniquement : aucune police chargée depuis un service externe.
  */
 :root {
-  --background: #e2e0d8;
-  --foreground: #111111;
-  --card: #ffffff;
-  --card-foreground: #111111;
-  --muted: #eeede7;
-  --muted-foreground: #4e4c46;
-  --border: #d0cdc2;
-  --rule: #111111;
-  --accent-2: #111111;
-  /* Relief : bloc posé (sm), carte cliquable (shadow), élément flottant (lg). */
-  --shadow-sm: 0 1px 2px rgb(17 17 17 / 0.07), 0 4px 14px -4px rgb(17 17 17 / 0.1);
-  --shadow: 0 1px 2px rgb(17 17 17 / 0.1), 0 6px 16px -4px rgb(17 17 17 / 0.14), 0 16px 32px -16px rgb(17 17 17 / 0.22);
-  --shadow-hover: 0 2px 4px rgb(17 17 17 / 0.08), 0 10px 22px -4px rgb(17 17 17 / 0.14), 0 22px 36px -18px rgb(17 17 17 / 0.2);
-  --shadow-lg: 0 4px 10px rgb(17 17 17 / 0.1), 0 18px 40px -10px rgb(17 17 17 / 0.25);
-  --shadow-press: 0 0 0 rgb(17 17 17 / 0);
-  --glow: color-mix(in srgb, var(--primary) 12%, transparent);
+  /* Graphite : trois niveaux de gris (fond, carte, élément en avant), jamais de noir pur. */
+  --background: #15171b;
+  --foreground: #f3f2ee;
+  --card: #1f2227;
+  --card-foreground: #f3f2ee;
+  --muted: #2b2f36;
+  --muted-foreground: #b9b7b0;
+  --border: #3a3f48;
+  --rule: #f3f2ee;
+  --accent-2: #f3f2ee;
+  /* Relief : les cartes sont éclairées par le haut (liseré clair) et portent une ombre profonde. */
+  --shadow-sm: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 0 0 / 0.45), 0 6px 16px -6px rgb(0 0 0 / 0.55);
+  --shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.5), 0 10px 24px -8px rgb(0 0 0 / 0.7);
+  --shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 2px 4px rgb(0 0 0 / 0.5), 0 16px 32px -10px rgb(0 0 0 / 0.8);
+  --shadow-lg: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 8px 18px rgb(0 0 0 / 0.5), 0 24px 48px -12px rgb(0 0 0 / 0.75);
+  --shadow-press: 0 0 0 rgb(0 0 0 / 0);
+  --card-light: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0) 120px);
   /* Couleur d'accent : réservée à ce qui se touche (boutons, liens, onglets actifs, sélection). */
-  --primary: #2346c4;
-  --primary-foreground: #ffffff;
-  --primary-soft: #e3e9fb;
-  --ring: #2346c4;
-  --destructive: #9b1c1c;
-  --in: #1e6b45;
-  --out: #8d3a2a;
-  --etabli: #1f3b6e;
-  --probable: #8a6412;
-  --hypothese: #5b4a8b;
+  --primary: #8eaaff;
+  --primary-foreground: #10131a;
+  --primary-soft: #232c47;
+  --ring: #8eaaff;
+  --destructive: #ef7b7b;
+  --in: #6fbf94;
+  --out: #df917b;
+  --etabli: #93b4ec;
+  --probable: #d9b662;
+  --hypothese: #b0a0e4;
   --grid: transparent;
-  --chrome: #ffffff;
-  --chrome-foreground: #111111;
-  --chrome-muted: #5d5b55;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #070707;
-    --foreground: #f1f0eb;
-    --card: #1e1e1c;
-    --card-foreground: #eeede8;
-    --muted: #2a2a27;
-    --muted-foreground: #aeaca5;
-    --border: #3a3935;
-    --rule: #eeede8;
-    --accent-2: #eeede8;
-    /* En sombre, le relief vient d'un liseré clair en haut des cartes et d'ombres profondes. */
-    --shadow-sm: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 12px -4px rgb(0 0 0 / 0.5);
-    --shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 1px 2px rgb(0 0 0 / 0.6), 0 8px 20px -6px rgb(0 0 0 / 0.7);
-    --shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 2px 4px rgb(0 0 0 / 0.6), 0 14px 30px -8px rgb(0 0 0 / 0.8);
-    --shadow-lg: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 8px 18px rgb(0 0 0 / 0.55), 0 24px 48px -12px rgb(0 0 0 / 0.8);
-    --shadow-press: 0 0 0 rgb(0 0 0 / 0);
-    --glow: color-mix(in srgb, var(--primary) 10%, transparent);
-    --primary: #8eaaff;
-    --primary-foreground: #0f0f0f;
-    --primary-soft: #1c2338;
-    --ring: #8eaaff;
-    --destructive: #ea7474;
-    --in: #6fbf94;
-    --out: #d98a74;
-    --etabli: #8fb0e8;
-    --probable: #d6b25e;
-    --hypothese: #ab9be0;
-    --grid: transparent;
-    --chrome: #1e1e1c;
-    --chrome-foreground: #eeede8;
-    --chrome-muted: #9c9a93;
-  }
+  --chrome: #1c1f24;
+  --chrome-foreground: #f3f2ee;
+  --chrome-muted: #a9a7a0;
 }
 
 @theme inline {
@@ -109,12 +75,13 @@
 }
 
 html {
-  color-scheme: light dark;
+  color-scheme: dark;
 }
 
 body {
+  /* Un peu plus clair en haut de l'écran : la page a de la profondeur sans couleur ajoutée. */
   background:
-    radial-gradient(130% 520px at 50% -160px, var(--glow), transparent 70%) no-repeat,
+    linear-gradient(180deg, #1b1e23 0, var(--background) 520px) no-repeat,
     var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -165,11 +132,16 @@ a.text-primary:not([class*="bg-"]):not([class*="border"]) {
 .bg-card.border:not(.tap-card),
 .bg-card[class*="border-"]:not(.tap-card) {
   box-shadow: var(--shadow-sm);
+  background-image: var(--card-light);
+}
+.tap-card.bg-card {
+  background-image: var(--card-light);
 }
 /* Un bloc dans un bloc reste à plat : le relief ne se cumule pas. */
 .bg-card .bg-card.border:not(.tap-card),
 .bg-card .bg-card[class*="border-"]:not(.tap-card) {
   box-shadow: none;
+  background-image: none;
 }
 
 /*

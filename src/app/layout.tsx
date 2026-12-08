@@ -1,4 +1,3 @@
-import { BeamsBackground } from "@/components/ui/beams-background";
 import { CommandPalette } from "@/components/shell/command-palette";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
@@ -23,10 +22,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#1a1a19" },
-  ],
+  themeColor: "#1c1f24",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -34,7 +31,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
-        <BeamsBackground />
         <header className="sticky top-0 z-20 border-b border-border bg-chrome text-chrome-foreground shadow-[var(--shadow-sm)]">
           <div className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4">
             <Link href="/" className="mr-auto flex items-center gap-2.5" aria-label="Kryptoflux — accueil">

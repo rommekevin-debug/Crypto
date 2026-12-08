@@ -1,7 +1,7 @@
 /**
- * Couleurs du thème clair, pour dessiner les schémas du cours hors de la page (export PDF) : une image
- * isolée ne connaît pas les variables CSS. Les valeurs doivent rester celles de `:root` dans
- * `globals.css` (un test le vérifie).
+ * Couleurs d'impression (encre sur papier blanc) pour dessiner les schémas du cours dans le PDF : une image
+ * isolée ne connaît pas les variables CSS, et l'écran est en thème sombre. Chaque variable remplacée doit
+ * exister dans `:root` de `globals.css` (un test le vérifie).
  */
 export const LIGHT_PALETTE: Record<string, string> = {
   "--foreground": "#111111",
