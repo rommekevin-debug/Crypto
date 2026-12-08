@@ -1,5 +1,5 @@
 import * as esbuild from "esbuild";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
@@ -17,6 +17,17 @@ const alias = {
 const plugin = {
   name: "local",
   setup(b) {
+    // Icônes des réseaux et jetons (public/crypto) : embarquées dans le fichier en data URI.
+    b.onResolve({ filter: /^@\/lib\/crypto-src$/ }, () => ({ path: "crypto-src", namespace: "crypto-icons" }));
+    b.onLoad({ filter: /.*/, namespace: "crypto-icons" }, () => {
+      const dir = resolve(root, "public/crypto");
+      const map = Object.fromEntries(
+        readdirSync(dir)
+          .filter((f) => f.endsWith(".svg"))
+          .map((f) => [f.slice(0, -4), "data:image/svg+xml;base64," + readFileSync(resolve(dir, f)).toString("base64")]),
+      );
+      return { contents: `const M = ${JSON.stringify(map)}; export const cryptoSrc = (n) => M[n] ?? "";`, loader: "js" };
+    });
     b.onResolve({ filter: /^@\// }, (a) => b.resolve("./" + a.path.slice(2), { resolveDir: resolve(root, "src"), kind: a.kind }));
     b.onResolve({ filter: /connexion\/actions$/ }, () => ({ path: L("shims/connexion-actions.ts") }));
     b.onResolve({ filter: /\.css$/ }, (a) => ({ path: a.path, namespace: "skip-css" }));
