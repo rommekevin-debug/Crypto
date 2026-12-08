@@ -36,9 +36,9 @@ export default function Home() {
     <div className="space-y-5">
       <Welcome />
       <Tour id="accueil" steps={VISITE} />
-      <section className="relative space-y-10 border-b border-rule pt-[116px] pb-10 sm:space-y-4 sm:pt-0 sm:pb-6 desk:mx-auto desk:flex desk:min-h-[calc(100dvh-15rem)] desk:max-w-4xl desk:flex-col desk:items-center desk:justify-center desk:space-y-8 desk:border-b-0 desk:pt-6 desk:pb-14 desk:text-center">
+      <section className="relative space-y-10 border-b border-rule pt-20 pb-10 sm:space-y-4 sm:pt-0 sm:pb-6 desk:mx-auto desk:flex desk:min-h-[calc(100dvh-15rem)] desk:max-w-4xl desk:flex-col desk:items-center desk:justify-center desk:space-y-8 desk:border-b-0 desk:pt-6 desk:pb-14 desk:text-center">
         <div aria-hidden className="hero-veil" />
-        <div className="text-center max-sm:mb-20">
+        <div className="text-center max-sm:mb-15">
           <p className="eyebrow">Analyse de flux · sources ouvertes</p>
           <h1 className="mt-3 text-[32px] leading-[1.12] sm:mt-1.5 sm:text-[40px] sm:leading-[1.08] desk:mt-4 desk:text-[68px] desk:leading-[1.02] desk:tracking-[-0.025em]">
             Suivre l&apos;argent,
