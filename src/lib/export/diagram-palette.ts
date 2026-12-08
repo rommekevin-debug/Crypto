@@ -6,7 +6,7 @@
 export const LIGHT_PALETTE: Record<string, string> = {
   "--foreground": "#111111",
   "--muted-foreground": "#4e4c46",
-  "--border": "#d3d0c6",
+  "--border": "#d0cdc2",
   "--card": "#ffffff",
   "--muted": "#eeede7",
   "--in": "#1e6b45",
