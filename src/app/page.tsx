@@ -37,7 +37,7 @@ export default function Home() {
     <div className="space-y-5">
       <Welcome />
       <Tour id="accueil" steps={VISITE} />
-      <section className="relative space-y-4 border-b border-rule pb-6 desk:mx-auto desk:flex desk:min-h-[calc(100dvh-15rem)] desk:max-w-4xl desk:flex-col desk:items-center desk:justify-center desk:space-y-8 desk:border-b-0 desk:pt-6 desk:pb-14 desk:text-center">
+      <section className="relative space-y-8 border-b border-rule pt-8 pb-9 sm:space-y-4 sm:pt-0 sm:pb-6 desk:mx-auto desk:flex desk:min-h-[calc(100dvh-15rem)] desk:max-w-4xl desk:flex-col desk:items-center desk:justify-center desk:space-y-8 desk:border-b-0 desk:pt-6 desk:pb-14 desk:text-center">
         <div aria-hidden className="hero-veil" />
         <div className="text-center">
           <p className="eyebrow">Analyse de flux · sources ouvertes</p>
@@ -77,7 +77,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="space-y-5 desk:mx-auto desk:max-w-6xl desk:space-y-12">
+      <div className="space-y-5 pt-4 sm:pt-0 desk:mx-auto desk:max-w-6xl desk:space-y-12">
         <div className="space-y-5">
           <Resume />
 
