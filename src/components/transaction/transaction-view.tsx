@@ -17,6 +17,7 @@ import { IconArrowIn, IconArrowOut, IconExternal, IconGraph, IconTransfer } from
 import { ToneLogo } from "@/components/ui/tone-logo";
 import { coinJoinInfo, isBreakCategory, swapInfo } from "@/lib/breaks";
 import { addressRef, detectTxid } from "@/lib/chains/detect";
+import { MoneroTxSheet } from "@/components/monero/monero-sheets";
 import { AssetIcon, ChainIcon, ChainName } from "@/components/ui/crypto-icon";
 import { type Chain, CHAIN_LABELS, EVM_CHAINS, isEvm, NATIVE_ASSET } from "@/lib/chains/types";
 import { consult } from "@/lib/local/consult";
@@ -83,7 +84,7 @@ function TxLoader({ reference, txid, candidates }: { reference: string; txid: st
     let cancelled = false;
     window.scrollTo(0, 0);
     void (async () => {
-      const r = await consult<TransactionResult>("/api/transaction", { txid: reference }, { ttlSeconds: 300, chain: first, address: `tx:${txid}`, label: "Transaction" });
+      const r = await consult<TransactionResult>("/api/transaction", { txid: reference }, { ttlSeconds: 300, chain: first ?? "bitcoin", address: `tx:${txid}`, label: "Transaction" });
       if (cancelled) return;
       setState(r.ok ? { loading: false, data: r.data, error: null } : { loading: false, data: null, error: r.error });
     })();
@@ -92,8 +93,8 @@ function TxLoader({ reference, txid, candidates }: { reference: string; txid: st
     };
   }, [reference, txid, first, attempt]);
 
-  const evm = isEvm(candidates[0]);
-  const current = state.data?.tx?.chain ?? candidates[0];
+  const evm = !!first && isEvm(first);
+  const current = state.data?.tx?.chain ?? first;
   return (
     <>
       {evm && (
@@ -120,16 +121,17 @@ function TxLoader({ reference, txid, candidates }: { reference: string; txid: st
           </Button>
         </Card>
       )}
-      {state.data && !state.data.tx && (
+      {state.data && !state.data.tx && !state.data.monero && (
         <Card className="space-y-1 text-sm">
           <p className="font-medium">Transaction introuvable.</p>
           <p className="text-muted-foreground">
-            Cherchée sur : {state.data.tried.map((c) => CHAIN_LABELS[c]).join(", ") || "aucun réseau disponible"}. Vérifiez l&apos;identifiant
+            Cherchée sur : {[...state.data.tried.map((c) => CHAIN_LABELS[c]), ...(state.data.triedMonero ? ["Monero"] : [])].join(", ") || "aucun réseau disponible"}. Vérifiez l&apos;identifiant
             (copié-collé en entier){evm ? " ou choisissez un autre réseau ci-dessus" : ""}.
           </p>
         </Card>
       )}
       {state.data?.tx && <TxSheet tx={state.data.tx} labels={state.data.labels} />}
+      {state.data?.monero && <MoneroTxSheet tx={state.data.monero} />}
     </>
   );
 }

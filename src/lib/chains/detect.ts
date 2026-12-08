@@ -2,6 +2,7 @@ import { base58, bech32, bech32m, createBase58check } from "@scure/base";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { keccak_256 } from "@noble/hashes/sha3.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
+import { detectMonero } from "./monero";
 import { type AddressKind, type Chain, CHAIN_LABELS, CHAINS, isEvm } from "./types";
 
 const base58check = createBase58check(sha256);
@@ -185,13 +186,13 @@ export function addressRef(chain: Chain, address: string): string {
   return d.ok && d.chain === chain ? address : `${chain}:${address}`;
 }
 
-/** Monero : adresse standard (4…, 95 caractères) ou sous-adresse (8…) ; intégrée (4…, 106 caractères). */
-const MONERO = /^[48][1-9A-HJ-NP-Za-km-z]{94}$|^4[1-9A-HJ-NP-Za-km-z]{105}$/;
+/** Adresse Monero reconnue : pas de fiche d'adresse classique (rien de public à lire), mais une fiche explicative. */
 export const MONERO_MESSAGE =
-  "Adresse Monero reconnue. Monero masque l'expéditeur, le destinataire et le montant : aucun explorateur public ne permet de suivre ces fonds. Cherchez plutôt où ils ont été convertis (plateforme ou service d'échange instantané, côté Bitcoin, Ethereum ou Tron) : voir Aide → Lexique → Monero.";
+  "Adresse Monero reconnue. Monero masque l'expéditeur, le destinataire et le montant : aucun explorateur public ne permet de suivre ces fonds. Ouvrez la fiche Monero pour les pistes qui restent.";
 
 function detectPlain(input: string): DetectResult {
-  if (MONERO.test(input)) return { ok: false, error: MONERO_MESSAGE };
+  const xmr = detectMonero(input);
+  if (xmr) return { ok: false, error: xmr.ok ? MONERO_MESSAGE : xmr.error };
   if (!input) return { ok: false, error: "Saisissez une adresse." };
   if (input.length > 110) return { ok: false, error: ERR_UNKNOWN };
   if (/^[mn2]/.test(input) && decodeBase58check(input)) {
@@ -231,14 +232,18 @@ export function isSolanaSignature(input: string): boolean {
   return decodeBase58(input)?.length === 64;
 }
 
-export type TxidDetect = { ok: true; txid: string; candidates: Chain[] } | { ok: false; error: string };
+/** `monero` : l'identifiant est aussi cherché sur Monero si aucun réseau candidat ne le connaît. */
+export type TxidDetect = { ok: true; txid: string; candidates: Chain[]; monero: boolean } | { ok: false; error: string };
 
 /**
  * Reconnaît un identifiant de transaction (txid). « 0x » + 64 caractères : réseaux compatibles Ethereum ;
- * 64 caractères hexadécimaux : Bitcoin, Tron ou Litecoin (essayés dans cet ordre). Préfixe « réseau: » accepté.
+ * 64 caractères hexadécimaux : Bitcoin, Tron, Litecoin puis Monero (essayés dans cet ordre). Préfixe « réseau: » accepté,
+ * y compris « monero: ».
  */
 export function detectTxid(raw: string): TxidDetect | null {
   let input = raw.trim().replace(/\s+/g, "");
+  const xmr = /^monero:([0-9a-fA-F]{64})$/i.exec(input);
+  if (xmr) return { ok: true, txid: xmr[1].toLowerCase(), candidates: [], monero: true };
   let forced: Chain | null = null;
   const m = PREFIX.exec(input);
   if (m) {
@@ -247,7 +252,7 @@ export function detectTxid(raw: string): TxidDetect | null {
   }
   if (isSolanaSignature(input)) {
     if (forced && forced !== "solana") return { ok: false, error: `Cet identifiant n'a pas le format d'une transaction ${CHAIN_LABELS[forced]}.` };
-    return { ok: true, txid: input, candidates: ["solana"] };
+    return { ok: true, txid: input, candidates: ["solana"], monero: false };
   }
   const evm = /^0x[0-9a-fA-F]{64}$/.test(input);
   const bare = /^[0-9a-fA-F]{64}$/.test(input);
@@ -256,7 +261,7 @@ export function detectTxid(raw: string): TxidDetect | null {
   const candidates: Chain[] = evm ? ["ethereum"] : ["bitcoin", "tron", "litecoin"];
   if (forced) {
     if (evm !== isEvm(forced)) return { ok: false, error: `Cet identifiant n'a pas le format d'une transaction ${CHAIN_LABELS[forced]}.` };
-    return { ok: true, txid: evm ? input.toLowerCase() : input.toLowerCase(), candidates: [forced] };
+    return { ok: true, txid: input.toLowerCase(), candidates: [forced], monero: false };
   }
-  return { ok: true, txid: input.toLowerCase(), candidates };
+  return { ok: true, txid: input.toLowerCase(), candidates, monero: !evm };
 }

@@ -1,10 +1,11 @@
 import { detectAddress, detectTxid } from "./detect";
+import { detectMonero } from "./monero";
 
 /**
  * Extrait l'adresse (ou l'identifiant de transaction) contenue dans un QR code de paiement.
  * Formats courants :
  * - adresse seule, éventuellement en MAJUSCULES (QR « bc1… » optimisés) ;
- * - BIP21 / équivalents : « bitcoin:ADRESSE?amount=… », « litecoin:… », « tron:… » ;
+ * - BIP21 / équivalents : « bitcoin:ADRESSE?amount=… », « litecoin:… », « tron:… », « monero:… » ;
  * - EIP-681 : « ethereum:0x…@1?value=… » et, pour un jeton,
  *   « ethereum:0xCONTRAT@1/transfer?address=0xDESTINATAIRE&uint256=… » (on retient le destinataire).
  * Renvoie le texte à mettre dans la recherche, ou null si rien d'exploitable.
@@ -20,6 +21,9 @@ export function addressFromQr(payload: string): string | null {
       const d = detectAddress(c);
       if (d.ok) return d.address;
     }
+    // Monero : adresse reconnue (fiche explicative), somme de contrôle vérifiée.
+    const x = detectMonero(v);
+    if (x?.ok) return x.address;
     const t = detectTxid(v);
     return t?.ok ? t.txid : null;
   };

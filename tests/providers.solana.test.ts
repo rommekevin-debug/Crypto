@@ -30,7 +30,7 @@ describe("Solana : reconnaissance", () => {
   });
 
   it("signature de transaction Solana", () => {
-    expect(detectTxid(SIG)).toEqual({ ok: true, txid: SIG, candidates: ["solana"] });
+    expect(detectTxid(SIG)).toEqual({ ok: true, txid: SIG, candidates: ["solana"], monero: false });
     expect(detectTxid(`bitcoin:${SIG}`)).toMatchObject({ ok: false });
   });
 });

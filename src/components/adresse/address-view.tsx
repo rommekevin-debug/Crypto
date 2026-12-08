@@ -11,6 +11,8 @@ import { ToneLogo } from "@/components/ui/tone-logo";
 import { Card, PageHeader } from "@/components/ui/card";
 import { SearchForm } from "@/app/recherche/search-form";
 import { addressRef, detectAddress } from "@/lib/chains/detect";
+import { detectMonero } from "@/lib/chains/monero";
+import { MoneroAddressSheet } from "@/components/monero/monero-sheets";
 import { ChainIcon } from "@/components/ui/crypto-icon";
 import { ADDRESS_KIND_LABELS, type AddressKind, type Chain, CHAIN_LABELS, type EvmChain, isEvm } from "@/lib/chains/types";
 import type { AddressSheet } from "@/lib/service/lookup";
@@ -53,10 +55,11 @@ export function AddressView() {
 
   if (address === null) return null;
   const detected = detectAddress(address);
+  const xmr = detectMonero(address);
   return (
     <div className="space-y-5">
       <PageHeader eyebrow="Consultation" title="Fiche d'adresse">
-        Solde, historique et étiquettes de l&apos;adresse.{" "}
+        {xmr?.ok ? "Adresse reconnue, et pistes à suivre." : "Solde, historique et étiquettes de l'adresse."}{" "}
         <Link href="/" className="whitespace-nowrap text-foreground underline underline-offset-2">
           Nouvelle recherche
         </Link>
@@ -66,6 +69,8 @@ export function AddressView() {
           <p className="text-sm text-muted-foreground">Collez l&apos;adresse à consulter : le réseau est reconnu tout seul.</p>
           <SearchForm />
         </div>
+      ) : xmr?.ok ? (
+        <MoneroAddressSheet address={xmr.address} kind={xmr.kind} />
       ) : !detected.ok ? (
         <div className="space-y-3">
           <Card className="border-destructive">

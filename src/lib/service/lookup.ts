@@ -6,6 +6,8 @@ import { getEnv } from "@/lib/env";
 import { ConsultationCollector } from "@/lib/http/collector";
 import { AppError, ValidationError } from "@/lib/http/errors";
 import { createHttpGetter } from "@/lib/http/fetcher";
+import { ProviderQueue } from "@/lib/http/ratelimit";
+import { getMoneroTransaction, MONERO_SOURCE, type MoneroTx } from "@/lib/providers/monero";
 import { findLabels, type KnownLabel } from "@/lib/labels/lookup";
 import { chainDisabledReason, getProvider } from "@/lib/providers/registry";
 import type { AddressSummary, AssetAmount, AssetOption, FreezeStatus, Transfer, TxDetail } from "@/lib/providers/types";
@@ -50,6 +52,22 @@ export interface TransactionResult {
   tried: Chain[];
   /** Étiquettes connues des adresses de la transaction. */
   labels: Record<string, LabelBrief[]>;
+  /** Transaction trouvée sur Monero (données publiques seulement) ; null sinon. */
+  monero: MoneroTx | null;
+  /** true : Monero a aussi été interrogé. */
+  triedMonero: boolean;
+}
+
+const moneroQueue = new ProviderQueue(1000);
+
+function moneroHttp(collector: ConsultationCollector) {
+  return createHttpGetter({
+    cache: collector.cache(),
+    audit: collector.audit(),
+    queue: moneroQueue,
+    source: MONERO_SOURCE,
+    chain: null,
+  });
 }
 
 export async function getTransaction(rawTxid: string, includeRaw: boolean): Promise<WithAudit<TransactionResult>> {
@@ -73,10 +91,14 @@ export async function getTransaction(rawTxid: string, includeRaw: boolean): Prom
         const l = findLabels(chain, a);
         if (l.length) labels[a] = l.map(({ label, category, certainty, source, provenanceVerified }) => ({ label, category, certainty, source, provenanceVerified }));
       }
-      return wrap({ tx, tried, labels }, collector, includeRaw);
+      return wrap({ tx, tried, labels, monero: null, triedMonero: false }, collector, includeRaw);
     }
   }
-  return wrap({ tx: null, tried, labels: {} }, collector, includeRaw);
+  if (d.monero) {
+    const monero = await getMoneroTransaction(d.txid, moneroHttp(collector));
+    return wrap({ tx: null, tried, labels: {}, monero, triedMonero: true }, collector, includeRaw);
+  }
+  return wrap({ tx: null, tried, labels: {}, monero: null, triedMonero: false }, collector, includeRaw);
 }
 
 function wrap<T>(result: T, collector: ConsultationCollector, includeRaw: boolean): WithAudit<T> {

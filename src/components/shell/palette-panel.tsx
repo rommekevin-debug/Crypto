@@ -106,10 +106,10 @@ export default function PalettePanel({ onClose }: { onClose: () => void }) {
         out.push({
           id: "consulter",
           group: "Consulter",
-          title: c.kind === "adresse" ? `Ouvrir la fiche de ${short(c.text, 8)}` : `Ouvrir la transaction ${short(c.text, 8)}`,
+          title: c.kind === "transaction" ? `Ouvrir la transaction ${short(c.text, 8)}` : `Ouvrir la fiche de ${short(c.text, 8)}`,
           sub: c.label,
-          icon: c.kind === "adresse" ? IconWallet : IconTransfer,
-          tone: "var(--etabli)",
+          icon: c.kind === "transaction" ? IconTransfer : IconWallet,
+          tone: c.kind === "monero" ? "var(--hypothese)" : "var(--etabli)",
           href: c.href,
         });
     }

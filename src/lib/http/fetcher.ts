@@ -40,7 +40,7 @@ export interface CacheStore {
 
 export interface AuditEntry {
   action: "consultation";
-  chain: Chain;
+  chain: Chain | null;
   address: string;
   source: string;
   requestUrl: string;
@@ -60,7 +60,8 @@ export interface FetcherDeps {
   audit: AuditSink;
   queue: ProviderQueue;
   source: string; // nom lisible de la source (ex. "mempool.space")
-  chain: Chain;
+  /** null : source hors des réseaux suivis (Monero). */
+  chain: Chain | null;
   headers?: Record<string, string>;
   fetchImpl?: typeof fetch;
   sleep?: Sleep;
