@@ -68,7 +68,7 @@ export function AddressView() {
       </PageHeader>
       {!address.trim() ? (
         <div className="space-y-3">
-          <p className="text-sm text-muted-foreground">Collez l&apos;adresse à consulter : le réseau est reconnu tout seul.</p>
+          <p className="text-sm text-muted-foreground">Collez l&apos;adresse à consulter : le réseau est reconnu automatiquement.</p>
           <SearchForm />
         </div>
       ) : xmr?.ok ? (

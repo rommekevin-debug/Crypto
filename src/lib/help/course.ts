@@ -411,7 +411,7 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       {
         type: "p",
-        text: "Reconnaître la blockchain d'une adresse est donc le premier geste : on ne cherche pas une adresse Tron sur un explorateur Bitcoin. Le format suffit presque toujours. Kryptoflux le reconnaît seul quand vous collez une adresse, et vérifie sa **somme de contrôle** : les derniers caractères d'une adresse sont calculés à partir des autres, si bien qu'une faute de frappe est presque toujours détectée.",
+        text: "Reconnaître la blockchain d'une adresse est donc le premier geste : on ne cherche pas une adresse Tron sur un explorateur Bitcoin. Le format suffit presque toujours. Kryptoflux le reconnaît automatiquement quand vous collez une adresse, et vérifie sa **somme de contrôle** : les derniers caractères d'une adresse sont calculés à partir des autres, si bien qu'une faute de frappe est presque toujours détectée.",
       },
       {
         type: "table",
@@ -491,7 +491,7 @@ const BASE_CHAPTERS: Chapter[] = [
         title: "quel réseau ?",
         text: "Le message d'un escroc indique : « Envoyez les USDT à TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE ».",
         question: "Sur quelle blockchain chercher ?",
-        answer: "L'adresse commence par **T** et compte 34 caractères : c'est **Tron**. Les USDT sont donc des [[trc20|USDT TRC-20]]. Collez-la dans la <</recherche|recherche>> : Kryptoflux le reconnaît seul.",
+        answer: "L'adresse commence par **T** et compte 34 caractères : c'est **Tron**. Les USDT sont donc des [[trc20|USDT TRC-20]]. Collez-la dans la <</recherche|recherche>> : Kryptoflux le reconnaît automatiquement.",
       },
     ],
     quiz: [

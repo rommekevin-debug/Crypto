@@ -58,7 +58,7 @@ export function TransactionView() {
       {!ref.trim() ? (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Collez l&apos;identifiant de la transaction (<Term id="txid">txid</Term>) : le réseau est reconnu tout seul.
+            Collez l&apos;identifiant de la transaction (<Term id="txid">txid</Term>) : le réseau est reconnu automatiquement.
           </p>
           <SearchForm />
         </div>

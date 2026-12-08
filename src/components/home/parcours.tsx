@@ -137,7 +137,7 @@ function SceneRequerir() {
 
 /** Le parcours type d'une enquête, de la première adresse à la réquisition. */
 const PARCOURS: Step[] = [
-  { title: "Coller une adresse", text: "Le réseau est reconnu tout seul : solde, historique, étiquettes, alertes.", href: "/#recherche", link: "Rechercher", icon: IconSearch, tone: "var(--primary)", scene: SceneRecherche },
+  { title: "Coller une adresse", text: "Le réseau est reconnu automatiquement : solde, historique, étiquettes, alertes.", href: "/#recherche", link: "Rechercher", icon: IconSearch, tone: "var(--primary)", scene: SceneRecherche },
   { title: "Suivre l'argent", text: "« Suivre » sur une transaction : l'outil enchaîne les sauts et dessine le graphe.", href: "/graphe", link: "Voir le graphe", icon: IconGraph, tone: "var(--hypothese)", scene: SceneSuivre },
   { title: "Surveiller", text: "Les fonds dorment encore ? Soyez prévenu dès qu'ils bougent.", href: "/surveillance", link: "Surveillance", icon: IconEye, tone: "var(--probable)", scene: SceneSurveiller },
   { title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF signé.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)", scene: SceneRequerir },

@@ -27,7 +27,7 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     body: (
       <>
         Menu <Link href="/">Recherche</Link> : collez l&apos;adresse donnée par la victime (copier-coller, jamais recopiée à la main).
-        Le site reconnaît seul la blockchain (Bitcoin, Litecoin, Ethereum et réseaux compatibles, Tron, Solana). Un identifiant de transaction (txid) fonctionne aussi.
+        Le site reconnaît automatiquement la blockchain (Bitcoin, Litecoin, Dogecoin, Bitcoin Cash, Zcash, Ethereum et réseaux compatibles, Tron, Solana, XRP, TON). Un identifiant de transaction (txid) fonctionne aussi.
       </>
     ),
   },

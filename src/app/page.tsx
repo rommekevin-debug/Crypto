@@ -11,7 +11,7 @@ import { SearchForm } from "./recherche/search-form";
 import { LinkCard } from "@/components/ui/card";
 
 const VISITE: TourStep[] = [
-  { target: '[data-tour="recherche"]', title: "Rechercher une adresse", text: "Collez ici l'adresse ou le numéro de transaction (txid) donné par la victime. Le réseau est reconnu tout seul." },
+  { target: '[data-tour="recherche"]', title: "Rechercher une adresse", text: "Collez ici l'adresse ou le numéro de transaction (txid) donné par la victime. Le réseau est reconnu automatiquement." },
   { target: '[data-tour="qr"]', title: "Photo, capture ou QR code", text: "Touchez cette icône pour lire un QR code ou une adresse écrite sur une photo. La lecture se fait dans le téléphone." },
   { target: '[data-tour="tableau"]', title: "Votre tableau de bord", text: "Dernières recherches, adresses surveillées, dossiers et progression du cours, d'un coup d'œil." },
   { target: '[data-tour="procedure"]', title: "Aide à la procédure", text: "Trames de PV pré-remplies avec les adresses du dossier, ou vierges." },
