@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { ChainIcon } from "@/components/ui/crypto-icon";
 import { IconCheck, IconEye, IconGraph, IconSearch, IconShield } from "@/components/ui/icons";
 import type { ToneIcon } from "@/components/ui/tone-logo";
@@ -9,8 +9,9 @@ import { cn } from "@/lib/utils";
 
 type Step = { title: string; text: string; href: string; link: string; icon: ToneIcon; tone: string; scene: () => ReactNode };
 
-/** Durée d'une étape en lecture automatique (ms), aussi utilisée par la barre de progression (CSS). */
-const DUREE = 5200;
+/** Taille de dessin des scènes (px) : chaque scène est mise à l'échelle de sa carte. */
+const SCENE_W = 240;
+const SCENE_H = 144;
 
 /* ---------- Petites scènes animées (décoratives, aria-hidden) ---------- */
 
@@ -143,158 +144,105 @@ const PARCOURS: Step[] = [
   { title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF signé.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)", scene: SceneRequerir },
 ];
 
-const PlayPause = ({ playing }: { playing: boolean }) => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-    {playing ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5.5v13l11-6.5z" />}
-  </svg>
-);
-
-/**
- * « Comment ça marche » : quatre étapes façon « stories ». Chaque étape joue une courte scène animée
- * (adresse reconnue, graphe qui se dessine, alerte, réquisition tamponnée) ; les barres du haut avancent
- * seules (lecture automatique, en pause hors de l'écran, au survol, au toucher ou avec le bouton),
- * un toucher sur une barre ou un glissé change d'étape. Lecture automatique coupée si le téléphone
- * limite les animations. Écrit pour Kryptoflux, sans dépendance.
- */
-export function Parcours() {
-  const n = PARCOURS.length;
-  const [active, setActive] = useState(0);
-  const [userPaused, setUserPaused] = useState(false);
-  const [hold, setHold] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const [reduced, setReduced] = useState(false);
-  const root = useRef<HTMLElement>(null);
-  const swipe = useRef<{ x: number; y: number } | null>(null);
-
+/** Affiche une scène dessinée en SCENE_W × SCENE_H, à la largeur de la carte (agrandie au plus de 1,3 fois, centrée). */
+function Fit({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(SCENE_W);
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduced(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.4 });
-    if (root.current) io.observe(root.current);
-    return () => {
-      mq.removeEventListener("change", sync);
-      io.disconnect();
-    };
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
-
-  const playing = visible && !userPaused && !hold && !reduced;
-  const go = (i: number) => setActive(((i % n) + n) % n);
-
-  const onDown = (e: PointerEvent) => (swipe.current = { x: e.clientX, y: e.clientY });
-  const onUp = (e: PointerEvent) => {
-    const s = swipe.current;
-    swipe.current = null;
-    if (!s) return;
-    const dx = e.clientX - s.x;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - s.y)) go(active + (dx < 0 ? 1 : -1));
-  };
-
-  const s = PARCOURS[active];
-  const Icon = s.icon;
-  const Scene = s.scene;
-
+  const k = Math.min(w / SCENE_W, 1.3);
   return (
-    <section
-      ref={root}
-      aria-labelledby="parcours"
-      aria-roledescription="carrousel"
-      className="overflow-hidden rounded-xl border border-border bg-card"
-      onMouseEnter={() => setHold(true)}
-      onMouseLeave={() => setHold(false)}
-      onFocus={() => setHold(true)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHold(false)}
-    >
-      <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-5">
-        <div>
-          <p className="eyebrow">Comment ça marche</p>
-          <h2 id="parcours" className="text-[17px] leading-snug font-semibold">
-            De l&apos;adresse à la réquisition, en 4 étapes
-          </h2>
-        </div>
-        {!reduced && (
-          <button
-            type="button"
-            onClick={() => setUserPaused((p) => !p)}
-            aria-label={userPaused ? "Reprendre la lecture automatique" : "Mettre en pause la lecture automatique"}
-            className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground transition-[scale] active:scale-95"
-          >
-            <PlayPause playing={!userPaused} />
-          </button>
-        )}
-      </div>
-
-      <div className="mt-3 flex gap-1.5 px-4 sm:px-5" role="group" aria-label="Choisir une étape">
-        {PARCOURS.map((p, i) => (
-          <button
-            key={p.title}
-            type="button"
-            onClick={() => go(i)}
-            aria-label={`Étape ${i + 1} : ${p.title}`}
-            aria-current={i === active ? "step" : undefined}
-            className="flex h-6 flex-1 items-center"
-          >
-            <span className="block h-1.5 w-full overflow-hidden rounded-full bg-foreground/12">
-              <span
-                key={i === active ? `on-${active}` : "off"}
-                className={cn("block h-full origin-left rounded-full", i === active && "pc-progress")}
-                onAnimationEnd={i === active ? () => go(active + 1) : undefined}
-                style={
-                  {
-                    background: p.tone,
-                    transform: i < active || (i === active && reduced) ? "scaleX(1)" : i > active ? "scaleX(0)" : undefined,
-                    animationDuration: `${DUREE}ms`,
-                    animationPlayState: playing ? "running" : "paused",
-                  } as CSSProperties
-                }
-              />
-            </span>
-          </button>
-        ))}
-      </div>
-
+    <div ref={box} className="relative w-full overflow-hidden" style={{ height: SCENE_H * k }}>
       <div
-        className="relative mx-4 mt-2 h-36 touch-pan-y overflow-hidden rounded-lg border select-none sm:mx-5"
-        style={{
-          borderColor: `color-mix(in srgb, ${s.tone} 30%, var(--border))`,
-          background: `radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, ${s.tone} 22%, var(--card)) 0%, color-mix(in srgb, ${s.tone} 6%, var(--card)) 70%)`,
-        }}
-        onPointerDown={onDown}
-        onPointerUp={onUp}
-        onPointerCancel={() => (swipe.current = null)}
+        className="absolute top-0 origin-top-left"
+        style={{ left: (w - SCENE_W * k) / 2, width: SCENE_W, height: SCENE_H, transform: `scale(${k})` }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Une étape : la scène est figée sur sa dernière image, et se joue au survol (souris), au toucher ou au focus clavier. */
+function StepCard({ step, index }: { step: Step; index: number }) {
+  const [run, setRun] = useState(0);
+  const Icon = step.icon;
+  const Scene = step.scene;
+  const play = () => setRun((r) => r + 1);
+  return (
+    <article
+      className="flex flex-col overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow] duration-200 hover:shadow-[var(--shadow)]"
+      style={{ borderColor: run ? `color-mix(in srgb, ${step.tone} 45%, var(--border))` : undefined }}
+      onPointerEnter={(e) => e.pointerType === "mouse" && play()}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setRun(0)}
+      onPointerDown={(e) => e.pointerType !== "mouse" && play()}
+      onFocus={() => !run && play()}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setRun(0)}
+      aria-labelledby={`parcours-${index}`}
+    >
+      <div
+        className="border-b border-border select-none"
+        style={{ background: `radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, ${step.tone} 22%, var(--card)) 0%, color-mix(in srgb, ${step.tone} 6%, var(--card)) 70%)` }}
         aria-hidden
       >
-        <div key={active} className="pc-scene h-full">
-          <Scene />
-        </div>
+        <Fit>
+          <div key={run} className={cn("h-full", !run && "pc-still")}>
+            <Scene />
+          </div>
+        </Fit>
       </div>
-
-      <div key={active} className="pc-text flex items-start gap-3 px-4 pt-4 pb-4 sm:px-5" aria-live="polite">
-        <span
-          className="flex size-11 shrink-0 items-center justify-center rounded-full text-background shadow-[var(--shadow)]"
-          style={{ background: s.tone }}
-          aria-hidden
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <div className="flex items-center gap-2">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full text-background shadow-[var(--shadow)]" style={{ background: step.tone }} aria-hidden>
+            <Icon width={16} height={16} strokeWidth={2.2} />
+          </span>
+          <span className="eyebrow" style={{ color: step.tone }}>
+            Étape {index + 1}
+          </span>
+        </div>
+        <h3 id={`parcours-${index}`} className="mt-2 text-[15px] leading-snug font-semibold">
+          {step.title}
+        </h3>
+        <p className="mt-1 mb-3 text-[13px] leading-relaxed text-muted-foreground">{step.text}</p>
+        <Link
+          href={step.href}
+          className="mt-auto inline-flex min-h-10 items-center justify-center rounded-lg px-3 text-center text-[13px] font-semibold text-background shadow-[var(--shadow)] transition-[scale,filter] duration-150 hover:brightness-110 active:scale-[0.97]"
+          style={{ background: step.tone }}
         >
-          <Icon width={20} height={20} strokeWidth={2.2} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="eyebrow" style={{ color: s.tone }}>
-            Étape {active + 1} sur {n}
-          </p>
-          <h3 className="text-base leading-snug font-semibold">{s.title}</h3>
-          <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{s.text}</p>
-          <Link
-            href={s.href}
-            className="mt-2.5 inline-flex min-h-10 items-center rounded-lg px-3.5 text-[13px] font-semibold text-background shadow-[var(--shadow)] transition-[scale,filter] duration-150 hover:brightness-110 active:scale-[0.97]"
-            style={{ background: s.tone }}
-          >
-            {s.link} →
-          </Link>
-        </div>
+          {step.link} →
+        </Link>
       </div>
+    </article>
+  );
+}
 
-      <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground sm:px-5">
+/**
+ * « Comment ça marche » : les quatre étapes d'une enquête en cartes (2 × 2). Chaque carte porte une petite
+ * scène animée (adresse reconnue, graphe qui se dessine, alerte, réquisition tamponnée), figée sur sa
+ * dernière image, qui se joue au survol de la souris, au toucher sur téléphone ou au focus clavier.
+ * Animations coupées si l'appareil les limite. Écrit pour Kryptoflux, sans dépendance.
+ */
+export function Parcours() {
+  return (
+    <section aria-labelledby="parcours" className="space-y-3">
+      <div>
+        <p className="eyebrow">Comment ça marche</p>
+        <h2 id="parcours" className="text-[17px] leading-snug font-semibold">
+          De l&apos;adresse à la réquisition, en 4 étapes
+        </h2>
+        <p className="mt-0.5 text-xs text-muted-foreground">Survolez ou touchez une étape pour la voir en action.</p>
+      </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+        {PARCOURS.map((p, i) => (
+          <StepCard key={p.title} step={p} index={i} />
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground">
         Débutant ? Le{" "}
         <Link href="/cours" className="text-primary">
           cours
