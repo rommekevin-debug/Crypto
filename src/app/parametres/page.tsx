@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Paramètres — Kryptoflux" };
 export default function ParametresPage() {
   return (
     <div className="space-y-5 desk:mx-auto desk:max-w-4xl">
-      <PageHeader eyebrow="Paramètres" title="Paramètres">
+      <PageHeader title="Paramètres">
         Réglages et données de cet appareil.
       </PageHeader>
       <DeviceData />

@@ -77,7 +77,7 @@ export function DossiersView() {
 
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Dossiers" title="Vos dossiers">
+      <PageHeader title="Vos dossiers">
         Enregistrés dans cet appareil uniquement.
       </PageHeader>
       <div className="grid gap-4 md:grid-cols-[13rem_1fr] md:items-start">

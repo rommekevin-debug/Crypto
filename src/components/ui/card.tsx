@@ -55,10 +55,10 @@ export function SectionHead({ icon, tone, children }: { icon: ToneIcon; tone: st
 }
 
 /** En-tête de page : petit libellé technique, titre, sous-titre facultatif. */
-export function PageHeader({ eyebrow, title, children }: { eyebrow: string; title: string; children?: React.ReactNode }) {
+/** En-tête de page : le titre seul (la rubrique est déjà signalée par l'onglet en haut), puis une ligne d'explication. */
+export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <header className="space-y-1.5 border-b border-rule pb-4">
-      <p className="eyebrow">{eyebrow}</p>
       <h1 className="text-[28px] leading-tight sm:text-[34px]">{title}</h1>
       {children && <div className="max-w-2xl text-sm leading-relaxed text-muted-foreground">{children}</div>}
     </header>

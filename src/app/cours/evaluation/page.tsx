@@ -11,7 +11,7 @@ export default function ExamPage() {
       <Link href="/cours" className="eyebrow block">
         ← Sommaire du cours
       </Link>
-      <PageHeader eyebrow="Cours" title="Évaluation finale">
+      <PageHeader title="Évaluation finale">
         Une question par chapitre, pour vérifier ce que vous avez retenu. Rien n&apos;est enregistré.
       </PageHeader>
       <Exam />

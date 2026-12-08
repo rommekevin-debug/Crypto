@@ -134,7 +134,7 @@ export default function AidePage() {
   const prose = "text-sm leading-relaxed [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2";
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Aide" title="Prise en main">
+      <PageHeader title="Aide">
         Tutoriel, exercices, bonnes pratiques, questions fréquentes et lexique.
       </PageHeader>
       <div className="grid gap-2.5 sm:grid-cols-2">

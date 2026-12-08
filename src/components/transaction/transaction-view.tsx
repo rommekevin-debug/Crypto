@@ -49,7 +49,7 @@ export function TransactionView() {
   const d = detectTxid(ref);
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Consultation" title="Fiche de transaction">
+      <PageHeader title="Fiche de transaction">
         Date, montants, expéditeurs et destinataires.{" "}
         <Link href="/" className="whitespace-nowrap text-foreground underline underline-offset-2">
           Nouvelle recherche

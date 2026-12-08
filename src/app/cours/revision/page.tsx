@@ -11,7 +11,7 @@ export default function RevisionPage() {
       <Link href="/cours" className="eyebrow block">
         ← Sommaire du cours
       </Link>
-      <PageHeader eyebrow="Cours" title="Réviser mes erreurs">
+      <PageHeader title="Réviser mes erreurs">
         Les questions ratées dans les quiz et l&apos;évaluation finale. Gardées dans cet appareil uniquement.
       </PageHeader>
       <RevisionView />

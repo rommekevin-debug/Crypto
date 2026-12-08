@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Réquisition — Kryptoflux" };
 export default function RequisitionPage() {
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Réquisition" title="Préparer une demande">
+      <PageHeader title="Préparer une demande">
         Pré-remplie depuis le dossier ouvert. Annuaire des plateformes en bas de page.
       </PageHeader>
       <RequisitionView />

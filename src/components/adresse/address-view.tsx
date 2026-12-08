@@ -60,7 +60,7 @@ export function AddressView() {
   const shielded = detectShielded(address.trim());
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Consultation" title="Fiche d'adresse">
+      <PageHeader title="Fiche d'adresse">
         {xmr?.ok || shielded?.ok ? "Adresse reconnue, et pistes à suivre." : "Solde, historique et étiquettes de l'adresse."}{" "}
         <Link href="/" className="whitespace-nowrap text-foreground underline underline-offset-2">
           Nouvelle recherche

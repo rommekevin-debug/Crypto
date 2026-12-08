@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Aide à la procédure — Kryptoflux
 export default function ProcedurePage() {
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Procédure" title="Aide à la procédure">
+      <PageHeader title="Aide à la procédure">
         Trames de PV crypto-actifs, pré-remplies avec le dossier ou vierges.
       </PageHeader>
       <ProcedureView />
