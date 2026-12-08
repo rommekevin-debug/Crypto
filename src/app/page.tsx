@@ -77,7 +77,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="space-y-5 desk:grid desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:items-start desk:gap-10 desk:space-y-0">
+      <div className="space-y-5 desk:mx-auto desk:max-w-6xl desk:space-y-12">
         <div className="space-y-5">
           <Resume />
 
@@ -91,7 +91,7 @@ export default function Home() {
         <Parcours />
       </div>
 
-      <p className="flex items-center gap-2 text-[11px] text-muted-foreground">
+      <p className="flex items-center gap-2 text-[11px] text-muted-foreground desk:mx-auto desk:max-w-6xl">
         <IconShield width={14} height={14} className="shrink-0" />
         Requêtes faites par le serveur · dossiers gardés sur cet appareil · aucun traceur
       </p>
