@@ -93,6 +93,21 @@ export function getProvider(chain: Chain): Entry {
       };
       break;
     }
+    case "optimism":
+      entry = {
+        provider: new BlockscoutProvider(env.OP_API_BASE, env.OP_EXPLORER_BASE, null, `Blockscout (${new URL(env.OP_API_BASE).host})`, "optimism"),
+        queue: new ProviderQueue(env.OP_MIN_INTERVAL_MS),
+        headers: {},
+      };
+      break;
+    case "avalanche":
+      entry = {
+        provider: new EtherscanProvider(env.AVAX_API_BASE, 43114, env.AVAX_EXPLORER_BASE, null, `Routescan (Avalanche)`, "avalanche"),
+        queue: new ProviderQueue(env.AVAX_MIN_INTERVAL_MS),
+        headers: {},
+        isRateLimited: async (res) => res.ok && /rate limit/i.test(await res.clone().text()),
+      };
+      break;
     case "bsc":
       entry = {
         provider: new AnkrProvider(

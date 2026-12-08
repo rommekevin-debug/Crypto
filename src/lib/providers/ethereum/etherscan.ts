@@ -212,7 +212,8 @@ export class EtherscanProvider implements ChainProvider {
   }
 
   private url(params: Record<string, string>) {
-    const u = new URL(`${this.apiBase}/v2/api`);
+    // Etherscan : « …/v2/api?chainid= » ; une source compatible (Routescan) donne directement son point d'accès « …/api ».
+    const u = new URL(/\/api$/.test(this.apiBase) ? this.apiBase : `${this.apiBase}/v2/api`);
     u.searchParams.set("chainid", String(this.chainId));
     for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
     if (this.apiKey) u.searchParams.set("apikey", this.apiKey);

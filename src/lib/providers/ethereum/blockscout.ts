@@ -35,6 +35,16 @@ export const EVM_TOKENS: Record<EvmChain, Tokens> = {
     USDT: { contract: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9", decimals: 6 },
     USDC: { contract: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", decimals: 6 },
   },
+  // Optimism : USDC émis par Circle ; USDT « ponté » par le pont officiel d'Optimism (le plus utilisé, vérifié sur explorer.optimism.io).
+  optimism: {
+    USDT: { contract: "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58", decimals: 6 },
+    USDC: { contract: "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", decimals: 6 },
+  },
+  // Avalanche C-Chain : USDT (Tether) et USDC (Circle) émis directement sur le réseau.
+  avalanche: {
+    USDT: { contract: "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7", decimals: 6 },
+    USDC: { contract: "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", decimals: 6 },
+  },
   polygon: {
     USDT: { contract: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F", decimals: 6 },
     USDC: { contract: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", decimals: 6 },

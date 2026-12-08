@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  * - jamais dans les PV, réquisitions ou PDF.
  */
 
-const NATIVE_TOKEN: Record<string, string> = { BTC: "btc", LTC: "ltc", ETH: "eth", POL: "pol", BNB: "bnb", TRX: "trx", SOL: "sol" };
+const NATIVE_TOKEN: Record<string, string> = { BTC: "btc", LTC: "ltc", ETH: "eth", POL: "pol", BNB: "bnb", TRX: "trx", SOL: "sol", AVAX: "avax" };
 
 const ring = "shrink-0 rounded-full ring-1 ring-border";
 
