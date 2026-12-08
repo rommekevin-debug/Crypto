@@ -9,6 +9,21 @@ import { ChainIcon, CoinIcon } from "@/components/ui/crypto-icon";
 import { CHAIN_CHIPS } from "@/lib/chains-display";
 import { SearchForm } from "./recherche/search-form";
 import { LinkCard } from "@/components/ui/card";
+import { LogoMarquee } from "@/components/ui/logo-marquee";
+
+/** Une moitié des réseaux pris en charge, en pastilles, pour l'une des deux lignes qui défilent. */
+function chainChips(half: 0 | 1) {
+  const mid = Math.ceil(CHAIN_CHIPS.length / 2);
+  return CHAIN_CHIPS.slice(half ? mid : 0, half ? undefined : mid).map((c) => ({
+    key: c.chain,
+    node: (
+      <span className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[13px] font-medium whitespace-nowrap">
+        <ChainIcon chain={c.chain} size={18} />
+        {c.name}
+      </span>
+    ),
+  }));
+}
 
 const VISITE: TourStep[] = [
   { target: '[data-tour="recherche"]', title: "Rechercher une adresse", text: "Collez ici l'adresse ou le numéro de transaction (txid) donné par la victime. Le réseau est reconnu automatiquement." },
@@ -40,14 +55,10 @@ export default function Home() {
         </div>
         <div>
           <p className="eyebrow mb-2">Blockchains prises en charge</p>
-          <ul className="flex flex-wrap gap-1.5">
-            {CHAIN_CHIPS.map((c) => (
-              <li key={c.name} className="flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium">
-                <ChainIcon chain={c.chain} />
-                {c.name}
-              </li>
-            ))}
-          </ul>
+          <div className="-mx-4 space-y-2 sm:mx-0">
+            <LogoMarquee label="Blockchains prises en charge (1 sur 2)" items={chainChips(0)} />
+            <LogoMarquee label="Blockchains prises en charge (2 sur 2)" items={chainChips(1)} reverse />
+          </div>
           <p className="eyebrow mt-3 mb-2">Reconnues, non traçables</p>
           <ul
             className="flex flex-wrap gap-1.5"
