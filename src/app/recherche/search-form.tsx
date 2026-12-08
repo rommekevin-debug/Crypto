@@ -3,7 +3,7 @@
 import { fieldClass } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { QrScanner } from "@/components/recherche/qr-scanner";
 import { Button } from "@/components/ui/button";
 import { IconCheck, IconQr, IconSearch } from "@/components/ui/icons";
@@ -13,6 +13,7 @@ import { detectShielded, SHIELDED_LABELS } from "@/lib/chains/formats";
 import { ChainIcon, CoinIcon } from "@/components/ui/crypto-icon";
 import { ADDRESS_KIND_LABELS, type Chain, CHAIN_LABELS } from "@/lib/chains/types";
 import { short } from "@/lib/ui/format";
+import { ago, clearRecent, recentSheets, type RecentSheet } from "@/lib/local/recent";
 
 type Item =
   | { kind: "adresse"; href: string; text: string; label: string; chain: Chain }
@@ -51,6 +52,20 @@ export function SearchForm() {
   const tokens = useMemo(() => splitItems(value), [value]);
   const items = useMemo(() => tokens.map(classify), [tokens]);
   const single = items.length === 1 ? items[0] : null;
+  // Dernières recherches, proposées en menu déroulant quand le champ vide reçoit le curseur.
+  const [recent, setRecent] = useState<RecentSheet[]>([]);
+  const [open, setOpen] = useState(false);
+  const popup = useRef<HTMLDivElement>(null);
+  const showRecent = open && !value.trim() && recent.length > 0;
+  const openRecent = () => {
+    setRecent(recentSheets());
+    setOpen(true);
+  };
+  const focusItem = (step: 1 | -1) => {
+    const links = [...(popup.current?.querySelectorAll<HTMLAnchorElement>("a") ?? [])];
+    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+    links[i === -1 ? (step === 1 ? 0 : links.length - 1) : (i + step + links.length) % links.length]?.focus();
+  };
 
   function go(raw: string) {
     const list = splitItems(raw).map(classify);
@@ -73,7 +88,23 @@ export function SearchForm() {
         Adresse ou identifiant de transaction
       </label>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
-        <div className="relative flex-1">
+        <div
+          className="relative flex-1"
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+          }}
+          onKeyDown={(e) => {
+            if (!showRecent) return;
+            if (e.key === "Escape") {
+              // Le retour du curseur rouvrirait le menu : on le ferme après.
+              document.getElementById("q")?.focus();
+              setOpen(false);
+            } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              focusItem(e.key === "ArrowDown" ? 1 : -1);
+            }
+          }}
+        >
           <IconSearch className="pointer-events-none absolute top-4 left-3.5 text-muted-foreground" />
           <textarea
             id="q"
@@ -81,6 +112,8 @@ export function SearchForm() {
             rows={tokens.length > 1 ? Math.min(tokens.length, 6) : 1}
             value={value}
             onChange={(e) => setValue(e.target.value)}
+            onFocus={openRecent}
+            onClick={openRecent}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -105,6 +138,50 @@ export function SearchForm() {
           >
             <IconQr width={22} height={22} />
           </button>
+          {showRecent && (
+            <div
+              ref={popup}
+              role="region"
+              aria-label="Dernières recherches"
+              // Garde le curseur dans le champ pendant le toucher : le menu ne se ferme pas avant l'ouverture du lien.
+              onPointerDown={(e) => e.target instanceof HTMLButtonElement || e.preventDefault()}
+              className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-border bg-card text-left shadow-[var(--shadow-hover)]"
+            >
+              <div className="flex items-center justify-between gap-2 border-b border-border py-1 pr-1.5 pl-3.5">
+                <p className="eyebrow">Dernières recherches</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearRecent();
+                    setRecent([]);
+                    document.getElementById("q")?.focus();
+                  }}
+                  className="min-h-9 rounded-md px-2.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  Effacer
+                </button>
+              </div>
+              <ul className="max-h-[min(22rem,50dvh)] overflow-y-auto overscroll-contain py-1">
+                {recent.map((r) => (
+                  <li key={r.ref}>
+                    <a
+                      href={`/${r.kind}#${r.ref}`}
+                      className="flex min-h-12 items-center gap-3 px-3.5 py-2 outline-none hover:bg-muted focus-visible:bg-muted"
+                    >
+                      <ChainIcon chain={r.chain} size={20} />
+                      <span className="min-w-0 flex-1">
+                        <span className="mono block truncate text-sm text-foreground">{short(r.id, 10)}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {r.kind === "adresse" ? "Adresse" : "Transaction"} {CHAIN_LABELS[r.chain]}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-xs text-muted-foreground">{ago(r.at)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
         <Button type="submit" className="min-h-13 px-6">
           <IconSearch width={18} height={18} strokeWidth={2.1} />

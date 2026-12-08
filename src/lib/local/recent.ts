@@ -3,8 +3,8 @@
 import type { Chain } from "@/lib/chains/types";
 
 /**
- * Dernière fiche ouverte (adresse ou transaction), pour « Reprendre où vous en étiez » sur l'accueil.
- * Gardée dans ce navigateur uniquement, comme les dossiers ; jamais envoyée au serveur.
+ * Dernières fiches ouvertes (adresses et transactions), proposées sous le champ de recherche.
+ * Gardées dans ce navigateur uniquement, comme les dossiers ; jamais envoyées au serveur.
  */
 export interface RecentSheet {
   kind: "adresse" | "transaction";
@@ -15,25 +15,55 @@ export interface RecentSheet {
   ref: string;
   at: string;
 }
-const KEY = "kryptoflux:derniere-fiche";
+const KEY = "kryptoflux:recherches";
+/** Ancienne clé (une seule fiche), relue une fois pour ne pas perdre la dernière recherche. */
+const OLD_KEY = "kryptoflux:derniere-fiche";
+export const RECENT_MAX = 8;
 
-export function rememberSheet(s: Omit<RecentSheet, "at">): void {
+const valid = (v: unknown): v is RecentSheet => {
+  const r = v as RecentSheet | null;
+  return !!r && (r.kind === "adresse" || r.kind === "transaction") && typeof r.ref === "string" && typeof r.id === "string" && typeof r.at === "string";
+};
+
+/** Liste des dernières fiches, la plus récente d'abord. */
+export function recentSheets(): RecentSheet[] {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...s, at: new Date().toISOString() }));
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const v: unknown = JSON.parse(raw);
+      return Array.isArray(v) ? v.filter(valid).slice(0, RECENT_MAX) : [];
+    }
+    const old: unknown = JSON.parse(localStorage.getItem(OLD_KEY) ?? "null");
+    return valid(old) ? [old] : [];
   } catch {
-    /* stockage indisponible (navigation privée) : pas de reprise */
+    return [];
   }
 }
 
-export function lastSheet(): RecentSheet | null {
+/** Ajoute (ou remonte en tête) une fiche ouverte. */
+export function rememberSheet(s: Omit<RecentSheet, "at">): void {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return null;
-    const v = JSON.parse(raw) as RecentSheet;
-    return v && (v.kind === "adresse" || v.kind === "transaction") && typeof v.ref === "string" && typeof v.id === "string" ? v : null;
+    const list = [{ ...s, at: new Date().toISOString() }, ...recentSheets().filter((r) => r.ref !== s.ref)].slice(0, RECENT_MAX);
+    localStorage.setItem(KEY, JSON.stringify(list));
+    localStorage.removeItem(OLD_KEY);
   } catch {
-    return null;
+    /* stockage indisponible (navigation privée) : pas d'historique */
   }
+}
+
+/** Efface l'historique des recherches de ce navigateur. */
+export function clearRecent(): void {
+  try {
+    localStorage.removeItem(KEY);
+    localStorage.removeItem(OLD_KEY);
+  } catch {
+    /* rien à effacer */
+  }
+}
+
+/** Dernière fiche ouverte. */
+export function lastSheet(): RecentSheet | null {
+  return recentSheets()[0] ?? null;
 }
 
 /** « il y a 5 min », « il y a 3 h », « le 29/11 ». */
