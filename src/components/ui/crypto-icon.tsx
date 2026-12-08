@@ -1,4 +1,5 @@
 import { type Chain, CHAIN_LABELS, NATIVE_ASSET } from "@/lib/chains/types";
+import { cryptoSrc } from "@/lib/crypto-src";
 import { officialStable } from "@/lib/prices/pairs";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +19,7 @@ const ring = "shrink-0 rounded-full ring-1 ring-border";
 export function ChainIcon({ chain, size = 16, className }: { chain: Chain; size?: number; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- petite icône SVG locale, mise en cache par le service worker
-    <img src={`/crypto/chain-${chain}.svg`} alt="" width={size} height={size} className={cn(ring, className)} aria-hidden />
+    <img src={cryptoSrc(`chain-${chain}`)} alt="" width={size} height={size} className={cn(ring, className)} aria-hidden />
   );
 }
 
@@ -28,7 +29,7 @@ export type OtherCoin = "xmr" | "bch" | "xrp";
 export function CoinIcon({ coin, size = 16, className }: { coin: OtherCoin; size?: number; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- petite icône SVG locale
-    <img src={`/crypto/token-${coin}.svg`} alt="" width={size} height={size} className={cn(ring, className)} aria-hidden />
+    <img src={cryptoSrc(`token-${coin}`)} alt="" width={size} height={size} className={cn(ring, className)} aria-hidden />
   );
 }
 
@@ -66,7 +67,7 @@ export function AssetIcon({
   }
   if (token) {
     // eslint-disable-next-line @next/next/no-img-element -- petite icône SVG locale
-    return <img src={`/crypto/token-${token}.svg`} alt="" width={size} height={size} className={cn(ring, className)} aria-hidden />;
+    return <img src={cryptoSrc(`token-${token}`)} alt="" width={size} height={size} className={cn(ring, className)} aria-hidden />;
   }
   const letter = (asset.trim()[0] ?? "?").toUpperCase();
   return (
