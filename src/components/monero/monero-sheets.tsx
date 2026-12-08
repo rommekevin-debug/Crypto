@@ -6,7 +6,8 @@ import { Term } from "@/components/help/term";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, SectionHead } from "@/components/ui/card";
-import { CoinIcon } from "@/components/ui/crypto-icon";
+import { ChainIcon, CoinIcon } from "@/components/ui/crypto-icon";
+import { SHIELDED_LABELS, type ShieldedKind } from "@/lib/chains/formats";
 import { IconExternal, IconShield, IconTarget, IconTransfer, IconWallet } from "@/components/ui/icons";
 import { ToneLogo } from "@/components/ui/tone-logo";
 import { MONERO_KIND_LABELS, type MoneroKind } from "@/lib/chains/monero";
@@ -14,16 +15,16 @@ import type { MoneroTx } from "@/lib/providers/monero";
 import { XMR_DECIMALS } from "@/lib/providers/monero";
 import { amount, timeUtcParis } from "@/lib/ui/format";
 
-/** En-tête commun : icône, « Monero », « reconnu, non traçable ». */
-function MoneroHead({ icon, what }: { icon: typeof IconWallet; what: React.ReactNode }) {
+/** En-tête commun : icône, nom de la monnaie, « reconnu, non traçable ». */
+function MoneroHead({ icon, what, zcash = false }: { icon: typeof IconWallet; what: React.ReactNode; zcash?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <span className="mr-1.5">
         <ToneLogo icon={icon} tone="var(--hypothese)" size={36} />
       </span>
       <Badge variant="hypothese">
-        <CoinIcon coin="xmr" size={14} />
-        Monero
+        {zcash ? <ChainIcon chain="zcash" size={14} /> : <CoinIcon coin="xmr" size={14} />}
+        {zcash ? "Zcash blindé" : "Monero"}
       </Badge>
       <span className="text-xs text-muted-foreground">{what}</span>
       <Badge>Reconnu, non traçable</Badge>
@@ -31,8 +32,9 @@ function MoneroHead({ icon, what }: { icon: typeof IconWallet; what: React.React
   );
 }
 
-/** Pistes qui restent quand des fonds passent par Monero (même liste pour l'adresse et la transaction). */
-function MoneroLeads() {
+/** Pistes qui restent quand des fonds passent par Monero ou par la partie blindée de Zcash. */
+function MoneroLeads({ zcash = false }: { zcash?: boolean }) {
+  const coin = zcash ? "Zcash" : "Monero";
   return (
     <Card className="space-y-3">
       <SectionHead icon={IconTarget} tone="var(--probable)">
@@ -40,21 +42,32 @@ function MoneroLeads() {
       </SectionHead>
       <ol className="list-decimal space-y-2 pl-5 text-sm">
         <li>
-          <strong>L&apos;entrée et la sortie de Monero.</strong> Les fonds ont été achetés ou convertis en Monero quelque part, et le seront
-          de nouveau pour être dépensés : une <Term id="plateforme">plateforme</Term> ou un service d&apos;échange instantané (
-          <Term id="swap">swap</Term>). De l&apos;autre côté de cette conversion, Bitcoin, Ethereum ou Tron redeviennent traçables avec
-          Kryptoflux.
+          {zcash ? (
+            <>
+              <strong>L&apos;entrée et la sortie de la partie blindée.</strong> Les fonds y sont entrés depuis une adresse transparente
+              (t1…, t3…) et en ressortiront pour être dépensés, vers une adresse transparente, une{" "}
+              <Term id="plateforme">plateforme</Term> ou un service d&apos;échange instantané (<Term id="swap">swap</Term>). Ces
+              adresses transparentes, et Bitcoin, Ethereum ou Tron après une conversion, sont traçables avec Kryptoflux.
+            </>
+          ) : (
+            <>
+              <strong>L&apos;entrée et la sortie de Monero.</strong> Les fonds ont été achetés ou convertis en Monero quelque part, et le
+              seront de nouveau pour être dépensés : une <Term id="plateforme">plateforme</Term> ou un service d&apos;échange instantané (
+              <Term id="swap">swap</Term>). De l&apos;autre côté de cette conversion, Bitcoin, Ethereum ou Tron redeviennent traçables
+              avec Kryptoflux.
+            </>
+          )}
         </li>
         <li>
-          <strong>La plateforme d&apos;achat.</strong> Demandez à la victime (ou cherchez dans le matériel saisi) où le Monero a été acheté,
+          <strong>La plateforme d&apos;achat.</strong> Demandez à la victime (ou cherchez dans le matériel saisi) où {zcash ? "les ZEC ont été achetés" : "le Monero a été acheté"},
           puis adressez une <Term id="requisition">réquisition</Term> à cette plateforme.
         </li>
         <li>
-          <strong>Le paiement de la victime.</strong> Si elle a payé en Monero, son portefeuille affiche l&apos;identifiant de la
+          <strong>Le paiement de la victime.</strong> Si elle a payé en {coin}, son portefeuille affiche l&apos;identifiant de la
           transaction (<Term id="txid">txid</Term>) : collez-le dans la recherche pour en prouver la date.
         </li>
         <li>
-          <strong>Le matériel saisi.</strong> Un portefeuille Monero saisi, ou sa clé de visualisation, révèle les paiements reçus
+          <strong>Le matériel saisi.</strong> Un portefeuille {coin} saisi, ou sa clé de visualisation, révèle les paiements reçus
           (exploitation technique spécialisée).
         </li>
       </ol>
@@ -89,6 +102,37 @@ export function MoneroAddressSheet({ address, kind }: { address: string; kind: M
         </p>
       </Card>
       <MoneroLeads />
+    </>
+  );
+}
+
+/** Adresse Zcash blindée (zs1…, u1…, zc…) : même logique que Monero, même liste de pistes. */
+export function ShieldedAddressSheet({ address, kind }: { address: string; kind: ShieldedKind }) {
+  return (
+    <>
+      <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
+        <MoneroHead icon={IconWallet} what={<Term id="adresse">Adresse</Term>} zcash />
+        <p className="mt-2 text-xs text-muted-foreground">{SHIELDED_LABELS[kind]} · somme de contrôle vérifiée</p>
+        <CopyText text={address} what="Adresse" className="mt-3 break-all" />
+      </section>
+      <Card className="space-y-2">
+        <SectionHead icon={IconShield} tone="var(--hypothese)">
+          Pourquoi rien n&apos;est affiché
+        </SectionHead>
+        <p className="text-sm">
+          Zcash a deux sortes d&apos;adresses. Les adresses <strong>transparentes</strong> (t1…, t3…) se suivent comme Bitcoin, et
+          Kryptoflux les lit. Les adresses <strong>blindées</strong>, comme celle-ci, chiffrent l&apos;expéditeur, le destinataire et le
+          montant : rien n&apos;est public. On voit seulement l&apos;argent entrer dans la partie blindée ou en sortir, depuis ou vers une
+          adresse transparente.
+        </p>
+        {kind === "zec-sapling" && (
+          <p className="text-sm text-muted-foreground">
+            Pirate Chain (ARRR), une autre monnaie privée, utilise exactement le même format zs1… : impossible de savoir laquelle des deux
+            est en cause sans élément d&apos;enquête.
+          </p>
+        )}
+      </Card>
+      <MoneroLeads zcash />
     </>
   );
 }

@@ -71,7 +71,15 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
         {assets.length > 1 && (
           <p className="mb-2 text-xs text-muted-foreground">
             <Term id="jeton">Jetons</Term> : <Term id="usdt">USDT</Term> · <Term id="stablecoin">stablecoin</Term> ·{" "}
-            {chain === "tron" ? <Term id="trc20">TRC-20</Term> : chain === "solana" ? <Term id="spl">SPL</Term> : <Term id="erc20">ERC-20</Term>}
+            {chain === "tron" ? (
+              <Term id="trc20">TRC-20</Term>
+            ) : chain === "solana" ? (
+              <Term id="spl">SPL</Term>
+            ) : chain === "ton" ? (
+              "jetton (norme des jetons TON)"
+            ) : (
+              <Term id="erc20">ERC-20</Term>
+            )}
           </p>
         )}
         <FindPayment
@@ -310,6 +318,7 @@ function Results({
           counterpartyCount: t.counterparties.length,
           fee: t.btc?.fee ?? null,
           explorerUrl: t.explorerUrl,
+          ...(t.note ? { note: t.note.slice(0, 300) } : {}),
         })),
       ).catch(() => undefined);
       setItems((prev) => (request.cursor === null ? r.data.items : [...prev, ...r.data.items]));
@@ -674,6 +683,7 @@ function TransferCard({ t, self, highlight, rowRef }: { t: Transfer; self: strin
               {t.counterparties.length > 3 && <span className="text-xs text-muted-foreground">+ {t.counterparties.length - 3}</span>}
             </div>
           )}
+          {t.note && <p className="text-[13px] font-medium text-probable">{t.note}</p>}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-muted-foreground">
             <a className="mono inline-flex items-center gap-1 hover:text-foreground" href={t.explorerUrl} target="_blank" rel="noreferrer noopener" title={t.txid}>
               <Term id="txid">txid</Term> {short(t.txid, 6)}

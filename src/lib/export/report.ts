@@ -376,7 +376,10 @@ export function buildReport({ project: p, publicLabels, generatedAt, prices }: R
       {
         title: "Contreparties",
         width: 0.22,
-        get: (t) => (t.counterparties.join(", ") || "-") + (t.counterpartyCount > t.counterparties.length ? ` (+ ${t.counterpartyCount - t.counterparties.length})` : ""),
+        get: (t) =>
+          (t.counterparties.join(", ") || "-") +
+          (t.counterpartyCount > t.counterparties.length ? ` (+ ${t.counterpartyCount - t.counterparties.length})` : "") +
+          (t.note ? ` — ${t.note}` : ""),
       },
       { title: "Txid", width: 0.22, get: (t) => t.txid, link: (t) => t.explorerUrl },
       { title: "Bloc", width: 0.08, get: (t) => (t.blockHeight === null ? "-" : String(t.blockHeight)) },

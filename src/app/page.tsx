@@ -47,12 +47,23 @@ export default function Home() {
                 {c.name}
               </li>
             ))}
-            <li
-              className="flex items-center gap-1.5 rounded-full border border-dashed border-border px-2.5 py-1 text-xs text-muted-foreground"
-              title="Adresse et transaction Monero reconnues, mais les montants et les adresses sont masqués : pas de suivi possible."
-            >
+          </ul>
+          <p className="eyebrow mt-3 mb-2">Reconnues, non traçables</p>
+          <ul
+            className="flex flex-wrap gap-1.5"
+            title="Montants et adresses masqués : la fiche explique ce qui reste exploitable (entrées, sorties, réquisitions)."
+          >
+            <li className="flex items-center gap-1.5 rounded-full border border-dashed border-border px-2.5 py-1 text-xs text-muted-foreground">
               <CoinIcon coin="xmr" />
-              Monero : reconnu, non traçable
+              Monero
+            </li>
+            <li className="flex items-center gap-1.5 rounded-full border border-dashed border-border px-2.5 py-1 text-xs text-muted-foreground">
+              <ChainIcon chain="zcash" />
+              Zcash blindé
+            </li>
+            <li className="flex items-center gap-1.5 rounded-full border border-dashed border-border px-2.5 py-1 text-xs text-muted-foreground">
+              <CoinIcon coin="arrr" />
+              Pirate Chain
             </li>
           </ul>
         </div>

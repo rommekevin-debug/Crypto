@@ -56,6 +56,9 @@ export interface TransactionResult {
   monero: MoneroTx | null;
   /** true : Monero a aussi été interrogé. */
   triedMonero: boolean;
+  /** Réseaux non vérifiés : source indisponible ou limite atteinte. */
+  unavailable: Chain[];
+  moneroUnavailable?: boolean;
 }
 
 const moneroQueue = new ProviderQueue(1000);
@@ -76,12 +79,22 @@ export async function getTransaction(rawTxid: string, includeRaw: boolean): Prom
   if (!d.ok) throw new ValidationError(d.error);
   const collector = new ConsultationCollector(getEnv().APP_SECRET);
   const tried: Chain[] = [];
+  const unavailable: Chain[] = [];
+  const multi = d.candidates.length > 1 || d.monero;
   for (const chain of d.candidates) {
-    if (chainDisabledReason(chain) && d.candidates.length > 1) continue;
+    if (chainDisabledReason(chain) && multi) continue;
     const { provider, http } = chainContext(chain, collector);
     if (!provider.getTransaction) continue;
+    let tx: TxDetail | null;
+    try {
+      tx = await provider.getTransaction(d.txid, http);
+    } catch (e) {
+      // Recherche sur plusieurs réseaux : une source indisponible n'arrête pas les autres essais.
+      if (!multi) throw e;
+      unavailable.push(chain);
+      continue;
+    }
     tried.push(chain);
-    const tx = await provider.getTransaction(d.txid, http);
     if (tx) {
       const addrs = new Set<string>();
       for (const m of tx.movements) for (const a of [m.from, m.to]) if (a) addrs.add(a);
@@ -91,14 +104,19 @@ export async function getTransaction(rawTxid: string, includeRaw: boolean): Prom
         const l = findLabels(chain, a);
         if (l.length) labels[a] = l.map(({ label, category, certainty, source, provenanceVerified }) => ({ label, category, certainty, source, provenanceVerified }));
       }
-      return wrap({ tx, tried, labels, monero: null, triedMonero: false }, collector, includeRaw);
+      return wrap({ tx, tried, unavailable, labels, monero: null, triedMonero: false }, collector, includeRaw);
     }
   }
   if (d.monero) {
-    const monero = await getMoneroTransaction(d.txid, moneroHttp(collector));
-    return wrap({ tx: null, tried, labels: {}, monero, triedMonero: true }, collector, includeRaw);
+    try {
+      const monero = await getMoneroTransaction(d.txid, moneroHttp(collector));
+      return wrap({ tx: null, tried, unavailable, labels: {}, monero, triedMonero: true }, collector, includeRaw);
+    } catch (e) {
+      if (!tried.length && !unavailable.length) throw e;
+      return wrap({ tx: null, tried, unavailable, labels: {}, monero: null, triedMonero: false, moneroUnavailable: true }, collector, includeRaw);
+    }
   }
-  return wrap({ tx: null, tried, labels: {}, monero: null, triedMonero: false }, collector, includeRaw);
+  return wrap({ tx: null, tried, unavailable, labels: {}, monero: null, triedMonero: false }, collector, includeRaw);
 }
 
 function wrap<T>(result: T, collector: ConsultationCollector, includeRaw: boolean): WithAudit<T> {

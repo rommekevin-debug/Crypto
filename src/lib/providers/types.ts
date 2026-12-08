@@ -58,6 +58,11 @@ export interface Transfer {
   explorerUrl: string;
   /** Bitcoin uniquement : toutes les entrées et sorties, sans rien masquer. */
   btc?: { inputs: BtcIo[]; outputs: BtcIo[]; fee: string };
+  /**
+   * Précision utile à l'enquête, affichée sous la ligne : tag de destination XRP, commentaire TON,
+   * montant parti vers la partie blindée de Zcash…
+   */
+  note?: string;
 }
 
 export interface TransferPage {
@@ -111,6 +116,8 @@ export interface TxDetail {
   /** true si la source n'a renvoyé qu'une partie des transferts de jetons. */
   truncated: boolean;
   btc?: { inputs: BtcIo[]; outputs: BtcIo[]; fee: string };
+  /** Même rôle que Transfer.note. */
+  note?: string;
 }
 
 /** Vue rapide d'une adresse sur un réseau : sert à repérer sur quels réseaux EVM elle a servi. */

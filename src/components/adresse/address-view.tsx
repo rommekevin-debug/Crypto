@@ -12,7 +12,8 @@ import { Card, PageHeader } from "@/components/ui/card";
 import { SearchForm } from "@/app/recherche/search-form";
 import { addressRef, detectAddress } from "@/lib/chains/detect";
 import { detectMonero } from "@/lib/chains/monero";
-import { MoneroAddressSheet } from "@/components/monero/monero-sheets";
+import { MoneroAddressSheet, ShieldedAddressSheet } from "@/components/monero/monero-sheets";
+import { detectShielded } from "@/lib/chains/formats";
 import { ChainIcon } from "@/components/ui/crypto-icon";
 import { ADDRESS_KIND_LABELS, type AddressKind, type Chain, CHAIN_LABELS, type EvmChain, isEvm } from "@/lib/chains/types";
 import type { AddressSheet } from "@/lib/service/lookup";
@@ -56,10 +57,11 @@ export function AddressView() {
   if (address === null) return null;
   const detected = detectAddress(address);
   const xmr = detectMonero(address);
+  const shielded = detectShielded(address.trim());
   return (
     <div className="space-y-5">
       <PageHeader eyebrow="Consultation" title="Fiche d'adresse">
-        {xmr?.ok ? "Adresse reconnue, et pistes à suivre." : "Solde, historique et étiquettes de l'adresse."}{" "}
+        {xmr?.ok || shielded?.ok ? "Adresse reconnue, et pistes à suivre." : "Solde, historique et étiquettes de l'adresse."}{" "}
         <Link href="/" className="whitespace-nowrap text-foreground underline underline-offset-2">
           Nouvelle recherche
         </Link>
@@ -71,6 +73,8 @@ export function AddressView() {
         </div>
       ) : xmr?.ok ? (
         <MoneroAddressSheet address={xmr.address} kind={xmr.kind} />
+      ) : shielded?.ok ? (
+        <ShieldedAddressSheet address={shielded.address} kind={shielded.kind} />
       ) : !detected.ok ? (
         <div className="space-y-3">
           <Card className="border-destructive">

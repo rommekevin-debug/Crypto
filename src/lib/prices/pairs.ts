@@ -5,7 +5,7 @@ import type { Chain } from "@/lib/chains/types";
  * Seuls les actifs natifs et les jetons stables officiels (contrats vérifiés) sont valorisés :
  * un jeton qui se fait appeler « USDT » sur un autre contrat n'a aucune valeur garantie.
  */
-export const PRICE_PAIRS = ["XBTEUR", "ETHEUR", "TRXEUR", "LTCEUR", "POLEUR", "BNBEUR", "SOLEUR", "AVAXEUR", "USDTEUR", "USDCEUR"] as const;
+export const PRICE_PAIRS = ["XBTEUR", "ETHEUR", "TRXEUR", "LTCEUR", "POLEUR", "BNBEUR", "SOLEUR", "AVAXEUR", "XDGEUR", "BCHEUR", "ZECEUR", "XRPEUR", "TONEUR", "USDTEUR", "USDCEUR"] as const;
 export type PricePair = (typeof PRICE_PAIRS)[number];
 
 export const PRICE_SOURCE = "Kraken (API publique, moyenne pondérée des échanges en EUR)";
@@ -17,6 +17,11 @@ const NATIVE: Partial<Record<Chain, PricePair>> = {
   base: "ETHEUR",
   arbitrum: "ETHEUR",
   optimism: "ETHEUR",
+  dogecoin: "XDGEUR",
+  bitcoincash: "BCHEUR",
+  zcash: "ZECEUR",
+  xrp: "XRPEUR",
+  ton: "TONEUR",
   avalanche: "AVAXEUR",
   polygon: "POLEUR",
   bsc: "BNBEUR",
@@ -32,6 +37,7 @@ export const OFFICIAL_STABLES: Record<string, { chain: Chain; symbol: "USDT" | "
   TEkxiTehnzSmSe2XqrBj4w32RUN966rdz8: { chain: "tron", symbol: "USDC" },
   Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB: { chain: "solana", symbol: "USDT" },
   EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: { chain: "solana", symbol: "USDC" },
+  EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs: { chain: "ton", symbol: "USDT" },
   "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2": { chain: "base", symbol: "USDT" },
   "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": { chain: "base", symbol: "USDC" },
   "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9": { chain: "arbitrum", symbol: "USDT" },

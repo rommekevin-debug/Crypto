@@ -111,6 +111,8 @@ export const seenTransferSchema = z.object({
   /** Frais Bitcoin en satoshis (null pour les autres blockchains). */
   fee: z.string().regex(/^\d+$/).nullable(),
   explorerUrl: z.string().max(500),
+  /** Tag de destination XRP, commentaire TON, part blindée Zcash… (affiché sous la ligne). */
+  note: z.string().max(300).optional(),
   firstSeenAt: z.string().datetime(),
 });
 export type SeenTransfer = z.infer<typeof seenTransferSchema>;

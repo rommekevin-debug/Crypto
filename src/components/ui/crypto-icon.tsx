@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  * - jamais dans les PV, réquisitions ou PDF.
  */
 
-const NATIVE_TOKEN: Record<string, string> = { BTC: "btc", LTC: "ltc", ETH: "eth", POL: "pol", BNB: "bnb", TRX: "trx", SOL: "sol", AVAX: "avax" };
+const NATIVE_TOKEN: Record<string, string> = { BTC: "btc", LTC: "ltc", ETH: "eth", POL: "pol", BNB: "bnb", TRX: "trx", SOL: "sol", AVAX: "avax", DOGE: "doge", BCH: "bch", ZEC: "zec", XRP: "xrp", TON: "ton" };
 
 const ring = "shrink-0 rounded-full ring-1 ring-border";
 
@@ -24,7 +24,7 @@ export function ChainIcon({ chain, size = 16, className }: { chain: Chain; size?
 }
 
 /** Monnaies citées dans le cours mais non prises en charge par l'outil (pas de recherche possible). */
-export type OtherCoin = "xmr" | "bch" | "xrp";
+export type OtherCoin = "xmr" | "arrr";
 
 export function CoinIcon({ coin, size = 16, className }: { coin: OtherCoin; size?: number; className?: string }) {
   return (

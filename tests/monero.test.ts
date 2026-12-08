@@ -78,7 +78,7 @@ describe("transactions Monero", () => {
   const TXID = "ea7b0354a45be72a7cf332e8c94b9a75f57f3a6bad4d0bb40c66c6024cd595e3";
 
   it("un txid de 64 caractères est aussi cherché sur Monero ; préfixe monero: accepté", () => {
-    expect(detectTxid(TXID)).toEqual({ ok: true, txid: TXID, candidates: ["bitcoin", "tron", "litecoin"], monero: true });
+    expect(detectTxid(TXID)).toEqual({ ok: true, txid: TXID, candidates: ["bitcoin", "tron", "litecoin", "xrp", "ton", "dogecoin", "bitcoincash", "zcash"], monero: true });
     expect(detectTxid(`monero:${TXID.toUpperCase()}`)).toEqual({ ok: true, txid: TXID, candidates: [], monero: true });
     expect(detectTxid(`0x${TXID}`)).toMatchObject({ ok: true, monero: false });
   });

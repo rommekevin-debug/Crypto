@@ -7,7 +7,10 @@ import { AnkrProvider } from "./ethereum/ankr";
 import { BlockscoutProvider } from "./ethereum/blockscout";
 import { EtherscanProvider } from "./ethereum/etherscan";
 import { SolanaRpcProvider } from "./solana/rpc";
+import { ToncenterProvider } from "./ton/toncenter";
 import { TronGridProvider } from "./tron/trongrid";
+import { BlockchairProvider } from "./utxo/blockchair";
+import { XrplProvider } from "./xrp/xrpl";
 import type { ChainProvider } from "./types";
 
 /**
@@ -93,6 +96,32 @@ export function getProvider(chain: Chain): Entry {
       };
       break;
     }
+    case "dogecoin":
+    case "bitcoincash":
+    case "zcash":
+      entry = {
+        provider: new BlockchairProvider(env.BLOCKCHAIR_API_BASE, chain, `Blockchair (${CHAIN_LABELS[chain]})`),
+        // Une seule file pour les trois réseaux : la limite de Blockchair est commune.
+        queue: blockchairQueue(env.BLOCKCHAIR_MIN_INTERVAL_MS),
+        headers: {},
+        // Blockchair signale un dépassement par 402 ou 430.
+        isRateLimited: async (res) => res.status === 402 || res.status === 430,
+      };
+      break;
+    case "xrp":
+      entry = {
+        provider: new XrplProvider(env.XRP_RPC_BASE, env.XRP_EXPLORER_BASE, `Nœud public XRP Ledger (${new URL(env.XRP_RPC_BASE).host})`),
+        queue: new ProviderQueue(env.XRP_MIN_INTERVAL_MS),
+        headers: {},
+      };
+      break;
+    case "ton":
+      entry = {
+        provider: new ToncenterProvider(env.TON_API_BASE, env.TON_EXPLORER_BASE, `toncenter (${new URL(env.TON_API_BASE).host})`),
+        queue: new ProviderQueue(env.TONCENTER_API_KEY ? Math.min(env.TON_MIN_INTERVAL_MS, 150) : env.TON_MIN_INTERVAL_MS),
+        headers: env.TONCENTER_API_KEY ? { "X-API-Key": env.TONCENTER_API_KEY } : {},
+      };
+      break;
     case "optimism":
       entry = {
         provider: new BlockscoutProvider(env.OP_API_BASE, env.OP_EXPLORER_BASE, null, `Blockscout (${new URL(env.OP_API_BASE).host})`, "optimism"),
@@ -144,6 +173,9 @@ export function getProvider(chain: Chain): Entry {
   entries.set(chain, entry);
   return entry;
 }
+
+let sharedBlockchair: ProviderQueue | null = null;
+const blockchairQueue = (ms: number) => (sharedBlockchair ??= new ProviderQueue(ms));
 
 const L2 = {
   base: { chainId: 8453, explorer: "https://base.blockscout.com" },

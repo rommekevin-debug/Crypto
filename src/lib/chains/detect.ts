@@ -2,6 +2,7 @@ import { base58, bech32, bech32m, createBase58check } from "@scure/base";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { keccak_256 } from "@noble/hashes/sha3.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
+import { bchFromLegacy, detectBitcoinCash, detectDogecoin, detectShielded, detectTon, detectXrp, detectZcashTransparent, SHIELDED_LABELS } from "./formats";
 import { detectMonero } from "./monero";
 import { type AddressKind, type Chain, CHAIN_LABELS, CHAINS, isEvm } from "./types";
 
@@ -12,7 +13,7 @@ export type DetectResult =
   | { ok: false; error: string };
 
 const ERR_UNKNOWN =
-  "Format d'adresse non reconnu. Formats acceptés : Bitcoin (1…, 3…, bc1…), Litecoin (L…, M…, ltc1…), Ethereum et réseaux compatibles (0x suivi de 40 caractères hexadécimaux), Tron (T…, 34 caractères), Solana (32 à 44 caractères).";
+  "Format d'adresse non reconnu. Formats acceptés : Bitcoin (1…, 3…, bc1…), Litecoin (L…, M…, ltc1…), Dogecoin (D…), Bitcoin Cash (bitcoincash:q…), Zcash (t1…, t3…), Ethereum et réseaux compatibles (0x suivi de 40 caractères hexadécimaux), Tron (T…, 34 caractères), Solana (32 à 44 caractères), XRP (r…), TON (EQ…, UQ…), Monero (4…, 8…).";
 
 function decodeBase58check(input: string): Uint8Array | null {
   try {
@@ -175,6 +176,14 @@ export function detectAddress(raw: string): DetectResult {
     if (d.chain === chain) return d;
     if (isEvm(chain) && d.kind === "evm") return { ...d, chain };
     if (chain === "litecoin" && d.kind === "btc-p2sh") return { ok: true, chain, address: d.address, kind: "ltc-p2sh" };
+    // Bitcoin Cash garde l'ancien format de Bitcoin (1…, 3…) : « bitcoincash:1… » est converti en CashAddr.
+    if (chain === "bitcoincash" && (d.kind === "btc-p2pkh" || d.kind === "btc-p2sh")) {
+      const payload = decodeBase58check(d.address);
+      if (payload) {
+        const address = bchFromLegacy(payload.slice(1), d.kind === "btc-p2sh");
+        return { ok: true, chain, address, kind: d.kind === "btc-p2sh" ? "bch-p2sh" : "bch-p2pkh" };
+      }
+    }
     return { ok: false, error: `Cette adresse n'est pas une adresse ${CHAIN_LABELS[chain]}.` };
   }
   return detectPlain(trimmed);
@@ -193,6 +202,8 @@ export const MONERO_MESSAGE =
 function detectPlain(input: string): DetectResult {
   const xmr = detectMonero(input);
   if (xmr) return { ok: false, error: xmr.ok ? MONERO_MESSAGE : xmr.error };
+  const shielded = detectShielded(input);
+  if (shielded) return { ok: false, error: shielded.ok ? `${SHIELDED_LABELS[shielded.kind]} : montants et adresses masqués, pas de suivi possible.` : shielded.error };
   if (!input) return { ok: false, error: "Saisissez une adresse." };
   if (input.length > 110) return { ok: false, error: ERR_UNKNOWN };
   if (/^[mn2]/.test(input) && decodeBase58check(input)) {
@@ -203,8 +214,25 @@ function detectPlain(input: string): DetectResult {
   if (tron?.ok) return tron;
   const r = detectEvm(input) ?? detectBitcoinBech32(input) ?? detectLitecoin(input) ?? tron ?? detectBitcoinBase58(input);
   if (r?.ok) return r;
+  const more = detectMore(input);
+  if (more?.ok) return more;
   // Une adresse Solana peut commencer par 1, 3, L, M ou T : elle n'est retenue qu'après échec des autres formats.
-  return detectSolana(input) ?? r ?? { ok: false, error: ERR_UNKNOWN };
+  return detectSolana(input) ?? r ?? more ?? { ok: false, error: ERR_UNKNOWN };
+}
+
+/** XRP, TON, Dogecoin, Zcash transparent, Bitcoin Cash (CashAddr). */
+function detectMore(input: string): DetectResult | null {
+  const xrp = detectXrp(input);
+  if (xrp) return xrp.ok ? { ok: true, chain: "xrp", address: xrp.address, kind: "xrp" } : xrp;
+  const ton = detectTon(input);
+  if (ton) return ton.ok ? { ok: true, chain: "ton", address: ton.address, kind: "ton" } : ton;
+  const doge = detectDogecoin(input);
+  if (doge) return doge.ok ? { ok: true, chain: "dogecoin", address: doge.address, kind: doge.kind } : doge;
+  const zec = detectZcashTransparent(input);
+  if (zec) return zec.ok ? { ok: true, chain: "zcash", address: zec.address, kind: zec.kind } : zec;
+  const bch = detectBitcoinCash(input);
+  if (bch) return bch.ok ? { ok: true, chain: "bitcoincash", address: bch.address, kind: bch.kind } : bch;
+  return null;
 }
 
 /** Décode du base58 simple (sans somme de contrôle) ; null si invalide. */
@@ -237,7 +265,8 @@ export type TxidDetect = { ok: true; txid: string; candidates: Chain[]; monero: 
 
 /**
  * Reconnaît un identifiant de transaction (txid). « 0x » + 64 caractères : réseaux compatibles Ethereum ;
- * 64 caractères hexadécimaux : Bitcoin, Tron, Litecoin puis Monero (essayés dans cet ordre). Préfixe « réseau: » accepté,
+ * 64 caractères hexadécimaux : Bitcoin, Tron, Litecoin, XRP, TON, Dogecoin, Bitcoin Cash, Zcash puis Monero
+ * (essayés dans cet ordre) ; base64 de 44 caractères : TON. Préfixe « réseau: » accepté,
  * y compris « monero: ».
  */
 export function detectTxid(raw: string): TxidDetect | null {
@@ -254,11 +283,22 @@ export function detectTxid(raw: string): TxidDetect | null {
     if (forced && forced !== "solana") return { ok: false, error: `Cet identifiant n'a pas le format d'une transaction ${CHAIN_LABELS[forced]}.` };
     return { ok: true, txid: input, candidates: ["solana"], monero: false };
   }
+  // Identifiant TON en base64 (44 caractères), tel que l'affichent certains explorateurs.
+  if (/^[A-Za-z0-9+/_-]{43}=$/.test(input) && /[+/_=-]/.test(input)) {
+    if (forced && forced !== "ton") return { ok: false, error: `Cet identifiant n'a pas le format d'une transaction ${CHAIN_LABELS[forced]}.` };
+    return { ok: true, txid: input, candidates: ["ton"], monero: false };
+  }
   const evm = /^0x[0-9a-fA-F]{64}$/.test(input);
   const bare = /^[0-9a-fA-F]{64}$/.test(input);
   if (!evm && !bare) return null;
   if (forced === "solana") return { ok: false, error: "Cet identifiant n'a pas le format d'une signature de transaction Solana." };
-  const candidates: Chain[] = evm ? ["ethereum"] : ["bitcoin", "tron", "litecoin"];
+  // Ordre d'essai : réseaux les plus fréquents d'abord ; un identifiant tout en MAJUSCULES vient en général du XRP Ledger.
+  const upper = !evm && input === input.toUpperCase() && /[A-F]/.test(input);
+  const candidates: Chain[] = evm
+    ? ["ethereum"]
+    : upper
+      ? ["xrp", "bitcoin", "tron", "litecoin", "ton", "dogecoin", "bitcoincash", "zcash"]
+      : ["bitcoin", "tron", "litecoin", "xrp", "ton", "dogecoin", "bitcoincash", "zcash"];
   if (forced) {
     if (evm !== isEvm(forced)) return { ok: false, error: `Cet identifiant n'a pas le format d'une transaction ${CHAIN_LABELS[forced]}.` };
     return { ok: true, txid: input.toLowerCase(), candidates: [forced], monero: false };

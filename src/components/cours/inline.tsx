@@ -13,20 +13,26 @@ import { SourceLink } from "./sources";
  */
 type Icon = { chain: Chain } | { coin: OtherCoin };
 const NAMES: Record<string, Icon> = {
-  "Bitcoin Cash": { coin: "bch" },
+  "Bitcoin Cash": { chain: "bitcoincash" },
   Bitcoin: { chain: "bitcoin" },
   Litecoin: { chain: "litecoin" },
+  Dogecoin: { chain: "dogecoin" },
+  Zcash: { chain: "zcash" },
   Ethereum: { chain: "ethereum" },
   Base: { chain: "base" },
   Arbitrum: { chain: "arbitrum" },
+  Optimism: { chain: "optimism" },
+  Avalanche: { chain: "avalanche" },
   Polygon: { chain: "polygon" },
   "BNB Chain": { chain: "bsc" },
   Tron: { chain: "tron" },
   Solana: { chain: "solana" },
   Monero: { coin: "xmr" },
-  XRP: { coin: "xrp" },
+  XRP: { chain: "xrp" },
+  TON: { chain: "ton" },
+  "Pirate Chain": { coin: "arrr" },
 };
-const NAME_RE = /\b(Bitcoin Cash|Bitcoin|Litecoin|Ethereum|Base(?=,| \(créé| ou Arbitrum)|Arbitrum|Polygon|BNB Chain|Tron|Solana|Monero|XRP)\b/;
+const NAME_RE = /\b(Bitcoin Cash|Bitcoin|Litecoin|Dogecoin|Zcash|Ethereum|Base(?=,| \(créé| ou Arbitrum)|Arbitrum|Optimism|Avalanche|Polygon|BNB Chain|Tron|Solana|Monero|XRP|TON|Pirate Chain)\b/;
 
 const keyOf = (i: Icon) => ("chain" in i ? i.chain : i.coin);
 

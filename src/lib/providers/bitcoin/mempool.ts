@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { NATIVE_ASSET } from "@/lib/chains/types";
+import { NATIVE_ASSET, type UTXO_CHAINS } from "@/lib/chains/types";
 import { UpstreamError, UpstreamNotFoundError } from "@/lib/http/errors";
 import type {
   AddressSummary,
@@ -12,8 +12,8 @@ import type {
   TxDetail,
 } from "../types";
 
-/** Réseaux à « UTXO » servis par une API mempool/Esplora (mempool.space, litecoinspace.org). */
-export type UtxoChain = "bitcoin" | "litecoin";
+/** Réseaux à « UTXO » (mempool.space, litecoinspace.org, et Blockchair converti au même format). */
+export type UtxoChain = (typeof UTXO_CHAINS)[number];
 
 /* ---------- Schémas des réponses de l'API mempool.space (Esplora) ---------- */
 

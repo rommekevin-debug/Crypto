@@ -9,13 +9,14 @@ import { Button } from "@/components/ui/button";
 import { IconCheck, IconQr, IconSearch } from "@/components/ui/icons";
 import { addressRef, detectAddress, detectTxid } from "@/lib/chains/detect";
 import { detectMonero, MONERO_KIND_LABELS } from "@/lib/chains/monero";
+import { detectShielded, SHIELDED_LABELS } from "@/lib/chains/formats";
 import { ChainIcon, CoinIcon } from "@/components/ui/crypto-icon";
 import { ADDRESS_KIND_LABELS, type Chain, CHAIN_LABELS } from "@/lib/chains/types";
 import { short } from "@/lib/ui/format";
 
 type Item =
   | { kind: "adresse"; href: string; text: string; label: string; chain: Chain }
-  | { kind: "monero"; href: string; text: string; label: string }
+  | { kind: "monero"; href: string; text: string; label: string; zcash?: boolean }
   | { kind: "transaction"; href: string; text: string; label: string; chain: Chain | null }
   | { kind: "erreur"; text: string; error: string };
 
@@ -28,12 +29,14 @@ export function classify(raw: string): Item {
         ? "Transaction Monero"
         : t.candidates.length === 1
           ? `Transaction ${CHAIN_LABELS[t.candidates[0]]}`
-          : "Transaction (Bitcoin, Tron, Litecoin ou Monero : recherche automatique)";
+          : "Transaction (réseau cherché automatiquement)";
     return { kind: "transaction", href: `/transaction#${raw.trim()}`, text: raw.trim(), label: t.candidates[0] === "ethereum" ? "Transaction Ethereum ou réseau compatible" : label, chain: t.candidates.length === 1 ? t.candidates[0] : null };
   }
   if (t && !t.ok) return { kind: "erreur", text: raw, error: t.error };
   const x = detectMonero(raw);
   if (x?.ok) return { kind: "monero", href: `/adresse#${x.address}`, text: x.address, label: `${MONERO_KIND_LABELS[x.kind]} · non traçable` };
+  const z = detectShielded(raw.trim());
+  if (z?.ok) return { kind: "monero", href: `/adresse#${z.address}`, text: z.address, label: `${SHIELDED_LABELS[z.kind]} · non traçable`, zcash: true };
   const a = detectAddress(raw);
   if (a.ok) return { kind: "adresse", href: `/adresse#${addressRef(a.chain, a.address)}`, text: a.address, label: ADDRESS_KIND_LABELS[a.kind], chain: a.chain };
   return { kind: "erreur", text: raw, error: a.error };
@@ -111,7 +114,7 @@ export function SearchForm() {
       <div id="detect" aria-live="polite" className="mt-2 min-h-5 text-[13px]">
         {single?.kind === "monero" ? (
           <span className="inline-flex items-center gap-1.5 text-hypothese">
-            <CoinIcon coin="xmr" />
+            {single.zcash ? <ChainIcon chain="zcash" /> : <CoinIcon coin="xmr" />}
             {single.label}
           </span>
         ) : single?.kind === "adresse" || single?.kind === "transaction" ? (
@@ -135,7 +138,7 @@ export function SearchForm() {
                     {short(it.text, 10)}
                   </span>
                   <span className={`flex items-center gap-1.5 text-xs ${it.kind === "erreur" ? "text-destructive" : "text-muted-foreground"}`}>
-                    {it.kind === "monero" ? <CoinIcon coin="xmr" size={14} /> : it.kind !== "erreur" && it.chain && <ChainIcon chain={it.chain} size={14} />}
+                    {it.kind === "monero" ? it.zcash ? <ChainIcon chain="zcash" size={14} /> : <CoinIcon coin="xmr" size={14} /> : it.kind !== "erreur" && it.chain && <ChainIcon chain={it.chain} size={14} />}
                     {it.kind === "erreur" ? it.error : it.label}
                   </span>
                 </span>

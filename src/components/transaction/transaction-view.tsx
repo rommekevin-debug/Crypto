@@ -128,6 +128,12 @@ function TxLoader({ reference, txid, candidates }: { reference: string; txid: st
             Cherchée sur : {[...state.data.tried.map((c) => CHAIN_LABELS[c]), ...(state.data.triedMonero ? ["Monero"] : [])].join(", ") || "aucun réseau disponible"}. Vérifiez l&apos;identifiant
             (copié-collé en entier){evm ? " ou choisissez un autre réseau ci-dessus" : ""}.
           </p>
+          {(state.data.unavailable.length > 0 || state.data.moneroUnavailable) && (
+            <p className="text-muted-foreground">
+              Non vérifié (source indisponible ou limite atteinte, réessayez plus tard) :{" "}
+              {[...state.data.unavailable.map((c) => CHAIN_LABELS[c]), ...(state.data.moneroUnavailable ? ["Monero"] : [])].join(", ")}.
+            </p>
+          )}
         </Card>
       )}
       {state.data?.tx && <TxSheet tx={state.data.tx} labels={state.data.labels} />}
@@ -187,6 +193,7 @@ function TxSheet({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelBri
             <dd className="mono mt-0.5 text-xs text-muted-foreground">{tx.fee ? amount(tx.fee.raw, tx.fee.decimals, tx.fee.asset) : "—"}</dd>
           </div>
         </dl>
+        {tx.note && <p className="border-t border-border p-3.5 text-[13px] font-medium text-probable">{tx.note}</p>}
       </section>
       <BreakCard tx={tx} labels={labels} />
       {tx.btc ? <UtxoView tx={tx} btc={tx.btc} labels={labels} /> : <Movements tx={tx} labels={labels} />}

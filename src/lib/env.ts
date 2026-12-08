@@ -62,6 +62,21 @@ const schema = z.object({
   SOLANA_EXPLORER_BASE: url.default("https://explorer.solana.com"),
   SOLANA_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(150),
 
+  /** Dogecoin, Bitcoin Cash, Zcash (partie transparente) : Blockchair, sans clé (30 requêtes par minute, 1 440 par jour). */
+  BLOCKCHAIR_API_BASE: url.default("https://api.blockchair.com"),
+  BLOCKCHAIR_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(2100),
+
+  /** XRP Ledger : nœud public JSON-RPC à historique complet, sans clé. */
+  XRP_RPC_BASE: url.default("https://xrplcluster.com"),
+  XRP_EXPLORER_BASE: url.default("https://livenet.xrpl.org"),
+  XRP_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(300),
+
+  /** TON : toncenter.com (API v3). Sans clé : 1 requête par seconde ; clé gratuite facultative (en-tête X-API-Key). */
+  TON_API_BASE: url.default("https://toncenter.com/api/v3"),
+  TON_EXPLORER_BASE: url.default("https://tonviewer.com"),
+  TONCENTER_API_KEY: optionalSecret,
+  TON_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(1100),
+
   TRON_PROVIDER: z.enum(["trongrid"]).default("trongrid"),
   TRON_API_BASE: url.default("https://api.trongrid.io"),
   TRON_EXPLORER_BASE: url.default("https://tronscan.org/#"),

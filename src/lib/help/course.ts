@@ -402,8 +402,8 @@ const BASE_CHAPTERS: Chapter[] = [
   {
     slug: "blockchains",
     title: "Les principales blockchains",
-    minutes: 7,
-    summary: "Bitcoin, Ethereum et ses réseaux compatibles, Tron, Solana, Litecoin, Monero : reconnaître chacune.",
+    minutes: 9,
+    summary: "Bitcoin et ses copies, Ethereum et ses réseaux compatibles, Tron, Solana, XRP, TON, Monero et Zcash : reconnaître chacune.",
     blocks: [
       {
         type: "p",
@@ -419,11 +419,15 @@ const BASE_CHAPTERS: Chapter[] = [
         rows: [
           ["Bitcoin", "BTC", "1…, 3…, bc1q…, bc1p…", "La plus ancienne (2009). Rançongiciels, sextorsion, marchés du [[darknet]]."],
           ["Ethereum", "ETH", "0x + 40 caractères", "Héberge des jetons (USDT, USDC…) et des contrats."],
-          ["Base, Arbitrum, Polygon, BNB Chain", "ETH, [[pol|POL]] ou BNB", "0x… (même format)", "Réseaux « compatibles Ethereum » : une même adresse peut exister sur chacun."],
+          ["Base, Arbitrum, Optimism, Polygon, Avalanche, BNB Chain", "ETH, [[pol|POL]], AVAX ou BNB", "0x… (même format)", "Réseaux « compatibles Ethereum » : une même adresse peut exister sur chacun."],
           ["Tron", "TRX", "T + 33 caractères", "Frais très bas : réseau favori pour l'USDT des escroqueries."],
           ["[[solana|Solana]]", "SOL", "32 à 44 caractères (lettres et chiffres)", "Jetons spéculatifs (« memecoins ») et leurs arnaques ; USDT et USDC aussi, gelables par l'émetteur."],
-          ["Litecoin", "LTC", "L…, M…, ltc1…", "Proche de Bitcoin, plus rapide."],
+          ["XRP Ledger", "XRP", "r… (25 à 35 caractères) ou X…", "Plateformes : une seule adresse pour tous les clients, reconnus au tag de destination."],
+          ["TON", "TON", "EQ… ou UQ…, 48 caractères", "Lié à Telegram ; USDT aussi. Les paiements portent souvent un commentaire."],
+          ["Litecoin, Dogecoin, Bitcoin Cash", "LTC, DOGE, BCH", "L…, M…, ltc1… · D… · q… (bitcoincash:q…)", "Copies de Bitcoin : se tracent de la même façon."],
           ["Monero", "XMR", "4… ou 8…, 95 caractères", "Conçue pour être intraçable : montants et adresses cachés."],
+          ["Zcash", "ZEC", "t1…, t3… · zs1…, u1…", "Adresses transparentes traçables ; adresses blindées cachées, comme Monero."],
+          ["Pirate Chain", "ARRR", "zs1… (même format que Zcash)", "Entièrement blindée : rien n'est traçable."],
         ],
       },
       { type: "h", text: "Bitcoin" },
@@ -438,7 +442,7 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       {
         type: "p",
-        text: "D'autres réseaux ont repris exactement la même technique : BNB Chain (créée par Binance), Polygon, et des réseaux dits de « seconde couche » comme Base (créé par Coinbase) ou Arbitrum, qui traitent les transactions à part, pour moins cher, et inscrivent régulièrement un résumé sur Ethereum. Tous utilisent le même format d'adresse. Conséquence importante : **une adresse 0x… n'indique pas son réseau**. La même suite de caractères, contrôlée par la même clé, peut avoir des fonds sur Ethereum, Base, Arbitrum, Polygon, BNB Chain et d'autres, avec des historiques différents sur chacun. Sur une fiche Ethereum, Kryptoflux propose de basculer vers les autres réseaux : vérifiez-les tous ([[reseau-evm]]).",
+        text: "D'autres réseaux ont repris exactement la même technique : BNB Chain (créée par Binance), Polygon, Avalanche, et des réseaux dits de « seconde couche » comme Base (créé par Coinbase), Arbitrum ou Optimism, qui traitent les transactions à part, pour moins cher, et inscrivent régulièrement un résumé sur Ethereum. Tous utilisent le même format d'adresse. Conséquence importante : **une adresse 0x… n'indique pas son réseau**. La même suite de caractères, contrôlée par la même clé, peut avoir des fonds sur Ethereum, Base, Arbitrum, Optimism, Polygon, Avalanche, BNB Chain et d'autres, avec des historiques différents sur chacun. Sur une fiche Ethereum, Kryptoflux propose de basculer vers les autres réseaux : vérifiez-les tous ([[reseau-evm]]).",
       },
       { type: "diagram", id: "evm", caption: "La même adresse 0x… peut détenir des fonds différents sur chaque réseau compatible Ethereum." },
       { type: "h", text: "Tron" },
@@ -446,10 +450,23 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Tron fonctionne sur le même principe qu'Ethereum (contrats et jetons) avec des adresses qui commencent par T. Ses frais sont très bas (payés en TRX, sa monnaie, et réduits pour qui en a bloqué en garantie). C'est pourquoi l'USDT circule massivement sur Tron : c'est aujourd'hui l'un des réseaux les plus fréquents dans les escroqueries à l'investissement et le blanchiment par stablecoins. Bonne nouvelle : l'USDT sur Tron peut être gelé par Tether (chapitre suivant).",
       },
-      { type: "h", text: "Solana et Litecoin" },
+      { type: "h", text: "Solana, Litecoin et les copies de Bitcoin" },
       {
         type: "p",
         text: "[[solana|Solana]] est un réseau très rapide et peu cher, connu pour ses « memecoins », des jetons créés en quelques clics, souvent à des fins spéculatives, et pour les arnaques qui les accompagnent. Ses adresses sont des suites de 32 à 44 lettres et chiffres, sans préfixe. Litecoin, créé en 2011, est une copie de Bitcoin avec des blocs quatre fois plus rapides ; il se trace exactement de la même façon.",
+      },
+      {
+        type: "p",
+        text: "Dogecoin (adresses D…), né en 2013 d'une plaisanterie, et Bitcoin Cash, séparé de Bitcoin en 2017, fonctionnent aussi comme Bitcoin. Une adresse Bitcoin Cash s'écrit q… ou p…, souvent précédée de « bitcoincash: ». Son ancien format 1… existe encore et ressemble trait pour trait à une adresse Bitcoin : collez-la précédée de « bitcoincash: » pour la chercher sur le bon réseau.",
+      },
+      { type: "h", text: "XRP et TON" },
+      {
+        type: "p",
+        text: "Sur le XRP Ledger, les adresses commencent par r. Une plateforme y reçoit souvent tous ses clients sur une seule adresse et les reconnaît au **tag de destination**, un numéro joint au paiement : notez-le, c'est lui qui désigne le client dans la [[requisition|réquisition]]. Kryptoflux l'affiche sous chaque paiement. Une adresse au format X… réunit l'adresse et le tag : Kryptoflux la convertit.",
+      },
+      {
+        type: "p",
+        text: "TON est le réseau lié à la messagerie Telegram, qui y intègre un portefeuille. Ses adresses comptent 48 caractères et commencent par EQ… ou UQ… : deux écritures du même compte, que Kryptoflux ramène à une seule. L'USDT y circule aussi. Les paiements portent souvent un commentaire, qui joue le même rôle que le tag XRP pour les plateformes : Kryptoflux l'affiche.",
       },
       { type: "h", text: "Monero et les monnaies privées" },
       {
@@ -459,6 +476,10 @@ const BASE_CHAPTERS: Chapter[] = [
       {
         type: "p",
         text: "On ne trace donc pas les fonds sur la blockchain Monero : on travaille sur les points d'entrée et de sortie (plateforme où des euros, des bitcoins ou des USDT ont été changés en Monero, ou l'inverse) et sur le matériel saisi. Un portefeuille Monero saisi, ou sa « clé de visualisation » (qui permet de voir les paiements reçus sans pouvoir les dépenser), révèle son historique. De nombreuses plateformes régulées ont cessé de proposer Monero.",
+      },
+      {
+        type: "p",
+        text: "Zcash est mixte. Ses adresses **transparentes** (t1…, t3…) se suivent comme Bitcoin, et Kryptoflux les lit. Ses adresses **blindées** (zs1…, u1…) cachent l'expéditeur, le destinataire et le montant, comme Monero : on voit seulement l'argent entrer dans la partie blindée ou en sortir, ce que Kryptoflux signale sous le paiement. Pirate Chain (ARRR) est entièrement blindée et utilise le même format zs1… : Kryptoflux reconnaît ces adresses, sans pouvoir les suivre.",
       },
       {
         type: "note",
@@ -491,6 +512,12 @@ const BASE_CHAPTERS: Chapter[] = [
         options: ["Suivre les transactions Monero", "Les plateformes où l'on entre et sort de Monero", "Aucune"],
         answer: 1,
         why: "Monero cache les transactions ; les points de conversion restent des pistes.",
+      },
+      {
+        q: "Une victime a payé en XRP vers l'adresse d'une plateforme, avec un tag de destination. Que noter pour la réquisition ?",
+        options: ["L'adresse seule", "L'adresse et le tag de destination", "Le tag seul"],
+        answer: 1,
+        why: "L'adresse est partagée par tous les clients de la plateforme ; le tag désigne le client.",
       },
     ],
   },
@@ -1447,11 +1474,13 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Outil", "Réseaux", "Usage"],
         rows: [
-          ["Blockchair", "Multi-réseaux (surtout Bitcoin)", "Recherche par adresse, txid ou bloc ; montants, entrées, sorties, frais, date, confirmations."],
+          ["Blockchair", "Multi-réseaux (Bitcoin, Dogecoin, Bitcoin Cash, Zcash…)", "Recherche par adresse, txid ou bloc ; montants, entrées, sorties, frais, date, confirmations."],
           ["mempool.space", "Bitcoin", "Transactions en attente, blocs, niveau des frais ; détail d'une transaction (taille, taux en sat/vB, statut)."],
           ["Etherscan", "Ethereum", "Adresse, transaction, jeton, contrat, bloc ; champs From, To, Value et Token Transfers."],
           ["BscScan", "BNB Smart Chain", "Même présentation qu'Etherscan, monnaie BNB. Kryptoflux en lit les soldes et les transactions par txid ; pour l'historique complet d'une adresse, passez par BscScan."],
           ["Solana Explorer", "Solana", "Explorateur officiel du réseau : adresse, transaction (« signature »), comptes de jetons."],
+          ["XRPL Explorer", "XRP Ledger", "Explorateur de la fondation XRPL (livenet.xrpl.org) : compte, transaction, tag de destination."],
+          ["Tonviewer", "TON", "Adresse, transaction, jetons (USDT) et commentaires des paiements."],
           ["DeBank", "Ethereum et réseaux EVM", "Vue d'ensemble d'une adresse sur tous les réseaux EVM : jetons, valeur, positions DeFi."],
           ["Arkham", "Multi-réseaux", "Analyse et graphe (Visualizer), étiquettes d'entités. Compte nécessaire."],
         ],
@@ -1545,7 +1574,7 @@ const BASE_CHAPTERS: Chapter[] = [
       { type: "h", text: "Les explorateurs publics" },
       {
         type: "p",
-        text: "mempool.space et Blockchair (Bitcoin), litecoinspace.org (Litecoin), Blockscout et Etherscan (Ethereum et réseaux compatibles), BscScan (BNB Chain), Tronscan (Tron), Solana Explorer (Solana), DeBank et Arkham pour l'analyse. Chaque fiche Kryptoflux renvoie vers l'explorateur pour vérification croisée. Détail dans le chapitre <</cours/explorateurs|Explorateurs et outils d'analyse>>.",
+        text: "mempool.space et Blockchair (Bitcoin, Dogecoin, Bitcoin Cash, Zcash), litecoinspace.org (Litecoin), Blockscout et Etherscan (Ethereum et réseaux compatibles), Snowtrace (Avalanche), BscScan (BNB Chain), Tronscan (Tron), Solana Explorer (Solana), XRPL Explorer (XRP), Tonviewer (TON), DeBank et Arkham pour l'analyse. Chaque fiche Kryptoflux renvoie vers l'explorateur pour vérification croisée. Détail dans le chapitre <</cours/explorateurs|Explorateurs et outils d'analyse>>.",
       },
       { type: "h", text: "Les listes publiques" },
       {
