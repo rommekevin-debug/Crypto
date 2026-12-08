@@ -112,13 +112,11 @@ export function initNet(W: number, H: number, top: number): NetState {
 /**
  * Nouveau parcours, au hasard : sens tiré (gauche → droite ou haut → bas), départ sur un bord, arrivée sur le
  * bord opposé, chemin de lien en lien (plus court chemin sur des longueurs légèrement tirées au sort), jamais
- * identique au précédent. Sur grand écran, il évite de passer derrière le titre.
+ * identique au précédent. Il peut passer derrière le titre (atténué par le voile) : plus de place pour le trajet.
  */
 export function nextTrace(S: NetState, t: number, rand: () => number): void {
   const { W, H, top, n } = S;
   const prev = S.tr.join(",");
-  const mid = top + (H - top) / 2;
-  const behindTitle = (v: Node) => W >= 1000 && ((v.x - W / 2) / (W * 0.24)) ** 2 + ((v.y - mid) / ((H - top) * 0.32)) ** 2 < 1;
   const adj = n.map(() => [] as number[]);
   for (const e of S.e) {
     adj[e.a].push(e.b);
@@ -148,7 +146,7 @@ export function nextTrace(S: NetState, t: number, rand: () => number): void {
       done[u] = true;
       for (const v of adj[u]) {
         const len = Math.hypot(n[u].x - n[v].x, n[u].y - n[v].y);
-        const c = len * (w.get(`${Math.min(u, v)}-${Math.max(u, v)}`) ?? 1) * (pos(n[v]) < pos(n[u]) ? 1.8 : 1) * (behindTitle(n[v]) ? 4 : 1);
+        const c = len * (w.get(`${Math.min(u, v)}-${Math.max(u, v)}`) ?? 1) * (pos(n[v]) < pos(n[u]) ? 1.8 : 1);
         if (dist[u] + c < dist[v]) {
           dist[v] = dist[u] + c;
           back[v] = u;
