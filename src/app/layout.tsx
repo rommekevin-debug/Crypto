@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="sticky top-0 z-20 border-b border-border bg-chrome text-chrome-foreground shadow-[var(--shadow-sm)]">
           <div className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4">
             <Link href="/" className="mr-auto flex items-center gap-2.5" aria-label="Kryptoflux — accueil">
-              <Logo className="text-foreground" />
+              <Logo />
               <span className="display text-[19px] tracking-[-0.01em]">Kryptoflux</span>
             </Link>
             <ProjectPill />
