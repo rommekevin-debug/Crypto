@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Card, CardHead } from "@/components/ui/card";
+import { IconShield } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 
 const STORE = "kryptoflux:cles-api";
@@ -21,17 +23,14 @@ function read(): Record<string, string> {
   }
 }
 
-/** Version locale : les clés d'API (facultatives) restent dans ce navigateur, sur ce poste. */
+/** Version locale, page Paramètres : les clés d'API (facultatives) restent dans ce navigateur, sur ce poste. */
 export function ApiKeysCard() {
   const [values, setValues] = useState<Record<string, string>>(read);
   const [msg, setMsg] = useState<string | null>(null);
   return (
-    <details className="group rounded-xl border border-border bg-card p-3.5 text-sm">
-      <summary className="flex cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
-        <span className="flex-1">Clés d&apos;API (facultatif)</span>
-        <span className="chevron shrink-0 transition-transform group-open:rotate-90" aria-hidden />
-      </summary>
-      <div className="mt-3 space-y-3">
+    <Card className="text-sm">
+      <CardHead icon={IconShield} tone="var(--hypothese)" eyebrow="Facultatif" title="Clés d'API" />
+      <div className="space-y-3">
         <p className="text-xs text-muted-foreground">
           Sans clé, Bitcoin, Litecoin, Dogecoin, Bitcoin Cash, Zcash, Ethereum, Optimism, Avalanche, Tron, Solana, XRP et TON fonctionnent. Les clés sont gardées dans ce navigateur, sur ce poste, et envoyées
           uniquement à la source concernée.
@@ -65,6 +64,6 @@ export function ApiKeysCard() {
         </Button>
         {msg && <p className="text-xs text-muted-foreground">{msg}</p>}
       </div>
-    </details>
+    </Card>
   );
 }

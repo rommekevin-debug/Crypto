@@ -1,25 +1,17 @@
 diff --git a/src/app/aide/page.tsx b/src/app/aide/page.tsx
-index bc73dce..461cd3b 100644
+index 5a28cf6..abc6b7c 100644
 --- a/src/app/aide/page.tsx
 +++ b/src/app/aide/page.tsx
-@@ -5,6 +5,7 @@ import { HelpTabs } from "@/components/help/help-tabs";
- import { GlossaryFilter } from "@/components/help/glossary-filter";
- import { IconBook, IconDoc } from "@/components/ui/icons";
- import { ReplayTour } from "@/components/help/tour";
-+import { ApiKeysCard } from "../../../local/keys-card";
- import { EXAMPLES } from "@/lib/help/examples";
- import { SourceList } from "@/components/cours/sources";
- import { GLOSSARY, GLOSSARY_BY_ID } from "@/lib/help/glossary";
-@@ -85,7 +86,7 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
+@@ -85,7 +85,7 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
        <>
-         Le dossier est enregistré dans cet appareil seulement. Exportez-le régulièrement (menu Dossiers → « Exporter ») : le fichier sert de
+         Le dossier est enregistré dans cet appareil seulement. Exportez-le régulièrement (Dossiers → « Exporter un dossier ») : le fichier sert de
          sauvegarde, se transmet à un collègue et se rouvre avec « Importer ». Son empreinte <a href="#sha256">SHA-256</a> permet de prouver
 -        qu&apos;il n&apos;a pas été modifié. Pour la procédure, « Rapport PDF » produit un document avec le schéma, les tableaux, les étiquettes et le journal ;
 +        qu&apos;il n&apos;a pas été modifié. Pour la procédure, « Rapport PDF » produit un document avec le schéma, les tableaux, et les étiquettes ;
          « Tableau CSV » liste les transactions parcourues pour un tableur.
        </>
      ),
-@@ -110,7 +111,7 @@ const FAQ: { q: string; a: string }[] = [
+@@ -110,7 +110,7 @@ const FAQ: { q: string; a: string }[] = [
    },
    {
      q: "Mes recherches sont-elles visibles par quelqu'un ?",
@@ -28,14 +20,6 @@ index bc73dce..461cd3b 100644
    },
    {
      q: "J'ai changé de téléphone ou vidé le navigateur : mon dossier a disparu ?",
-@@ -146,6 +147,7 @@ export default function AidePage() {
-         </LinkCard>
-       </div>
-       <ReplayTour />
-+      <ApiKeysCard />
- 
-       <HelpTabs
-         sections={[
 diff --git a/src/app/page.tsx b/src/app/page.tsx
 index 7a7ff3c..eddb00b 100644
 --- a/src/app/page.tsx
@@ -47,6 +31,26 @@ index 7a7ff3c..eddb00b 100644
 -        Requêtes faites par le serveur · dossiers gardés sur cet appareil · aucun traceur
 +        Requêtes faites depuis ce poste · dossiers gardés sur cet appareil · aucun traceur
        </p>
+     </div>
+   );
+diff --git a/src/app/parametres/page.tsx b/src/app/parametres/page.tsx
+index 9f717fc..8fdb925 100644
+--- a/src/app/parametres/page.tsx
++++ b/src/app/parametres/page.tsx
+@@ -1,6 +1,7 @@
+ import type { Metadata } from "next";
+ import { PageHeader } from "@/components/ui/card";
+ import { DeviceData } from "@/components/settings/device-data";
++import { ApiKeysCard } from "../../../local/keys-card";
+ 
+ export const metadata: Metadata = { title: "Paramètres — Kryptoflux" };
+ 
+@@ -10,6 +11,7 @@ export default function ParametresPage() {
+       <PageHeader title="Paramètres">
+         Réglages et données de cet appareil.
+       </PageHeader>
++      <ApiKeysCard />
+       <DeviceData />
      </div>
    );
 diff --git a/src/app/recherche/search-form.tsx b/src/app/recherche/search-form.tsx
@@ -76,10 +80,10 @@ index 9fc1ad7..9f0f61a 100644
            } catch (err) {
              setMsg(err instanceof Error ? err.message : "Enregistrement impossible.");
 diff --git a/src/components/dossiers/dossiers-view.tsx b/src/components/dossiers/dossiers-view.tsx
-index e0ed18b..355dc7a 100644
+index 2f91756..36f9aa8 100644
 --- a/src/components/dossiers/dossiers-view.tsx
 +++ b/src/components/dossiers/dossiers-view.tsx
-@@ -37,9 +37,9 @@ import { useProjects } from "./use-projects";
+@@ -38,9 +38,9 @@ import { useProjects } from "./use-projects";
  /* ---------- Appels serveur : signature d'export et vérification des signatures ---------- */
  
  async function verify(records: AuditRecord[]): Promise<{ total: number; valid: number }> {
@@ -92,16 +96,16 @@ index e0ed18b..355dc7a 100644
  }
  
  type FileOut = Pick<ExportedFile, "filename" | "content" | "sha256" | "bytes"> & { mime?: string };
-@@ -195,7 +195,7 @@ function StorageNotice() {
-         {usage && <span className="mono ml-auto hidden text-muted-foreground sm:inline">{usage}</span>}
+@@ -256,7 +256,7 @@ function StorageNotice() {
+         </span>
        </summary>
        <p className="px-3.5 pb-3 leading-relaxed text-muted-foreground">
 -        Les dossiers sont enregistrés uniquement dans ce navigateur, jamais sur le serveur. Ils peuvent être effacés (nettoyage, navigation
 +        Les dossiers sont enregistrés uniquement dans ce navigateur, sur ce poste. Ils peuvent être effacés (nettoyage, navigation
          privée ; sur iPhone, après 7 jours sans visite si le site n&apos;est pas ajouté à l&apos;écran d&apos;accueil). Le fichier de sauvegarde
          se réimporte sur n&apos;importe quel appareil.
-         {usage && <span className="mt-1 block">Espace utilisé : {usage}{persisted ? " · stockage persistant accordé" : ""}</span>}
-@@ -320,15 +320,9 @@ function IntegrityView({ report }: { report: IntegrityReport }) {
+       </p>
+@@ -374,15 +374,9 @@ function IntegrityView({ report }: { report: IntegrityReport }) {
    const okRaw = report.raw.corrupted === 0;
    return (
      <div className={`rounded-md border p-2 text-xs ${okSig && okRaw ? "border-in" : "border-destructive"}`}>
@@ -117,15 +121,15 @@ index e0ed18b..355dc7a 100644
      </div>
    );
  }
-@@ -368,7 +362,6 @@ function ProjectCard({ project, active }: { project: Project; active?: boolean }
-       <PrejudiceCard project={project} active={active} />
-       <ExportPanel project={project} />
+@@ -430,7 +424,6 @@ function ProjectCard({ project, active, onExport }: { project: Project; active?:
+         </Link>
+       </div>
        <AddressList project={project} />
 -      <Traceability project={project} />
        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
          {active && (
            <Button size="sm" variant="outline" onClick={() => void setActive(null)}>
-@@ -408,7 +401,7 @@ function AddressList({ project }: { project: Project }) {
+@@ -470,7 +463,7 @@ function AddressList({ project }: { project: Project }) {
            </Link>
          }
        >
@@ -134,7 +138,7 @@ index e0ed18b..355dc7a 100644
        </EmptyState>
      );
    return (
-@@ -526,7 +519,7 @@ function ScratchCard({ scratch }: { scratch: Project }) {
+@@ -588,7 +581,7 @@ function ScratchCard({ scratch, onExport }: { scratch: Project; onExport: () =>
      <Card>
        <CardHead icon={IconSearch} tone="var(--etabli)" eyebrow="Sans dossier" title="Consultation libre en cours" />
        <p className="mb-3 text-xs text-muted-foreground">
@@ -170,7 +174,7 @@ index fe9acc9..f0996c6 100644
        )}
        {report && (
 diff --git a/src/components/home/parcours.tsx b/src/components/home/parcours.tsx
-index 5f9a29e..361d041 100644
+index 7c00e41..bf82b09 100644
 --- a/src/components/home/parcours.tsx
 +++ b/src/components/home/parcours.tsx
 @@ -141,7 +141,7 @@ const PARCOURS: Step[] = [
@@ -183,10 +187,10 @@ index 5f9a29e..361d041 100644
  
  /** Affiche une scène dessinée en SCENE_W × SCENE_H, à la largeur de la carte (agrandie au plus de 1,3 fois, centrée). */
 diff --git a/src/components/shell/palette-panel.tsx b/src/components/shell/palette-panel.tsx
-index 53980ab..75b0362 100644
+index 15e5314..f1774af 100644
 --- a/src/components/shell/palette-panel.tsx
 +++ b/src/components/shell/palette-panel.tsx
-@@ -172,7 +172,7 @@ export default function PalettePanel({ onClose }: { onClose: () => void }) {
+@@ -174,7 +174,7 @@ export default function PalettePanel({ onClose }: { onClose: () => void }) {
      if (e.run) return void e.run();
      if (!e.href) return;
      // Fiches et ancres : chargement complet, la page relit la référence après « # ».
@@ -196,18 +200,27 @@ index 53980ab..75b0362 100644
    };
  
 diff --git a/src/components/watch/watch-center.tsx b/src/components/watch/watch-center.tsx
-index 741a7a6..6e2394b 100644
+index 63e6d06..ed96e63 100644
 --- a/src/components/watch/watch-center.tsx
 +++ b/src/components/watch/watch-center.tsx
-@@ -84,7 +84,7 @@ export function WatchCenter() {
+@@ -110,8 +110,6 @@ export function WatchCenter() {
+           </div>
          </Card>
-       ))}
- 
--      <p className="text-xs text-muted-foreground">Application fermée = aucun contrôle. Chaque contrôle est inscrit au journal du dossier.</p>
-+      <p className="text-xs text-muted-foreground">Application fermée = aucun contrôle.</p>
+       )}
+-
+-      <p className="text-xs text-muted-foreground">Chaque contrôle est inscrit au journal du dossier.</p>
      </div>
    );
  }
+@@ -182,7 +180,7 @@ function Actions({ e, className }: { e: Entry; className?: string }) {
+           setBusy(true);
+           if (!e.open) await setActive(e.p.kind === "dossier" ? e.p.id : null);
+           // Chargement complet volontaire : la fiche relit la référence après « # ».
+-          window.location.assign(sheetHref(e.a));
++          window.__kfNavigate(sheetHref(e.a));
+         }}
+       >
+         Consulter
 diff --git a/src/lib/export/deliver.ts b/src/lib/export/deliver.ts
 index 38e5d55..2c677a1 100644
 --- a/src/lib/export/deliver.ts

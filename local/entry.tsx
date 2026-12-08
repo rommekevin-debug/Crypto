@@ -15,6 +15,7 @@ import * as CoursRevision from "@/app/cours/revision/page";
 import * as CoursChapitre from "@/app/cours/[chapitre]/page";
 import * as Dossiers from "@/app/dossiers/page";
 import * as Graphe from "@/app/graphe/page";
+import * as Parametres from "@/app/parametres/page";
 import * as Procedure from "@/app/procedure/page";
 import * as Recherche from "@/app/recherche/page";
 import * as Requisition from "@/app/requisition/page";
@@ -38,6 +39,7 @@ const STATIC: Record<string, PageModule> = {
   "/cours/revision": CoursRevision as unknown as PageModule,
   "/dossiers": Dossiers as unknown as PageModule,
   "/graphe": Graphe as unknown as PageModule,
+  "/parametres": Parametres as unknown as PageModule,
   "/procedure": Procedure as unknown as PageModule,
   "/recherche": Recherche as unknown as PageModule,
   "/requisition": Requisition as unknown as PageModule,

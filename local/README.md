@@ -23,7 +23,7 @@ sur le site touche une ligne adaptée pour la version locale : mettre à jour `v
 |---|---|
 | Requêtes faites par le serveur (IP de l'utilisateur masquée) | Requêtes faites depuis le poste (les sources voient son IP) |
 | Journal des consultations signé par le serveur | Journal retiré de l'interface et du rapport PDF |
-| Clés d'API dans les variables Vercel | Clés facultatives saisies dans Aide → « Clés d'API », gardées dans le navigateur |
+| Clés d'API dans les variables Vercel | Clés facultatives saisies dans Paramètres → « Clés d'API », gardées dans le navigateur |
 | Mot de passe d'accès facultatif | Sans objet (fichier sur le poste) |
 | Solana : nœud de la Solana Foundation | Solana : nœud public PublicNode (le premier refuse les navigateurs) |
 | Mode hors ligne par service worker | Sans objet (tout est dans le fichier) |
