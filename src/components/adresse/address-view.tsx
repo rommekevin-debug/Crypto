@@ -67,7 +67,7 @@ export function AddressView() {
         </Link>
       </PageHeader>
       {!address.trim() ? (
-        <div className="space-y-3">
+        <div className="space-y-3 desk:max-w-3xl">
           <p className="text-sm text-muted-foreground">Collez l&apos;adresse à consulter : le réseau est reconnu automatiquement.</p>
           <SearchForm />
         </div>
@@ -76,7 +76,7 @@ export function AddressView() {
       ) : shielded?.ok ? (
         <ShieldedAddressSheet address={shielded.address} kind={shielded.kind} />
       ) : !detected.ok ? (
-        <div className="space-y-3">
+        <div className="space-y-3 desk:max-w-3xl">
           <Card className="border-destructive">
             <p className="text-sm text-destructive">{detected.error}</p>
           </Card>
@@ -160,10 +160,13 @@ function SheetLoader({ chain, address }: { chain: Chain; address: string }) {
         </Card>
       )}
       {sheet && (
-        <>
-          <Summary sheet={sheet} />
+        // Ordinateur : la fiche à gauche (elle reste visible pendant qu'on parcourt la liste), les transactions à droite.
+        <div className="space-y-5 desk:grid desk:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] desk:items-start desk:gap-8 desk:space-y-0">
+          <div className="space-y-5 desk:sticky desk:top-24 desk:max-h-[calc(100dvh-7rem)] desk:overflow-y-auto desk:overscroll-contain desk:pr-1">
+            <Summary sheet={sheet} />
+          </div>
           <TransferList chain={sheet.summary.chain} address={sheet.summary.address} assets={sheet.assets} />
-        </>
+        </div>
       )}
     </>
   );

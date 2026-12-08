@@ -46,7 +46,7 @@ export function TopNav() {
   const isActive = useActive();
   const alerts = useWatchAlerts();
   return (
-    <nav aria-label="Navigation principale" data-tour="menu" className="hidden items-center gap-1 sm:flex">
+    <nav aria-label="Navigation principale" data-tour="menu" className="hidden items-center gap-1 sm:flex desk:-order-1 desk:mr-auto desk:gap-2">
       {ITEMS.map((i) => {
         const on = isActive(i.match);
         return (
@@ -55,7 +55,7 @@ export function TopNav() {
             href={i.href}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "relative px-2.5 py-1.5 text-[13px] underline-offset-[6px] transition-colors",
+              "relative px-2.5 py-1.5 text-[13px] underline-offset-[6px] transition-colors desk:text-sm",
               on ? "font-semibold text-chrome-foreground underline decoration-2" : "text-chrome-muted hover:text-chrome-foreground",
             )}
           >

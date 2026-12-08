@@ -155,11 +155,11 @@ export default function AidePage() {
             content: (
               <div className={prose}>
                 <h2 className="mb-1 text-lg font-semibold">Suivre des fonds en 8 étapes</h2>
-                <p className="mb-3 text-muted-foreground">
+                <p className="mb-3 text-muted-foreground desk:max-w-[70ch]">
                   Aucune connaissance en cryptomonnaie n&apos;est nécessaire. Les mots soulignés en pointillés dans l&apos;outil
                   s&apos;expliquent d&apos;un toucher.
                 </p>
-                <ol className="space-y-2.5">
+                <ol className="space-y-2.5 desk:grid desk:grid-cols-2 desk:gap-3 desk:space-y-0">
                   {STEPS.map((s, i) => (
                     <li key={s.title} className="flex gap-3 rounded-xl border border-border bg-card p-3.5">
                       <span className="mono flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
@@ -182,7 +182,7 @@ export default function AidePage() {
               <div className={prose}>
                 <h2 className="mb-1 text-lg font-semibold">S&apos;exercer avec des adresses publiques</h2>
                 <p className="mb-3 text-muted-foreground">Adresses célèbres, sans lien avec une affaire. Touchez pour ouvrir leur fiche.</p>
-                <ul className="space-y-2">
+                <ul className="space-y-2 desk:grid desk:grid-cols-3 desk:gap-3 desk:space-y-0">
                   {EXAMPLES.map((e) => (
                     <li key={e.address}>
                       <a href={`/adresse#${e.address}`} className="tap-card block rounded-xl border border-border bg-card p-3.5 text-foreground! no-underline!">
@@ -202,7 +202,7 @@ export default function AidePage() {
             content: (
               <div className={prose}>
                 <h2 className="mb-3 text-lg font-semibold">Bonnes pratiques</h2>
-                <ul className="space-y-2">
+                <ul className="space-y-2 desk:grid desk:grid-cols-2 desk:gap-3 desk:space-y-0">
                   {PRACTICES.map((p) => (
                     <li key={p} className="flex gap-2.5 rounded-xl border border-border bg-card p-3.5">
                       <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
@@ -219,7 +219,7 @@ export default function AidePage() {
             content: (
               <div className={prose}>
                 <h2 className="mb-3 text-lg font-semibold">Questions fréquentes</h2>
-                <div className="space-y-2">
+                <div className="space-y-2 desk:grid desk:grid-cols-2 desk:items-start desk:gap-3 desk:space-y-0">
                   {FAQ.map((f) => (
                     <details key={f.q} className="group rounded-xl border border-border bg-card p-3.5">
                       <summary className="flex cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
@@ -240,7 +240,7 @@ export default function AidePage() {
               <div className={`space-y-3 ${prose}`}>
                 <h2 className="text-lg font-semibold">Lexique</h2>
                 <GlossaryFilter total={GLOSSARY.length} />
-                <dl className="space-y-2.5">
+                <dl className="space-y-2.5 desk:columns-2 desk:gap-3 desk:space-y-0 desk:[&>div]:mb-3 desk:[&>div]:break-inside-avoid">
                   {[...GLOSSARY]
                     .sort((a, b) => a.term.localeCompare(b.term, "fr"))
                     .map((g) => (

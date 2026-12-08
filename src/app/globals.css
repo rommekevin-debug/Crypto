@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* « desk » : ordinateur seulement (écran d'au moins 1280 px ET souris). Téléphones et tablettes ne sont
+   jamais concernés, même une tablette tenue à l'horizontale. Les mises en page larges l'utilisent. */
+@custom-variant desk (@media (min-width: 80rem) and (hover: hover) and (pointer: fine));
+
 /*
  * Thème sombre unique, graphite : cartes éclairées par le haut sur un fond gris profond, ombres en couches
  * (bloc posé, carte cliquable qui se soulève, élément flottant), angles arrondis. Une seule couleur

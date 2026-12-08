@@ -32,8 +32,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="fr" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
         <header className="sticky top-0 z-20 border-b border-border bg-chrome text-chrome-foreground shadow-[var(--shadow-sm)]">
-          <div className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4">
-            <Link href="/" className="mr-auto flex items-center gap-2.5" aria-label="Kryptoflux — accueil">
+          <div className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4 desk:h-16 desk:max-w-none desk:gap-5 desk:px-8">
+            <Link href="/" className="mr-auto flex items-center gap-2.5 desk:-order-2 desk:mr-6" aria-label="Kryptoflux — accueil">
               <Logo />
               <span className="display text-[19px] tracking-[-0.01em]">Kryptoflux</span>
             </Link>
@@ -49,12 +49,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             )}
           </div>
         </header>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-5 pb-28 sm:pb-10">
+        <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-5 pb-28 sm:pb-10 desk:max-w-[100rem] desk:px-8 desk:pt-8">
           <OfflineSupport />
           <WatchBanner />
           {children}
         </main>
-        <footer className="mx-auto w-full max-w-4xl px-4 pb-28 text-[11px] leading-relaxed text-muted-foreground sm:pb-8">
+        <footer className="mx-auto w-full max-w-4xl px-4 pb-28 text-[11px] leading-relaxed text-muted-foreground sm:pb-8 desk:max-w-[100rem] desk:px-8">
           <div className="border-t border-border pt-4">
             Outil d&apos;aide à l&apos;analyse fondé sur des sources ouvertes. Les attributions sont indicatives et doivent être
             confirmées par réquisition.

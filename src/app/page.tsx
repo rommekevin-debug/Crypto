@@ -38,22 +38,22 @@ export default function Home() {
     <div className="space-y-5">
       <Welcome />
       <Tour id="accueil" steps={VISITE} />
-      <section className="space-y-4 border-b border-rule pb-6">
-        <div className="grid items-center gap-4 sm:grid-cols-[1.1fr_1fr]">
-          <div>
+      <section className="space-y-4 border-b border-rule pb-6 desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] desk:items-center desk:gap-x-16 desk:gap-y-7 desk:space-y-0 desk:pt-6 desk:pb-12">
+        <div className="grid items-center gap-4 sm:grid-cols-[1.1fr_1fr] desk:contents">
+          <div className="desk:col-start-1 desk:self-end">
             <p className="eyebrow">Analyse de flux · sources ouvertes</p>
-            <h1 className="mt-1.5 text-[30px] leading-[1.08] sm:text-[40px]">
+            <h1 className="mt-1.5 text-[30px] leading-[1.08] sm:text-[40px] desk:mt-3 desk:text-[64px] desk:leading-[1.02]">
               Suivre l&apos;argent,
               <br />
               <span className="accent-text">adresse après adresse.</span>
             </h1>
           </div>
-          <FlowIllustration className="mx-auto w-full max-w-[360px]" />
+          <FlowIllustration className="mx-auto w-full max-w-[360px] desk:col-start-2 desk:row-span-3 desk:row-start-1 desk:max-w-[620px]" />
         </div>
-        <div id="recherche" data-tour="recherche" className="scroll-mt-20">
+        <div id="recherche" data-tour="recherche" className="scroll-mt-20 desk:col-start-1">
           <SearchForm />
         </div>
-        <div>
+        <div className="desk:col-start-1 desk:self-start">
           <p className="eyebrow mb-2">Blockchains prises en charge</p>
           <div className="-mx-4 space-y-2 sm:mx-0">
             <LogoMarquee label="Blockchains prises en charge (1 sur 2)" items={chainChips(0)} />
@@ -80,15 +80,19 @@ export default function Home() {
         </div>
       </section>
 
-      <Resume />
+      <div className="space-y-5 desk:grid desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:items-start desk:gap-10 desk:space-y-0">
+        <div className="space-y-5">
+          <Resume />
 
-      <Dashboard />
+          <Dashboard />
 
-      <LinkCard href="/procedure" data-tour="procedure" icon={IconDoc} tone="var(--out)" title="Aide à la procédure" className="-mt-3">
-        Trames de PV pré-remplies ou vierges.
-      </LinkCard>
+          <LinkCard href="/procedure" data-tour="procedure" icon={IconDoc} tone="var(--out)" title="Aide à la procédure" className="-mt-3">
+            Trames de PV pré-remplies ou vierges.
+          </LinkCard>
+        </div>
 
-      <Parcours />
+        <Parcours />
+      </div>
 
       <p className="flex items-center gap-2 text-[11px] text-muted-foreground">
         <IconShield width={14} height={14} className="shrink-0" />

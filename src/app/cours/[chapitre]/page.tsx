@@ -35,7 +35,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapit
     { id: "quiz-section", title: "Vérifiez vos acquis (quiz)" },
   ];
   return (
-    <div className="md:grid md:grid-cols-[15rem_1fr] md:gap-8">
+    <div className="md:grid md:grid-cols-[15rem_1fr] md:gap-8 desk:grid-cols-[16rem_minmax(0,54rem)] desk:justify-center desk:gap-14">
       <aside className="hidden md:block">
         <nav aria-label="Chapitres du cours" className="sticky top-20 max-h-[calc(100dvh-6rem)] space-y-5 overflow-y-auto pb-4">
           <Link href="/cours" className="eyebrow block px-2.5">

@@ -56,14 +56,14 @@ export function TransactionView() {
         </Link>
       </PageHeader>
       {!ref.trim() ? (
-        <div className="space-y-3">
+        <div className="space-y-3 desk:max-w-3xl">
           <p className="text-sm text-muted-foreground">
             Collez l&apos;identifiant de la transaction (<Term id="txid">txid</Term>) : le réseau est reconnu automatiquement.
           </p>
           <SearchForm />
         </div>
       ) : !d || !d.ok ? (
-        <div className="space-y-3">
+        <div className="space-y-3 desk:max-w-3xl">
           <Card className="border-destructive">
             <p className="text-sm text-destructive">{d && !d.ok ? d.error : "Identifiant de transaction non reconnu."}</p>
           </Card>
@@ -156,7 +156,9 @@ function TxSheet({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelBri
     `tx:${ref}`,
   );
   return (
-    <>
+    // Ordinateur : la fiche à gauche (fixe pendant le défilement), les mouvements à droite.
+    <div className="space-y-5 desk:grid desk:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] desk:items-start desk:gap-8 desk:space-y-0">
+      <div className="space-y-5 desk:sticky desk:top-24">
       <section className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -196,8 +198,11 @@ function TxSheet({ tx, labels }: { tx: TxDetail; labels: Record<string, LabelBri
         {tx.note && <p className="border-t border-border p-3.5 text-[13px] font-medium text-probable">{tx.note}</p>}
       </section>
       <BreakCard tx={tx} labels={labels} />
-      {tx.btc ? <UtxoView tx={tx} btc={tx.btc} labels={labels} /> : <Movements tx={tx} labels={labels} />}
-    </>
+      </div>
+      <div className="space-y-5">
+        {tx.btc ? <UtxoView tx={tx} btc={tx.btc} labels={labels} /> : <Movements tx={tx} labels={labels} />}
+      </div>
+    </div>
   );
 }
 
@@ -378,8 +383,11 @@ function UtxoView({ tx, btc, labels }: { tx: TxDetail; btc: NonNullable<TxDetail
   );
   return (
     <>
-      {list(<Term id="entrees-sorties">Entrées (payeurs)</Term>, btc.inputs, false)}
-      {list("Sorties (destinataires)", btc.outputs, true)}
+      {/* Ordinateur : entrées et sorties côte à côte, l'argent se lit de gauche à droite. */}
+      <div className="space-y-5 desk:grid desk:grid-cols-2 desk:items-start desk:gap-6 desk:space-y-0">
+        {list(<Term id="entrees-sorties">Entrées (payeurs)</Term>, btc.inputs, false)}
+        {list("Sorties (destinataires)", btc.outputs, true)}
+      </div>
       <p className="text-xs text-muted-foreground">
         Une sortie peut être la <Term id="monnaie-rendue">monnaie rendue</Term> au payeur. « + Graphe » relie les payeurs à la sortie choisie.
       </p>

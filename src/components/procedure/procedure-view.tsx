@@ -186,7 +186,7 @@ export function ProcedureView() {
 
   return (
     <div className="space-y-5">
-      <div role="radiogroup" aria-label="Trame" className="grid grid-cols-2 gap-3">
+      <div role="radiogroup" aria-label="Trame" className="grid grid-cols-2 gap-3 desk:grid-cols-4">
         {IDS.map((id) => {
           const { icon: I, tone } = ICONS[id];
           const on = tpl === id;
@@ -211,6 +211,8 @@ export function ProcedureView() {
       </div>
       <p className="-mt-2 text-sm text-muted-foreground">{TEMPLATES[tpl].when}</p>
 
+      <div className="space-y-5 desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] desk:items-start desk:gap-8 desk:space-y-0">
+      <div className="space-y-5">
       <AnimatedTabs
         label="Version"
         value={mode}
@@ -399,7 +401,9 @@ export function ProcedureView() {
           </Card>
         </div>
       )}
+      </div>
 
+      <div className="space-y-5 desk:sticky desk:top-24">
       <Card className="space-y-3">
         <CardTitle icon={IconDownload} className="mb-0">Exporter</CardTitle>
         <div className="grid grid-cols-2 gap-2">
@@ -430,6 +434,8 @@ export function ProcedureView() {
           ))}
         </ul>
       </details>
+      </div>
+      </div>
     </div>
   );
 }

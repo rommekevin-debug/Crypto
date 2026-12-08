@@ -81,7 +81,8 @@ export function RequisitionView() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] desk:items-start desk:gap-6 desk:space-y-0">
+      <div className="space-y-5">
       <Card>
         <CardTitle icon={IconDoc}>Quelle demande ?</CardTitle>
         <div role="radiogroup" aria-label="Type de demande" className="grid gap-2 sm:grid-cols-2">
@@ -152,6 +153,7 @@ export function RequisitionView() {
           </>
         )}
       </Card>
+      </div>
 
       <Card>
         <CardTitle icon={IconTag}>Rédaction</CardTitle>
@@ -227,19 +229,19 @@ export function RequisitionView() {
             Télécharger (.txt)
           </Button>
         </div>
-        <pre tabIndex={0} aria-label="Projet de réquisition" className="mono mt-3 max-h-[28rem] overflow-auto rounded-lg border border-border bg-muted/40 p-3 text-xs whitespace-pre-wrap">
+        <pre tabIndex={0} aria-label="Projet de réquisition" className="mono mt-3 max-h-[28rem] overflow-auto desk:max-h-[40rem] rounded-lg border border-border bg-muted/40 p-3 text-xs whitespace-pre-wrap">
           {text}
         </pre>
       </Card>
 
-      <Card id="annuaire">
+      <Card id="annuaire" className="desk:col-span-2">
         <CardTitle icon={IconGlobe}>Où envoyer ?</CardTitle>
-        <p className="mb-3 text-xs text-muted-foreground">
+        <p className="mb-3 text-xs text-muted-foreground desk:max-w-[70ch]">
           Canaux publiés par les plateformes elles-mêmes, vérifiés le {PLATFORMS_CHECKED_AT}. Ces pages changent : contrôlez-les avant envoi.
         </p>
-        <ul className="divide-y divide-border">
+        <ul className="divide-y divide-border desk:grid desk:grid-cols-3 desk:gap-x-8 desk:divide-y-0">
           {PLATFORMS.map((p) => (
-            <li key={p.name} className="py-2.5 text-sm">
+            <li key={p.name} className="py-2.5 text-sm desk:border-t desk:border-border">
               <p className="font-medium">
                 {p.name}
                 {!p.url && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[11px] font-normal text-muted-foreground">canal non vérifié</span>}
@@ -254,7 +256,7 @@ export function RequisitionView() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-muted-foreground">{NO_CHANNEL_ADVICE}</p>
+        <p className="mt-3 text-xs text-muted-foreground desk:max-w-[70ch]">{NO_CHANNEL_ADVICE}</p>
       </Card>
     </div>
   );

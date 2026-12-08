@@ -39,11 +39,12 @@ export function CommandPalette() {
         onPointerEnter={() => void load()}
         onFocus={() => void load()}
         aria-haspopup="dialog"
-        aria-label="Rechercher dans Kryptoflux"
         title="Rechercher (Ctrl K)"
-        className="-mr-1.5 flex size-10 shrink-0 items-center justify-center rounded-lg text-chrome-muted transition-[background-color,color,scale] duration-150 hover:bg-foreground/5 hover:text-chrome-foreground active:scale-95"
+        className="-mr-1.5 flex size-10 shrink-0 items-center justify-center rounded-lg text-chrome-muted transition-[background-color,color,scale] duration-150 hover:bg-foreground/5 hover:text-chrome-foreground active:scale-95 desk:mr-0 desk:h-10 desk:w-64 desk:2xl:w-[22rem] desk:justify-start desk:gap-2.5 desk:border desk:border-border desk:bg-foreground/[0.03] desk:px-3 desk:text-[13px] desk:active:scale-100"
       >
-        <IconSearch width={20} height={20} aria-hidden />
+        <IconSearch width={20} height={20} className="desk:size-4" aria-hidden />
+        <span className="sr-only flex-1 text-left desk:not-sr-only desk:truncate desk:whitespace-nowrap">Rechercher une adresse, un txid</span>
+        <kbd aria-hidden className="mono hidden rounded border border-border px-1.5 text-[11px] desk:block">Ctrl K</kbd>
       </button>
       {open && <PalettePanel onClose={close} />}
     </>

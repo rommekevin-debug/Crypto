@@ -442,7 +442,7 @@ function GraphInner({ project }: { project: Project | null }) {
               </button>
             </p>
           )}
-          <div className="relative h-[62vh] min-h-[380px] overflow-hidden rounded-xl border border-border bg-card" aria-label="Graphe des flux" data-tour="schema">
+          <div className="relative h-[62vh] min-h-[380px] overflow-hidden rounded-xl border border-border bg-card desk:h-[calc(100dvh-17rem)] desk:min-h-[560px]" aria-label="Graphe des flux" data-tour="schema">
             <ReactFlow
               nodes={nodes}
               edges={edges}
@@ -501,6 +501,7 @@ function GraphInner({ project }: { project: Project | null }) {
               Réorganiser automatiquement
             </Button>
           </div>
+          <div className="space-y-3 desk:grid desk:grid-cols-2 desk:items-start desk:gap-4 desk:space-y-0">
           <Card className="space-y-2" data-tour="export">
             <CardTitle icon={IconDownload} className="mb-0">Exporter le graphe</CardTitle>
             <div className="flex flex-wrap gap-2">
@@ -521,6 +522,7 @@ function GraphInner({ project }: { project: Project | null }) {
             )}
           </Card>
           <LooseEnds ends={ends} />
+          </div>
         </>
       )}
     </div>
@@ -648,7 +650,7 @@ function Legend() {
 
 function EmptyGraph() {
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 desk:grid desk:grid-cols-2 desk:items-stretch desk:gap-6 desk:space-y-0">
       <EmptyState
         icon={IconGraph}
         tone="var(--hypothese)"

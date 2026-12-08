@@ -12,6 +12,9 @@ import { runTrace, type TraceReport } from "@/lib/trace/run";
 import { short } from "@/lib/ui/format";
 
 /** Point de départ du suivi pour un flux du graphe : les fonds arrivés à l'adresse de destination. */
+/** Limites de sauts proposées pour le suivi automatique (20 au plus). Flux proposés : 3 par saut au plus. */
+const HOP_CHOICES = [10, 20] as const;
+
 export function arrivalOf(flow: Flow): Arrival | null {
   if (flow.kind !== "transaction" || !flow.raw || !flow.time || flow.decimals === null || !flow.asset) return null;
   return { chain: flow.chain, address: flow.to, time: flow.time, raw: flow.raw, decimals: flow.decimals, asset: flow.asset, contract: flow.contract };
@@ -43,7 +46,7 @@ export function TraceRunner({
   cta?: string;
 }) {
   const [open, setOpen] = useState(!!defaultOpen);
-  const [hops, setHops] = useState(3);
+  const [hops, setHops] = useState<(typeof HOP_CHOICES)[number]>(10);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [report, setReport] = useState<TraceReport | null>(null);
@@ -54,7 +57,7 @@ export function TraceRunner({
     setReport(null);
     abort.current = new AbortController();
     const pre = before?.length ? await addFlows(before) : 0;
-    const r = await runTrace(start, { maxHops: hops, maxFlows: 25, maxBranches: 3 }, setProgress, abort.current.signal);
+    const r = await runTrace(start, { maxHops: hops, maxFlows: hops * 3, maxBranches: 3 }, setProgress, abort.current.signal);
     setReport({ ...r, added: r.added + pre });
     setBusy(false);
   }
@@ -85,8 +88,8 @@ export function TraceRunner({
       </p>
       <label className="flex items-center gap-2">
         Nombre de sauts
-        <select value={hops} onChange={(e) => setHops(Number(e.target.value))} disabled={busy} className="min-h-10 rounded-md border-[1.5px] px-2 border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20">
-          {[1, 2, 3, 4, 5, 6].map((n) => (
+        <select value={hops} onChange={(e) => setHops(Number(e.target.value) === 20 ? 20 : 10)} disabled={busy} className="min-h-10 rounded-md border-[1.5px] px-2 border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20">
+          {HOP_CHOICES.map((n) => (
             <option key={n} value={n}>
               {n}
             </option>

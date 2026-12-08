@@ -85,7 +85,8 @@ function MoneroLeads({ zcash = false }: { zcash?: boolean }) {
 
 export function MoneroAddressSheet({ address, kind }: { address: string; kind: MoneroKind }) {
   return (
-    <>
+    <div className="space-y-5 desk:grid desk:grid-cols-2 desk:items-start desk:gap-8 desk:space-y-0">
+      <div className="space-y-5">
       <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
         <MoneroHead icon={IconWallet} what={<Term id="adresse">Adresse</Term>} />
         <p className="mt-2 text-xs text-muted-foreground">{MONERO_KIND_LABELS[kind]} · somme de contrôle vérifiée</p>
@@ -101,15 +102,17 @@ export function MoneroAddressSheet({ address, kind }: { address: string; kind: M
           explorateur, aucun outil gratuit ne peut la suivre.
         </p>
       </Card>
+      </div>
       <MoneroLeads />
-    </>
+    </div>
   );
 }
 
 /** Adresse Zcash blindée (zs1…, u1…, zc…) : même logique que Monero, même liste de pistes. */
 export function ShieldedAddressSheet({ address, kind }: { address: string; kind: ShieldedKind }) {
   return (
-    <>
+    <div className="space-y-5 desk:grid desk:grid-cols-2 desk:items-start desk:gap-8 desk:space-y-0">
+      <div className="space-y-5">
       <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
         <MoneroHead icon={IconWallet} what={<Term id="adresse">Adresse</Term>} zcash />
         <p className="mt-2 text-xs text-muted-foreground">{SHIELDED_LABELS[kind]} · somme de contrôle vérifiée</p>
@@ -132,14 +135,16 @@ export function ShieldedAddressSheet({ address, kind }: { address: string; kind:
           </p>
         )}
       </Card>
+      </div>
       <MoneroLeads zcash />
-    </>
+    </div>
   );
 }
 
 export function MoneroTxSheet({ tx }: { tx: MoneroTx }) {
   return (
-    <>
+    <div className="space-y-5 desk:grid desk:grid-cols-2 desk:items-start desk:gap-8 desk:space-y-0">
+      <div className="space-y-5">
       <section className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="p-4 sm:p-5">
           <MoneroHead icon={IconTransfer} what={<Term id="transaction">Transaction</Term>} />
@@ -200,7 +205,8 @@ export function MoneroTxSheet({ tx }: { tx: MoneroTx }) {
           </>
         )}
       </Card>
+      </div>
       <MoneroLeads />
-    </>
+    </div>
   );
 }

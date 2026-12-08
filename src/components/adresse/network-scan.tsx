@@ -101,7 +101,7 @@ export function NetworkScan({
       {active.length === 0 ? (
         <p className="text-sm">Aucune activité trouvée sur les réseaux vérifiés.</p>
       ) : (
-        <ul className="space-y-1.5">
+        <ul className="space-y-1.5 desk:grid desk:grid-cols-4 desk:gap-2 desk:space-y-0">
           {active.map((n) => {
             const on = n.chain === current;
             return (
