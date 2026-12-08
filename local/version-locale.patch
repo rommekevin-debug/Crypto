@@ -165,15 +165,15 @@ diff -ruN a/src/components/graph/trace-panel.tsx b/src/components/graph/trace-pa
 diff -ruN a/src/components/home/parcours.tsx b/src/components/home/parcours.tsx
 --- a/src/components/home/parcours.tsx
 +++ b/src/components/home/parcours.tsx
-@@ -13,7 +13,7 @@
-   { title: "Coller une adresse", text: "Le réseau est reconnu tout seul : solde, historique, étiquettes, alertes.", href: "/#recherche", link: "Rechercher", icon: IconSearch, tone: "var(--etabli)" },
-   { title: "Suivre l'argent", text: "« Suivre » sur une transaction : l'outil enchaîne les sauts et dessine le graphe.", href: "/graphe", link: "Voir le graphe", icon: IconGraph, tone: "var(--hypothese)" },
-   { title: "Surveiller", text: "Les fonds dorment encore ? Soyez prévenu dès qu'ils bougent.", href: "/surveillance", link: "Surveillance", icon: IconEye, tone: "var(--probable)" },
--  { title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF signé.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)" },
-+  { title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)" },
+@@ -140,7 +140,7 @@
+   { title: "Coller une adresse", text: "Le réseau est reconnu tout seul : solde, historique, étiquettes, alertes.", href: "/#recherche", link: "Rechercher", icon: IconSearch, tone: "var(--primary)", scene: SceneRecherche },
+   { title: "Suivre l'argent", text: "« Suivre » sur une transaction : l'outil enchaîne les sauts et dessine le graphe.", href: "/graphe", link: "Voir le graphe", icon: IconGraph, tone: "var(--hypothese)", scene: SceneSuivre },
+   { title: "Surveiller", text: "Les fonds dorment encore ? Soyez prévenu dès qu'ils bougent.", href: "/surveillance", link: "Surveillance", icon: IconEye, tone: "var(--probable)", scene: SceneSurveiller },
+-  { title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF signé.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)", scene: SceneRequerir },
++  { title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)", scene: SceneRequerir },
  ];
  
- const Chevron = ({ dir }: { dir: "prev" | "next" }) => (
+ const PlayPause = ({ playing }: { playing: boolean }) => (
 diff -ruN a/src/components/shell/palette-panel.tsx b/src/components/shell/palette-panel.tsx
 --- a/src/components/shell/palette-panel.tsx
 +++ b/src/components/shell/palette-panel.tsx

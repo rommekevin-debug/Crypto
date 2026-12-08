@@ -10,6 +10,7 @@ const KEYS = [
   { id: "ETHERSCAN_API_KEY", label: "Etherscan", help: "Nécessaire pour Polygon (clé gratuite sur etherscan.io)." },
   { id: "BLOCKSCOUT_API_KEY", label: "Blockscout (proapi_…)", help: "Nécessaire pour Arbitrum (clé gratuite sur dev.blockscout.com)." },
   { id: "ANKR_API_KEY", label: "Ankr", help: "Facultatif : historique des transactions sur BNB Chain (offre gratuite sur ankr.com)." },
+  { id: "TONCENTER_API_KEY", label: "toncenter", help: "Facultatif : TON plus rapide (clé gratuite auprès du robot Telegram officiel de toncenter)." },
 ] as const;
 
 function read(): Record<string, string> {
@@ -32,7 +33,7 @@ export function ApiKeysCard() {
       </summary>
       <div className="mt-3 space-y-3">
         <p className="text-xs text-muted-foreground">
-          Sans clé, Bitcoin, Litecoin, Ethereum, Tron et Solana fonctionnent. Les clés sont gardées dans ce navigateur, sur ce poste, et envoyées
+          Sans clé, Bitcoin, Litecoin, Dogecoin, Bitcoin Cash, Zcash, Ethereum, Optimism, Avalanche, Tron, Solana, XRP et TON fonctionnent. Les clés sont gardées dans ce navigateur, sur ce poste, et envoyées
           uniquement à la source concernée.
         </p>
         {KEYS.map((k) => (

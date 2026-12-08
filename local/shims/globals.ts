@@ -4,7 +4,7 @@ function readKeys(): Record<string, string> {
     const raw = localStorage.getItem("kryptoflux:cles-api");
     const o = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
     const out: Record<string, string> = {};
-    for (const k of ["TRONGRID_API_KEY", "BLOCKSCOUT_API_KEY", "ETHERSCAN_API_KEY", "ANKR_API_KEY"]) {
+    for (const k of ["TRONGRID_API_KEY", "BLOCKSCOUT_API_KEY", "ETHERSCAN_API_KEY", "ANKR_API_KEY", "TONCENTER_API_KEY"]) {
       if (typeof o[k] === "string" && o[k]) out[k] = o[k] as string;
     }
     return out;
