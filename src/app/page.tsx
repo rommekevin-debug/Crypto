@@ -50,7 +50,7 @@ export default function Home() {
           <SearchForm />
         </div>
         <div className="desk:w-full">
-          <p className="eyebrow mb-2">Blockchains prises en charge</p>
+          <p className="eyebrow mb-2" data-net-end>Blockchains prises en charge</p>
           <div className="-mx-4 space-y-2 sm:mx-0">
             <LogoMarquee label="Blockchains prises en charge (1 sur 2)" items={chainChips(0)} />
             <LogoMarquee label="Blockchains prises en charge (2 sur 2)" items={chainChips(1)} reverse />

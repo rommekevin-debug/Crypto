@@ -9,8 +9,8 @@ const NET = 0.85;
 const NET_PHONE = 0.7;
 
 /**
- * Fond animé de l'accueil : le « réseau vivant » derrière le titre. En défilant vers le bas, il s'efface en
- * fondu (complètement après environ deux tiers d'écran) ; il revient en remontant. Aucun fond sur les autres pages.
+ * Fond animé de l'accueil : le « réseau vivant » derrière le titre (sur téléphone, seulement jusqu'à la liste
+ * des blockchains). En défilant vers le bas, il s'efface en fondu (complètement après environ deux tiers d'écran) ; il revient en remontant. Aucun fond sur les autres pages.
  * Environ 30 images par seconde, rien n'est dessiné une fois effacé, image fixe si l'appareil limite les
  * animations, masqué à l'impression.
  */
@@ -34,7 +34,16 @@ export function Backdrop() {
     let raf = 0;
     let last = 0;
 
+    // Sur téléphone, le réseau reste en haut : il s'arrête juste au-dessus de « Blockchains prises en charge ».
+    const cap = () => {
+      const end = wide.matches ? null : document.querySelector("[data-net-end]");
+      return end ? Math.round(end.getBoundingClientRect().top + window.scrollY - 6) : 0;
+    };
     const size = () => {
+      const lim = cap();
+      el.style.bottom = lim ? "auto" : "";
+      el.style.height = lim ? `${lim}px` : "";
+      c.style.maskImage = lim ? "linear-gradient(#000 calc(100% - 28px), transparent)" : "";
       const w = el.clientWidth;
       const h = el.clientHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -42,7 +51,7 @@ export function Backdrop() {
       c.height = Math.round(h * dpr);
       // Nouveau tirage seulement si la taille change vraiment : la barre d'adresse du téléphone qui se replie ne
       // doit pas redessiner un autre réseau.
-      if (!S || w !== W || Math.abs(h - H) > 150) S = initNet(w, h, wide.matches ? 64 : 56);
+      if (!S || w !== W || (lim ? h !== H : Math.abs(h - H) > 150)) S = initNet(w, h, wide.matches ? 64 : 56);
       W = w;
       H = h;
     };
@@ -74,6 +83,9 @@ export function Backdrop() {
       if (reduce) still();
     });
     ro.observe(el);
+    // La hauteur du haut de l'accueil peut changer après coup (polices, menu déroulant) : on suit la section.
+    const hero = document.querySelector("[data-net-end]")?.closest("section");
+    if (hero) ro.observe(hero);
     const onScroll = () => {
       fade();
       if (reduce) still();
