@@ -3,7 +3,7 @@ import { CommandPalette } from "@/components/shell/command-palette";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { logout } from "./connexion/actions";
-import { TabBar, TopNav } from "@/components/shell/nav";
+import { SettingsLink, TabBar, TopNav } from "@/components/shell/nav";
 import { WatchBanner } from "@/components/watch/watch";
 import { Toaster } from "@/components/ui/toast";
 import { OfflineSupport } from "@/components/shell/offline";
@@ -42,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <ProjectPill />
             <TopNav />
             <CommandPalette />
+            <SettingsLink />
             {protectedAccess && (
               <form action={logout}>
                 <button className="rounded-md px-2 py-1.5 text-sm text-chrome-muted hover:text-chrome-foreground" type="submit" title="Déconnexion">

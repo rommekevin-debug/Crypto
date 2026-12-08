@@ -235,7 +235,6 @@ export function Parcours() {
         <h2 id="parcours" className="text-[17px] leading-snug font-semibold">
           De l&apos;adresse à la réquisition, en 4 étapes
         </h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">Survolez ou touchez une étape pour la voir en action.</p>
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         {PARCOURS.map((p, i) => (

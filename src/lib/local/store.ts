@@ -303,6 +303,37 @@ export function setWatch(chain: Chain, address: string, on: boolean): Promise<vo
   });
 }
 
+/**
+ * Arrête la surveillance d'une adresse dans un dossier donné (tableau de bord « Surveillance », qui liste tous les
+ * dossiers). Rend l'état arrêté, pour pouvoir l'annuler avec restoreWatch.
+ */
+export function stopWatch(projectId: string, chain: Chain, address: string): Promise<ProjectAddress["watch"]> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    const a = p?.addresses.find((x) => x.chain === chain && x.address === address);
+    if (!p || !a?.watch) return null;
+    const was = a.watch;
+    a.watch = null;
+    p.journal.push(localEntry("surveillance", "Surveillance de l'adresse arrêtée", address));
+    await save(p);
+    notify();
+    return was;
+  });
+}
+
+/** Annule stopWatch : la surveillance reprend avec son état d'avant (date de début, dernier contrôle, alerte). */
+export function restoreWatch(projectId: string, chain: Chain, address: string, watch: NonNullable<ProjectAddress["watch"]>): Promise<void> {
+  return serial(async () => {
+    const p = await getProject(projectId);
+    const a = p?.addresses.find((x) => x.chain === chain && x.address === address);
+    if (!p || !a || a.watch) return;
+    a.watch = watch;
+    p.journal.push(localEntry("surveillance", "Surveillance de l'adresse reprise (annulation)", address));
+    await save(p);
+    notify();
+  });
+}
+
 /** Enregistre le résultat d'un contrôle ; une alerte est posée si l'état a changé depuis le contrôle précédent. */
 export function recordWatchCheck(projectId: string, chain: Chain, address: string, fingerprint: string, change: string | null): Promise<void> {
   return serial(async () => {

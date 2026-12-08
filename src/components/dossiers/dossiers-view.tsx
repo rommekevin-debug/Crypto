@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardHead, PageHeader, SectionHead } from "@/components/ui/card";
 import { PrejudiceCard } from "./prejudice-card";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import type { AuditRecord } from "@/lib/audit/record";
 import { CHAIN_LABELS } from "@/lib/chains/types";
 import type { Project } from "@/lib/local/model";
@@ -27,7 +28,7 @@ import { postJson } from "@/lib/ui/api";
 import { type ExportedFile, exportAs } from "@/lib/export/run";
 import { download, share, signExport } from "@/lib/export/deliver";
 import { Term } from "@/components/help/term";
-import { IconCheck, IconDoc, IconDownload, IconFolder, IconPlus, IconSearch, IconShield, IconWallet } from "@/components/ui/icons";
+import { IconCheck, IconDoc, IconDownload, IconFolder, IconList, IconPlus, IconSearch, IconShield, IconWallet } from "@/components/ui/icons";
 import { AnimatedTabs } from "@/components/ui/animated-tabs";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ToneLogo } from "@/components/ui/tone-logo";
@@ -44,20 +45,17 @@ async function verify(records: AuditRecord[]): Promise<{ total: number; valid: n
 
 type FileOut = Pick<ExportedFile, "filename" | "content" | "sha256" | "bytes"> & { mime?: string };
 
-const kb = (n: number) => (n < 1024 * 1024 ? `${Math.ceil(n / 1024)} Ko` : `${(n / 1024 / 1024).toFixed(1)} Mo`);
-
 /* ---------- Page ---------- */
 
-type Tab = "ouvert" | "reprendre" | "nouveau";
+type Tab = "ouvert" | "dossiers" | "nouveau" | "importer" | "exporter";
 
 export function DossiersView() {
   const { ready, error, projects, activeId, scratch } = useProjects();
   const active = projects.find((p) => p.id === activeId) ?? null;
-  const others = projects.filter((p) => p.id !== activeId);
   const hasScratch = !!scratch && scratch.journal.length > 0;
   const [chosen, setChosen] = useState<Tab | null>(null);
-  // Onglet par défaut : le dossier ouvert s'il existe, sinon reprendre (dossiers enregistrés), sinon créer.
-  const tab: Tab = chosen ?? (active || hasScratch ? "ouvert" : others.length ? "reprendre" : "nouveau");
+  // Onglet par défaut : le dossier ouvert s'il existe, sinon la liste des dossiers enregistrés, sinon créer.
+  const tab: Tab = chosen ?? (active || hasScratch ? "ouvert" : projects.length ? "dossiers" : "nouveau");
   const go = (t: Tab) => {
     setChosen(t);
     window.scrollTo(0, 0);
@@ -66,13 +64,15 @@ export function DossiersView() {
   const tabs: { id: Tab; label: string; short: string; hint: string; icon: React.ReactNode }[] = [
     {
       id: "ouvert",
-      short: active ? "Ouvert" : "En cours",
+      short: "Ouvert",
       label: active ? "Dossier ouvert" : "Consultation libre",
       hint: active ? active.procedureNumber : hasScratch ? `${scratch?.addresses.length ?? 0} ${pl(scratch?.addresses.length ?? 0, "adresse", "adresses")}` : "aucun",
       icon: <IconFolder width={16} height={16} />,
     },
-    { id: "reprendre", short: "Reprendre", label: "Reprendre un dossier", hint: others.length ? `${others.length} ${pl(others.length, "enregistré", "enregistrés")}` : "fichier exporté", icon: <IconDownload width={16} height={16} /> },
+    { id: "dossiers", short: "Mes dossiers", label: "Mes dossiers", hint: `${projects.length} ${pl(projects.length, "enregistré", "enregistrés")}`, icon: <IconList width={16} height={16} /> },
     { id: "nouveau", short: "Nouveau", label: "Nouveau dossier", hint: "n° de procédure", icon: <IconPlus width={16} height={16} /> },
+    { id: "importer", short: "Importer", label: "Importer un dossier", hint: "fichier .json", icon: <IconDownload width={16} height={16} /> },
+    { id: "exporter", short: "Exporter", label: "Exporter un dossier", hint: "PDF, CSV, sauvegarde", icon: <IconDoc width={16} height={16} /> },
   ];
 
   return (
@@ -87,15 +87,16 @@ export function DossiersView() {
           pillClassName="rounded-lg"
           value={tab}
           onChange={go}
-          className="flex rounded-xl md:sticky md:top-20 md:flex-col md:overflow-visible"
-          tabClassName="flex min-h-11 flex-1 items-center justify-center gap-2.5 rounded-lg px-3 py-2 text-left md:flex-none md:justify-start"
+          // Téléphone : les cinq onglets sur une ligne, icône au-dessus du nom ; ordinateur et tablette : colonne à gauche.
+          className="grid w-full grid-cols-5 rounded-xl md:sticky md:top-20 md:flex md:flex-col md:overflow-visible"
+          tabClassName="flex min-h-15 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1.5 text-center whitespace-normal md:min-h-11 md:flex-row md:justify-start md:gap-2.5 md:px-3 md:py-2 md:text-left"
           items={tabs.map((t) => ({
             id: t.id,
             label: (
               <>
-                <span className="hidden md:inline">{t.icon}</span>
+                {t.icon}
                 <span className="min-w-0">
-                  <span className="block whitespace-nowrap md:hidden">{t.short}</span>
+                  <span className="block text-[11px] leading-tight md:hidden">{t.short}</span>
                   <span className="hidden whitespace-nowrap md:block">{t.label}</span>
                   <span className={`mono hidden truncate text-[11px] font-normal md:block ${tab === t.id ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{t.hint}</span>
                 </span>
@@ -109,9 +110,9 @@ export function DossiersView() {
           {tab === "ouvert" &&
             ready &&
             (active ? (
-              <ProjectCard project={active} active />
+              <ProjectCard project={active} active onExport={() => go("exporter")} />
             ) : hasScratch && scratch ? (
-              <ScratchCard scratch={scratch} />
+              <ScratchCard scratch={scratch} onExport={() => go("exporter")} />
             ) : (
               <EmptyState
                 icon={IconFolder}
@@ -123,8 +124,8 @@ export function DossiersView() {
                       <IconPlus width={16} height={16} strokeWidth={2.1} />
                       Créer un dossier
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => go("reprendre")}>
-                      Reprendre un dossier
+                    <Button size="sm" variant="outline" onClick={() => go("dossiers")}>
+                      Mes dossiers
                     </Button>
                   </>
                 }
@@ -132,20 +133,26 @@ export function DossiersView() {
                 Les consultations se font en « consultation libre ». Ouvrez un dossier pour les rattacher à une procédure.
               </EmptyState>
             ))}
-          {tab === "reprendre" && (
-            <>
-              {others.length > 0 && (
-                <Card>
-                  <CardHead icon={IconFolder} tone="var(--in)" eyebrow="Dans cet appareil" title="Dossiers enregistrés" />
-                  <ul className="divide-y divide-border">
-                    {others.map((p) => (
-                      <li key={p.id} className="flex flex-wrap items-center gap-2 py-2.5 text-sm first:pt-0 last:pb-0">
-                        <span className="mr-auto min-w-0">
-                          <span className="mono font-semibold">{p.procedureNumber}</span> — {p.title}
-                          <span className="block text-xs text-muted-foreground">
-                            {p.addresses.length} {pl(p.addresses.length, "adresse", "adresses")} · modifié le {utcParis(p.updatedAt)}
-                          </span>
+          {tab === "dossiers" &&
+            ready &&
+            (projects.length > 0 ? (
+              <Card>
+                <CardHead icon={IconList} tone="var(--in)" eyebrow="Dans cet appareil" title="Mes dossiers" />
+                <ul className="divide-y divide-border">
+                  {projects.map((p) => (
+                    <li key={p.id} className="flex flex-wrap items-center gap-2 py-2.5 text-sm first:pt-0 last:pb-0">
+                      <span className="mr-auto min-w-0">
+                        <span className="mono font-semibold">{p.procedureNumber}</span> — {p.title}
+                        <span className="block text-xs text-muted-foreground">
+                          {p.addresses.length} {pl(p.addresses.length, "adresse", "adresses")} · modifié le {utcParis(p.updatedAt)}
                         </span>
+                      </span>
+                      {p.id === activeId ? (
+                        <Button size="sm" variant="ghost" onClick={() => go("ouvert")}>
+                          <span className="size-2 rounded-full bg-in" aria-hidden="true" />
+                          Ouvert
+                        </Button>
+                      ) : (
                         <Button
                           size="sm"
                           variant="outline"
@@ -156,34 +163,89 @@ export function DossiersView() {
                         >
                           Ouvrir
                         </Button>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              )}
-              <ImportCard onImported={() => go("ouvert")} />
-            </>
-          )}
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            ) : (
+              <EmptyState
+                icon={IconFolder}
+                tone="var(--in)"
+                title="Aucun dossier enregistré"
+                action={
+                  <>
+                    <Button size="sm" onClick={() => go("nouveau")}>
+                      <IconPlus width={16} height={16} strokeWidth={2.1} />
+                      Créer un dossier
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => go("importer")}>
+                      Importer un dossier
+                    </Button>
+                  </>
+                }
+              >
+                Créez un dossier à partir du n° de procédure, ou importez un dossier exporté depuis un autre appareil.
+              </EmptyState>
+            ))}
           {tab === "nouveau" && <CreateCard onCreated={() => go("ouvert")} />}
+          {tab === "importer" && <ImportCard onImported={() => go("ouvert")} />}
+          {tab === "exporter" && ready && <ExportTab projects={projects} scratch={hasScratch ? scratch : null} activeId={activeId} onCreate={() => go("nouveau")} />}
         </div>
       </div>
     </div>
   );
 }
 
+/** Onglet « Exporter un dossier » : choix du dossier (l'ouvert par défaut), puis rapport PDF, tableau CSV ou sauvegarde. */
+function ExportTab({ projects, scratch, activeId, onCreate }: { projects: Project[]; scratch: Project | null; activeId: string | null; onCreate: () => void }) {
+  const choices = [...projects, ...(scratch ? [scratch] : [])];
+  const [picked, setPicked] = useState<string | null>(null);
+  const id = picked ?? activeId ?? choices[0]?.id ?? null;
+  const project = choices.find((p) => p.id === id) ?? null;
+  if (!project)
+    return (
+      <EmptyState
+        icon={IconDoc}
+        tone="var(--hypothese)"
+        title="Aucun dossier à exporter"
+        action={
+          <Button size="sm" onClick={onCreate}>
+            <IconPlus width={16} height={16} strokeWidth={2.1} />
+            Créer un dossier
+          </Button>
+        }
+      >
+        Les exports partent d&apos;un dossier : créez-en un, puis consultez les adresses de la procédure.
+      </EmptyState>
+    );
+  return (
+    <Card className="space-y-4">
+      <CardHead icon={IconDoc} tone="var(--hypothese)" eyebrow="Fichier à joindre ou à sauvegarder" title="Exporter un dossier" />
+      {choices.length > 1 && (
+        <div>
+          <label htmlFor="export-pick" className="eyebrow mb-1.5 block">
+            Dossier
+          </label>
+          <select id="export-pick" value={project.id} onChange={(e) => setPicked(e.target.value)} className={cn(fieldClass, "text-sm")}>
+            {choices.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.kind === "dossier" ? `${p.procedureNumber} — ${p.title}` : "Consultation libre"}
+                {p.id === activeId ? " (ouvert)" : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      <ExportPanel key={project.id} project={project} />
+    </Card>
+  );
+}
+
 function StorageNotice() {
-  const [usage, setUsage] = useState<string | null>(null);
-  const [persisted, setPersisted] = useState<boolean | null>(null);
   useEffect(() => {
-    void (async () => {
-      try {
-        const est = await navigator.storage?.estimate?.();
-        if (est?.usage !== undefined) setUsage(kb(est.usage));
-        setPersisted((await navigator.storage?.persist?.()) ?? null);
-      } catch {
-        /* API non disponible */
-      }
-    })();
+    // Demande au navigateur de ne pas effacer les dossiers de lui-même (espace utilisé : page Paramètres).
+    void navigator.storage?.persist?.().catch(() => undefined);
   }, []);
   return (
     <details className="rounded-xl border border-probable/30 bg-probable/5 text-xs">
@@ -192,13 +254,11 @@ function StorageNotice() {
         <span>
           <strong className="font-medium">Exportez régulièrement</strong> : le navigateur peut effacer ses données.
         </span>
-        {usage && <span className="mono ml-auto hidden text-muted-foreground sm:inline">{usage}</span>}
       </summary>
       <p className="px-3.5 pb-3 leading-relaxed text-muted-foreground">
         Les dossiers sont enregistrés uniquement dans ce navigateur, jamais sur le serveur. Ils peuvent être effacés (nettoyage, navigation
         privée ; sur iPhone, après 7 jours sans visite si le site n&apos;est pas ajouté à l&apos;écran d&apos;accueil). Le fichier de sauvegarde
         se réimporte sur n&apos;importe quel appareil.
-        {usage && <span className="mt-1 block">Espace utilisé : {usage}{persisted ? " · stockage persistant accordé" : ""}</span>}
       </p>
     </details>
   );
@@ -228,9 +288,6 @@ function ExportPanel({ project }: { project: Project }) {
   };
   return (
     <div className="space-y-2">
-      <SectionHead icon={IconDoc} tone="var(--hypothese)">
-        Exporter
-      </SectionHead>
       <div className="grid gap-2 sm:grid-cols-3">
         {EXPORTS.map((x) => (
           <button
@@ -250,9 +307,6 @@ function ExportPanel({ project }: { project: Project }) {
           </button>
         ))}
       </div>
-      <Link href="/requisition" className="inline-block pt-1 text-sm font-medium text-primary">
-        Préparer une réquisition à partir de ce dossier →
-      </Link>
       {result && (
         <div className="rounded-lg border border-in/30 bg-in/5 p-3 text-xs">
           <p className="flex items-center gap-1.5 font-medium text-in">
@@ -333,7 +387,7 @@ function IntegrityView({ report }: { report: IntegrityReport }) {
   );
 }
 
-function ProjectCard({ project, active }: { project: Project; active?: boolean }) {
+function ProjectCard({ project, active, onExport }: { project: Project; active?: boolean; onExport: () => void }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <Card className="space-y-5">
@@ -366,7 +420,15 @@ function ProjectCard({ project, active }: { project: Project; active?: boolean }
         </dl>
       </div>
       <PrejudiceCard project={project} active={active} />
-      <ExportPanel project={project} />
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" onClick={onExport}>
+          <IconDoc width={16} height={16} />
+          Exporter ce dossier
+        </Button>
+        <Link href="/requisition" className={buttonVariants({ size: "sm", variant: "ghost" })}>
+          Préparer une réquisition →
+        </Link>
+      </div>
       <AddressList project={project} />
       <Traceability project={project} />
       <div className="flex flex-wrap gap-2 border-t border-border pt-4">
@@ -518,7 +580,7 @@ function JournalView({ project }: { project: Project }) {
   );
 }
 
-function ScratchCard({ scratch }: { scratch: Project }) {
+function ScratchCard({ scratch, onExport }: { scratch: Project; onExport: () => void }) {
   const [num, setNum] = useState("");
   const [title, setTitle] = useState("");
   const [confirm, setConfirm] = useState(false);
@@ -542,7 +604,10 @@ function ScratchCard({ scratch }: { scratch: Project }) {
         </Button>
       </form>
       <div className="mt-3">
-        <ExportPanel project={scratch} />
+        <Button size="sm" variant="outline" onClick={onExport}>
+          <IconDoc width={16} height={16} />
+          Exporter la consultation
+        </Button>
       </div>
       <AddressList project={scratch} />
       <div className="mt-3">

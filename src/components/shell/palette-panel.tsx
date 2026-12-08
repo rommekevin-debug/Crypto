@@ -14,6 +14,7 @@ import {
   IconHelp,
   IconHome,
   IconSearch,
+  IconSettings,
   IconShield,
   IconTag,
   IconTransfer,
@@ -48,7 +49,7 @@ const fold = (s: string) =>
 
 const PAGES: Omit<Entry, "group">[] = [
   { id: "p-accueil", title: "Accueil", sub: "Recherche et tableau de bord", icon: IconHome, href: "/" },
-  { id: "p-dossiers", title: "Dossiers", sub: "Ouvrir, reprendre ou créer un dossier", words: "procedure export import", icon: IconFolder, href: "/dossiers" },
+  { id: "p-dossiers", title: "Dossiers", sub: "Dossier ouvert, mes dossiers, créer, importer, exporter", words: "procedure export import", icon: IconFolder, href: "/dossiers" },
   { id: "p-graphe", title: "Graphe", sub: "Le parcours de l'argent", words: "schema frise chronologique flux", icon: IconGraph, href: "/graphe" },
   { id: "p-surv", title: "Surveillance", sub: "Adresses surveillées et mouvements", words: "alerte", icon: IconEye, href: "/surveillance" },
   { id: "p-proc", title: "Procédure", sub: "Trames de PV pré-remplies ou vierges", words: "pv proces verbal saisie", icon: IconDoc, href: "/procedure" },
@@ -58,6 +59,7 @@ const PAGES: Omit<Entry, "group">[] = [
   { id: "p-aide", title: "Aide", sub: "Tutoriel, exemples, questions fréquentes", words: "faq", icon: IconHelp, href: "/aide" },
   { id: "p-tuto", title: "Tutoriel pas à pas", sub: "Aide", icon: IconHelp, href: "/aide#tutoriel" },
   { id: "p-ex", title: "Adresses pour s'exercer", sub: "Aide", words: "exemples exercice", icon: IconHelp, href: "/aide#exemples" },
+  { id: "p-param", title: "Paramètres", sub: "Données de cet appareil", words: "reglages effacer stockage", icon: IconSettings, href: "/parametres" },
   { id: "p-lex", title: "Lexique complet", sub: "Aide", words: "glossaire definitions", icon: IconTag, href: "/aide#lexique" },
 ];
 

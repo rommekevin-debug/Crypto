@@ -260,8 +260,7 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
       </section>
       {/* Après la fiche : le gel ne concerne qu'un jeton, pas l'ensemble des fonds de l'adresse. */}
       <FreezeCard chain={s.chain} address={s.address} freeze={sheet.freeze ?? []} balances={s.balances} />
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <span className="text-xs text-muted-foreground">Être alerté si l&apos;adresse bouge :</span>
+      <div className="flex justify-center">
         <WatchToggle chain={s.chain} address={s.address} sheet={sheet} />
       </div>
       <Guidance sheet={sheet} />
@@ -322,8 +321,8 @@ function Guidance({ sheet }: { sheet: AddressSheet }) {
     next = (
       <>
         Cherchez dans la liste ci-dessous la transaction qui vous intéresse (« Retrouver un paiement » : montant et jour), touchez « + Graphe », puis
-        l&apos;adresse « Vers » pour suivre l&apos;argent. Arrêtez-vous à une plateforme : c&apos;est là qu&apos;une réquisition identifie
-        le titulaire.
+        l&apos;adresse « Vers » pour suivre l&apos;argent. Arrêtez-vous à une plateforme : c&apos;est là qu&apos;une réquisition peut
+        identifier le titulaire.
       </>
     );
   return (

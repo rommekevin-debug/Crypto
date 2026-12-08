@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useProjects } from "@/components/dossiers/use-projects";
-import { IconBook, IconDoc, IconEye, IconFolder, IconGraph, IconHelp, IconHome } from "@/components/ui/icons";
+import { IconBook, IconDoc, IconEye, IconFolder, IconGraph, IconHelp, IconHome, IconSettings } from "@/components/ui/icons";
 import { type BarAction, useBarActions } from "./action-bar";
 import { cn } from "@/lib/utils";
 
@@ -68,6 +68,25 @@ export function TopNav() {
   );
 }
 
+/** Accès aux paramètres, dans la barre du haut sur tous les écrans. */
+export function SettingsLink() {
+  const on = usePathname() === "/parametres";
+  return (
+    <Link
+      href="/parametres"
+      aria-label="Paramètres"
+      title="Paramètres"
+      aria-current={on ? "page" : undefined}
+      className={cn(
+        "-mx-1 flex size-10 shrink-0 items-center justify-center rounded-md transition-colors",
+        on ? "text-chrome-foreground" : "text-chrome-muted hover:text-chrome-foreground",
+      )}
+    >
+      <IconSettings width={22} height={22} strokeWidth={on ? 2.1 : 1.75} />
+    </Link>
+  );
+}
+
 /** Rayon de l'éventail (demi-cercle au-dessus du bouton), en pixels. */
 const R = 150;
 const arc = (k: number, n: number) => {
@@ -88,7 +107,8 @@ export function TabBar() {
   const [openedOn, setOpenedOn] = useState(path);
   const firstRef = useRef<HTMLAnchorElement>(null);
   const current = ITEMS.find((i) => isActive(i.match));
-  const CurrentIcon = current?.icon;
+  // Hors des rubriques de l'éventail (page Paramètres) : l'icône de la page plutôt qu'un bouton vide.
+  const CurrentIcon = current?.icon ?? (path === "/parametres" ? IconSettings : IconHome);
   const shown = open && openedOn === path; // fermé dès qu'on change de page
   const bar = useBarActions();
   const hidden = useHideOnScroll() && !shown;

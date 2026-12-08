@@ -8,7 +8,7 @@ export default function SurveillancePage() {
   return (
     <div className="space-y-5">
       <PageHeader eyebrow="Surveillance" title="Adresses surveillées">
-        Contrôlées à chaque ouverture (au plus toutes les 15 min).
+        Contrôlées à chaque ouverture de session.
       </PageHeader>
       <WatchCenter />
     </div>

@@ -12,9 +12,8 @@ import { checkWatched } from "@/lib/watch/check";
 import { fingerprintOf, watchState } from "@/lib/watch/fingerprint";
 import { short } from "@/lib/ui/format";
 
-/** Intervalle minimal entre deux contrôles automatiques (à l'ouverture de l'application). */
-const CHECK_EVERY_MS = 15 * 60_000;
-const LAST_KEY = "kryptoflux-surveillance";
+/** Un contrôle automatique par session (onglet ou application ouverte), et par dossier. */
+const DONE_KEY = "kryptoflux-surveillance";
 const MAX_ADDRESSES = 20;
 
 /** Bouton « Surveiller » d'une fiche d'adresse ; l'état de référence est pris tout de suite. */
@@ -38,7 +37,7 @@ export function WatchToggle({ chain, address, sheet }: { chain: Chain; address: 
         setBusy(false);
       }}
       className={buttonVariants({ size: "sm", variant: watched ? "default" : "outline" })}
-      title="Contrôle automatique à chaque ouverture de l'application (au plus toutes les 15 minutes)"
+      title="Contrôle automatique à chaque ouverture de session"
     >
       <IconEye width={16} height={16} strokeWidth={2} />
       {watched ? "Surveillée ✓" : "Surveiller cette adresse"}
@@ -47,40 +46,33 @@ export function WatchToggle({ chain, address, sheet }: { chain: Chain; address: 
 }
 
 /**
- * À l'ouverture de l'application : contrôle des adresses surveillées du dossier ouvert (au plus toutes les 15 min),
- * puis bandeau si l'une d'elles a bougé. Chaque contrôle est une consultation ordinaire, signée et journalisée.
+ * À chaque ouverture de session : contrôle des adresses surveillées du dossier ouvert, une fois, puis bandeau si
+ * l'une d'elles a bougé. Chaque contrôle est une consultation ordinaire, signée et journalisée.
  */
 export function WatchBanner() {
   const { ready, projects, activeId, scratch } = useProjects();
   const project = projects.find((p) => p.id === activeId) ?? scratch;
-  const [checking, setChecking] = useState(false);
   const watched = project?.addresses.filter((a) => a.watch) ?? [];
   const alerts = watched.filter((a) => a.watch?.alert);
   const watchedKey = watched.map((a) => `${a.chain}:${a.address}`).join(",");
 
   useEffect(() => {
     if (!ready || !project || !watchedKey) return;
-    let last = 0;
+    // Mémoire de session : effacée à la fermeture de l'onglet ou de l'application, gardée en changeant de page.
+    const key = `${DONE_KEY}:${project.id}:${watchedKey}`;
     try {
-      last = Number(localStorage.getItem(`${LAST_KEY}:${project.id}`) ?? 0);
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
     } catch {
-      /* stockage indisponible : contrôle à chaque ouverture */
-    }
-    if (Date.now() - last < CHECK_EVERY_MS) return;
-    try {
-      localStorage.setItem(`${LAST_KEY}:${project.id}`, String(Date.now()));
-    } catch {
-      /* idem */
+      /* stockage indisponible : contrôle à chaque chargement */
     }
     let cancelled = false;
     const list = project.addresses.filter((a) => a.watch).slice(0, MAX_ADDRESSES);
     const t = setTimeout(async () => {
-      setChecking(true);
       for (const a of list) {
         if (cancelled) break;
         await checkWatched(project.id, a);
       }
-      if (!cancelled) setChecking(false);
     }, 1500);
     return () => {
       cancelled = true;
@@ -89,13 +81,7 @@ export function WatchBanner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- un contrôle par dossier et par liste d'adresses surveillées
   }, [ready, project?.id, watchedKey]);
 
-  if (!project || (alerts.length === 0 && !checking)) return null;
-  if (alerts.length === 0)
-    return (
-      <p role="status" className="mb-3 text-xs text-muted-foreground">
-        Contrôle des {watched.length} adresse{watched.length > 1 ? "s" : ""} surveillée{watched.length > 1 ? "s" : ""}…
-      </p>
-    );
+  if (!project || alerts.length === 0) return null;
   return (
     <section role="alert" className="mb-4 rounded-xl border border-probable/50 bg-probable/10 p-4 shadow-[inset_3px_0_0] shadow-probable">
       <p className="eyebrow text-probable">Surveillance · mouvement détecté</p>

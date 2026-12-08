@@ -54,8 +54,7 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
   return (
     <div id="transactions" className="scroll-mt-20 space-y-3">
       <Card>
-        <CardHead icon={IconList} tone="var(--in)" eyebrow="Historique" title={<Term id="transaction">Transactions</Term>} className="mb-1" />
-        <p className="mb-3 text-[13px] text-muted-foreground">Touchez une adresse pour la suivre ; « + Graphe » ajoute la transaction au schéma.</p>
+        <CardHead icon={IconList} tone="var(--in)" title={<>Historique des <Term id="transaction">transactions</Term></>} />
         {assets.length > 1 && (
           <AnimatedTabs
             label="Actif"
@@ -415,11 +414,6 @@ function Results({
         </div>
       )}
 
-      {shown.length > 0 && (
-        <p className="text-xs text-muted-foreground">
-          <strong className="font-semibold text-foreground">Suivre</strong> → l&apos;outil enchaîne les sauts et dessine le parcours.
-        </p>
-      )}
       {shown.length > 0 && (
         <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {shown.map((t, i) => {

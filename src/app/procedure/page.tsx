@@ -8,7 +8,7 @@ export default function ProcedurePage() {
   return (
     <div className="space-y-5">
       <PageHeader eyebrow="Procédure" title="Aide à la procédure">
-        Trames de PV crypto-actifs, pré-remplies avec le dossier ou vierges. Rien ne quitte cet appareil.
+        Trames de PV crypto-actifs, pré-remplies avec le dossier ou vierges.
       </PageHeader>
       <ProcedureView />
     </div>
