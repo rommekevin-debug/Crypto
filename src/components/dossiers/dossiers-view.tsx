@@ -29,7 +29,7 @@ import { type ExportedFile, exportAs } from "@/lib/export/run";
 import { download, share, signExport } from "@/lib/export/deliver";
 import { Term } from "@/components/help/term";
 import { IconCheck, IconDoc, IconDownload, IconFolder, IconList, IconPlus, IconSearch, IconShield, IconWallet } from "@/components/ui/icons";
-import { AnimatedTabs } from "@/components/ui/animated-tabs";
+import { SideTabs } from "@/components/ui/side-tabs";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ToneLogo } from "@/components/ui/tone-logo";
 import { CATEGORY_LABELS, CERTAINTY_LABELS, short, utcParis, pl } from "@/lib/ui/format";
@@ -81,29 +81,7 @@ export function DossiersView() {
         Enregistrés dans cet appareil uniquement.
       </PageHeader>
       <div className="grid gap-4 md:grid-cols-[13rem_1fr] md:items-start">
-        <AnimatedTabs
-          label="Sections des dossiers"
-          vertical
-          pillClassName="rounded-lg"
-          value={tab}
-          onChange={go}
-          // Téléphone : les cinq onglets sur une ligne, icône au-dessus du nom ; ordinateur et tablette : colonne à gauche.
-          className="grid w-full grid-cols-5 rounded-xl md:sticky md:top-20 md:flex md:flex-col md:overflow-visible"
-          tabClassName="flex min-h-15 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1.5 text-center whitespace-normal md:min-h-11 md:flex-row md:justify-start md:gap-2.5 md:px-3 md:py-2 md:text-left"
-          items={tabs.map((t) => ({
-            id: t.id,
-            label: (
-              <>
-                {t.icon}
-                <span className="min-w-0">
-                  <span className="block text-[11px] leading-tight md:hidden">{t.short}</span>
-                  <span className="hidden whitespace-nowrap md:block">{t.label}</span>
-                  <span className={`mono hidden truncate text-[11px] font-normal md:block ${tab === t.id ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{t.hint}</span>
-                </span>
-              </>
-            ),
-          }))}
-        />
+        <SideTabs label="Sections des dossiers" tabs={tabs} value={tab} onChange={go} />
         <div className="min-w-0 space-y-4" role="tabpanel">
           <StorageNotice />
           {error && <Card className="border-destructive text-sm text-destructive">{error}</Card>}

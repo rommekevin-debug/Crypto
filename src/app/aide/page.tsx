@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LinkCard, PageHeader } from "@/components/ui/card";
 import { HelpTabs } from "@/components/help/help-tabs";
 import { GlossaryFilter } from "@/components/help/glossary-filter";
-import { IconBook, IconDoc } from "@/components/ui/icons";
+import { IconBook, IconCheck, IconDoc, IconHelp, IconRoute, IconTarget } from "@/components/ui/icons";
 import { ReplayTour } from "@/components/help/tour";
 import { EXAMPLES } from "@/lib/help/examples";
 import { SourceList } from "@/components/cours/sources";
@@ -152,6 +152,9 @@ export default function AidePage() {
           {
             id: "tutoriel",
             label: "Tutoriel",
+            short: "Tutoriel",
+            hint: `${STEPS.length} étapes`,
+            icon: <IconRoute width={16} height={16} />,
             content: (
               <div className={prose}>
                 <h2 className="mb-1 text-lg font-semibold">Suivre des fonds en 8 étapes</h2>
@@ -178,6 +181,9 @@ export default function AidePage() {
           {
             id: "exemples",
             label: "Exemples",
+            short: "Exemples",
+            hint: `${EXAMPLES.length} adresses publiques`,
+            icon: <IconTarget width={16} height={16} />,
             content: (
               <div className={prose}>
                 <h2 className="mb-1 text-lg font-semibold">S&apos;exercer avec des adresses publiques</h2>
@@ -199,6 +205,9 @@ export default function AidePage() {
           {
             id: "pratiques",
             label: "Bonnes pratiques",
+            short: "Pratiques",
+            hint: `${PRACTICES.length} réflexes`,
+            icon: <IconCheck width={16} height={16} />,
             content: (
               <div className={prose}>
                 <h2 className="mb-3 text-lg font-semibold">Bonnes pratiques</h2>
@@ -215,13 +224,16 @@ export default function AidePage() {
           },
           {
             id: "faq",
-            label: "Questions",
+            label: "Questions fréquentes",
+            short: "Questions",
+            hint: `${FAQ.length} réponses`,
+            icon: <IconHelp width={16} height={16} />,
             content: (
               <div className={prose}>
                 <h2 className="mb-3 text-lg font-semibold">Questions fréquentes</h2>
                 <div className="space-y-2 desk:grid desk:grid-cols-2 desk:items-start desk:gap-3 desk:space-y-0">
                   {FAQ.map((f) => (
-                    <details key={f.q} className="group rounded-xl border border-border bg-card p-3.5">
+                    <details key={f.q} className="plain group rounded-xl border border-border bg-card p-3.5">
                       <summary className="flex cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
                         <span className="flex-1">{f.q}</span>
                         <span className="chevron shrink-0 transition-transform group-open:rotate-90" aria-hidden />
@@ -236,6 +248,9 @@ export default function AidePage() {
           {
             id: "lexique",
             label: "Lexique",
+            short: "Lexique",
+            hint: `${GLOSSARY.length} termes`,
+            icon: <IconBook width={16} height={16} />,
             content: (
               <div className={`space-y-3 ${prose}`}>
                 <h2 className="text-lg font-semibold">Lexique</h2>
@@ -248,7 +263,7 @@ export default function AidePage() {
                         key={g.id}
                         id={g.id}
                         data-term={`${g.term} ${g.short}`}
-                        className="scroll-mt-32 rounded-xl border border-border bg-card p-3.5 target:border-primary target:ring-4 target:ring-primary/10"
+                        className="scroll-mt-20 rounded-xl border border-border bg-card p-3.5 target:border-primary target:ring-4 target:ring-primary/10"
                       >
                         <dt className="font-semibold">{g.term}</dt>
                         <dd>

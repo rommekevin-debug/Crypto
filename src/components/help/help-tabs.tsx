@@ -1,9 +1,9 @@
 "use client";
 
 import { type ReactNode, useEffect, useState } from "react";
-import { AnimatedTabs } from "@/components/ui/animated-tabs";
+import { SideTabs, type SideTab } from "@/components/ui/side-tabs";
 
-export type HelpSection = { id: string; label: string; content: ReactNode };
+export type HelpSection = SideTab<string> & { content: ReactNode };
 
 /**
  * Rubriques de l'aide en onglets : une seule à l'écran au lieu d'une page interminable.
@@ -45,24 +45,24 @@ export function HelpTabs({ sections }: { sections: HelpSection[] }) {
   }, [target, active]);
 
   return (
-    <div className="space-y-4">
-      <div className="sticky top-14 z-10 -mx-4 bg-background/90 px-4 py-2 backdrop-blur">
-        <AnimatedTabs
-          label="Rubriques de l'aide"
-          value={active}
-          onChange={(id) => {
-            setActive(id);
-            setTarget(null);
-            history.replaceState(null, "", `#${id}`);
-          }}
-          items={sections.map((s) => ({ id: s.id, label: s.label }))}
-        />
+    <div className="grid gap-4 md:grid-cols-[13rem_1fr] md:items-start">
+      <SideTabs
+        label="Rubriques de l'aide"
+        tabs={sections}
+        value={active}
+        onChange={(id) => {
+          setActive(id);
+          setTarget(null);
+          history.replaceState(null, "", `#${id}`);
+        }}
+      />
+      <div className="min-w-0">
+        {sections.map((s) => (
+          <section key={s.id} id={s.id} data-help-section={s.id} role="tabpanel" aria-label={s.label} hidden={s.id !== active}>
+            {s.content}
+          </section>
+        ))}
       </div>
-      {sections.map((s) => (
-        <section key={s.id} id={s.id} data-help-section={s.id} role="tabpanel" aria-label={s.label} hidden={s.id !== active}>
-          {s.content}
-        </section>
-      ))}
     </div>
   );
 }
