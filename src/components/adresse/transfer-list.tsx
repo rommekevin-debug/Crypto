@@ -43,6 +43,7 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
   const [draft, setDraft] = useState<Filters>(EMPTY);
   const [filters, setFilters] = useState<Filters>(EMPTY);
   const [match, setMatch] = useState<Match | null>(null);
+  const [dir, setDir] = useState<Dir>("all");
   const active = !!(filters.from || filters.to || filters.minAmount);
   const assetLabel = assets.find((a) => a.id === asset)?.label ?? "";
   const clear = () => {
@@ -55,6 +56,20 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
     <div id="transactions" className="scroll-mt-20 space-y-3">
       <Card>
         <CardHead icon={IconList} tone="var(--in)" title={<>Historique des <Term id="transaction">transactions</Term></>} />
+        {/* Sens des fonds : filtre immédiat sur les transactions déjà chargées, sans nouvelle requête. */}
+        <AnimatedTabs
+          label="Sens des fonds"
+          className="mb-2 grid w-full grid-cols-3"
+          tabClassName="flex items-center justify-center gap-1.5 px-2"
+          pillClassName={dir === "in" ? "bg-in shadow-none" : dir === "out" ? "bg-out shadow-none" : undefined}
+          value={dir}
+          onChange={setDir}
+          items={[
+            { id: "all", label: "Tous" },
+            { id: "in", label: (<><IconArrowIn width={15} height={15} strokeWidth={2.2} className={dir === "in" ? "" : "text-in"} />Entrants</>) },
+            { id: "out", label: (<><IconArrowOut width={15} height={15} strokeWidth={2.2} className={dir === "out" ? "" : "text-out"} />Sortants</>) },
+          ]}
+        />
         {assets.length > 1 && (
           <AnimatedTabs
             label="Actif"
@@ -136,11 +151,16 @@ export function TransferList({ chain, address, assets }: { chain: Chain; address
         filters={filters}
         active={active}
         match={match}
+        dir={dir}
+        onAllDirections={() => setDir("all")}
         onClear={clear}
       />
     </div>
   );
 }
+
+type Dir = "all" | "in" | "out";
+const DIR_WORDS: Record<Exclude<Dir, "all">, [string, string]> = { in: ["entrante", "entrantes"], out: ["sortante", "sortantes"] };
 
 /** Paiement recherché : montant (dans l'unité de l'actif), jour (AAAA-MM-JJ) et écart toléré (fraction). */
 interface Match {
@@ -240,6 +260,8 @@ function Results({
   filters,
   active,
   match,
+  dir,
+  onAllDirections,
   onClear,
 }: {
   chain: Chain;
@@ -248,6 +270,8 @@ function Results({
   filters: Filters;
   active: boolean;
   match: Match | null;
+  dir: Dir;
+  onAllDirections: () => void;
   onClear: () => void;
 }) {
   const [items, setItems] = useState<Transfer[]>([]);
@@ -363,8 +387,11 @@ function Results({
   }, [items, address]);
 
   const sanctionedTx = items.filter((t) => t.counterparties.some((c) => cpLabels[c]?.some((l) => l.category === "sanction"))).length;
-  const shown = loading ? [...items, ...live] : items;
-  const matchCount = match ? items.filter((t) => isMatch(t, match)).length : 0;
+  const inDir = (list: Transfer[]) => (dir === "all" ? list : list.filter((t) => t.direction === dir));
+  const visible = inDir(items);
+  const shown = loading ? [...visible, ...inDir(live)] : visible;
+  const hiddenByDir = items.length - visible.length;
+  const matchCount = match ? visible.filter((t) => isMatch(t, match)).length : 0;
 
   // Recherche d'un paiement : défilement jusqu'au premier paiement correspondant.
   const firstMatchRef = useRef<HTMLLIElement | null>(null);
@@ -372,6 +399,17 @@ function Results({
     if (!loading && match && matchCount > 0) firstMatchRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [loading, match, matchCount]);
   const firstMatchIndex = match ? shown.findIndex((t) => isMatch(t, match)) : -1;
+
+  // Plateformes repérées parmi les transactions affichées : le but du suivi, résumé en tête de liste.
+  const platforms = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const t of visible) {
+      const k = keyCounterparty(t, { ...labelsCtx, twins });
+      if (k?.category === "plateforme") m.set(k.label, (m.get(k.label) ?? 0) + 1);
+    }
+    return [...m.entries()];
+  }, [visible, labelsCtx, twins]);
+  const listRef = useRef<HTMLUListElement | null>(null);
 
   return (
     <LabelsContext.Provider value={{ ...labelsCtx, twins }}>
@@ -407,15 +445,34 @@ function Results({
           ) : (
             <p>
               Aucun paiement proche de {match.amount} {asset === "native" ? NATIVE_ASSET[chain].symbol : asset} entre le {shiftDay(match.date, -1)} et le {shiftDay(match.date, 1)}
-              {items.length ? ` (${items.length} ${pl(items.length, "autre transaction affichée", "autres transactions affichées")})` : ""}. Élargissez
+              {visible.length ? ` (${visible.length} ${pl(visible.length, "autre transaction affichée", "autres transactions affichées")})` : ""}. Élargissez
               l&apos;écart toléré, vérifiez la date ou l&apos;actif choisi.
             </p>
           )}
         </div>
       )}
 
+      {!loading && platforms.length > 0 && (
+        <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-[1.5px] border-in/60 bg-in/10 p-3 text-sm">
+          <p className="min-w-0 flex-1">
+            <strong className="text-in">
+              {pl(platforms.length, "Plateforme d'échange repérée", "Plateformes d'échange repérées")}
+            </strong>{" "}
+            : {platforms.map(([name, n]) => `${name} (${n} ${pl(n, "transaction", "transactions")})`).join(", ")}. Réquisition possible.
+          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            className="min-h-8 rounded-full px-3 text-xs"
+            onClick={() => listRef.current?.querySelector("[data-key=plateforme]")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+          >
+            Voir
+          </Button>
+        </div>
+      )}
+
       {shown.length > 0 && (
-        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        <ul ref={listRef} className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {shown.map((t, i) => {
             const hit = !!match && isMatch(t, match);
             return <TransferCard key={`${t.txid}-${t.contract ?? ""}-${i}`} t={t} self={address} highlight={hit} rowRef={i === firstMatchIndex ? firstMatchRef : undefined} />;
@@ -423,6 +480,31 @@ function Results({
         </ul>
       )}
 
+      {!loading && dir !== "all" && items.length > 0 && visible.length === 0 && (
+        <EmptyState
+          icon={dir === "in" ? IconArrowIn : IconArrowOut}
+          title={`Aucune transaction ${DIR_WORDS[dir][0]}`}
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button variant="outline" size="sm" onClick={onAllDirections}>
+                Tout afficher
+              </Button>
+              {!done && !error && (
+                <Button variant="outline" size="sm" onClick={() => next(cursor)}>
+                  Charger plus
+                </Button>
+              )}
+            </div>
+          }
+        >
+          {`Aucune parmi les ${items.length} ${pl(items.length, "transaction chargée", "transactions chargées")}.`}
+        </EmptyState>
+      )}
+      {!loading && dir !== "all" && hiddenByDir > 0 && visible.length > 0 && (
+        <p className="text-center text-xs text-muted-foreground">
+          {hiddenByDir} {pl(hiddenByDir, "autre transaction masquée", "autres transactions masquées")} par le filtre « {dir === "in" ? "Entrants" : "Sortants"} ».
+        </p>
+      )}
       {loading && <LoadingProgress progress={progress} count={live.length} first={items.length === 0} />}
       {!loading && items.length === 0 && !error && (
         <EmptyState
@@ -513,11 +595,13 @@ interface ListContext {
 const LabelsContext = createContext<ListContext>({ public: {}, mine: {}, inGraph: new Set(), twins: new Map() });
 
 /** Badges d'une contrepartie : étiquettes publiques (serveur) et étiquettes posées dans le dossier en cours. */
-function AddressBadges({ a }: { a: string }) {
+function AddressBadges({ a, skip }: { a: string; skip?: string }) {
   const ctx = useContext(LabelsContext);
   const publicLabels = ctx.public[a] ?? [];
   const mine = ctx.mine[a] ?? [];
-  const all = [
+  const all: { key: string; text: string; category: string; certainty: DossierLabel["certainty"]; title: string }[] = [];
+  // Deux sources donnent souvent le même nom (« Binance 14 ») : un seul badge, les sources réunies dans l'infobulle.
+  for (const l of [
     ...mine.map((l) => ({ key: `d-${l.id}`, text: l.label, category: l.category, certainty: l.certainty, title: `Dossier — ${CERTAINTY_LABELS[l.certainty]}` })),
     ...publicLabels.map((l, i) => ({
       key: `p-${i}`,
@@ -526,7 +610,12 @@ function AddressBadges({ a }: { a: string }) {
       certainty: l.certainty,
       title: `${l.source} — ${CERTAINTY_LABELS[l.certainty]}${l.provenanceVerified ? "" : " (provenance non vérifiée)"}`,
     })),
-  ];
+  ]) {
+    if (skip && l.text.toLowerCase() === skip.toLowerCase()) continue; // déjà affiché en grand dans le bandeau de la carte
+    const same = all.find((x) => x.category === l.category && x.text.toLowerCase() === l.text.toLowerCase());
+    if (same) same.title += ` ; ${l.title}`;
+    else all.push(l);
+  }
   if (all.length === 0) return null;
   return (
     <span className="inline-flex flex-wrap gap-1 align-middle">
@@ -546,7 +635,7 @@ const DIR = {
   self: { label: "Vers soi-même", variant: "default" as const },
 };
 
-function AddressLink({ a, self, chain }: { a: string | null; self: string; chain: Chain }) {
+function AddressLink({ a, self, chain, skip }: { a: string | null; self: string; chain: Chain; skip?: string }) {
   if (!a) return <span className="text-muted-foreground">(sans adresse)</span>;
   if (a === self) return <span className="mono font-semibold" title={a}>{short(a)} (cette adresse)</span>;
   return (
@@ -555,7 +644,7 @@ function AddressLink({ a, self, chain }: { a: string | null; self: string; chain
         {short(a)}
       </a>
       <TwinBadge a={a} />
-      <AddressBadges a={a} />
+      <AddressBadges a={a} skip={skip} />
     </span>
   );
 }
@@ -591,7 +680,7 @@ function GraphButton({ t, self, onFollow }: { t: Transfer; self: string; onFollo
     <Button
       size="sm"
       variant="outline"
-      className="min-h-8 rounded-full px-2.5 text-xs"
+      className="min-h-8 rounded-full px-2 text-xs sm:px-2.5"
       disabled={state === "busy"}
       title="Ajouter cette transaction au graphe des flux"
       onClick={async () => {
@@ -626,6 +715,53 @@ function arrivalFor(t: Transfer, self: string): { start: Arrival; before: Return
   return { start: { ...base, address: main.to, raw: main.raw ?? t.raw }, before: flows };
 }
 
+/** Contreparties à mettre en évidence : c'est là que le suivi aboutit (plateforme à requérir) ou se brouille. */
+const KEY_ORDER = ["sanction", "plateforme", "melangeur", "pont", "echange"] as const;
+type KeyCategory = (typeof KEY_ORDER)[number];
+const KEY_TEXT: Record<KeyCategory, { title: string; help: string; tone: string }> = {
+  sanction: { title: "Adresse sanctionnée", help: "Toute opération avec elle peut relever d'un régime de sanctions.", tone: "border-destructive/50 bg-destructive/10 text-destructive" },
+  plateforme: { title: "Plateforme d'échange", help: "Elle connaît son client : réquisition possible.", tone: "border-in/50 bg-in/10 text-in" },
+  melangeur: { title: "Mélangeur", help: "Les fonds y sont mêlés à d'autres : la piste se brouille ici.", tone: "border-probable/50 bg-probable/10 text-probable" },
+  pont: { title: "Pont vers une autre blockchain", help: "Les fonds continuent sur un autre réseau.", tone: "border-probable/50 bg-probable/10 text-probable" },
+  echange: { title: "Échange décentralisé", help: "L'actif change de nature ; aucune identité à requérir ici.", tone: "border-probable/50 bg-probable/10 text-probable" },
+};
+
+/** Nom commercial pour la réquisition : « Binance 14 » → « Binance », « Kraken: Hot Wallet » → « Kraken ». */
+const platformName = (label: string) => label.split(":")[0].replace(/\s+\d+$/, "").trim();
+
+function keyCounterparty(t: Transfer, ctx: ListContext): { address: string; category: KeyCategory; label: string } | null {
+  let best: { address: string; category: KeyCategory; label: string } | null = null;
+  for (const a of t.counterparties) {
+    for (const l of [...(ctx.mine[a] ?? []), ...(ctx.public[a] ?? [])]) {
+      const i = KEY_ORDER.indexOf(l.category as KeyCategory);
+      if (i >= 0 && (!best || i < KEY_ORDER.indexOf(best.category))) best = { address: a, category: KEY_ORDER[i], label: l.label };
+    }
+  }
+  return best;
+}
+
+function KeyBanner({ k, t, self }: { k: NonNullable<ReturnType<typeof keyCounterparty>>; t: Transfer; self: string }) {
+  const txt = KEY_TEXT[k.category];
+  return (
+    <div className={`flex flex-col gap-2 rounded-lg border px-3 py-2 text-[13px] sm:flex-row sm:items-center sm:gap-3 ${txt.tone}`}>
+      <p className="min-w-0 sm:flex-1">
+        <span className="font-semibold">
+          {txt.title} : {k.category === "sanction" ? k.label : <span className="text-foreground">{k.label}</span>}
+        </span>
+        <span className="block text-xs text-foreground/80">{txt.help}</span>
+      </p>
+      {k.category === "plateforme" && (
+        <Link
+          href={`/requisition#plateforme:${platformName(k.label)}:${addressRef(t.chain, self)}`}
+          className={buttonVariants({ size: "sm", className: "min-h-8 self-start rounded-full px-3 text-xs sm:self-auto" })}
+        >
+          Préparer la réquisition →
+        </Link>
+      )}
+    </div>
+  );
+}
+
 const STRIPE = { in: "border-l-in", out: "border-l-out", self: "border-l-border" } as const;
 
 function TransferCard({ t, self, highlight, rowRef }: { t: Transfer; self: string; highlight?: boolean; rowRef?: RefObject<HTMLLIElement | null> }) {
@@ -634,94 +770,113 @@ function TransferCard({ t, self, highlight, rowRef }: { t: Transfer; self: strin
   const trace = arrivalFor(t, self);
   const Arrow = t.direction === "in" ? IconArrowIn : IconArrowOut;
   const ownRef = useRef<HTMLLIElement | null>(null);
+  const key = keyCounterparty(t, useContext(LabelsContext));
   const startFollow = (auto = false) => {
     setFollow(auto ? "auto" : "open");
     setTimeout(() => ownRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
   };
+  // Ordinateur : trois lignes (montant et date ; contrepartie et heure de Paris ; txid et actions).
+  // Téléphone : date et heures sur une ligne sous la contrepartie, actions à droite du txid (numéro de bloc masqué).
   return (
     <li
       ref={(el) => {
         ownRef.current = el;
         if (rowRef) rowRef.current = el;
       }}
-      className={`fade-in border-l-4 px-3.5 py-3 text-sm sm:px-4 ${STRIPE[t.direction]} ${highlight ? "match-flash bg-probable/10 outline-2 -outline-offset-2 outline-probable" : ""}`}
+      data-key={key?.category}
+      className={`fade-in grid grid-cols-[1.75rem_minmax(0,1fr)_auto] gap-x-3 gap-y-1 border-l-4 px-3.5 py-2.5 text-sm sm:px-4 ${STRIPE[t.direction]} ${highlight ? "match-flash bg-probable/10 outline-2 -outline-offset-2 outline-probable" : ""}`}
     >
-      {highlight && <p className="eyebrow mb-1.5 !text-probable">Paiement recherché ?</p>}
-      <div className="flex items-start gap-3">
-        <span
-          className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${t.direction === "in" ? "bg-in/12 text-in" : t.direction === "out" ? "bg-out/12 text-out" : "bg-muted text-muted-foreground"}`}
-          title={d.label}
-          aria-label={d.label}
-          role="img"
-        >
-          <Arrow width={16} height={16} strokeWidth={2.2} />
+      <span
+        className={`col-start-1 row-span-4 row-start-1 mt-0.5 flex size-7 items-center justify-center self-start rounded-full ${t.direction === "in" ? "bg-in/12 text-in" : t.direction === "out" ? "bg-out/12 text-out" : "bg-muted text-muted-foreground"}`}
+        title={d.label}
+        aria-label={d.label}
+        role="img"
+      >
+        <Arrow width={15} height={15} strokeWidth={2.2} />
+      </span>
+
+      <div className="col-span-2 col-start-2 row-start-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 sm:col-span-1">
+        <span className={t.direction === "in" ? "text-in" : t.direction === "out" ? "text-out" : ""}>
+          <span className="sr-only">{d.label} : </span>
+          <Amount raw={t.raw} decimals={t.decimals} asset={t.asset} chain={t.chain} contract={t.contract} sign={t.direction === "out" ? "−" : "+"} className="max-w-full" />
         </span>
-        <div className="min-w-0 flex-1 space-y-1">
-          <p className={t.direction === "in" ? "text-in" : t.direction === "out" ? "text-out" : ""}>
-            <span className="sr-only">{d.label} : </span>
-            <Amount raw={t.raw} decimals={t.decimals} asset={t.asset} chain={t.chain} contract={t.contract} sign={t.direction === "out" ? "−" : "+"} className="max-w-full" />
-          </p>
-          <EurValue chain={t.chain} contract={t.contract} raw={t.raw} decimals={t.decimals} date={t.time?.slice(0, 10) ?? null} className="block text-xs" />
-          {t.status !== "confirmed" && (
-            <div className="flex gap-1.5">
-              {t.status === "failed" && <Badge variant="danger">Échouée</Badge>}
-              {t.status === "pending" && <Badge>Non confirmée</Badge>}
-            </div>
-          )}
-          {t.counterparties.length > 0 && (
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[13px]">
-              <span className="eyebrow">{t.direction === "out" ? "Vers" : "Depuis"}</span>
-              {t.counterparties.slice(0, 3).map((c) => (
-                <AddressLink key={c} a={c} self={self} chain={t.chain} />
-              ))}
-              {t.counterparties.length > 3 && <span className="text-xs text-muted-foreground">+ {t.counterparties.length - 3}</span>}
-            </div>
-          )}
-          {t.note && <p className="text-[13px] font-medium text-probable">{t.note}</p>}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-muted-foreground">
-            <a className="mono inline-flex items-center gap-1 hover:text-foreground" href={t.explorerUrl} target="_blank" rel="noreferrer noopener" title={t.txid}>
-              <Term id="txid">txid</Term> {short(t.txid, 6)}
-              <IconExternal width={12} height={12} />
-            </a>
-            {t.blockHeight !== null && (
-              <span className="mono">
-                <Term id="bloc">bloc</Term> {t.blockHeight}
-              </span>
-            )}
-          </div>
-          {t.btc && <BtcDetails btc={t.btc} self={self} chain={t.chain} />}
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-2">
-          <time className="mono text-right text-[11px] leading-tight text-muted-foreground" dateTime={t.time ?? undefined}>
-            {t.time ? (
-              <>
-                <span className="font-medium text-foreground">{t.time.slice(0, 10)}</span>
-                <br />
-                {t.time.slice(11, 16)} UTC
-                <br />
-                <span title="Heure de Paris">{paris(t.time).replace(" heure de Paris", " Paris")}</span>
-              </>
-            ) : (
-              "—"
-            )}
-          </time>
-          <GraphButton t={t} self={self} onFollow={trace && !follow ? () => startFollow(true) : undefined} />
-          {trace && !follow && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="min-h-8 rounded-full px-2.5 text-xs"
-              title={t.direction === "in" ? "Suivre ces fonds après leur arrivée sur cette adresse" : "Suivre ces fonds chez le destinataire"}
-              onClick={() => startFollow()}
-            >
-              <IconRoute width={14} height={14} strokeWidth={2} />
-              Suivre
-            </Button>
-          )}
-        </div>
+        <EurValue chain={t.chain} contract={t.contract} raw={t.raw} decimals={t.decimals} date={t.time?.slice(0, 10) ?? null} className="text-xs" />
+        {t.status === "failed" && <Badge variant="danger">Échouée</Badge>}
+        {t.status === "pending" && <Badge>Non confirmée</Badge>}
+        {highlight && <Badge variant="probable">Paiement recherché ?</Badge>}
       </div>
+
+      <time
+        className="mono col-span-2 col-start-2 row-start-3 text-[11px] leading-snug text-muted-foreground sm:col-span-1 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:text-right"
+        dateTime={t.time ?? undefined}
+      >
+        {t.time ? (
+          <>
+            <span className="font-medium text-foreground">{t.time.slice(0, 10)}</span> · {t.time.slice(11, 16)} UTC
+            <span className="sm:hidden"> · </span>
+            <span className="sm:block" title="Heure de Paris">
+              {paris(t.time).replace(" heure de Paris", " Paris")}
+            </span>
+          </>
+        ) : (
+          "—"
+        )}
+      </time>
+
+      <div className="col-span-2 col-start-2 row-start-2 min-w-0 space-y-0.5 text-[13px] sm:col-span-1">
+        {t.counterparties.length > 0 && (
+          <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="eyebrow">{t.direction === "out" ? "Vers" : "Depuis"}</span>
+            {t.counterparties.slice(0, 3).map((c) => (
+              <AddressLink key={c} a={c} self={self} chain={t.chain} skip={key?.address === c ? key.label : undefined} />
+            ))}
+            {t.counterparties.length > 3 && <span className="text-xs text-muted-foreground">+ {t.counterparties.length - 3}</span>}
+          </p>
+        )}
+        {t.note && <p className="font-medium text-probable">{t.note}</p>}
+      </div>
+
+      <div className="col-start-2 row-start-4 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 self-center text-[11px] text-muted-foreground sm:row-start-3">
+        <a className="mono inline-flex items-center gap-1 whitespace-nowrap hover:text-foreground" href={t.explorerUrl} target="_blank" rel="noreferrer noopener" title={t.txid}>
+          <Term id="txid">txid</Term> <span className="sm:hidden">{short(t.txid, 4)}</span>
+          <span className="hidden sm:inline">{short(t.txid, 6)}</span>
+          <IconExternal width={12} height={12} />
+        </a>
+        {t.blockHeight !== null && (
+          <span className="mono hidden sm:inline">
+            <Term id="bloc">bloc</Term> {t.blockHeight}
+          </span>
+        )}
+      </div>
+
+      <div className="col-start-3 row-start-4 flex justify-end gap-1 self-center sm:row-start-3 sm:gap-1.5">
+        <GraphButton t={t} self={self} onFollow={trace && !follow ? () => startFollow(true) : undefined} />
+        {trace && !follow && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="min-h-8 gap-1 rounded-full px-2 text-xs sm:gap-1.5 sm:px-2.5"
+            title={t.direction === "in" ? "Suivre ces fonds après leur arrivée sur cette adresse" : "Suivre ces fonds chez le destinataire"}
+            onClick={() => startFollow()}
+          >
+            <IconRoute width={14} height={14} strokeWidth={2} />
+            Suivre
+          </Button>
+        )}
+      </div>
+
+      {key && (
+        <div className="col-span-2 col-start-2 row-start-5 min-w-0 pt-1">
+          <KeyBanner k={key} t={t} self={self} />
+        </div>
+      )}
+      {t.btc && (
+        <div className="col-span-2 col-start-2 row-start-6 min-w-0">
+          <BtcDetails btc={t.btc} self={self} chain={t.chain} />
+        </div>
+      )}
       {trace && follow && (
-        <div className="mt-2.5">
+        <div className="col-span-3 col-start-1 row-start-7 mt-1">
           <TraceRunner start={trace.start} before={trace.before} defaultOpen autoStart={follow === "auto"} cta="Suivre" />
         </div>
       )}

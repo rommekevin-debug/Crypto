@@ -20,20 +20,33 @@ import { short } from "@/lib/ui/format";
 const FIELD = "block space-y-1 text-sm";
 const SELECT = fieldClass;
 
-/** Lecture du fragment « #gel:USDT:réseau:adresse » (lien direct vers une demande de gel). */
-function readHash(): { asset: "USDT" | "USDC"; chain: Chain; address: string } | null {
-  const m = /^#gel:(USDT|USDC):(.+)$/.exec(decodeURIComponent(window.location.hash));
+/**
+ * Lecture du fragment posé par une fiche d'adresse :
+ * « #gel:USDT:réseau:adresse » (demande de gel) ou « #plateforme:Nom:réseau:adresse » (transaction avec une plateforme repérée).
+ */
+function readHash(): { kind: "gel" | "plateforme"; asset?: "USDT" | "USDC"; recipient?: string; chain: Chain; address: string } | null {
+  const h = decodeURIComponent(window.location.hash);
+  const g = /^#gel:(USDT|USDC):(.+)$/.exec(h);
+  const p = /^#plateforme:([^:]{1,60}):(.+)$/.exec(h);
+  const m = g ?? p;
   if (!m) return null;
   const d = detectAddress(m[2]);
-  return d.ok ? { asset: m[1] as "USDT" | "USDC", chain: d.chain, address: d.address } : null;
+  if (!d.ok) return null;
+  return g ? { kind: "gel", asset: m[1] as "USDT" | "USDC", chain: d.chain, address: d.address } : { kind: "plateforme", recipient: m[1].trim(), chain: d.chain, address: d.address };
 }
 
 export function RequisitionView() {
   const { ready, projects, activeId, scratch } = useProjects();
   const project: Project | null = projects.find((p) => p.id === activeId) ?? scratch ?? null;
+  const [f, setF] = useState({ recipient: "", unit: "", officer: "", offence: "" });
   const [fromHash, setFromHash] = useState<ReturnType<typeof readHash>>(null);
   useEffect(() => {
-    const t = setTimeout(() => setFromHash(readHash()), 0);
+    const t = setTimeout(() => {
+      const h = readHash();
+      setFromHash(h);
+      // Plateforme repérée sur la fiche : son nom pré-remplit le destinataire (modifiable).
+      if (h?.recipient) setF((prev) => (prev.recipient ? prev : { ...prev, recipient: h.recipient! }));
+    }, 0);
     return () => clearTimeout(t);
   }, []);
 
@@ -42,12 +55,11 @@ export function RequisitionView() {
   const selected = picked ?? new Set(list.filter((c) => c.suggested).map((c) => c.ref));
 
   const [kind, setKind] = useState<RequestInput["kind"] | null>(null);
-  const effectiveKind = kind ?? (fromHash ? "gel" : "plateforme");
+  const effectiveKind = kind ?? fromHash?.kind ?? "plateforme";
   const [asset, setAsset] = useState<"USDT" | "USDC" | null>(null);
   const effectiveAsset = asset ?? fromHash?.asset ?? "USDT";
   const [lang, setLang] = useState<"fr" | "en">("fr");
   const [frame, setFrame] = useState<Frame>("preliminaire");
-  const [f, setF] = useState({ recipient: "", unit: "", officer: "", offence: "" });
   const [copied, setCopied] = useState(false);
 
   const text = buildRequest({
