@@ -41,8 +41,7 @@ export function SanctionAlert({ labels }: { labels: KnownLabel[] }) {
         ))}
       </ul>
       <p className="mt-2 text-xs">
-        Toute opération avec cette adresse peut relever d&apos;un régime de sanctions. Vérifier aussi les mesures de gel de l&apos;Union européenne
-        et de la France (registre national des gels).
+        Toute opération avec cette adresse peut relever d&apos;un régime de sanctions.
       </p>
     </div>
   );

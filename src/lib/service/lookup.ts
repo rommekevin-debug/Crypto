@@ -10,7 +10,7 @@ import { ProviderQueue } from "@/lib/http/ratelimit";
 import { getMoneroTransaction, MONERO_SOURCE, type MoneroTx } from "@/lib/providers/monero";
 import { findLabels, type KnownLabel } from "@/lib/labels/lookup";
 import { chainDisabledReason, getProvider } from "@/lib/providers/registry";
-import type { AddressSummary, AssetAmount, AssetOption, FreezeStatus, Transfer, TxDetail } from "@/lib/providers/types";
+import type { AddressSummary, AssetAmount, AssetOption, Transfer, TxDetail } from "@/lib/providers/types";
 import { collectFiltered, type FilteredResult } from "./filter";
 import type { TransfersInput } from "./schemas";
 
@@ -125,8 +125,6 @@ function wrap<T>(result: T, collector: ConsultationCollector, includeRaw: boolea
 
 export interface AddressSheet {
   summary: AddressSummary;
-  /** Gel des jetons stables par leur émetteur (vide si non applicable au réseau). */
-  freeze: FreezeStatus[];
   kind: string;
   labels: KnownLabel[];
   assets: AssetOption[];
@@ -136,9 +134,8 @@ export interface AddressSheet {
 export async function getAddressSheet(rawAddress: string, includeRaw: boolean): Promise<WithAudit<AddressSheet>> {
   const { detected, provider, http, collector } = context(rawAddress);
   const summary = await provider.getAddressSummary(detected.address, http);
-  const freeze = provider.getFreezeStatus ? await provider.getFreezeStatus(detected.address, http) : [];
   const labels = findLabels(detected.chain, detected.address);
-  return wrap({ summary, freeze, kind: detected.kind, labels, assets: provider.assets, source: provider.sourceName }, collector, includeRaw);
+  return wrap({ summary, kind: detected.kind, labels, assets: provider.assets, source: provider.sourceName }, collector, includeRaw);
 }
 
 /** Résultat de l'analyse d'une adresse 0x sur un réseau compatible Ethereum. */

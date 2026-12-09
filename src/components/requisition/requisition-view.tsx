@@ -20,7 +20,7 @@ import { short } from "@/lib/ui/format";
 const FIELD = "block space-y-1 text-sm";
 const SELECT = fieldClass;
 
-/** Lecture du fragment « #gel:USDT:réseau:adresse » posé par la carte « gel possible » d'une fiche. */
+/** Lecture du fragment « #gel:USDT:réseau:adresse » (lien direct vers une demande de gel). */
 function readHash(): { asset: "USDT" | "USDC"; chain: Chain; address: string } | null {
   const m = /^#gel:(USDT|USDC):(.+)$/.exec(decodeURIComponent(window.location.hash));
   if (!m) return null;

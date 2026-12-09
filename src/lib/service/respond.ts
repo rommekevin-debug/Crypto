@@ -39,7 +39,7 @@ export function errorResponse(e: unknown): Response {
   // Message générique : le détail (qui pourrait contenir une adresse) n'est pas journalisé.
   console.error("Erreur interne", e instanceof Error ? e.name : typeof e);
   return Response.json(
-    { error: "Erreur interne. Réessayez ; si le problème persiste, consultez le README (section Dépannage).", code: "internal" },
+    { error: "Erreur interne. Réessayez dans quelques minutes.", code: "internal" },
     { status: 500, headers: { "cache-control": "no-store" } },
   );
 }

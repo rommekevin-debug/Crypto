@@ -1,9 +1,8 @@
 import { z } from "zod";
 import { type EvmChain, NATIVE_ASSET } from "@/lib/chains/types";
 import { UpstreamError } from "@/lib/http/errors";
-import { parseBoolResult } from "../tron/trongrid";
 import { EVM_TOKENS, decodeCursor, encodeCursor } from "./blockscout";
-import type { AddressSummary, AssetAmount, AssetOption, ChainActivity, ChainProvider, FreezeStatus, HttpGetter, Movement, Transfer, TransferPage, TxDetail } from "../types";
+import type { AddressSummary, AssetAmount, AssetOption, ChainActivity, ChainProvider, HttpGetter, Movement, Transfer, TransferPage, TxDetail } from "../types";
 
 /**
  * Source « API V2 d'Etherscan » (un seul point d'accès, réseau choisi par chainid).
@@ -296,14 +295,6 @@ export class EtherscanProvider implements ChainProvider {
       providerTags: [],
       explorerUrl: `${this.explorerBase}/address/${address}`,
     };
-  }
-
-  /** Liste noire de Circle (USDC natif), lue par un appel de contrat sans transaction. */
-  async getFreezeStatus(address: string, http: HttpGetter): Promise<FreezeStatus[]> {
-    const arg = address.toLowerCase().replace(/^0x/, "").padStart(64, "0");
-    const contract = this.tokens.USDC.contract;
-    const r = await this.ethCall(http, address, contract, `0xfe575a87${arg}`);
-    return [{ asset: "USDC", contract, issuer: "Circle", frozen: r ? parseBoolResult(r) : null }];
   }
 
   async getTransaction(txid: string, http: HttpGetter): Promise<TxDetail | null> {

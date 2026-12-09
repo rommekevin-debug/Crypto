@@ -187,10 +187,10 @@ const L2 = {
 export function chainDisabledReason(chain: Chain): string | null {
   const env = getEnv();
   if (chain === "polygon" && !env.ETHERSCAN_API_KEY && !env.BLOCKSCOUT_API_KEY) {
-    return "Le réseau Polygon nécessite une clé gratuite Etherscan (variable ETHERSCAN_API_KEY, voir le README).";
+    return "Le réseau Polygon nécessite une clé gratuite Etherscan, qui n'est pas configurée sur ce site.";
   }
   if ((chain === "base" || chain === "arbitrum") && !env.BLOCKSCOUT_API_KEY) {
-    return `Le réseau ${CHAIN_LABELS[chain]} nécessite une clé gratuite Blockscout (variable BLOCKSCOUT_API_KEY, voir le README).`;
+    return `Le réseau ${CHAIN_LABELS[chain]} nécessite une clé gratuite Blockscout, qui n'est pas configurée sur ce site.`;
   }
   return null;
 }

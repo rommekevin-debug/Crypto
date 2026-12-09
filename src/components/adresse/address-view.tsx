@@ -25,7 +25,6 @@ import { Term } from "@/components/help/term";
 import { CopyText } from "./copy-button";
 import { EurValue } from "./eur-value";
 import { WatchToggle } from "@/components/watch/watch";
-import { FreezeCard } from "./freeze-card";
 import { todayUtc } from "@/lib/prices/client";
 import { LabelsCard, SanctionAlert } from "./labels-card";
 import { TransferList } from "./transfer-list";
@@ -258,8 +257,6 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
         </dl>
         <p className="eyebrow border-t border-border px-4 py-2 sm:px-5">Source · {sheet.source}</p>
       </section>
-      {/* Après la fiche : le gel ne concerne qu'un jeton, pas l'ensemble des fonds de l'adresse. */}
-      <FreezeCard chain={s.chain} address={s.address} freeze={sheet.freeze ?? []} balances={s.balances} />
       <div className="flex justify-center">
         <WatchToggle chain={s.chain} address={s.address} sheet={sheet} />
       </div>

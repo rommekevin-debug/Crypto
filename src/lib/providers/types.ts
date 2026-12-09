@@ -84,15 +84,6 @@ export interface HttpGetter {
   getJson(url: string, opts: { ttlSeconds: number; address: string; body?: unknown }): Promise<unknown>;
 }
 
-/** État de gel d'un jeton stable par son émetteur (Tether, Circle) pour une adresse. */
-export interface FreezeStatus {
-  asset: "USDT" | "USDC";
-  contract: string;
-  issuer: "Tether" | "Circle";
-  /** true : adresse bloquée par l'émetteur ; false : non bloquée ; null : vérification impossible. */
-  frozen: boolean | null;
-}
-
 /** Un mouvement de fonds à l'intérieur d'une transaction (hors détail entrées/sorties Bitcoin). */
 export interface Movement {
   from: string | null;
@@ -149,6 +140,4 @@ export interface ChainProvider {
   getTransaction?(txid: string, http: HttpGetter): Promise<TxDetail | null>;
   /** Vue rapide (solde, activité) pour l'analyse multi-réseaux d'une adresse 0x. */
   getActivity?(address: string, http: HttpGetter): Promise<ChainActivity>;
-  /** Liste noire des émetteurs de jetons stables (facultatif selon le réseau). */
-  getFreezeStatus?(address: string, http: HttpGetter): Promise<FreezeStatus[]>;
 }

@@ -1,10 +1,10 @@
 import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
+import { hexToBytes } from "@noble/hashes/utils.js";
 import { createBase58check } from "@scure/base";
 import { z } from "zod";
 import { DECIMALS } from "@/lib/amounts";
 import { UpstreamError } from "@/lib/http/errors";
-import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, FreezeStatus, HttpGetter, Movement, Transfer, TransferPage, TxDetail } from "../types";
+import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, HttpGetter, Movement, Transfer, TransferPage, TxDetail } from "../types";
 
 /**
  * Tron via l'API publique TronGrid (v1). Clé gratuite facultative, envoyée dans l'en-tête
@@ -14,11 +14,6 @@ import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, FreezeSta
 export const TRON_USDT = { contract: "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t", decimals: 6 } as const;
 
 const base58check = createBase58check(sha256);
-
-/** Adresse Tron (T…) → paramètre ABI de 32 octets (20 octets de l'adresse, sans le préfixe 0x41). */
-export function tronAbiAddress(address: string): string {
-  return bytesToHex(base58check.decode(address).slice(1)).padStart(64, "0");
-}
 
 /**
  * Décode un appel TRC-20 transfer(address,uint256) ou transferFrom(address,address,uint256).
@@ -31,13 +26,6 @@ export function decodeTrc20Call(data: string, owner: string): { from: string; to
   if (d.startsWith("a9059cbb") && d.length >= 8 + 128) return { from: owner, to: addr(word(0)), raw: BigInt(`0x${word(1)}`).toString() };
   if (d.startsWith("23b872dd") && d.length >= 8 + 192) return { from: addr(word(0)), to: addr(word(1)), raw: BigInt(`0x${word(2)}`).toString() };
   return null;
-}
-
-/** Résultat booléen d'un appel de contrat (mot de 32 octets en hexadécimal). */
-export function parseBoolResult(hex: string): boolean | null {
-  const h = hex.replace(/^0x/, "");
-  if (!/^[0-9a-f]{64}$/i.test(h)) return null;
-  return BigInt(`0x${h}`) !== BigInt(0);
 }
 
 /** Adresse Tron hexadécimale (41…) → forme lisible (T…). Renvoie l'entrée telle quelle si elle n'est pas reconnue. */
@@ -285,28 +273,6 @@ export class TronGridProvider implements ChainProvider {
       movements,
       truncated: false,
     };
-  }
-
-  /** Liste noire de Tether (fonction publique isBlackListed du contrat USDT), lue sans transaction. */
-  async getFreezeStatus(address: string, http: HttpGetter): Promise<FreezeStatus[]> {
-    const status: FreezeStatus = { asset: "USDT", contract: TRON_USDT.contract, issuer: "Tether", frozen: null };
-    try {
-      const data = await http.getJson(this.url("/wallet/triggerconstantcontract", {}), {
-        ttlSeconds: 300,
-        address,
-        body: {
-          owner_address: address,
-          contract_address: TRON_USDT.contract,
-          function_selector: "isBlackListed(address)",
-          parameter: tronAbiAddress(address),
-          visible: true,
-        },
-      });
-      status.frozen = parseBoolResult(z.object({ constant_result: z.array(z.string()).min(1) }).passthrough().parse(data).constant_result[0]);
-    } catch {
-      status.frozen = null;
-    }
-    return [status];
   }
 
   private url(path: string, params: Record<string, string>) {

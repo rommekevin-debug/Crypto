@@ -1,14 +1,12 @@
 import { z } from "zod";
 import { type EvmChain, NATIVE_ASSET } from "@/lib/chains/types";
 import { UpstreamError, UpstreamNotFoundError } from "@/lib/http/errors";
-import { parseBoolResult } from "../tron/trongrid";
 import type {
   AddressSummary,
   AssetAmount,
   AssetOption,
   ChainActivity,
   ChainProvider,
-  FreezeStatus,
   Movement,
   HttpGetter,
   ProviderTag,
@@ -374,36 +372,6 @@ export class BlockscoutProvider implements ChainProvider {
       providerTags: info.tags,
       explorerUrl: `${this.explorerBase}/address/${address}`,
     };
-  }
-
-  /**
-   * Listes noires des émetteurs, lues par un appel de contrat sans transaction (eth_call) :
-   * USDT (Tether, isBlackListed) sur Ethereum ; USDC (Circle, isBlacklisted) sur chaque réseau.
-   */
-  async getFreezeStatus(address: string, http: HttpGetter): Promise<FreezeStatus[]> {
-    const checks: { asset: "USDT" | "USDC"; issuer: "Tether" | "Circle"; selector: string }[] = [
-      ...(this.chain === "ethereum" ? [{ asset: "USDT" as const, issuer: "Tether" as const, selector: "e47d6060" }] : []),
-      { asset: "USDC", issuer: "Circle", selector: "fe575a87" },
-    ];
-    const arg = address.toLowerCase().replace(/^0x/, "").padStart(64, "0");
-    return Promise.all(
-      checks.map(async (c) => {
-        const contract = this.tokens[c.asset].contract;
-        let frozen: boolean | null = null;
-        try {
-          const data = await http.getJson(this.url("/api/eth-rpc"), {
-            ttlSeconds: 300,
-            address,
-            body: { jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: contract, data: `0x${c.selector}${arg}` }, "latest"] },
-          });
-          const r = z.object({ result: z.string() }).passthrough().safeParse(data);
-          frozen = r.success ? parseBoolResult(r.data.result) : null;
-        } catch {
-          frozen = null;
-        }
-        return { asset: c.asset, contract, issuer: c.issuer, frozen };
-      }),
-    );
   }
 
   async getTransaction(txid: string, http: HttpGetter): Promise<TxDetail | null> {

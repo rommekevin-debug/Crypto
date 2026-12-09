@@ -134,8 +134,6 @@ describe("Solana : fournisseur", () => {
     ]);
     expect(s).toMatchObject({ firstSeen: "2025-11-29T20:00:00.000Z", lastSeen: "2025-11-29T20:00:00.000Z", txCount: 1, isContract: false });
     expect(calls.every((c) => !c.url.includes(RECEIVER))).toBe(true);
-    const f = await provider().getFreezeStatus(RECEIVER, http);
-    expect(f.find((x) => x.asset === "USDC")).toMatchObject({ issuer: "Circle", frozen: true });
   });
 
   it("historique d'un jeton : lu sur le compte de jetons, détail par transaction", async () => {

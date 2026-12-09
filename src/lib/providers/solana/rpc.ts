@@ -2,7 +2,7 @@ import { z } from "zod";
 import { NATIVE_ASSET } from "@/lib/chains/types";
 import { UpstreamError } from "@/lib/http/errors";
 import { decodeCursor, encodeCursor } from "../ethereum/blockscout";
-import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, FreezeStatus, HttpGetter, Movement, ProgressFn, Transfer, TransferPage, TxDetail } from "../types";
+import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, HttpGetter, Movement, ProgressFn, Transfer, TransferPage, TxDetail } from "../types";
 
 /**
  * Solana : nœud public officiel (JSON-RPC, sans clé ni compte).
@@ -14,8 +14,8 @@ import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, FreezeSta
  */
 
 export const SOL_TOKENS = {
-  USDT: { mint: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", decimals: 6, issuer: "Tether" },
-  USDC: { mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", decimals: 6, issuer: "Circle" },
+  USDT: { mint: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", decimals: 6 },
+  USDC: { mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", decimals: 6 },
 } as const;
 
 const KNOWN_MINTS: Record<string, string> = {
@@ -318,17 +318,13 @@ export class SolanaRpcProvider implements ChainProvider {
   }
 
   private async stableBalances(address: string, http: HttpGetter) {
-    const out: { symbol: "USDT" | "USDC"; raw: bigint; frozen: boolean | null }[] = [];
+    const out: { symbol: "USDT" | "USDC"; raw: bigint }[] = [];
     for (const symbol of ["USDT", "USDC"] as const) {
       try {
         const accs = await this.tokenAccounts(http, address, { mint: SOL_TOKENS[symbol].mint });
-        out.push({
-          symbol,
-          raw: accs.reduce((n, a) => n + BigInt(a.tokenAmount.amount), BigInt(0)),
-          frozen: accs.some((a) => a.state === "frozen"),
-        });
+        out.push({ symbol, raw: accs.reduce((n, a) => n + BigInt(a.tokenAmount.amount), BigInt(0)) });
       } catch {
-        out.push({ symbol, raw: BigInt(0), frozen: null });
+        out.push({ symbol, raw: BigInt(0) });
       }
     }
     return out;
@@ -395,12 +391,6 @@ export class SolanaRpcProvider implements ChainProvider {
       providerTags: tokenAccountOf ? [{ label: `Compte de jetons appartenant à ${tokenAccountOf} : consultez plutôt ce portefeuille`, source: this.sourceName }] : [],
       explorerUrl: `${this.explorerBase}/address/${address}`,
     };
-  }
-
-  /** Tether et Circle peuvent geler un compte USDT/USDC sur Solana : l'état « frozen » se lit directement. */
-  async getFreezeStatus(address: string, http: HttpGetter): Promise<FreezeStatus[]> {
-    const stables = await this.stableBalances(address, http);
-    return stables.map((s) => ({ asset: s.symbol, contract: SOL_TOKENS[s.symbol].mint, issuer: SOL_TOKENS[s.symbol].issuer, frozen: s.frozen }));
   }
 
   async getTransaction(txid: string, http: HttpGetter): Promise<TxDetail | null> {

@@ -559,10 +559,6 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Contrairement au bitcoin, qui n'a ni émetteur ni propriétaire, l'USDT et l'USDC ont une société derrière eux, et leur contrat contient une fonction de **liste noire** : l'émetteur peut y inscrire une adresse, et les jetons qui s'y trouvent ne peuvent plus bouger. Tether et Circle le font sur demande des autorités. Le gel ne rend pas l'argent à la victime, mais il l'immobilise en attendant une décision de justice.",
       },
-      {
-        type: "p",
-        text: "Kryptoflux lit directement dans le contrat si une adresse est déjà gelée et signale quand des fonds gelables sont encore présents : voir [[gel]].",
-      },
       { type: "diagram", id: "gel", caption: "L'émetteur d'un stablecoin peut bloquer une adresse : les jetons qui s'y trouvent ne bougent plus." },
       {
         type: "note",
@@ -1565,7 +1561,7 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "list",
         items: [
           "<</recherche|Recherche>> d'une adresse ou d'un txid, avec détection automatique du réseau.",
-          "Fiche d'adresse : solde, valeur en euros, transactions, [[etiquette|étiquettes]] publiques, sanctions [[ofac|OFAC]], gel USDT/USDC.",
+          "Fiche d'adresse : solde, valeur en euros, transactions, [[etiquette|étiquettes]] publiques, sanctions [[ofac|OFAC]].",
           "<</dossiers|Dossiers>> : journal de chaque consultation avec la [[reponse-brute|réponse brute]] et son empreinte, export du dossier, CSV et rapport PDF.",
           "<</graphe|Graphe>> des flux avec niveaux de certitude.",
           "<</requisition|Réquisition>> pré-remplie et annuaire des canaux officiels.",

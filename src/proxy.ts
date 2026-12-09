@@ -13,7 +13,7 @@ export function proxy(request: NextRequest) {
   const secret = process.env.APP_SECRET;
   if (!secret || secret.length < 32) {
     return new NextResponse(
-      "Configuration incomplète : définissez APP_SECRET (au moins 32 caractères) dans Vercel (voir README), puis redéployez.",
+      "Configuration incomplète : définissez APP_SECRET (au moins 32 caractères) dans Vercel, puis redéployez.",
       { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } },
     );
   }
