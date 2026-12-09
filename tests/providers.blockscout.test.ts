@@ -155,3 +155,35 @@ describe("Blockscout : fiche adresse", () => {
     expect(s.balances[0].raw).toBe("0");
   });
 });
+
+describe("Blockscout : étiquettes des contreparties livrées avec les transferts", () => {
+  const ME = "0x8Ec6A153F3c386A62528B12E12e016921Bc4B176";
+  const item = (to: Record<string, unknown>) => ({
+    transaction_hash: "0x01",
+    from: { hash: ME },
+    to,
+    timestamp: "2026-12-01T21:18:59.000000Z",
+    block_number: 1,
+    total: { value: "5550", decimals: "6" },
+    token: { address_hash: ETH_TOKENS.USDT.contract, symbol: "USDT", decimals: "6" },
+  });
+  it("nom + étiquette générique « Exchange » → plateforme ; sans catégorie reconnue → rien", () => {
+    const page = parseBsTokenTransferPage(
+      {
+        items: [
+          item({ hash: "0xAAA", metadata: { tags: [{ name: "MEXC 21", tagType: "name" }, { name: "Exchange", tagType: "generic" }] } }),
+          item({ hash: "0xBBB", public_tags: [{ display_name: "Bridge" }], name: "TokenBridge" }),
+          item({ hash: "0xCCC", metadata: { tags: [{ name: "Some Wallet", tagType: "name" }] } }),
+        ],
+        next_page_params: null,
+      },
+      ME,
+      EXPLORER,
+      SRC,
+    );
+    expect(page.counterpartyTags).toEqual({
+      "0xAAA": [{ label: "MEXC 21", category: "plateforme" }],
+      "0xBBB": [{ label: "TokenBridge", category: "pont" }],
+    });
+  });
+});

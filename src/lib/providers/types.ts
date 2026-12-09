@@ -68,6 +68,11 @@ export interface Transfer {
 export interface TransferPage {
   items: Transfer[];
   nextCursor: string | null;
+  /**
+   * Étiquettes publiques des contreparties fournies par la source elle-même avec les transferts
+   * (Blockscout : étiquettes de l'Open Labels Initiative et étiquettes publiques), déjà classées.
+   */
+  counterpartyTags?: Record<string, { label: string; category: "plateforme" | "echange" | "pont" | "melangeur" }[]>;
 }
 
 /** Actifs consultables par blockchain (choix proposés à l'écran). */

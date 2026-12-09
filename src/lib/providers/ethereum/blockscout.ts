@@ -57,10 +57,48 @@ export const EVM_TOKENS: Record<EvmChain, Tokens> = {
 /* ---------- Schémas (API REST v2 de Blockscout) ---------- */
 
 const addrRef = z
-  .object({ hash: z.string(), name: z.string().nullable().optional() })
+  .object({
+    hash: z.string(),
+    name: z.string().nullable().optional(),
+    public_tags: z.array(z.object({ display_name: z.string() }).passthrough()).nullable().optional(),
+    metadata: z
+      .object({ tags: z.array(z.object({ name: z.string(), tagType: z.string().optional() }).passthrough()) })
+      .passthrough()
+      .nullable()
+      .optional(),
+  })
   .passthrough()
   .nullable()
   .optional();
+
+type CpTags = NonNullable<TransferPage["counterpartyTags"]>;
+
+/** Étiquette générique (« Exchange », « Bridge »…) → catégorie où le suivi s'arrête ; les autres sont ignorées. */
+function tagCategory(generic: string): CpTags[string][number]["category"] | null {
+  const g = generic.trim().toLowerCase();
+  if (/^(cex|exchange|centralized exchange|centralised exchange)$/.test(g)) return "plateforme";
+  if (/\b(dex|decentralized exchange|decentralised exchange)\b/.test(g)) return "echange";
+  if (/\bbridge\b/.test(g)) return "pont";
+  if (/\b(mixer|mixing)\b/.test(g)) return "melangeur";
+  return null;
+}
+
+/** Étiquettes classées d'une contrepartie : le nom (« MEXC 21 ») et la catégorie déduite des étiquettes génériques. */
+function refTags(ref: z.infer<typeof addrRef>): CpTags[string] {
+  if (!ref) return [];
+  const tags = ref.metadata?.tags ?? [];
+  const generics = [...tags.filter((t) => t.tagType === "generic").map((t) => t.name), ...(ref.public_tags ?? []).map((t) => t.display_name)];
+  const category = generics.map(tagCategory).find((c) => c !== null) ?? null;
+  if (!category) return [];
+  const name = tags.find((t) => t.tagType === "name")?.name ?? ref.name ?? generics[0];
+  return [{ label: name, category }];
+}
+
+function collectTags(into: CpTags, ref: z.infer<typeof addrRef>, counterparty: string | null) {
+  if (!ref || !counterparty || into[counterparty]) return;
+  const t = refTags(ref);
+  if (t.length) into[counterparty] = t;
+}
 
 export const bsAddressSchema = z
   .object({
@@ -186,10 +224,13 @@ function toIso(ts: string | null): string | null {
 
 export function parseBsTxPage(data: unknown, address: string, explorerBase: string, source: string, chain: EvmChain = "ethereum"): TransferPage {
   const p = parse(bsTxPageSchema, data, source);
+  const counterpartyTags: CpTags = {};
   const items: Transfer[] = p.items.map((t) => {
     const from = t.from?.hash ?? null;
     const to = t.to?.hash ?? t.created_contract?.hash ?? null;
     const dir = direction(from, to, address);
+    if (dir === "out") collectTags(counterpartyTags, t.to, to);
+    else if (dir === "in") collectTags(counterpartyTags, t.from, from);
     const failed = t.status === "error" || (t.result !== undefined && t.result !== null && t.result !== "success" && t.result !== "pending");
     return {
       chain,
@@ -206,15 +247,18 @@ export function parseBsTxPage(data: unknown, address: string, explorerBase: stri
       explorerUrl: `${explorerBase}/tx/${t.hash}`,
     };
   });
-  return { items, nextCursor: encodeCursor(p.next_page_params) };
+  return { items, nextCursor: encodeCursor(p.next_page_params), counterpartyTags };
 }
 
 export function parseBsTokenTransferPage(data: unknown, address: string, explorerBase: string, source: string, chain: EvmChain = "ethereum"): TransferPage {
   const p = parse(bsTokenTransferPageSchema, data, source);
+  const counterpartyTags: CpTags = {};
   const items: Transfer[] = p.items.map((t) => {
     const from = t.from?.hash ?? null;
     const to = t.to?.hash ?? null;
     const dir = direction(from, to, address);
+    if (dir === "out") collectTags(counterpartyTags, t.to, to);
+    else if (dir === "in") collectTags(counterpartyTags, t.from, from);
     const decimals = Number(t.total?.decimals ?? t.token.decimals ?? "0");
     return {
       chain,
@@ -231,7 +275,7 @@ export function parseBsTokenTransferPage(data: unknown, address: string, explore
       explorerUrl: `${explorerBase}/tx/${t.transaction_hash}`,
     };
   });
-  return { items, nextCursor: encodeCursor(p.next_page_params) };
+  return { items, nextCursor: encodeCursor(p.next_page_params), counterpartyTags };
 }
 
 export function parseBsTags(data: unknown, source: string): { tags: ProviderTag[]; isContract: boolean | null; balance: string; hasTokenTransfers: boolean } {

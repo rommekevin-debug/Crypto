@@ -10,7 +10,7 @@ import { ProviderQueue } from "@/lib/http/ratelimit";
 import { getMoneroTransaction, MONERO_SOURCE, type MoneroTx } from "@/lib/providers/monero";
 import { findLabels, type KnownLabel } from "@/lib/labels/lookup";
 import { chainDisabledReason, getProvider } from "@/lib/providers/registry";
-import type { AddressSummary, AssetAmount, AssetOption, Transfer, TxDetail } from "@/lib/providers/types";
+import type { AddressSummary, AssetAmount, AssetOption, Transfer, TransferPage, TxDetail } from "@/lib/providers/types";
 import { collectFiltered, type FilteredResult } from "./filter";
 import type { TransfersInput } from "./schemas";
 
@@ -190,6 +190,8 @@ export async function getTransfers(input: TransfersInput, onEvent?: (e: Transfer
   if (input.from && input.to && input.from > input.to) throw new ValidationError("La date de début est postérieure à la date de fin.");
   const MAX_PAGES = 4;
   let page = 0; // pages déjà lues
+  // Étiquettes de contreparties livrées par la source avec les transferts (Blockscout).
+  const sourceTags: NonNullable<TransferPage["counterpartyTags"]> = {};
   const r = await collectFiltered(
     (cursor) =>
       provider.getTransfers(
@@ -200,7 +202,10 @@ export async function getTransfers(input: TransfersInput, onEvent?: (e: Transfer
           onProgress: onEvent ? (done, total) => onEvent({ type: "progress", page: page + 1, maxPages: MAX_PAGES, done, total }) : undefined,
         },
         http,
-      ),
+      ).then((p) => {
+        Object.assign(sourceTags, p.counterpartyTags ?? {});
+        return p;
+      }),
     input.cursor,
     { from: input.from, to: input.to, minAmount: input.minAmount },
     {
@@ -214,10 +219,16 @@ export async function getTransfers(input: TransfersInput, onEvent?: (e: Transfer
   );
   const counterpartyLabels: Record<string, LabelBrief[]> = {};
   for (const cp of new Set(r.items.flatMap((t) => t.counterparties))) {
-    const labels = findLabels(detected.chain, cp);
-    if (labels.length) {
-      counterpartyLabels[cp] = labels.map(({ label, category, certainty, source, provenanceVerified }) => ({ label, category, certainty, source, provenanceVerified }));
-    }
+    const labels: LabelBrief[] = findLabels(detected.chain, cp).map(({ label, category, certainty, source, provenanceVerified }) => ({
+      label,
+      category,
+      certainty,
+      source,
+      provenanceVerified,
+    }));
+    for (const t of sourceTags[cp] ?? [])
+      labels.push({ label: t.label, category: t.category, certainty: "probable", source: `${provider.sourceName} — étiquettes publiques`, provenanceVerified: false });
+    if (labels.length) counterpartyLabels[cp] = labels;
   }
   return wrap({ ...r, chain: detected.chain, address: detected.address, counterpartyLabels }, collector, input.archiveRaw);
 }
