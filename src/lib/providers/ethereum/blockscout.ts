@@ -67,6 +67,7 @@ export const bsAddressSchema = z
     hash: z.string(),
     coin_balance: z.string().nullable(),
     is_contract: z.boolean().nullable().optional(),
+    has_token_transfers: z.boolean().nullable().optional(),
     name: z.string().nullable().optional(),
     ens_domain_name: z.string().nullable().optional(),
     public_tags: z.array(z.object({ display_name: z.string() }).passthrough()).nullable().optional(),
@@ -233,7 +234,7 @@ export function parseBsTokenTransferPage(data: unknown, address: string, explore
   return { items, nextCursor: encodeCursor(p.next_page_params) };
 }
 
-export function parseBsTags(data: unknown, source: string): { tags: ProviderTag[]; isContract: boolean | null; balance: string } {
+export function parseBsTags(data: unknown, source: string): { tags: ProviderTag[]; isContract: boolean | null; balance: string; hasTokenTransfers: boolean } {
   const a = parse(bsAddressSchema, data, source);
   const labels = new Set<string>();
   if (a.name) labels.add(a.name);
@@ -244,6 +245,7 @@ export function parseBsTags(data: unknown, source: string): { tags: ProviderTag[
     tags: [...labels].map((label) => ({ label, source: `${source} (métadonnées publiques)` })),
     isContract: a.is_contract ?? null,
     balance: a.coin_balance ?? "0",
+    hasTokenTransfers: a.has_token_transfers === true,
   };
 }
 
@@ -304,24 +306,29 @@ export class BlockscoutProvider implements ChainProvider {
 
   async getActivity(address: string, http: HttpGetter): Promise<ChainActivity> {
     let balance = "0";
-    let txCount = 0;
+    let txCount: number | null = 0;
+    let hasTokenTransfers = false;
     try {
-      balance = parseBsTags(await http.getJson(this.url(`/api/v2/addresses/${address}`), { ttlSeconds: 120, address }), this.sourceName).balance;
+      const info = parseBsTags(await http.getJson(this.url(`/api/v2/addresses/${address}`), { ttlSeconds: 120, address }), this.sourceName);
+      balance = info.balance;
+      hasTokenTransfers = info.hasTokenTransfers;
       const c = parse(bsCountersSchema, await http.getJson(this.url(`/api/v2/addresses/${address}/counters`), { ttlSeconds: 120, address }), this.sourceName);
       txCount = Number(c.transactions_count) + Number(c.token_transfers_count);
     } catch (e) {
       // Adresse jamais utilisée sur ce réseau : Blockscout répond 404.
       if (!(e instanceof UpstreamNotFoundError)) throw e;
     }
+    // Compteurs parfois en retard (0) alors que l'adresse a déjà reçu des jetons : nombre « non communiqué ».
+    if (txCount === 0 && hasTokenTransfers) txCount = null;
     const balances = [{ asset: NATIVE_ASSET[this.chain].symbol, contract: null, raw: balance, decimals: 18 }, ...(await this.tokenBalances(address, http))];
-    return { active: txCount > 0 || balances.some((b) => b.raw !== "0"), balances, txCount };
+    return { active: txCount !== 0 || balances.some((b) => b.raw !== "0"), balances, txCount };
   }
 
   async getAddressSummary(address: string, http: HttpGetter): Promise<AddressSummary> {
     const o = { address };
-    let info: ReturnType<typeof parseBsTags> = { tags: [], isContract: null, balance: "0" };
-    let txCount = 0;
-    let tokenTransferCount = 0;
+    let info: ReturnType<typeof parseBsTags> = { tags: [], isContract: null, balance: "0", hasTokenTransfers: false };
+    let txCount: number | null = 0;
+    let tokenTransferCount: number | null = 0;
     try {
       info = parseBsTags(await http.getJson(this.url(`/api/v2/addresses/${address}`), { ttlSeconds: 120, ...o }), this.sourceName);
       const c = parse(bsCountersSchema, await http.getJson(this.url(`/api/v2/addresses/${address}/counters`), { ttlSeconds: 120, ...o }), this.sourceName);
@@ -339,7 +346,9 @@ export class BlockscoutProvider implements ChainProvider {
 
     let firstSeen: string | null = null;
     let lastSeen: string | null = null;
-    if (txCount + tokenTransferCount > 0) {
+    // Les compteurs de Blockscout peuvent être en retard (0) : on vérifie aussi par la première opération connue.
+    const countersSilent = txCount === 0 && tokenTransferCount === 0;
+    if (!countersSilent || info.hasTokenTransfers || info.balance !== "0" || balances.some((b) => b.raw !== "0")) {
       const firsts = await Promise.all(
         ["txlist", "tokentx"].map(async (action) =>
           parseLegacyFirstTimestamp(
@@ -357,6 +366,10 @@ export class BlockscoutProvider implements ChainProvider {
         this.getTransfers(address, { asset: "ERC20", cursor: null }, http),
       ]);
       lastSeen = [txs.items[0]?.time, tts.items[0]?.time].filter((x): x is string => !!x).sort().at(-1) ?? null;
+      if (countersSilent && (firstSeen || lastSeen)) {
+        txCount = null;
+        tokenTransferCount = null;
+      }
     }
 
     return {

@@ -164,7 +164,7 @@ function SheetLoader({ chain, address }: { chain: Chain; address: string }) {
           <div className="space-y-5 desk:sticky desk:top-24 desk:max-h-[calc(100dvh-7rem)] desk:overflow-y-auto desk:overscroll-contain desk:pr-1">
             <Summary sheet={sheet} />
           </div>
-          <TransferList chain={sheet.summary.chain} address={sheet.summary.address} assets={sheet.assets} />
+          <TransferList chain={sheet.summary.chain} address={sheet.summary.address} assets={sheet.assets} initialAsset={startAsset(sheet)} />
         </div>
       )}
     </>
@@ -353,4 +353,16 @@ function Guidance({ sheet }: { sheet: AddressSheet }) {
       </details>
     </section>
   );
+}
+
+/**
+ * Onglet d'actif ouvert d'emblée : la monnaie du réseau, sauf pour une adresse qui n'a jamais bougé
+ * que des jetons (adresse de dépôt, contrat) : on ouvre alors « Tous les jetons » au lieu d'une liste vide.
+ */
+function startAsset(sheet: AddressSheet): string | undefined {
+  const s = sheet.summary;
+  const nativeIdle = s.balances[0]?.contract === null && s.balances[0].raw === "0";
+  const noNativeTx = s.txCount === 0 || (s.txCount === null && s.tokenTransferCount === null && !!s.lastSeen);
+  if (!nativeIdle || !noNativeTx || s.tokenTransferCount === 0) return undefined;
+  return sheet.assets.find((a) => a.id !== "native" && a.contract === null)?.id;
 }

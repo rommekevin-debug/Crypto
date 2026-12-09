@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Term } from "@/components/help/term";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { addressRef } from "@/lib/chains/detect";
 import type { Flow } from "@/lib/local/model";
 import { addFlows, type FlowInput } from "@/lib/local/store";
 import type { Arrival } from "@/lib/trace/plan";
 import { runTrace, type TraceReport } from "@/lib/trace/run";
-import { short } from "@/lib/ui/format";
+import { platformName, short } from "@/lib/ui/format";
 
 /** Point de départ du suivi pour un flux du graphe : les fonds arrivés à l'adresse de destination. */
 /** Limites de sauts proposées pour le suivi automatique (20 au plus). Flux proposés : 3 par saut au plus. */
@@ -126,21 +126,44 @@ export function TraceRunner({
             </Link>
           </p>
           {report.stops.length > 0 && (
-            <ul className="space-y-1">
-              {report.stops.map((s, i) => (
-                <li key={i}>
-                  <a className="mono text-primary" href={`/adresse#${addressRef(s.chain, s.address)}`}>
-                    {short(s.address)}
-                  </a>{" "}
-                  · saut {s.hop} · {s.reason}
-                  {s.category === "plateforme" && (
-                    <>
-                      {" "}
-                      · <Link href="/requisition" className="font-medium text-primary">réquisition →</Link>
-                    </>
-                  )}
-                </li>
-              ))}
+            <ul className="space-y-1.5">
+              {report.stops.map((s, i) =>
+                s.category === "plateforme" && s.label && s.requestAddress ? (
+                  // Le but du suivi : une plateforme qui connaît son client. Mise en évidence, avec l'adresse à requérir.
+                  <li key={i} className="space-y-1.5 rounded-lg border-[1.5px] border-in/60 bg-in/10 p-2.5">
+                    <p>
+                      <strong className="text-in">Plateforme atteinte au saut {s.hop} : {s.label}</strong>{" "}
+                      (
+                      <a className="mono text-primary" href={`/adresse#${addressRef(s.chain, s.address)}`}>
+                        {short(s.address)}
+                      </a>
+                      ).
+                    </p>
+                    <p className="text-xs">
+                      Adresse à indiquer dans la réquisition :{" "}
+                      <a className="mono font-semibold text-primary" href={`/adresse#${addressRef(s.chain, s.requestAddress)}`}>
+                        {short(s.requestAddress)}
+                      </a>
+                      {s.requestAddress === s.address
+                        ? " (adresse de dépôt étiquetée)."
+                        : " : la dernière adresse avant la plateforme, en général l'adresse de dépôt attribuée à un client."}
+                    </p>
+                    <Link
+                      href={`/requisition#plateforme:${platformName(s.label)}:${addressRef(s.chain, s.requestAddress)}`}
+                      className={buttonVariants({ size: "sm", className: "min-h-8 rounded-full px-3 text-xs" })}
+                    >
+                      Préparer la réquisition →
+                    </Link>
+                  </li>
+                ) : (
+                  <li key={i}>
+                    <a className="mono text-primary" href={`/adresse#${addressRef(s.chain, s.address)}`}>
+                      {short(s.address)}
+                    </a>{" "}
+                    · saut {s.hop} · {s.reason}
+                  </li>
+                ),
+              )}
             </ul>
           )}
           {report.errors.map((e, i) => (

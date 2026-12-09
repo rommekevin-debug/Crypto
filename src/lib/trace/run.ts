@@ -2,7 +2,7 @@
 
 import { addressRef } from "@/lib/chains/detect";
 import { consult } from "@/lib/local/consult";
-import { addFlows } from "@/lib/local/store";
+import { addFlows, getActiveProject, getScratch } from "@/lib/local/store";
 import type { Transfer } from "@/lib/providers/types";
 import type { TransfersResult } from "@/lib/service/lookup";
 import { type Arrival, assetIdFor, pickOutgoing, STOP_CATEGORIES, stepFlows } from "./plan";
@@ -20,6 +20,13 @@ export interface TraceStop {
   reason: string;
   /** Catégorie d'étiquette à l'origine de l'arrêt (plateforme, mélangeur…), sinon null. */
   category: string | null;
+  /** Nom porté par l'étiquette (« Binance 14 »), si l'arrêt vient d'une étiquette. */
+  label?: string;
+  /**
+   * Adresse à indiquer dans une réquisition à la plateforme : en général la dernière adresse avant elle
+   * (adresse de dépôt attribuée à un client), ou l'adresse étiquetée elle-même si c'est une adresse de dépôt.
+   */
+  requestAddress?: string;
 }
 
 export interface TraceReport {
@@ -58,6 +65,10 @@ async function loadAfter(a: Arrival): Promise<{ items: Transfer[]; labels: Trans
 export async function runTrace(start: Arrival, opts: TraceOptions, onProgress: (msg: string) => void, signal?: AbortSignal): Promise<TraceReport> {
   const report: TraceReport = { added: 0, proposed: 0, stops: [], errors: [] };
   const visited = new Set<string>();
+  // Étiquettes posées par l'enquêteur dans le dossier en cours : elles arrêtent le suivi comme les étiquettes publiques.
+  const working = (await getActiveProject().catch(() => null)) ?? (await getScratch().catch(() => null));
+  const mine = new Map<string, { label: string; category: string }[]>();
+  for (const pa of working?.addresses ?? []) if (pa.labels.length) mine.set(`${pa.chain}:${pa.address}`, pa.labels);
   let frontier: Arrival[] = [start];
   for (let hop = 1; hop <= opts.maxHops && frontier.length; hop++) {
     const next: Arrival[] = [];
@@ -96,8 +107,18 @@ export async function runTrace(start: Arrival, opts: TraceOptions, onProgress: (
       report.proposed += kept.length;
       report.added += await addFlows(kept);
       for (const n of arrivals.slice(0, room)) {
-        const stop = (r.labels[n.address] ?? []).find((l) => l.category in STOP_CATEGORIES);
-        if (stop) report.stops.push({ address: n.address, chain: n.chain, hop, reason: `${stop.label} — ${STOP_CATEGORIES[stop.category]}`, category: stop.category });
+        const own = (mine.get(`${n.chain}:${n.address}`) ?? []).find((l) => l.category in STOP_CATEGORIES);
+        const stop = own ? { ...own, label: `${own.label} (étiquette du dossier)` } : (r.labels[n.address] ?? []).find((l) => l.category in STOP_CATEGORIES);
+        if (stop)
+          report.stops.push({
+            address: n.address,
+            chain: n.chain,
+            hop,
+            reason: `${stop.label} — ${STOP_CATEGORIES[stop.category]}`,
+            category: stop.category,
+            label: own ? own.label : stop.label,
+            requestAddress: stop.category === "plateforme" ? (/deposit|dépôt/i.test(stop.label) ? n.address : a.address) : undefined,
+          });
         else if (hop === opts.maxHops) report.stops.push({ address: n.address, chain: n.chain, hop, reason: "limite de sauts atteinte : relancez à partir de ce flux si besoin", category: null });
         else next.push(n);
       }

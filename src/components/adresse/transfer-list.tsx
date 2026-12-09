@@ -20,7 +20,7 @@ import type { AssetOption, BtcIo, Transfer } from "@/lib/providers/types";
 import type { LabelBrief, TransfersResult } from "@/lib/service/lookup";
 import { useProjects } from "@/components/dossiers/use-projects";
 import { consult } from "@/lib/local/consult";
-import { amount, CERTAINTY_HELP, CERTAINTY_LABELS, paris, short, pl } from "@/lib/ui/format";
+import { amount, CERTAINTY_HELP, CERTAINTY_LABELS, paris, platformName, short, pl } from "@/lib/ui/format";
 import type { DossierLabel } from "@/lib/local/model";
 import { addFlows, recordSeen } from "@/lib/local/store";
 import { lookalikes, transferToFlows } from "@/lib/graph/flows";
@@ -38,8 +38,8 @@ interface Filters {
 }
 const EMPTY: Filters = { from: "", to: "", minAmount: "" };
 
-export function TransferList({ chain, address, assets }: { chain: Chain; address: string; assets: AssetOption[] }) {
-  const [asset, setAsset] = useState(assets[0]?.id ?? "native");
+export function TransferList({ chain, address, assets, initialAsset }: { chain: Chain; address: string; assets: AssetOption[]; initialAsset?: string }) {
+  const [asset, setAsset] = useState(initialAsset ?? assets[0]?.id ?? "native");
   const [draft, setDraft] = useState<Filters>(EMPTY);
   const [filters, setFilters] = useState<Filters>(EMPTY);
   const [match, setMatch] = useState<Match | null>(null);
@@ -726,8 +726,6 @@ const KEY_TEXT: Record<KeyCategory, { title: string; help: string; tone: string 
   echange: { title: "Échange décentralisé", help: "L'actif change de nature ; aucune identité à requérir ici.", tone: "border-probable/50 bg-probable/10 text-probable" },
 };
 
-/** Nom commercial pour la réquisition : « Binance 14 » → « Binance », « Kraken: Hot Wallet » → « Kraken ». */
-const platformName = (label: string) => label.split(":")[0].replace(/\s+\d+$/, "").trim();
 
 function keyCounterparty(t: Transfer, ctx: ListContext): { address: string; category: KeyCategory; label: string } | null {
   let best: { address: string; category: KeyCategory; label: string } | null = null;
