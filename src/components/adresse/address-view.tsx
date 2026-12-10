@@ -4,11 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { IconExternal, IconGraph, IconList, IconWallet } from "@/components/ui/icons";
+import { IconExternal, IconGraph, IconList } from "@/components/ui/icons";
 import { useActionBar } from "@/components/shell/action-bar";
 import { rememberSheet } from "@/lib/local/recent";
 import { cn } from "@/lib/utils";
-import { ToneLogo } from "@/components/ui/tone-logo";
 import { Card, PageHeader } from "@/components/ui/card";
 import { SearchForm } from "@/app/recherche/search-form";
 import { addressRef, detectAddress } from "@/lib/chains/detect";
@@ -27,7 +26,7 @@ import { CopyText } from "./copy-button";
 import { EurValue } from "./eur-value";
 import { WatchToggle } from "@/components/watch/watch";
 import { todayUtc } from "@/lib/prices/client";
-import { LabelsCard, PlatformAlert, SanctionAlert } from "./labels-card";
+import { AddLabelPanel, LabelBand, LabelChips, LabelDetail, type LabelItem, type Prefill, useAddressLabels } from "./labels-card";
 import { TransferList } from "./transfer-list";
 import { NetworkScan } from "./network-scan";
 import { PisteBar, PisteProvider } from "@/components/piste/piste";
@@ -184,27 +183,24 @@ function SheetLoader({ chain, address }: { chain: Chain; address: string }) {
   );
 }
 
-function Stat({ label, children, note }: { label: React.ReactNode; children: React.ReactNode; note?: React.ReactNode }) {
+const dateOnly = (iso: string | null) => (iso ? iso.slice(0, 10) : "—");
+const fullTime = (iso: string | null) => (iso ? `${iso.slice(0, 10)} ${iso.slice(11, 19)} UTC — ${paris(iso)}` : undefined);
+
+/** Une ligne de la fiche : intitulé à gauche, valeur à droite. */
+function Fact({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="min-w-0 bg-card p-3.5">
-      <dt className="eyebrow">{label}</dt>
-      <dd className="mt-1 text-[15px] font-medium">{children}</dd>
-      {note && <dd className="mt-0.5 text-xs text-muted-foreground">{note}</dd>}
-    </div>
+    <>
+      <dt className="eyebrow pt-0.5">{label}</dt>
+      <dd className="min-w-0">{children}</dd>
+    </>
   );
 }
 
-const dateOnly = (iso: string | null) => (iso ? iso.slice(0, 10) : "—");
-const timeOnly = (iso: string | null) =>
-  iso ? (
-    <>
-      {iso.slice(11, 19)} <Term id="utc">UTC</Term>
-      <span className="block">{paris(iso)}</span>
-    </>
-  ) : null;
-
 function Summary({ sheet }: { sheet: AddressSheet }) {
   const s = sheet.summary;
+  const { main, mainItem, items } = useAddressLabels(s.chain, s.address, sheet.labels, s.providerTags);
+  const [detail, setDetail] = useState<LabelItem | null>(null);
+  const [adding, setAdding] = useState<{ prefill: Prefill } | null>(null);
   const ref = addressRef(s.chain, s.address);
   useEffect(() => rememberSheet({ kind: "adresse", chain: s.chain, id: s.address, ref }), [s.chain, s.address, ref]);
   useActionBar(
@@ -217,66 +213,91 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
     `adresse:${ref}`,
   );
   return (
-    <>
-      <SanctionAlert labels={sheet.labels} />
-      <PlatformAlert chain={s.chain} address={s.address} labels={sheet.labels} />
-      <section className="overflow-hidden rounded-xl border border-border bg-card">
-        <div className="p-4 sm:p-5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1.5">
-              <ToneLogo icon={IconWallet} tone="var(--etabli)" size={36} />
-            </span>
-            <Badge variant="etabli">
-              <ChainIcon chain={s.chain} size={14} />
-              {CHAIN_LABELS[s.chain]}
+    <section className="overflow-hidden rounded-xl border border-border bg-card">
+      <LabelBand chain={s.chain} address={s.address} main={main} onDetail={() => setDetail(mainItem)} />
+      <div className="space-y-3 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Badge variant="etabli">
+            <ChainIcon chain={s.chain} size={14} />
+            {CHAIN_LABELS[s.chain]}
+          </Badge>
+          <span className="text-xs text-muted-foreground">{ADDRESS_KIND_LABELS[sheet.kind as AddressKind]}</span>
+          {s.isContract && (
+            <Badge>
+              <Term id="contrat">Contrat</Term>
             </Badge>
-            <span className="text-xs text-muted-foreground">{ADDRESS_KIND_LABELS[sheet.kind as AddressKind]}</span>
-            {s.isContract && (
-              <Badge>
-                <Term id="contrat">Contrat</Term>
-              </Badge>
-            )}
-          </div>
-          <CopyText text={s.address} what="Adresse" className="mt-3" />
-          {/* Sur téléphone, « Explorateur » est dans la barre d'action du bas : seule la surveillance reste ici. */}
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <a className={cn(buttonVariants({ size: "sm", variant: "outline" }), "hidden sm:inline-flex")} href={s.explorerUrl} target="_blank" rel="noreferrer noopener">
-              Explorateur <IconExternal width={14} height={14} />
-            </a>
-            <span className="hidden sm:inline-flex">
-              <Term id="explorateur" icon />
-            </span>
-            <WatchToggle chain={s.chain} address={s.address} sheet={sheet} />
-          </div>
+          )}
         </div>
-        <dl className="grid grid-cols-2 gap-px border-t border-border bg-border">
-          <Stat label={<Term id="solde">Solde</Term>}>
+        <CopyText text={s.address} what="Adresse" />
+        <LabelChips items={items} onOpen={setDetail} empty={!main && items.length === 0} platformsUnavailable={sheet.platformsUnavailable} />
+        {/* Sur téléphone, « Explorateur » est dans la barre d'action du bas. */}
+        <div className="flex flex-wrap items-center gap-2">
+          <a className={cn(buttonVariants({ size: "sm", variant: "outline" }), "hidden sm:inline-flex")} href={s.explorerUrl} target="_blank" rel="noreferrer noopener">
+            Explorateur <IconExternal width={14} height={14} />
+          </a>
+          <span className="hidden sm:inline-flex">
+            <Term id="explorateur" icon />
+          </span>
+          <WatchToggle chain={s.chain} address={s.address} sheet={sheet} />
+          <button
+            type="button"
+            onClick={() => setAdding({ prefill: null })}
+            className="inline-flex min-h-9 items-center rounded-full border border-dashed border-border px-3 text-[13px] font-medium text-muted-foreground hover:text-foreground"
+          >
+            ＋ Étiquette
+          </button>
+        </div>
+      </div>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-t border-border px-4 py-3 text-sm sm:px-5">
+        <Fact label={<Term id="solde">Solde</Term>}>
+          <span className="flex flex-wrap gap-x-3 gap-y-1">
             {s.balances.map((b) => (
-              <span key={b.asset} className="block">
+              <span key={b.asset} className="inline-flex flex-wrap items-baseline gap-x-1.5">
                 <Amount raw={b.raw} decimals={b.decimals} asset={b.asset} chain={s.chain} contract={b.contract} size="sm" className="max-w-full" />
-                {b.raw !== "0" && (
-                  <EurValue chain={s.chain} contract={b.contract} raw={b.raw} decimals={b.decimals} date={todayUtc()} className="block text-xs font-normal" />
-                )}
+                {b.raw !== "0" && <EurValue chain={s.chain} contract={b.contract} raw={b.raw} decimals={b.decimals} date={todayUtc()} className="text-xs font-normal" />}
               </span>
             ))}
-          </Stat>
-          <Stat
-            label={<Term id="transaction">Transactions</Term>}
-            note={s.tokenTransferCount ? <>+ {s.tokenTransferCount} transferts de <Term id="jeton">jetons</Term></> : undefined}
-          >
-            {s.txCount !== null && s.txCount !== undefined ? <span className="mono">{s.txCount.toLocaleString("fr-FR")}</span> : <span className="text-sm text-muted-foreground">non communiqué</span>}
-          </Stat>
-          <Stat label="Première activité" note={s.firstSeenNote ?? timeOnly(s.firstSeen)}>
-            <span className="mono">{dateOnly(s.firstSeen)}</span>
-          </Stat>
-          <Stat label="Dernière activité" note={timeOnly(s.lastSeen)}>
-            <span className="mono">{dateOnly(s.lastSeen)}</span>
-          </Stat>
-        </dl>
-        <p className="eyebrow border-t border-border px-4 py-2 sm:px-5">Source · {sheet.source}</p>
-      </section>
-      <LabelsCard chain={s.chain} address={s.address} labels={sheet.labels} providerTags={s.providerTags} platformsUnavailable={sheet.platformsUnavailable} />
-    </>
+          </span>
+        </Fact>
+        <Fact label="Activité">
+          <span className="mono">
+            <span title={fullTime(s.firstSeen)}>{dateOnly(s.firstSeen)}</span>
+            {s.lastSeen && s.lastSeen.slice(0, 10) !== s.firstSeen?.slice(0, 10) && (
+              <>
+                {" → "}
+                <span title={fullTime(s.lastSeen)}>{dateOnly(s.lastSeen)}</span>
+              </>
+            )}
+          </span>
+          {s.firstSeenNote && <span className="block text-xs text-muted-foreground">{s.firstSeenNote}</span>}
+        </Fact>
+        <Fact label={<Term id="transaction">Transactions</Term>}>
+          {s.txCount !== null && s.txCount !== undefined ? <span className="mono">{s.txCount.toLocaleString("fr-FR")}</span> : <span className="text-muted-foreground">non communiqué</span>}
+          {!!s.tokenTransferCount && (
+            <span className="text-xs text-muted-foreground">
+              {" "}
+              + {s.tokenTransferCount.toLocaleString("fr-FR")} transferts de <Term id="jeton">jetons</Term>
+            </span>
+          )}
+        </Fact>
+        <Fact label="Source">
+          <span className="text-xs text-muted-foreground">{sheet.source}</span>
+        </Fact>
+      </dl>
+      {detail && (
+        <LabelDetail
+          chain={s.chain}
+          address={s.address}
+          item={detail}
+          onClose={() => setDetail(null)}
+          onTake={(prefill) => {
+            setDetail(null);
+            setAdding({ prefill });
+          }}
+        />
+      )}
+      {adding && <AddLabelPanel key={adding.prefill?.label ?? ""} chain={s.chain} address={s.address} prefill={adding.prefill} onClose={() => setAdding(null)} />}
+    </section>
   );
 }
 

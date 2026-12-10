@@ -63,7 +63,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
   - **Tag de destination (XRP) et commentaire (TON)** : affichés sous chaque paiement, repris dans le CSV (colonne « Précision ») et dans le rapport PDF. Ils désignent souvent le client d'une plateforme : à reporter dans la réquisition.
 - **Transaction** (txid) : date UTC, bloc, frais, tous les mouvements (ou toutes les entrées et sorties pour Bitcoin et Litecoin), avec « ＋ Graphe » sur chacun. Un txid de 64 caractères sans `0x` est cherché successivement sur Bitcoin, Tron, Litecoin, XRP, TON, Dogecoin, Bitcoin Cash et Zcash (XRP en premier s'il est écrit en majuscules), puis sur Monero ; un réseau momentanément injoignable est signalé sans bloquer les autres. Un txid TON en base64 (44 caractères finissant par `=`) est cherché directement sur TON.
 - **Valeur en euros** : chaque montant affiche une estimation « ≈ … € » au cours du jour de la transaction (cours journaliers publics de Kraken ; au-delà de deux ans, cours hebdomadaire signalé par un « s »). Seuls les actifs natifs et les USDT/USDC officiels sont valorisés. Le CSV et le rapport PDF reprennent cette estimation.
-- **Fiche adresse** : solde, nombre de transactions, première et dernière activité, étiquettes connues avec leur source et leur niveau de certitude.
+- **Fiche adresse** : une seule carte. En tête, un bandeau pour l'étiquette principale (rouge : adresse sanctionnée ; vert : plateforme, avec « Réquisition → ») ; puis le réseau, l'adresse, les autres étiquettes en pastilles (un toucher ouvre le détail : source, certitude, « Reprendre dans le dossier », « Retirer du dossier »), les boutons « Explorateur », « Surveiller cette adresse » et « ＋ Étiquette », et enfin solde, activité (première → dernière), nombre de transactions et source.
 - **Transactions** : date et heure en **UTC**, montant exact (aucun arrondi), contreparties, txid avec lien vers un explorateur public. Pour Ethereum, choisissez ETH, USDT, USDC ou tous les jetons ERC-20 ; pour Tron, TRX, USDT (TRC-20) ou tous les jetons TRC-20. Disponibles aussi : filtres par période et par montant minimal, et « Charger plus ».
 - **Bitcoin** : chaque transaction montre **toutes** ses entrées et sorties (bouton « Détail »). L'heuristique des entrées communes est seulement proposée, avec la mention **Probable** : aucun regroupement d'adresses n'est fait automatiquement. Les transactions qui ressemblent à un CoinJoin sont écartées de ce calcul.
 - **Tron** :
@@ -185,13 +185,13 @@ Chaque trame s'exporte **pré-remplie** (enquêteur, cadre de la commission roga
 ### Étiquettes et sanctions
 
 - **Alerte sanctions** :
-  - une adresse inscrite sur la liste **OFAC SDN** déclenche une alerte rouge en tête de fiche, avec l'entité, le programme, la référence SDN et la date de la liste ;
+  - une adresse inscrite sur la liste **OFAC SDN** affiche un bandeau rouge en tête de sa carte, avec l'entité et le programme ; la source (référence SDN, date de la liste) s'ouvre d'un toucher ;
   - dans la liste des transactions, toute contrepartie sanctionnée porte un badge **SANCTION** ;
   - un bandeau compte les transactions concernées.
 - **Étiquettes publiques** : chaque étiquette indique sa source (avec un lien), sa licence, sa date d'import et son niveau de certitude.
   - **OFAC** : niveau **Établi**, source officielle.
   - Listes communautaires reprises d'Etherscan : niveau **Probable**, avec la mention « provenance non vérifiée, à confirmer par réquisition ».
-- **Étiquettes du dossier** (« Ajouter une étiquette au dossier ») : vous posez votre propre étiquette, avec :
+- **Étiquettes du dossier** (bouton « ＋ Étiquette » de la fiche) : vous posez votre propre étiquette, avec :
   - une catégorie, dont « Mis en cause » et « Victime » ;
   - un niveau : **Établi** (confirmé par réquisition, PV…), **Probable** ou **Hypothèse** ;
   - un fondement.
@@ -211,10 +211,11 @@ Chaque trame s'exporte **pré-remplie** (enquêteur, cadre de la commission roga
   - **Binance** : environ 12 millions d'**adresses de dépôt de clients** (Ethereum, Tron, BNB Chain, Avalanche, Base, Optimism, Arbitrum…) et environ 5 000 portefeuilles de la plateforme ;
   - **OKX** : environ 570 000 adresses lisibles par Kryptoflux (dont 474 000 sur Tron), chacune signée « I am an OKX address », sans distinction dépôt / portefeuille ;
   - **KuCoin** : environ 200 portefeuilles vérifiés par l'auditeur Hacken (rapport PDF mensuel) ; KuCoin ne publie pas ses adresses de dépôt.
-  - Niveau **Établi** (publication de la plateforme elle-même). Un encadré vert en tête de fiche donne la plateforme, la nature de l'adresse, la date de la liste et un bouton « Préparer la réquisition ».
+  - Niveau **Établi** (publication de la plateforme elle-même). Le bandeau vert en tête de fiche donne la plateforme, la nature de l'adresse, la date de la liste et un bouton « Réquisition → ».
   - **Mise à jour** : chaque lundi, GitHub Actions (« Mise à jour des listes officielles des plateformes ») ouvre les pages officielles dans un navigateur, clique sur le bouton de téléchargement, construit l'index et le publie sur la branche `donnees-plateformes`. Rien à redéployer : le site et la version locale lisent toujours la dernière version. En cas d'échec (page modifiée), la liste précédente reste en place et GitHub prévient par courriel.
   - **Confidentialité** : l'index ne contient que des empreintes (SHA-256 tronquées), réparties en 4 096 tranches. Pour une adresse, le serveur ne télécharge que sa tranche (environ 20 ko) : l'adresse consultée n'est jamais envoyée.
-  - **Non couvertes** (aucune liste publiée, vérifié le 10 décembre 2026) : Bitget, Bybit, Gate, HTX, MEXC. Les bases ouvertes de Dune (licence commerciale BSL) et de DefiLlama (aucune licence) ne sont pas reprises.
+  - **Non couvertes** (aucune liste d'adresses publiée, vérifié le 10 décembre 2026) : Coinbase, Kraken, Bybit, Bitget, Gate, HTX, MEXC, BingX, CoinEx, BitMart, Crypto.com, Deribit, Bitfinex, Bitvavo. Seuls quelques dizaines de leurs portefeuilles Ethereum sont connus (listes reprises d'Etherscan, niveau Probable).
+  - **Non reprises** : les bases de Dune (licence BSL) et de DefiLlama (aucune licence), qu'il faudrait republier dans ce dépôt public ; les étiquettes de Tronscan, dont les conditions d'utilisation (4 janvier 2022) interdisent l'extraction automatique, la reproduction de ses données et les applications tierces sans accord écrit.
 - **Adresse de dépôt probable** : quand la plupart des sorties d'une adresse partent vers une même plateforme (étiquetée par l'une des sources ci-dessus), la liste des transactions affiche « Adresse de dépôt probable chez … » : c'est ainsi que les plateformes regroupent les fonds de leurs clients. Cette déduction couvre aussi les plateformes sans liste officielle dès que leur portefeuille est étiqueté.
 
 ### Dossiers : enregistrer, reprendre, transmettre
