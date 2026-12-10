@@ -96,7 +96,6 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
 
 - Étiquettes publiques « Pont entre blockchains » et « Échange décentralisé » (listes Etherscan), en plus des mélangeurs.
 - Sur une transaction : **CoinJoin probable** (au moins 3 entrées et 3 sorties de même montant) et **échange de jetons** (une adresse cède un actif et en reçoit un autre dans la même transaction) sont signalés comme indices calculés.
-- La « Prochaine étape » de la fiche explique quoi faire après un pont ou un échange.
 
 ### Réquisition
 
@@ -180,7 +179,6 @@ Chaque trame s'exporte **pré-remplie** (enquêteur, cadre de la commission roga
 - **Export PDF du cours** : un bouton « PDF » sur chaque chapitre, et « Tout le cours en PDF » sur le sommaire (sommaire cliquable, signets). Le fichier est fabriqué dans le navigateur, par le même générateur PDF que le rapport de dossier (polices standard, aucune dépendance, aucun appel réseau). Les **schémas y figurent en image** (dessinés dans le navigateur, en thème clair) ; si l'un d'eux ne peut pas être dessiné, sa légende est écrite à sa place. Les autres éléments interactifs y sont repris en texte, sans perte : commentaire de chaque plan des vidéos, recto et verso des cartes, situation, question et réponse des cas pratiques, chiffres clés, listes à cocher, questions du quiz avec la bonne réponse et l'explication. Chaque terme du lexique est un **lien cliquable vers sa définition**, en annexe (définition, explication, exemple, renvois, sources) ; les sources officielles sont des liens vers Légifrance, EUR-Lex, etc. Quand le site est servi en https, un lien renvoie aussi au chapitre en ligne pour voir les animations des vidéos.
 - Menu **Aide**, en onglets présentés comme ceux des Dossiers (colonne à gauche sur ordinateur et tablette, une ligne d'icônes sur téléphone ; un onglet à l'écran ; le fragment `#lexique` ou `#txid` ouvre l'onglet et la définition voulus) : tutoriel en 8 étapes, adresses publiques pour s'exercer, bonnes pratiques, questions fréquentes et lexique complet, avec un champ de filtre (139 termes) : notions crypto, sigles des autorités et des services (AMF, ACPR, GAFI, PSCA, DACG, C3N, PIAC, ONAF…), termes de procédure (OPJ, JLD, flagrance, commission rogatoire, ordonnance de maintien, certificat de gel, entraide), normes techniques (BIP39, SegWit, Taproot, EIP-1559…). Les définitions juridiques renvoient à leurs sources officielles. Dans le cours, ces termes s'expliquent d'un toucher.
 - Dans tout l'outil, les mots techniques soulignés en pointillés (ou le bouton **?**) ouvrent une explication d'un toucher.
-- Sur chaque fiche : « Que faire ensuite ? » (conseil adapté : plateforme, sanction, mélangeur…) et « Comment lire cette fiche ? ».
 - Au premier lancement, un message de bienvenue (logo animé) présente l'outil, puis propose la visite guidée de l'accueil.
 - Les explications des quiz et de l'évaluation finale contiennent, comme le reste du cours, les termes du lexique et les liens vers les articles cités.
 
