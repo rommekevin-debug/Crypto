@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "generatedAt": "2026-12-10T12:40:10.913Z",
+ "shardBits": 12,
+ "recordBytes": 6,
+ "codes": [
+  {
+   "code": 1,
+   "platform": "Binance",
+   "kind": "depot",
+   "source": "binance-por"
+  },
+  {
+   "code": 2,
+   "platform": "Binance",
+   "kind": "portefeuille",
+   "source": "binance-por"
+  },
+  {
+   "code": 3,
+   "platform": "OKX",
+   "kind": "plateforme",
+   "source": "okx-por"
+  },
+  {
+   "code": 4,
+   "platform": "KuCoin",
+   "kind": "portefeuille",
+   "source": "kucoin-por"
+  }
+ ],
+ "sources": [
+  {
+   "id": "binance-por",
+   "name": "Binance — preuve de réserves (liste officielle)",
+   "url": "https://www.binance.com/en/proof-of-reserves",
+   "publishedAt": "2026-12-01",
+   "fetchedAt": "2026-12-10T12:40:10.913Z",
+   "count": 12295359,
+   "sha256": "89089c426079494c727b6f076122bfc8a1ff08fd5e04feeecfe897e2410454f4"
+  },
+  {
+   "id": "okx-por",
+   "name": "OKX — preuve de réserves (liste officielle, adresses signées)",
+   "url": "https://www.okx.com/en-us/proof-of-reserves/download",
+   "publishedAt": "2026-11-01",
+   "fetchedAt": "2026-12-10T12:40:10.913Z",
+   "count": 572820,
+   "sha256": "93095583a31e2c3f23a7c2061b8b6a00302a212704e96db2ae061446553367a6"
+  },
+  {
+   "id": "kucoin-por",
+   "name": "KuCoin — rapport de preuve de réserves (Hacken)",
+   "url": "https://www.kucoin.com/proof-of-reserves",
+   "publishedAt": "2026-12-07",
+   "fetchedAt": "2026-12-10T12:40:10.913Z",
+   "count": 199,
+   "sha256": "491bda9cb1e56b9edd51aaaf5cd4b7043e8da07d00d631f27f49423ed24586ff"
+  }
+ ],
+ "total": 12547501
+}
