@@ -27,6 +27,7 @@ mkdir -p local/out
 local/node_modules/.bin/tailwindcss -i src/app/globals.css -o local/out/app.css --minify
 
 echo "5/6 Lecture de texte embarquée"
+node scripts/copy-ocr.mjs
 node local/make-ocr.mjs
 
 echo "6/6 Assemblage du fichier unique"

@@ -1,5 +1,5 @@
 diff --git a/src/app/aide/page.tsx b/src/app/aide/page.tsx
-index 5a28cf6..abc6b7c 100644
+index 5aa64b0..266b28f 100644
 --- a/src/app/aide/page.tsx
 +++ b/src/app/aide/page.tsx
 @@ -85,7 +85,7 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
@@ -67,10 +67,10 @@ index 134c11d..964732a 100644
  
    return (
 diff --git a/src/components/adresse/labels-card.tsx b/src/components/adresse/labels-card.tsx
-index 9fc1ad7..9f0f61a 100644
+index d8b73f1..24cccaa 100644
 --- a/src/components/adresse/labels-card.tsx
 +++ b/src/components/adresse/labels-card.tsx
-@@ -174,7 +174,7 @@ function AddLabelForm({ chain, address, prefill, open }: { chain: Chain; address
+@@ -305,7 +305,7 @@ function AddLabelForm({ chain, address, prefill }: { chain: Chain; address: stri
                basis: String(f.get("basis") ?? ""),
                fromSource: prefill?.fromSource ?? null,
              });
@@ -80,7 +80,7 @@ index 9fc1ad7..9f0f61a 100644
            } catch (err) {
              setMsg(err instanceof Error ? err.message : "Enregistrement impossible.");
 diff --git a/src/components/dossiers/dossiers-view.tsx b/src/components/dossiers/dossiers-view.tsx
-index 2f91756..36f9aa8 100644
+index 8c642b9..e5b0bce 100644
 --- a/src/components/dossiers/dossiers-view.tsx
 +++ b/src/components/dossiers/dossiers-view.tsx
 @@ -38,9 +38,9 @@ import { useProjects } from "./use-projects";
@@ -96,7 +96,7 @@ index 2f91756..36f9aa8 100644
  }
  
  type FileOut = Pick<ExportedFile, "filename" | "content" | "sha256" | "bytes"> & { mime?: string };
-@@ -256,7 +256,7 @@ function StorageNotice() {
+@@ -234,7 +234,7 @@ function StorageNotice() {
          </span>
        </summary>
        <p className="px-3.5 pb-3 leading-relaxed text-muted-foreground">
@@ -105,7 +105,7 @@ index 2f91756..36f9aa8 100644
          privée ; sur iPhone, après 7 jours sans visite si le site n&apos;est pas ajouté à l&apos;écran d&apos;accueil). Le fichier de sauvegarde
          se réimporte sur n&apos;importe quel appareil.
        </p>
-@@ -374,15 +374,9 @@ function IntegrityView({ report }: { report: IntegrityReport }) {
+@@ -352,15 +352,9 @@ function IntegrityView({ report }: { report: IntegrityReport }) {
    const okRaw = report.raw.corrupted === 0;
    return (
      <div className={`rounded-md border p-2 text-xs ${okSig && okRaw ? "border-in" : "border-destructive"}`}>
@@ -121,7 +121,7 @@ index 2f91756..36f9aa8 100644
      </div>
    );
  }
-@@ -430,7 +424,6 @@ function ProjectCard({ project, active, onExport }: { project: Project; active?:
+@@ -408,7 +402,6 @@ function ProjectCard({ project, active, onExport }: { project: Project; active?:
          </Link>
        </div>
        <AddressList project={project} />
@@ -129,7 +129,7 @@ index 2f91756..36f9aa8 100644
        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
          {active && (
            <Button size="sm" variant="outline" onClick={() => void setActive(null)}>
-@@ -470,7 +463,7 @@ function AddressList({ project }: { project: Project }) {
+@@ -448,7 +441,7 @@ function AddressList({ project }: { project: Project }) {
            </Link>
          }
        >
@@ -138,7 +138,7 @@ index 2f91756..36f9aa8 100644
        </EmptyState>
      );
    return (
-@@ -588,7 +581,7 @@ function ScratchCard({ scratch, onExport }: { scratch: Project; onExport: () =>
+@@ -566,7 +559,7 @@ function ScratchCard({ scratch, onExport }: { scratch: Project; onExport: () =>
      <Card>
        <CardHead icon={IconSearch} tone="var(--etabli)" eyebrow="Sans dossier" title="Consultation libre en cours" />
        <p className="mb-3 text-xs text-muted-foreground">
@@ -161,7 +161,7 @@ index 00dbbec..019b8a2 100644
        setExportMsg(e instanceof Error ? e.message : "Export impossible.");
      }
 diff --git a/src/components/graph/trace-panel.tsx b/src/components/graph/trace-panel.tsx
-index fe9acc9..f0996c6 100644
+index 1bfb4cf..249b430 100644
 --- a/src/components/graph/trace-panel.tsx
 +++ b/src/components/graph/trace-panel.tsx
 @@ -112,7 +112,7 @@ export function TraceRunner({
@@ -186,6 +186,23 @@ index 7c00e41..bf82b09 100644
  ];
  
  /** Affiche une scène dessinée en SCENE_W × SCENE_H, à la largeur de la carte (agrandie au plus de 1,3 fois, centrée). */
+diff --git a/src/components/recherche/qr-scanner.tsx b/src/components/recherche/qr-scanner.tsx
+index 1094888..76f6de4 100644
+--- a/src/components/recherche/qr-scanner.tsx
++++ b/src/components/recherche/qr-scanner.tsx
+@@ -173,11 +173,7 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
+         );
+       }
+     } catch {
+-      setNotice(
+-        navigator.onLine
+-          ? "Lecture impossible sur cet appareil."
+-          : "Pas de réseau : le lecteur de texte doit être téléchargé une première fois (environ 26 Mo), puis il fonctionne hors ligne.",
+-      );
++      setNotice("Lecture impossible sur cet appareil.");
+     } finally {
+       setReading(null);
+     }
 diff --git a/src/components/shell/palette-panel.tsx b/src/components/shell/palette-panel.tsx
 index 15e5314..f1774af 100644
 --- a/src/components/shell/palette-panel.tsx
@@ -324,25 +341,79 @@ index 1a0234a..0165352 100644
    {
      id: "cle-privee",
 diff --git a/src/lib/ocr/read.ts b/src/lib/ocr/read.ts
-index 5486b9a..6718891 100644
+index 7b01d93..85b58b9 100644
 --- a/src/lib/ocr/read.ts
 +++ b/src/lib/ocr/read.ts
-@@ -1,5 +1,6 @@
+@@ -1,13 +1,13 @@
  "use client";
  
-+import { localOcrWorkerUrl } from "../../../local/ocr";
+ import type * as Ort from "onnxruntime-web";
++import { localOcrFile, localOrt } from "../../../local/ocr";
  import { addressesFromText, type FoundAddress } from "@/lib/chains/text-extract";
  
  /**
-@@ -15,9 +16,8 @@ let onProgress: ((p: number, step: string) => void) | null = null;
- function getWorker(): Promise<Worker> {
-   worker ??= import("tesseract.js").then(({ createWorker }) =>
-     createWorker("eng", 1, {
--      workerPath: "/ocr/worker.min.js",
--      corePath: "/ocr",
--      langPath: "/ocr",
-+      workerPath: localOcrWorkerUrl(),
-+      langPath: "https://kryptoflux.local/ocr",
-       workerBlobURL: false,
-       logger: (m: { status: string; progress: number }) => {
-         const step = m.status.startsWith("recognizing") ? "Lecture du texte" : "Préparation du lecteur (la première fois seulement)";
+  * Reconnaissance de texte dans le téléphone : modèles PP-OCRv5 (PaddleOCR, Apache-2.0) exécutés par
+- * ONNX Runtime Web (MIT, WebAssembly). Les fichiers du moteur et des modèles (≈ 26 Mo) sont servis par
+- * le site (dossier /ocr, voir scripts/copy-ocr.mjs) puis gardés sur l'appareil : aucune image ni aucun
+- * texte ne quitte le téléphone.
++ * ONNX Runtime Web (MIT, WebAssembly). Version locale : moteur et modèles sont embarqués dans ce fichier
++ * HTML (voir local/ocr.ts) : rien n'est téléchargé, aucune image ni aucun texte ne quitte le poste.
+  *
+  * Deux modèles :
+  * 1. la détection repère chaque ligne de texte, même penchée (photo d'un papier, d'un écran) ;
+@@ -15,8 +15,6 @@ import { addressesFromText, type FoundAddress } from "@/lib/chains/text-extract"
+  * Seules les adresses dont la somme de contrôle est juste sont proposées (voir text-extract.ts).
+  */
+ 
+-/** Dossier des fichiers de lecture, servis par le site lui-même. */
+-const BASE = "/ocr/";
+ const FILES = {
+   wasm: "ort-wasm-simd-threaded.wasm.gz",
+   det: "PP-OCRv5_mobile_det_infer.ort",
+@@ -31,26 +29,10 @@ type Progress = (p: number, step: string) => void;
+ 
+ const PREPARE = "Préparation du lecteur (la première fois seulement)";
+ 
+-/** Télécharge un fichier de lecture en signalant chaque morceau reçu (barre de progression). */
++/** Fichier de lecture embarqué dans ce fichier HTML (barre de progression : décodage). */
+ async function download(name: string, onBytes: (n: number) => void): Promise<Uint8Array> {
+-  const res = await fetch(BASE + name);
+-  if (!res.ok || !res.body) throw new Error(`Fichier de lecture manquant : ${name}`);
+-  const reader = res.body.getReader();
+-  const parts: Uint8Array[] = [];
+-  let size = 0;
+-  for (;;) {
+-    const { done, value } = await reader.read();
+-    if (done) break;
+-    parts.push(value);
+-    size += value.length;
+-    onBytes(value.length);
+-  }
+-  const out = new Uint8Array(size);
+-  let at = 0;
+-  for (const p of parts) {
+-    out.set(p, at);
+-    at += p.length;
+-  }
++  const out = await localOcrFile(name);
++  onBytes(out.length);
+   return out;
+ }
+ 
+@@ -71,13 +53,12 @@ function getEngine(): Promise<Engine> {
+       got += n;
+       onProgress?.(Math.min(0.99, got / total), PREPARE);
+     };
+-    // Module chargé tel quel depuis /ocr, sans empaquetage : il charge lui-même ses fichiers voisins.
+-    const ort: OrtModule = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ `${BASE}ort.wasm.min.mjs`);
++    // Module embarqué dans le fichier, chargé depuis une adresse locale (blob:).
++    const ort: OrtModule = await localOrt();
+     ort.env.logLevel = "error";
+-    ort.env.wasm.wasmPaths = BASE;
+     // Plusieurs cœurs seulement si la page est isolée (en-têtes COOP/COEP, voir next.config.ts).
+     ort.env.wasm.numThreads = globalThis.crossOriginIsolated ? Math.max(1, Math.min(4, navigator.hardwareConcurrency || 1)) : 1;
+-    // Moteur WebAssembly servi compressé (≈ 4 Mo au lieu de 15), décompressé par le navigateur.
++    // Moteur WebAssembly embarqué compressé (≈ 4 Mo au lieu de 15), décompressé par le navigateur.
+     const gz = await download(FILES.wasm, tick);
+     ort.env.wasm.wasmBinary = await new Response(new Blob([gz as BlobPart]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+     const [detBytes, recBytes, dictBytes] = await Promise.all([download(FILES.det, tick), download(FILES.rec, tick), download(FILES.dict, tick)]);

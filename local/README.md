@@ -27,6 +27,7 @@ sur le site touche une ligne adaptée pour la version locale : mettre à jour `v
 | Mot de passe d'accès facultatif | Sans objet (fichier sur le poste) |
 | Solana : nœud de la Solana Foundation | Solana : nœud public PublicNode (le premier refuse les navigateurs) |
 | Mode hors ligne par service worker | Sans objet (tout est dans le fichier) |
+| Lecture de texte sur photo : fichiers téléchargés une fois, jusqu'à 4 cœurs du téléphone | Fichiers embarqués ; un seul cœur (un fichier ouvert depuis le disque ne peut pas être isolé), environ deux fois plus lent |
 | Listes des plateformes et étiquettes communautaires lues par le serveur sur la branche `donnees-plateformes` | Mêmes listes, lues depuis le poste (raw.githubusercontent.com) : seules de petites tranches rangées par empreinte sont téléchargées, l'adresse consultée n'est pas envoyée ; mises à jour chaque lundi sans reconstruire le fichier |
 
 ## Fonctionnement
@@ -34,5 +35,5 @@ sur le site touche une ligne adaptée pour la version locale : mettre à jour `v
 - `entry.tsx` : affiche les pages du site avec un routeur local (`?p=/chemin`, le `#` garde son rôle).
 - `api.ts` : exécute les routes `/api/…` du site dans le navigateur ; le code des pages est inchangé.
 - `shims/` : remplacements de `next/link`, `next/navigation`, `next/dynamic`, etc.
-- `ocr.ts`, `make-ocr.mjs` : moteur et modèle Tesseract embarqués dans le fichier.
+- `ocr.ts`, `make-ocr.mjs` : lecture de texte embarquée dans le fichier (moteur ONNX Runtime Web, MIT ; modèles PP-OCRv5 de PaddleOCR, Apache-2.0 ; environ 31 Mo en base64), aucun téléchargement.
 - `keys-card.tsx` : saisie des clés d'API facultatives.
