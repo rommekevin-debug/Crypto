@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { IconExternal, IconGraph, IconList, IconWallet } from "@/components/ui/icons";
 import { useActionBar } from "@/components/shell/action-bar";
 import { rememberSheet } from "@/lib/local/recent";
+import { cn } from "@/lib/utils";
 import { ToneLogo } from "@/components/ui/tone-logo";
 import { Card, PageHeader } from "@/components/ui/card";
 import { SearchForm } from "@/app/recherche/search-form";
@@ -237,11 +238,15 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
             )}
           </div>
           <CopyText text={s.address} what="Adresse" className="mt-3" />
-          <div className="mt-3 hidden flex-wrap items-center gap-2 sm:flex">
-            <a className={buttonVariants({ size: "sm", variant: "outline" })} href={s.explorerUrl} target="_blank" rel="noreferrer noopener">
+          {/* Sur téléphone, « Explorateur » est dans la barre d'action du bas : seule la surveillance reste ici. */}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <a className={cn(buttonVariants({ size: "sm", variant: "outline" }), "hidden sm:inline-flex")} href={s.explorerUrl} target="_blank" rel="noreferrer noopener">
               Explorateur <IconExternal width={14} height={14} />
             </a>
-            <Term id="explorateur" icon />
+            <span className="hidden sm:inline-flex">
+              <Term id="explorateur" icon />
+            </span>
+            <WatchToggle chain={s.chain} address={s.address} sheet={sheet} />
           </div>
         </div>
         <dl className="grid grid-cols-2 gap-px border-t border-border bg-border">
@@ -270,9 +275,6 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
         </dl>
         <p className="eyebrow border-t border-border px-4 py-2 sm:px-5">Source · {sheet.source}</p>
       </section>
-      <div className="flex justify-center">
-        <WatchToggle chain={s.chain} address={s.address} sheet={sheet} />
-      </div>
       <LabelsCard chain={s.chain} address={s.address} labels={sheet.labels} providerTags={s.providerTags} platformsUnavailable={sheet.platformsUnavailable} />
     </>
   );
