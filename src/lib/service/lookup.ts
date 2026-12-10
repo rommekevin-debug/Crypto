@@ -9,6 +9,7 @@ import { createHttpGetter } from "@/lib/http/fetcher";
 import { ProviderQueue } from "@/lib/http/ratelimit";
 import { getMoneroTransaction, MONERO_SOURCE, type MoneroTx } from "@/lib/providers/monero";
 import { findLabels, type KnownLabel } from "@/lib/labels/lookup";
+import { findPlatformLabels } from "@/lib/platforms/lookup";
 import { chainDisabledReason, getProvider } from "@/lib/providers/registry";
 import type { AddressSummary, AssetAmount, AssetOption, Transfer, TransferPage, TxDetail } from "@/lib/providers/types";
 import { collectFiltered, type FilteredResult } from "./filter";
@@ -99,11 +100,9 @@ export async function getTransaction(rawTxid: string, includeRaw: boolean): Prom
       const addrs = new Set<string>();
       for (const m of tx.movements) for (const a of [m.from, m.to]) if (a) addrs.add(a);
       for (const io of [...(tx.btc?.inputs ?? []), ...(tx.btc?.outputs ?? [])]) if (io.address) addrs.add(io.address);
+      const found = (await labelsFor(chain, addrs)).labels;
       const labels: Record<string, LabelBrief[]> = {};
-      for (const a of addrs) {
-        const l = findLabels(chain, a);
-        if (l.length) labels[a] = l.map(({ label, category, certainty, source, provenanceVerified }) => ({ label, category, certainty, source, provenanceVerified }));
-      }
+      for (const [a, l] of Object.entries(found)) labels[a] = l.map(brief);
       return wrap({ tx, tried, unavailable, labels, monero: null, triedMonero: false }, collector, includeRaw);
     }
   }
@@ -123,19 +122,45 @@ function wrap<T>(result: T, collector: ConsultationCollector, includeRaw: boolea
   return { result, consultations: collector.records, raw: includeRaw ? collector.raw : {} };
 }
 
+const rank = (l: Pick<KnownLabel, "category" | "provenanceVerified">) => (l.category === "sanction" ? 0 : 2) + (l.provenanceVerified ? 0 : 1);
+
+/**
+ * Étiquettes embarquées + listes officielles des plateformes. Quand une plateforme a elle-même publié
+ * l'adresse, les étiquettes « plateforme » non vérifiées (listes communautaires) sont redondantes : retirées.
+ */
+export function mergeLabels<T extends Pick<KnownLabel, "category" | "provenanceVerified">>(official: T[], others: T[]): T[] {
+  const kept = official.length ? others.filter((l) => !(l.category === "plateforme" && !l.provenanceVerified)) : others;
+  return [...official, ...kept].sort((a, b) => rank(a) - rank(b));
+}
+
+export async function labelsFor(chain: Chain, addresses: Iterable<string>): Promise<{ labels: Record<string, KnownLabel[]>; platformsUnavailable: boolean }> {
+  const list = [...new Set(addresses)];
+  const p = await findPlatformLabels(chain, list);
+  const labels: Record<string, KnownLabel[]> = {};
+  for (const a of list) {
+    const l = mergeLabels(p.labels[a] ?? [], findLabels(chain, a));
+    if (l.length) labels[a] = l;
+  }
+  return { labels, platformsUnavailable: p.unavailable };
+}
+
+const brief = ({ label, category, certainty, source, provenanceVerified }: KnownLabel): LabelBrief => ({ label, category, certainty, source, provenanceVerified });
+
 export interface AddressSheet {
   summary: AddressSummary;
   kind: string;
   labels: KnownLabel[];
+  /** true : les listes officielles des plateformes n'ont pas pu être consultées. */
+  platformsUnavailable: boolean;
   assets: AssetOption[];
   source: string;
 }
 
 export async function getAddressSheet(rawAddress: string, includeRaw: boolean): Promise<WithAudit<AddressSheet>> {
   const { detected, provider, http, collector } = context(rawAddress);
-  const summary = await provider.getAddressSummary(detected.address, http);
-  const labels = findLabels(detected.chain, detected.address);
-  return wrap({ summary, kind: detected.kind, labels, assets: provider.assets, source: provider.sourceName }, collector, includeRaw);
+  const [summary, found] = await Promise.all([provider.getAddressSummary(detected.address, http), labelsFor(detected.chain, [detected.address])]);
+  const labels = found.labels[detected.address] ?? [];
+  return wrap({ summary, kind: detected.kind, labels, platformsUnavailable: found.platformsUnavailable, assets: provider.assets, source: provider.sourceName }, collector, includeRaw);
 }
 
 /** Résultat de l'analyse d'une adresse 0x sur un réseau compatible Ethereum. */
@@ -218,16 +243,13 @@ export async function getTransfers(input: TransfersInput, onEvent?: (e: Transfer
     },
   );
   const counterpartyLabels: Record<string, LabelBrief[]> = {};
-  for (const cp of new Set(r.items.flatMap((t) => t.counterparties))) {
-    const labels: LabelBrief[] = findLabels(detected.chain, cp).map(({ label, category, certainty, source, provenanceVerified }) => ({
-      label,
-      category,
-      certainty,
-      source,
-      provenanceVerified,
-    }));
-    for (const t of sourceTags[cp] ?? [])
-      labels.push({ label: t.label, category: t.category, certainty: "probable", source: `${provider.sourceName} — étiquettes publiques`, provenanceVerified: false });
+  const cps = new Set(r.items.flatMap((t) => t.counterparties));
+  const found = (await labelsFor(detected.chain, cps)).labels;
+  for (const cp of cps) {
+    const all = (found[cp] ?? []).map(brief);
+    const official = all.filter((l) => l.category === "plateforme" && l.provenanceVerified);
+    const tags: LabelBrief[] = (sourceTags[cp] ?? []).map((t) => ({ label: t.label, category: t.category, certainty: "probable", source: `${provider.sourceName} — étiquettes publiques`, provenanceVerified: false }));
+    const labels = mergeLabels(official, [...all.filter((l) => !official.includes(l)), ...tags]);
     if (labels.length) counterpartyLabels[cp] = labels;
   }
   return wrap({ ...r, chain: detected.chain, address: detected.address, counterpartyLabels }, collector, input.archiveRaw);

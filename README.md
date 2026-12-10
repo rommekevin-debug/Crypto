@@ -208,7 +208,15 @@ Chaque trame s'exporte **pré-remplie** (enquêteur, cadre de la commission roga
   | brianleect/etherscan-labels | environ 8 000 adresses de plateformes, mélangeurs (Tornado Cash), ponts, échanges décentralisés et jeux (Ethereum, 2023) | MIT | Probable |
   | Blockscout, étiquettes livrées avec les transferts (dont celles de l'Open Labels Initiative) | contreparties des réseaux lus par Blockscout (Ethereum, Base, Arbitrum, Optimism…) classées plateforme, échange décentralisé, pont ou mélangeur d'après leur étiquette générique (« Exchange », « Bridge »…) ; lues en direct, sans requête supplémentaire | aucune licence publiée pour ces données (code de l'Open Labels Initiative sous MIT) | Probable, provenance non vérifiée |
 
-- **Limite** : aucune liste libre ne couvre les plateformes d'échange sur **Tron**. Les adresses de dépôt Tron (Binance, OKX…) doivent être étiquetées dans le dossier, par exemple après réquisition.
+- **Listes officielles des plateformes** : Binance, OKX et KuCoin publient elles-mêmes leurs adresses (« preuve de réserves »). Kryptoflux les consulte pour chaque adresse affichée (fiche, contreparties, graphe, suivi) :
+  - **Binance** : environ 12 millions d'**adresses de dépôt de clients** (Ethereum, Tron, BNB Chain, Avalanche, Base, Optimism, Arbitrum…) et environ 5 000 portefeuilles de la plateforme ;
+  - **OKX** : environ 570 000 adresses lisibles par Kryptoflux (dont 474 000 sur Tron), chacune signée « I am an OKX address », sans distinction dépôt / portefeuille ;
+  - **KuCoin** : environ 200 portefeuilles vérifiés par l'auditeur Hacken (rapport PDF mensuel) ; KuCoin ne publie pas ses adresses de dépôt.
+  - Niveau **Établi** (publication de la plateforme elle-même). Un encadré vert en tête de fiche donne la plateforme, la nature de l'adresse, la date de la liste et un bouton « Préparer la réquisition ».
+  - **Mise à jour** : chaque lundi, GitHub Actions (« Mise à jour des listes officielles des plateformes ») ouvre les pages officielles dans un navigateur, clique sur le bouton de téléchargement, construit l'index et le publie sur la branche `donnees-plateformes`. Rien à redéployer : le site et la version locale lisent toujours la dernière version. En cas d'échec (page modifiée), la liste précédente reste en place et GitHub prévient par courriel.
+  - **Confidentialité** : l'index ne contient que des empreintes (SHA-256 tronquées), réparties en 4 096 tranches. Pour une adresse, le serveur ne télécharge que sa tranche (environ 20 ko) : l'adresse consultée n'est jamais envoyée.
+  - **Non couvertes** (aucune liste publiée, vérifié le 10 décembre 2026) : Bitget, Bybit, Gate, HTX, MEXC. Les bases ouvertes de Dune (licence commerciale BSL) et de DefiLlama (aucune licence) ne sont pas reprises.
+- **Adresse de dépôt probable** : quand la plupart des sorties d'une adresse partent vers une même plateforme (étiquetée par l'une des sources ci-dessus), la liste des transactions affiche « Adresse de dépôt probable chez … » : c'est ainsi que les plateformes regroupent les fonds de leurs clients. Cette déduction couvre aussi les plateformes sans liste officielle dès que leur portefeuille est étiqueté.
 
 ### Dossiers : enregistrer, reprendre, transmettre
 
@@ -261,6 +269,7 @@ Vérifiées le 3 décembre 2026.
 | xmrchain.net | Monero : données publiques d'une transaction (date, bloc, frais, entrées et sorties) | aucune | non chiffrées ; une requête par seconde au plus depuis le serveur | Explorateur communautaire Monero ; interrogé seulement si le txid n'existe sur aucun autre réseau. La « preuve de paiement » (clé de transaction de la victime) n'est pas proposée : elle enverrait cette clé à ce tiers |
 | Kraken (API publique) | cours en euros | aucune | 1 requête par seconde ; résultats gardés 6 heures en mémoire | cours journaliers (720 derniers jours), hebdomadaires au-delà |
 | Liste OFAC SDN | sanctions | aucune | fichier public, environ 30 Mo, téléchargé une fois par semaine par GitHub Actions | |
+| Listes officielles Binance, OKX, KuCoin | plateformes : adresses de dépôt et portefeuilles | aucune | fichiers publics (Binance : environ 335 Mo ; OKX : environ 110 Mo), téléchargés une fois par semaine par GitHub Actions ; index publié sur la branche `donnees-plateformes` (raw.githubusercontent.com) | Aucune licence de réutilisation publiée : données publiées par les plateformes pour que chacun les vérifie ; seules des empreintes sont conservées |
 | Chainabuse | signalements | — | **désactivé** : 10 appels par mois en gratuit, conditions illisibles | Un accès « forces de l'ordre » se demande sur chainabuse.com/partner-contact |
 
 Résultats vérifiés le 3 décembre 2026, en comparant avec des sources indépendantes (script `npm run verify:live`) :

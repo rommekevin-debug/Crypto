@@ -38,7 +38,20 @@ interface Filters {
 }
 const EMPTY: Filters = { from: "", to: "", minAmount: "" };
 
-export function TransferList({ chain, address, assets, initialAsset }: { chain: Chain; address: string; assets: AssetOption[]; initialAsset?: string }) {
+export function TransferList({
+  chain,
+  address,
+  assets,
+  initialAsset,
+  selfIsPlatform = false,
+}: {
+  chain: Chain;
+  address: string;
+  assets: AssetOption[];
+  initialAsset?: string;
+  /** L'adresse consultée est déjà attribuée à une plateforme : pas de déduction « dépôt probable ». */
+  selfIsPlatform?: boolean;
+}) {
   const [asset, setAsset] = useState(initialAsset ?? assets[0]?.id ?? "native");
   const [draft, setDraft] = useState<Filters>(EMPTY);
   const [filters, setFilters] = useState<Filters>(EMPTY);
@@ -154,6 +167,7 @@ export function TransferList({ chain, address, assets, initialAsset }: { chain: 
         dir={dir}
         onAllDirections={() => setDir("all")}
         onClear={clear}
+        selfIsPlatform={selfIsPlatform}
       />
     </div>
   );
@@ -263,6 +277,7 @@ function Results({
   dir,
   onAllDirections,
   onClear,
+  selfIsPlatform,
 }: {
   chain: Chain;
   address: string;
@@ -273,6 +288,7 @@ function Results({
   dir: Dir;
   onAllDirections: () => void;
   onClear: () => void;
+  selfIsPlatform: boolean;
 }) {
   const [items, setItems] = useState<Transfer[]>([]);
   const [live, setLive] = useState<Transfer[]>([]); // transactions reçues pendant la lecture en cours
@@ -409,6 +425,20 @@ function Results({
     }
     return [...m.entries()];
   }, [visible, labelsCtx, twins]);
+  // Adresse de dépôt probable : la plupart de ses sorties partent vers une même plateforme
+  // (les plateformes regroupent ainsi les fonds déposés par leurs clients).
+  const deposit = useMemo(() => {
+    if (selfIsPlatform) return null;
+    const outs = items.filter((t) => t.direction === "out");
+    const m = new Map<string, number>();
+    for (const t of outs) {
+      const k = keyCounterparty(t, { ...labelsCtx, twins });
+      // Un envoi vers l'adresse de dépôt d'un autre client ne fait pas de celle-ci une adresse de dépôt.
+      if (k?.category === "plateforme" && !/dépôt/i.test(k.label)) m.set(platformName(k.label), (m.get(platformName(k.label)) ?? 0) + 1);
+    }
+    const [name, n] = [...m.entries()].sort((a, b) => b[1] - a[1])[0] ?? [];
+    return name && n / outs.length >= 0.6 ? { name, n, total: outs.length } : null;
+  }, [items, labelsCtx, twins, selfIsPlatform]);
   const listRef = useRef<HTMLUListElement | null>(null);
 
   return (
@@ -452,7 +482,23 @@ function Results({
         </div>
       )}
 
-      {!loading && platforms.length > 0 && (
+      {!loading && deposit && (
+        <div role="status" className="flex flex-col gap-2 rounded-lg border-[1.5px] border-in/60 bg-in/10 p-3 text-sm sm:flex-row sm:items-center sm:gap-3">
+          <p className="min-w-0 sm:flex-1">
+            <strong className="text-in">Adresse de dépôt probable chez {deposit.name}</strong>
+            <span className="block text-xs text-foreground/80">
+              {deposit.n} sortie{deposit.n > 1 ? "s" : ""} sur {deposit.total} vers {deposit.name} : {deposit.name} peut identifier son client.
+            </span>
+          </p>
+          <Link
+            href={`/requisition#plateforme:${deposit.name}:${addressRef(chain, address)}`}
+            className={buttonVariants({ size: "sm", className: "min-h-8 self-start rounded-full px-3 text-xs sm:self-auto" })}
+          >
+            Préparer la réquisition →
+          </Link>
+        </div>
+      )}
+      {!loading && !deposit && !selfIsPlatform && platforms.length > 0 && (
         <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-[1.5px] border-in/60 bg-in/10 p-3 text-sm">
           <p className="min-w-0 flex-1">
             <strong className="text-in">
@@ -750,7 +796,7 @@ function KeyBanner({ k, t, self }: { k: NonNullable<ReturnType<typeof keyCounter
       </p>
       {k.category === "plateforme" && (
         <Link
-          href={`/requisition#plateforme:${platformName(k.label)}:${addressRef(t.chain, self)}`}
+          href={`/requisition#plateforme:${platformName(k.label)}:${addressRef(t.chain, /dépôt/i.test(k.label) ? k.address : self)}`}
           className={buttonVariants({ size: "sm", className: "min-h-8 self-start rounded-full px-3 text-xs sm:self-auto" })}
         >
           Préparer la réquisition →

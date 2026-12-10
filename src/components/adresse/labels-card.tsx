@@ -16,7 +16,10 @@ import type { KnownLabel } from "@/lib/labels/lookup";
 import type { DossierLabel } from "@/lib/local/model";
 import { addAddressLabel, removeAddressLabel } from "@/lib/local/store";
 import type { ProviderTag } from "@/lib/providers/types";
-import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, utcParis } from "@/lib/ui/format";
+import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, platformName, utcParis } from "@/lib/ui/format";
+import { addressRef } from "@/lib/chains/detect";
+import { buttonVariants } from "@/components/ui/button";
+import Link from "next/link";
 
 /** Alerte forte : l'adresse figure sur une liste de sanctions. */
 export function SanctionAlert({ labels }: { labels: KnownLabel[] }) {
@@ -47,9 +50,58 @@ export function SanctionAlert({ labels }: { labels: KnownLabel[] }) {
   );
 }
 
+const frDate = (d: string | null) => (d && /^\d{4}-\d{2}-\d{2}/.test(d) ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : d);
+
+/** Ce que la plateforme peut dire, selon la nature de l'adresse (une phrase). */
+function platformHint(l: KnownLabel): string {
+  if (!l.provenanceVerified) return "Attribution à confirmer par réquisition.";
+  if (/dépôt/.test(l.label)) return "Elle sait à quel client cette adresse appartient.";
+  return "Elle peut identifier les clients liés à ces fonds.";
+}
+
+/**
+ * Encadré fort : l'adresse appartient à une plateforme (but de l'enquête : on peut la requérir).
+ * Une seule ligne d'explication et la source, pour ne pas surcharger la fiche.
+ */
+export function PlatformAlert({ chain, address, labels }: { chain: Chain; address: string; labels: KnownLabel[] }) {
+  const p = labels.filter((l) => l.category === "plateforme");
+  if (p.length === 0) return null;
+  const main = p[0];
+  const name = platformName(main.label);
+  return (
+    <div role="status" className="rounded-xl border border-in/50 bg-in/10 p-4 shadow-[inset_3px_0_0] shadow-in">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-base font-bold text-in">{main.label}</p>
+          <p className="text-sm">{platformHint(main)}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {main.provenanceVerified ? `Liste officielle ${name}${main.publishedAt ? ` du ${frDate(main.publishedAt)}` : ""}` : `${main.source} (${CERTAINTY_LABELS[main.certainty].toLowerCase()})`}
+            {p.length > 1 && ` · ${p.length - 1} autre${p.length > 2 ? "s" : ""} source${p.length > 2 ? "s" : ""} plus bas`}
+          </p>
+        </div>
+        <Link href={`/requisition#plateforme:${name}:${addressRef(chain, address)}`} className={cn(buttonVariants({ size: "sm" }), "shrink-0 self-start sm:self-center")}>
+          Préparer la réquisition →
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 type Prefill = { label: string; category: DossierLabel["category"]; fromSource: string | null } | null;
 
-export function LabelsCard({ chain, address, labels, providerTags }: { chain: Chain; address: string; labels: KnownLabel[]; providerTags: ProviderTag[] }) {
+export function LabelsCard({
+  chain,
+  address,
+  labels,
+  providerTags,
+  platformsUnavailable,
+}: {
+  chain: Chain;
+  address: string;
+  labels: KnownLabel[];
+  providerTags: ProviderTag[];
+  platformsUnavailable: boolean;
+}) {
   const [prefill, setPrefill] = useState<Prefill>(null);
   const [formKey, setFormKey] = useState(0);
   const take = (p: NonNullable<Prefill>) => {
@@ -61,7 +113,12 @@ export function LabelsCard({ chain, address, labels, providerTags }: { chain: Ch
       <CardHead icon={IconTag} tone="var(--probable)" eyebrow="Attribution" title={<Term id="etiquette">Étiquettes</Term>} />
       <DossierLabels chain={chain} address={address} />
       <h3 className="mt-5 mb-2 text-[13px] font-medium text-muted-foreground">Sources publiques</h3>
-      {labels.length === 0 && providerTags.length === 0 && <p className="text-sm text-muted-foreground">Aucune étiquette publique connue.</p>}
+      {labels.length === 0 && providerTags.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          Aucune étiquette publique connue{platformsUnavailable ? "." : " (listes officielles Binance, OKX, KuCoin consultées)."}
+        </p>
+      )}
+      {platformsUnavailable && <p className="mb-2 text-sm text-probable">Listes officielles des plateformes injoignables : réessayez plus tard.</p>}
       <ul className="space-y-3">
         {labels.map((l) => (
           <li key={`${l.source}-${l.label}`} className="text-sm">
@@ -77,8 +134,10 @@ export function LabelsCard({ chain, address, labels, providerTags }: { chain: Ch
               <a className="underline" href={l.sourceUrl} target="_blank" rel="noreferrer noopener">
                 {l.source}
               </a>
-              {l.sourceRef ? ` (${l.sourceRef})` : ""} — licence {l.licence} — importée le {utcParis(l.importedAt)}
-              {l.publishedAt ? ` — données de ${l.publishedAt}` : ""}
+              {l.sourceRef ? ` (${l.sourceRef})` : ""}
+              {l.licence.startsWith("Publication officielle")
+                ? ` — liste du ${frDate(l.publishedAt) ?? "—"}`
+                : ` — licence ${l.licence} — importée le ${utcParis(l.importedAt)}${l.publishedAt ? ` — données de ${l.publishedAt}` : ""}`}
             </p>
             {!l.provenanceVerified && <p className="text-xs text-probable">Provenance non vérifiée : {l.note}</p>}
             {l.category !== "sanction" && (

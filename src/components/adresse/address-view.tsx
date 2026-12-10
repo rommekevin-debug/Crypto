@@ -26,7 +26,7 @@ import { CopyText } from "./copy-button";
 import { EurValue } from "./eur-value";
 import { WatchToggle } from "@/components/watch/watch";
 import { todayUtc } from "@/lib/prices/client";
-import { LabelsCard, SanctionAlert } from "./labels-card";
+import { LabelsCard, PlatformAlert, SanctionAlert } from "./labels-card";
 import { TransferList } from "./transfer-list";
 import { NetworkScan } from "./network-scan";
 
@@ -164,7 +164,13 @@ function SheetLoader({ chain, address }: { chain: Chain; address: string }) {
           <div className="space-y-5 desk:sticky desk:top-24 desk:max-h-[calc(100dvh-7rem)] desk:overflow-y-auto desk:overscroll-contain desk:pr-1">
             <Summary sheet={sheet} />
           </div>
-          <TransferList chain={sheet.summary.chain} address={sheet.summary.address} assets={sheet.assets} initialAsset={startAsset(sheet)} />
+          <TransferList
+            chain={sheet.summary.chain}
+            address={sheet.summary.address}
+            assets={sheet.assets}
+            initialAsset={startAsset(sheet)}
+            selfIsPlatform={sheet.labels.some((l) => l.category === "plateforme")}
+          />
         </div>
       )}
     </>
@@ -206,6 +212,7 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
   return (
     <>
       <SanctionAlert labels={sheet.labels} />
+      <PlatformAlert chain={s.chain} address={s.address} labels={sheet.labels} />
       <section className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -261,7 +268,7 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
         <WatchToggle chain={s.chain} address={s.address} sheet={sheet} />
       </div>
       <Guidance sheet={sheet} />
-      <LabelsCard chain={s.chain} address={s.address} labels={sheet.labels} providerTags={s.providerTags} />
+      <LabelsCard chain={s.chain} address={s.address} labels={sheet.labels} providerTags={s.providerTags} platformsUnavailable={sheet.platformsUnavailable} />
     </>
   );
 }
@@ -282,12 +289,8 @@ function Guidance({ sheet }: { sheet: AddressSheet }) {
   else if (cats.has("plateforme"))
     next = (
       <>
-        Adresse attribuée à une <Term id="plateforme">plateforme</Term> : le traçage sur la blockchain s&apos;arrête ici en général.
-        Vérifiez l&apos;attribution, puis adressez une <Term id="requisition">réquisition</Term> à la plateforme avec l&apos;adresse, le{" "}
-        <Term id="txid">txid</Term> et la date UTC des dépôts.{" "}
-        <Link href="/requisition" className="font-medium text-primary underline underline-offset-2">
-          Préparer la réquisition →
-        </Link>
+        <Term id="plateforme">Plateforme</Term> : le traçage s&apos;arrête ici. Joignez à la <Term id="requisition">réquisition</Term> cette
+        adresse, puis le <Term id="txid">txid</Term> et la date UTC de chaque dépôt (liste ci-dessous).
       </>
     );
   else if (cats.has("melangeur"))

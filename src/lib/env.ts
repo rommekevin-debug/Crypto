@@ -83,6 +83,8 @@ const schema = z.object({
   /** Clé gratuite TronGrid, envoyée dans l'en-tête TRON-PRO-API-KEY. Sans clé : limites plus basses. */
   TRONGRID_API_KEY: optionalSecret,
   TRON_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(350),
+  /** Index des adresses publiées par les plateformes (branche « donnees-plateformes » du dépôt). */
+  PLATFORMS_DATA_URL: url.default("https://raw.githubusercontent.com/rommekevin-debug/crypto/donnees-plateformes"),
 });
 
 export type Env = z.infer<typeof schema>;

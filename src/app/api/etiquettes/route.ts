@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { CHAINS } from "@/lib/chains/types";
-import { findLabels } from "@/lib/labels/lookup";
+import { type Chain, CHAINS } from "@/lib/chains/types";
+import type { KnownLabel } from "@/lib/labels/lookup";
+import { labelsFor } from "@/lib/service/lookup";
 import { errorResponse, ok, readJson, requireSession } from "@/lib/service/respond";
 
 export const dynamic = "force-dynamic";
@@ -10,17 +11,19 @@ const input = z.object({
 });
 
 /**
- * Étiquettes publiques d'une liste d'adresses (pour le graphe). Recherche locale dans le fichier
- * embarqué : aucune source externe n'est interrogée, donc pas de consultation à journaliser.
+ * Étiquettes publiques d'une liste d'adresses (pour le graphe) : fichier embarqué et listes officielles
+ * des plateformes. Aucune blockchain n'est interrogée, donc pas de consultation à journaliser.
  */
 export async function POST(req: Request) {
   try {
     await requireSession(req);
     const { items } = input.parse(await readJson(req, 200_000));
-    const out: Record<string, ReturnType<typeof findLabels>> = {};
-    for (const { chain, address } of items) {
-      const l = findLabels(chain, address);
-      if (l.length) out[`${chain}:${address}`] = l;
+    const byChain = new Map<Chain, string[]>();
+    for (const { chain, address } of items) byChain.set(chain, [...(byChain.get(chain) ?? []), address]);
+    const out: Record<string, KnownLabel[]> = {};
+    for (const [chain, addresses] of byChain) {
+      const { labels } = await labelsFor(chain, addresses);
+      for (const [a, l] of Object.entries(labels)) out[`${chain}:${a}`] = l;
     }
     return ok(out);
   } catch (e) {

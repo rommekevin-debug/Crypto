@@ -1,0 +1,55 @@
+name: Mise à jour des listes officielles des plateformes
+
+# Chaque lundi : télécharge les listes d'adresses publiées par Binance, OKX et KuCoin (preuves de
+# réserves, pages officielles), construit l'index d'empreintes (scripts/import-platforms.mts) et le
+# publie sur la branche « donnees-plateformes », remplacée à chaque fois (pas d'historique qui grossit).
+# Le site et la version locale lisent cette branche : rien à redéployer.
+# En cas d'échec (page modifiée, plateforme indisponible), la branche garde la liste précédente.
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: plateformes
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Navigateur (Playwright) et lecteur PDF
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y poppler-utils unzip
+      - run: npx tsx scripts/import-platforms.mts "$RUNNER_TEMP/plateformes"
+      - name: Publier sur la branche donnees-plateformes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/plateformes"
+          cat > README.md <<'EOF'
+          # Données : listes officielles des plateformes
+
+          Branche produite automatiquement chaque lundi par `.github/workflows/platforms.yml`
+          (script `scripts/import-platforms.mts`). Ne pas modifier à la main : elle est remplacée à chaque mise à jour.
+          Contenu : `manifest.json` (sources, dates, nombres) et `t/*.bin` (empreintes SHA-256 tronquées, aucune adresse en clair).
+          EOF
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git init -q -b donnees-plateformes
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Listes officielles des plateformes ($(date -u +%Y-%m-%d))"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" donnees-plateformes

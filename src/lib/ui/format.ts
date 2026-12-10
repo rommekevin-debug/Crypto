@@ -82,5 +82,5 @@ export const pl = (n: number, one: string, many: string) => (n > 1 ? many : one)
 
 /** Nom commercial d'une plateforme pour une réquisition : « Binance 14 » → « Binance », « Kraken: Hot Wallet » → « Kraken ». */
 export function platformName(label: string): string {
-  return label.split(":")[0].replace(/\s+\d+$/, "").trim();
+  return label.split(/:| — /)[0].replace(/\s+\d+$/, "").trim();
 }
