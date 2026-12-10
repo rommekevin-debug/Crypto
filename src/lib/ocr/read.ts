@@ -1,34 +1,100 @@
 "use client";
 
+import type * as Ort from "onnxruntime-web";
 import { addressesFromText, type FoundAddress } from "@/lib/chains/text-extract";
 
 /**
- * Reconnaissance de texte dans le téléphone (Tesseract, Apache-2.0). Les fichiers du moteur
- * (≈ 4 Mo) et du modèle de lecture (≈ 3 Mo) sont servis par le site (dossier /ocr), puis gardés
- * en cache par le navigateur : aucune image ni aucun texte ne quitte l'appareil.
+ * Reconnaissance de texte dans le téléphone : modèles PP-OCRv5 (PaddleOCR, Apache-2.0) exécutés par
+ * ONNX Runtime Web (MIT, WebAssembly). Les fichiers du moteur et des modèles (≈ 26 Mo) sont servis par
+ * le site (dossier /ocr, voir scripts/copy-ocr.mjs) puis gardés sur l'appareil : aucune image ni aucun
+ * texte ne quitte le téléphone.
+ *
+ * Deux modèles :
+ * 1. la détection repère chaque ligne de texte, même penchée (photo d'un papier, d'un écran) ;
+ * 2. la reconnaissance lit chaque ligne repérée, une par une.
+ * Seules les adresses dont la somme de contrôle est juste sont proposées (voir text-extract.ts).
  */
 
-type Worker = Awaited<ReturnType<typeof import("tesseract.js")["createWorker"]>>;
-let worker: Promise<Worker> | null = null;
-let onProgress: ((p: number, step: string) => void) | null = null;
+/** Dossier des fichiers de lecture, servis par le site lui-même. */
+const BASE = "/ocr/";
+const FILES = {
+  wasm: "ort-wasm-simd-threaded.wasm.gz",
+  det: "PP-OCRv5_mobile_det_infer.ort",
+  rec: "PP-OCRv5_mobile_rec_infer.onnx",
+  dict: "ppocrv5_dict.txt",
+} as const;
+/** Taille approximative des fichiers, pour la barre de progression du premier chargement. */
+const SIZES = { wasm: 3_800_000, det: 4_900_000, rec: 16_600_000, dict: 75_000 };
 
-function getWorker(): Promise<Worker> {
-  worker ??= import("tesseract.js").then(({ createWorker }) =>
-    createWorker("eng", 1, {
-      workerPath: "/ocr/worker.min.js",
-      corePath: "/ocr",
-      langPath: "/ocr",
-      workerBlobURL: false,
-      logger: (m: { status: string; progress: number }) => {
-        const step = m.status.startsWith("recognizing") ? "Lecture du texte" : "Préparation du lecteur (la première fois seulement)";
-        onProgress?.(m.progress, step);
-      },
-    }),
-  );
-  worker.catch(() => {
-    worker = null;
+type OrtModule = typeof Ort;
+type Progress = (p: number, step: string) => void;
+
+const PREPARE = "Préparation du lecteur (la première fois seulement)";
+
+/** Télécharge un fichier de lecture en signalant chaque morceau reçu (barre de progression). */
+async function download(name: string, onBytes: (n: number) => void): Promise<Uint8Array> {
+  const res = await fetch(BASE + name);
+  if (!res.ok || !res.body) throw new Error(`Fichier de lecture manquant : ${name}`);
+  const reader = res.body.getReader();
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    size += value.length;
+    onBytes(value.length);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
+  return out;
+}
+
+interface Engine {
+  ort: OrtModule;
+  det: Ort.InferenceSession;
+  rec: Ort.InferenceSession;
+  dict: string[];
+}
+let engine: Promise<Engine> | null = null;
+let onProgress: Progress | null = null;
+
+function getEngine(): Promise<Engine> {
+  engine ??= (async () => {
+    const total = SIZES.wasm + SIZES.det + SIZES.rec + SIZES.dict;
+    let got = 0;
+    const tick = (n: number) => {
+      got += n;
+      onProgress?.(Math.min(0.99, got / total), PREPARE);
+    };
+    // Module chargé tel quel depuis /ocr, sans empaquetage : il charge lui-même ses fichiers voisins.
+    const ort: OrtModule = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ `${BASE}ort.wasm.min.mjs`);
+    ort.env.logLevel = "error";
+    ort.env.wasm.wasmPaths = BASE;
+    // Plusieurs cœurs seulement si la page est isolée (en-têtes COOP/COEP, voir next.config.ts).
+    ort.env.wasm.numThreads = globalThis.crossOriginIsolated ? Math.max(1, Math.min(4, navigator.hardwareConcurrency || 1)) : 1;
+    // Moteur WebAssembly servi compressé (≈ 4 Mo au lieu de 15), décompressé par le navigateur.
+    const gz = await download(FILES.wasm, tick);
+    ort.env.wasm.wasmBinary = await new Response(new Blob([gz as BlobPart]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    const [detBytes, recBytes, dictBytes] = await Promise.all([download(FILES.det, tick), download(FILES.rec, tick), download(FILES.dict, tick)]);
+    const options: Ort.InferenceSession.SessionOptions = { executionProviders: ["wasm"], graphOptimizationLevel: "all" };
+    const det = await ort.InferenceSession.create(detBytes, options);
+    const rec = await ort.InferenceSession.create(recBytes, options);
+    const dict = new TextDecoder()
+      .decode(dictBytes)
+      .replace(/\r/g, "")
+      .split("\n")
+      .filter((l) => l.length);
+    return { ort, det, rec, dict };
+  })();
+  engine.catch(() => {
+    engine = null;
   });
-  return worker;
+  return engine;
 }
 
 /** Zone de l'image à lire, en fractions (0 à 1) de la largeur et de la hauteur. */
@@ -39,81 +105,185 @@ export interface Zone {
   h: number;
 }
 
-/**
- * Image (ou zone de l'image) → deux versions à lire, de la même taille :
- * - « gris » : niveaux de gris, inversée si fond sombre (captures d'écran nettes) ;
- * - « seuil » : noir et blanc par seuil local (photo de papier ou d'écran : grain, éclairage inégal, flou).
- */
-function prepare(img: ImageBitmap, zone?: Zone): { gris: HTMLCanvasElement; seuil: HTMLCanvasElement } {
-  const sx = Math.round((zone?.x ?? 0) * img.width);
-  const sy = Math.round((zone?.y ?? 0) * img.height);
-  const sw = Math.max(1, Math.round((zone?.w ?? 1) * img.width));
-  const sh = Math.max(1, Math.round((zone?.h ?? 1) * img.height));
-  const target = zone ? 1200 : 1600;
-  const scale = Math.min(zone ? 5 : 3, Math.max(1, target / sw), 3200 / Math.max(sw, sh));
-  const W = Math.round(sw * scale);
-  const H = Math.round(sh * scale);
-  const make = () => {
-    const c = document.createElement("canvas");
-    c.width = W;
-    c.height = H;
-    return c;
-  };
-  const gris = make();
-  const ctx = gris.getContext("2d", { willReadFrequently: true })!;
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
-  const d = ctx.getImageData(0, 0, W, H);
-  const px = d.data;
-  const n = W * H;
-  const g = new Uint8ClampedArray(n);
-  let sum = 0;
-  for (let i = 0, j = 0; j < n; i += 4, j++) {
-    const v = Math.round(0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]);
-    g[j] = v;
-    sum += v;
-  }
-  // Texte toujours foncé sur fond clair (captures en mode sombre inversées).
-  if (sum / n < 110) for (let j = 0; j < n; j++) g[j] = 255 - g[j];
-  for (let i = 0, j = 0; j < n; i += 4, j++) px[i] = px[i + 1] = px[i + 2] = g[j];
-  ctx.putImageData(d, 0, 0);
+/** Ligne de texte repérée : rectangle orienté, en pixels de l'image lue. */
+interface Box {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  /** Angle de la ligne, en radians. */
+  a: number;
+}
 
-  // Seuil local : un point est du texte s'il est nettement plus sombre que la moyenne de son voisinage.
-  const box = (src: Uint8ClampedArray, r: number): Float32Array => {
-    const ii = new Float64Array((W + 1) * (H + 1));
-    for (let y = 0; y < H; y++) {
-      let row = 0;
-      for (let x = 0; x < W; x++) {
-        row += src[y * W + x];
-        ii[(y + 1) * (W + 1) + x + 1] = ii[y * (W + 1) + x + 1] + row;
+function context(W: number, H: number): CanvasRenderingContext2D {
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("Dessin impossible sur cet appareil.");
+  ctx.imageSmoothingQuality = "high";
+  return ctx;
+}
+
+/**
+ * Détection des lignes (modèle DB) : carte de probabilité « texte / pas texte », puis un rectangle
+ * orienté par zone de texte (analyse en composantes principales), élargi comme le fait PaddleOCR.
+ */
+async function detect(e: Engine, img: ImageBitmap, limit: number): Promise<Box[]> {
+  const side = Math.max(img.width, img.height);
+  // Grande image : réduite à « limit » ; petite (capture en basse résolution, zone encadrée) : agrandie.
+  const r0 = side > limit ? limit / side : Math.min(2, Math.max(1, 640 / side));
+  const W = Math.max(32, Math.round((img.width * r0) / 32) * 32);
+  const H = Math.max(32, Math.round((img.height * r0) / 32) * 32);
+  const ctx = context(W, H);
+  ctx.drawImage(img, 0, 0, W, H);
+  const px = ctx.getImageData(0, 0, W, H).data;
+  const n = W * H;
+  const data = new Float32Array(3 * n);
+  // Normalisation de l'entraînement, canaux dans l'ordre bleu, vert, rouge.
+  const mean = [0.485, 0.456, 0.406];
+  const std = [0.229, 0.224, 0.225];
+  for (let i = 0; i < n; i++) for (let ch = 0; ch < 3; ch++) data[ch * n + i] = (px[i * 4 + 2 - ch] / 255 - mean[ch]) / std[ch];
+  const out = await e.det.run({ [e.det.inputNames[0]]: new e.ort.Tensor("float32", data, [1, 3, H, W]) });
+  const prob = out[e.det.outputNames[0]].data as Float32Array;
+
+  const sx = img.width / W;
+  const sy = img.height / H;
+  const on = (q: number) => prob[q] > 0.3;
+  const seen = new Uint8Array(n);
+  const boxes: Box[] = [];
+  const stack: number[] = [];
+  for (let start = 0; start < n; start++) {
+    if (seen[start] || !on(start)) continue;
+    // Zone de texte : points voisins au-dessus du seuil.
+    const pts: number[] = [];
+    const push = (q: number) => {
+      if (!seen[q] && on(q)) {
+        seen[q] = 1;
+        stack.push(q);
       }
+    };
+    seen[start] = 1;
+    stack.push(start);
+    while (stack.length) {
+      const p = stack.pop()!;
+      pts.push(p);
+      const x = p % W;
+      if (x > 0) push(p - 1);
+      if (x < W - 1) push(p + 1);
+      if (p >= W) push(p - W);
+      if (p < n - W) push(p + W);
     }
-    const out = new Float32Array(n);
-    for (let y = 0; y < H; y++) {
-      const y0 = Math.max(0, y - r);
-      const y1 = Math.min(H, y + r + 1);
-      for (let x = 0; x < W; x++) {
-        const x0 = Math.max(0, x - r);
-        const x1 = Math.min(W, x + r + 1);
-        const s = ii[y1 * (W + 1) + x1] - ii[y0 * (W + 1) + x1] - ii[y1 * (W + 1) + x0] + ii[y0 * (W + 1) + x0];
-        out[y * W + x] = s / ((y1 - y0) * (x1 - x0));
-      }
+    if (pts.length < 10) continue;
+    let mx = 0;
+    let my = 0;
+    let score = 0;
+    for (const p of pts) {
+      mx += (p % W) * sx;
+      my += Math.floor(p / W) * sy;
+      score += prob[p];
     }
-    return out;
-  };
-  const smooth = Uint8ClampedArray.from(box(g, 1));
-  const mean = box(smooth, Math.max(8, Math.round(Math.max(W, H) / (zone ? 60 : 40))));
-  const gap = 12;
-  const seuil = make();
-  const sctx = seuil.getContext("2d")!;
-  const sd = sctx.createImageData(W, H);
-  for (let i = 0, j = 0; j < n; i += 4, j++) {
-    const v = smooth[j] < mean[j] - gap ? 0 : 255;
-    sd.data[i] = sd.data[i + 1] = sd.data[i + 2] = v;
-    sd.data[i + 3] = 255;
+    if (score / pts.length < 0.6) continue;
+    mx /= pts.length;
+    my /= pts.length;
+    let cxx = 0;
+    let cyy = 0;
+    let cxy = 0;
+    for (const p of pts) {
+      const x = (p % W) * sx - mx;
+      const y = Math.floor(p / W) * sy - my;
+      cxx += x * x;
+      cyy += y * y;
+      cxy += x * y;
+    }
+    // Axe principal de la zone, ramené entre -45° et 45° (texte horizontal ou presque).
+    let a = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+    if (a > Math.PI / 4) a -= Math.PI / 2;
+    if (a < -Math.PI / 4) a += Math.PI / 2;
+    const ux = Math.cos(a);
+    const uy = Math.sin(a);
+    let u0 = Infinity;
+    let u1 = -Infinity;
+    let v0 = Infinity;
+    let v1 = -Infinity;
+    for (const p of pts) {
+      const x = (p % W) * sx - mx;
+      const y = Math.floor(p / W) * sy - my;
+      const u = x * ux + y * uy;
+      const v = y * ux - x * uy;
+      u0 = Math.min(u0, u);
+      u1 = Math.max(u1, u);
+      v0 = Math.min(v0, v);
+      v1 = Math.max(v1, v);
+    }
+    let w = u1 - u0 + sx;
+    let h = v1 - v0 + sy;
+    if (Math.min(w, h) < 3 * sy) continue;
+    // Élargissement (la carte de probabilité est plus étroite que le texte) : marge = aire × 1,5 / périmètre.
+    const d = (w * h * 1.5) / (2 * (w + h));
+    const cu = (u0 + u1) / 2;
+    const cv = (v0 + v1) / 2;
+    w += 2 * d;
+    h += 2 * d;
+    boxes.push({ cx: mx + cu * ux - cv * uy, cy: my + cu * uy + cv * ux, w, h, a });
   }
-  sctx.putImageData(sd, 0, 0);
-  return { gris, seuil };
+  return boxes;
+}
+
+/**
+ * Lecture d'une ligne : redressée, ramenée à 48 points de haut, étirée en largeur si demandé
+ * (des lettres identiques côte à côte, « rrr », sont alors mieux séparées), puis décodage CTC.
+ */
+async function recognize(e: Engine, img: ImageBitmap, b: Box, stretch: number): Promise<string> {
+  const H = 48;
+  const W = Math.max(16, Math.min(3200, Math.round((b.w * H * stretch) / b.h)));
+  const ctx = context(W, H);
+  ctx.translate(W / 2, H / 2);
+  ctx.scale(W / b.w, H / b.h);
+  ctx.rotate(-b.a);
+  ctx.translate(-b.cx, -b.cy);
+  ctx.drawImage(img, 0, 0);
+  const px = ctx.getImageData(0, 0, W, H).data;
+  const n = W * H;
+  const data = new Float32Array(3 * n);
+  for (let i = 0; i < n; i++) for (let ch = 0; ch < 3; ch++) data[ch * n + i] = px[i * 4 + 2 - ch] / 127.5 - 1;
+  const out = await e.rec.run({ [e.rec.inputNames[0]]: new e.ort.Tensor("float32", data, [1, 3, H, W]) });
+  const t = out[e.rec.outputNames[0]];
+  const [, T, C] = t.dims as number[];
+  const p = t.data as Float32Array;
+  let text = "";
+  let last = 0;
+  for (let i = 0; i < T; i++) {
+    let best = 0;
+    for (let k = 1; k < C; k++) if (p[i * C + k] > p[i * C + best]) best = k;
+    // 0 : « rien » ; un même caractère répété sans « rien » entre deux n'est compté qu'une fois.
+    if (best !== 0 && best !== last) text += e.dict[best - 1] ?? " ";
+    last = best;
+  }
+  return text;
+}
+
+/** Une lecture complète : lignes repérées, rangées dans l'ordre de lecture, puis lues une à une. */
+async function pass(e: Engine, img: ImageBitmap, limit: number, stretch: number, progress: (p: number) => void): Promise<string> {
+  const boxes = (await detect(e, img, limit)).sort((p, q) => p.cy - q.cy);
+  const rows: Box[][] = [];
+  for (const b of boxes) {
+    const row = rows.find((r) => Math.abs(r[0].cy - b.cy) < Math.min(r[0].h, b.h) * 0.5);
+    if (row) row.push(b);
+    else rows.push([b]);
+  }
+  const lines: string[] = [];
+  let done = 0;
+  for (const r of rows) {
+    r.sort((p, q) => p.cx - q.cx);
+    const parts: string[] = [];
+    for (const b of r) {
+      parts.push(await recognize(e, img, b, stretch));
+      progress(++done / boxes.length);
+    }
+    lines.push(parts.join(" "));
+  }
+  return lines.join("\n");
 }
 
 export interface ReadResult {
@@ -122,42 +292,42 @@ export interface ReadResult {
   text: string;
 }
 
-const CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-
 /**
- * Lit les adresses d'une image, ou d'une zone encadrée par l'enquêteur.
- * Zone encadrée : on lit un bloc de texte, puis une seule ligne, avec les seuls caractères possibles dans une adresse.
+ * Lit les adresses d'une image, ou d'une zone encadrée par l'enquêteur. Si aucune adresse n'est trouvée :
+ * relecture avec les lignes étirées, puis repérage en plus haute définition (petit texte sur une grande photo).
  */
-export async function readAddresses(img: ImageBitmap, progress: (p: number, step: string) => void, zone?: Zone): Promise<ReadResult> {
+export async function readAddresses(img: ImageBitmap, progress: Progress, zone?: Zone): Promise<ReadResult> {
   onProgress = progress;
+  let area: ImageBitmap | null = null;
   try {
-    const w = await getWorker();
-    const { gris, seuil } = prepare(img, zone);
-    // Essais successifs, du plus courant au plus robuste ; arrêt dès qu'une adresse valide est trouvée.
-    const tries: [HTMLCanvasElement, string][] = zone
-      ? [
-          [seuil, "6"],
-          [gris, "6"],
-          [seuil, "11"],
-        ]
-      : [
-          [gris, "3"],
-          [seuil, "3"],
-          [seuil, "11"],
-          [gris, "11"],
-        ];
-    let shown = "";
-    for (const [canvas, psm] of tries) {
-      await w.setParameters({ tessedit_pageseg_mode: psm as never, tessedit_char_whitelist: zone ? CHARS : "" });
-      const { data } = await w.recognize(canvas);
-      const text = data.text.trim();
-      // Texte proposé à la correction : la lecture en noir et blanc, en général la plus propre.
-      if (canvas === seuil && !shown) shown = text;
-      const found = addressesFromText(text);
-      if (found.length) return { found, text };
+    const e = await getEngine();
+    if (zone)
+      area = await createImageBitmap(
+        img,
+        Math.round(zone.x * img.width),
+        Math.round(zone.y * img.height),
+        Math.max(1, Math.round(zone.w * img.width)),
+        Math.max(1, Math.round(zone.h * img.height)),
+      );
+    const src = area ?? img;
+    const steps: [number, number][] = [
+      [960, 1],
+      [960, 1.6],
+    ];
+    if (Math.max(src.width, src.height) > 1200) steps.push([1920, 1]);
+    const found = new Map<string, FoundAddress>();
+    let text = "";
+    for (const [k, [limit, stretch]] of steps.entries()) {
+      const step = k === 0 ? "Lecture du texte" : `Relecture plus attentive (${k}/${steps.length - 1})`;
+      progress(0, step);
+      const t = await pass(e, src, limit, stretch, (p) => progress(p, step));
+      text ||= t;
+      for (const f of addressesFromText(t)) if (!found.has(f.address.toLowerCase())) found.set(f.address.toLowerCase(), f);
+      if (found.size) return { found: [...found.values()], text: t };
     }
-    return { found: [], text: shown };
+    return { found: [], text };
   } finally {
+    area?.close();
     onProgress = null;
   }
 }

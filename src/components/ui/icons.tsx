@@ -220,3 +220,16 @@ export const IconSettings = (p: P) => (
     <circle cx="9" cy="17" r="2.2" />
   </svg>
 );
+export const IconCamera = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3.5 8.5a2 2 0 0 1 2-2h2.2l1.5-2h5.6l1.5 2h2.2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" />
+    <circle cx="12" cy="13" r="3.6" />
+  </svg>
+);
+export const IconImage = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+    <circle cx="9" cy="9.5" r="1.6" />
+    <path d="m4 17.5 5-5 3.5 3.5 2.5-2.5 5 4.5" />
+  </svg>
+);

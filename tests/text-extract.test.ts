@@ -80,3 +80,32 @@ describe("addressesFromText : photo d'un papier", () => {
     expect(addressesFromText("TR7NHqjeKQxGTCi8q8ZY4pL8otSzgiLj6t").map((a) => a.address)).toEqual(["TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"]);
   });
 });
+
+describe("addressesFromText : lectures PaddleOCR (photos du banc d'essai)", () => {
+  const P2SH = "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy";
+  it("« rn » lu « m » ou « n »", () => {
+    expect(addressesFromText("3J98t1WpEZ73CNmQviecmyiWrnqRhWNLy").map((a) => a.address)).toEqual([P2SH]);
+    expect(addressesFromText("3J98t1WpEZ73CNmQviecrnyiWnqRhWNLy").map((a) => a.address)).toEqual([P2SH]);
+  });
+  it("lettre répétée lue une fois de moins (« rrr » lu « rr »)", () => {
+    expect(addressesFromText("bc1qar0srr7xfkvy5l643lydnw9re59gtzzwf5mdq").map((a) => a.address)).toEqual([BECH]);
+  });
+  it("0x : « B » lu « 8 », corrigé et confirmé par la casse (EIP-55)", () => {
+    const r = addressesFromText("0xde08295669a9FD93d5F28D9Ec85E40f4cb697BAe");
+    expect(r).toEqual([{ chain: "ethereum", address: ETH, verified: true, corrected: true }]);
+  });
+  it("0x : « 0 » initial perdu au bord de l'image", () => {
+    expect(addressesFromText(`Réseau ERC20\n${ETH.slice(1)}`)[0]).toMatchObject({ address: ETH, verified: true, corrected: true });
+  });
+  it("0x en casse mélangée fausse et non corrigeable : rien, jamais de repli en minuscules", () => {
+    expect(addressesFromText("0xDE0B295669a9FD93d5F28D9Ec85E40f4cb697BAe")).toEqual([]);
+  });
+  it("0x avec peu de lettres : aucune correction tentée (contrôle trop faible)", () => {
+    // 11 lettres seulement : une correction prise au hasard passerait le contrôle une fois sur 2 000.
+    expect(addressesFromText("0x8Ec6A153F3c386A62528812E12e016921Bc4B176")).toEqual([]);
+  });
+  it("pas de fausse adresse Solana avec les mots qui suivent", () => {
+    expect(addressesFromText(`${BTC1}\nElle remet une capture d'écran`).map((a) => a.chain)).toEqual(["bitcoin"]);
+    expect(addressesFromText(`${BTC1}E11eremet`).map((a) => a.address)).toEqual([BTC1]);
+  });
+});

@@ -3,6 +3,7 @@
 import { ChainIcon } from "@/components/ui/crypto-icon";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { IconCamera, IconImage } from "@/components/ui/icons";
 import { addressFromQr } from "@/lib/chains/qr";
 import { addressesFromText, type FoundAddress } from "@/lib/chains/text-extract";
 import type { Zone } from "@/lib/ocr/read";
@@ -23,6 +24,8 @@ interface BarcodeDetectorLike {
 declare global {
   interface Window {
     BarcodeDetector?: { new (o: { formats: string[] }): BarcodeDetectorLike; getSupportedFormats?: () => Promise<string[]> };
+    /** Photo en pleine résolution du capteur (Chrome sur Android), plus nette qu'une image du flux vidéo. */
+    ImageCapture?: new (track: MediaStreamTrack) => { takePhoto(): Promise<Blob> };
   }
 }
 
@@ -58,6 +61,7 @@ async function makeDecoder(): Promise<Decoder> {
 
 export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult: (text: string) => void }) {
   const video = useRef<HTMLVideoElement>(null);
+  const track = useRef<MediaStreamTrack | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const decoder = useRef<Promise<Decoder> | null>(null);
   const [status, setStatus] = useState<"start" | "scan" | "nocam">("start");
@@ -99,8 +103,10 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
     (async () => {
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("caméra indisponible");
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 } }, audio: false });
+        // Définition la plus haute possible : le petit texte d'une adresse reste lisible sur la photo.
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 3840 }, height: { ideal: 2160 } }, audio: false });
         if (stopped) return;
+        track.current = stream.getVideoTracks()[0] ?? null;
         const v = video.current;
         if (!v) return;
         v.srcObject = stream;
@@ -126,6 +132,7 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
     return () => {
       stopped = true;
       clearTimeout(timer);
+      track.current = null;
       stream?.getTracks().forEach((t) => t.stop());
     };
   }, [photoMode]);
@@ -166,7 +173,11 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
         );
       }
     } catch {
-      setNotice("Lecture impossible sur cet appareil.");
+      setNotice(
+        navigator.onLine
+          ? "Lecture impossible sur cet appareil."
+          : "Pas de réseau : le lecteur de texte doit être téléchargé une première fois (environ 26 Mo), puis il fonctionne hors ligne.",
+      );
     } finally {
       setReading(null);
     }
@@ -195,10 +206,20 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
     await read(bmp, null);
   }
 
-  /** Photo depuis la caméra déjà ouverte (image en pleine résolution du flux vidéo). */
+  /** Photo depuis la caméra déjà ouverte : photo du capteur si le navigateur le permet, sinon image du flux vidéo. */
   async function capture() {
     const v = video.current;
     if (!v || v.readyState < 2) return;
+    setNotice("Photo…");
+    const t = track.current;
+    if (t && window.ImageCapture) {
+      try {
+        const photo = await new window.ImageCapture(t).takePhoto();
+        if (photo.size) return await examine(photo);
+      } catch {
+        // image du flux vidéo
+      }
+    }
     const c = document.createElement("canvas");
     c.width = v.videoWidth;
     c.height = v.videoHeight;
@@ -276,7 +297,7 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
           )
         )}
         {!shot && !notice && !reading && (
-          <p className="text-center text-[13px] text-white/85">{status === "scan" ? "Placez le QR code dans le cadre, ou photographiez l'adresse écrite." : status === "start" ? "Ouverture de la caméra…" : ""}</p>
+          <p className="text-center text-[13px] text-white/85">{status === "scan" ? "Placez le QR code dans le cadre, ou prenez l'adresse écrite en photo." : status === "start" ? "Ouverture de la caméra…" : ""}</p>
         )}
 
         {found && found.length > 0 && (
@@ -333,30 +354,44 @@ export function QrScanner({ onClose, onResult }: { onClose: () => void; onResult
           if (f) void examine(f);
         }} />
         {shot ? (
-          <div className="grid grid-cols-2 gap-2">
-            <Button type="button" className="bg-white text-black hover:bg-white/90" disabled={!zone || !!reading} onClick={() => zone && void read(shot.bmp, zone)}>
-              Lire la zone
-            </Button>
-            <Button type="button" variant="outline" className="border-white/60 text-white hover:bg-white hover:text-black" disabled={!text.trim() || !!reading} onClick={searchText}>
-              Rechercher
-            </Button>
-            <Button type="button" variant="outline" className="border-white/40 text-white/90 hover:bg-white hover:text-black" onClick={() => file.current?.click()}>
-              Autre photo
-            </Button>
-            <Button type="button" variant="outline" className="border-white/40 text-white/90 hover:bg-white hover:text-black" onClick={back}>
-              Caméra
-            </Button>
-          </div>
-        ) : (
-          <div className="grid gap-2">
-            {status === "scan" && (
-              <Button type="button" className="w-full bg-white text-black hover:bg-white/90" onClick={() => void capture()}>
-                Photographier une adresse écrite
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              <Button type="button" className="bg-white text-black hover:bg-white/90" disabled={!zone || !!reading} onClick={() => zone && void read(shot.bmp, zone)}>
+                Lire la zone
               </Button>
+              <Button type="button" variant="outline" className="border-white/60 text-white hover:bg-white hover:text-black" disabled={!text.trim() || !!reading} onClick={searchText}>
+                Rechercher
+              </Button>
+            </div>
+            <div className="flex items-center justify-center gap-6 pt-1">
+              <RoundButton label="Importer une autre photo" onClick={() => file.current?.click()}>
+                <IconImage width={26} height={26} />
+              </RoundButton>
+              <RoundButton label="Revenir à la caméra" onClick={back}>
+                <IconCamera width={26} height={26} />
+              </RoundButton>
+            </div>
+          </>
+        ) : (
+          // Comme l'appareil photo du téléphone : déclencheur au centre, import à gauche.
+          <div className="flex items-center justify-center gap-8 pt-1">
+            <RoundButton label="Importer une photo ou une capture d'écran" onClick={() => file.current?.click()}>
+              <IconImage width={26} height={26} />
+            </RoundButton>
+            {status === "scan" && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void capture()}
+                  aria-label="Prendre l'adresse en photo"
+                  title="Prendre l'adresse en photo"
+                  className="flex size-[72px] items-center justify-center rounded-full bg-white text-black ring-4 ring-white/30 ring-offset-2 ring-offset-black transition-transform active:scale-95"
+                >
+                  <IconCamera width={32} height={32} />
+                </button>
+                <span className="size-14" aria-hidden />
+              </>
             )}
-            <Button type="button" variant="outline" className="w-full border-white/60 text-white hover:bg-white hover:text-black" onClick={() => file.current?.click()}>
-              Choisir une photo ou une capture d&apos;écran
-            </Button>
           </div>
         )}
       </div>
@@ -406,5 +441,20 @@ function ZonePicker({ url, zone, onZone }: { url: string; zone: Zone | null; onZ
         />
       )}
     </div>
+  );
+}
+
+/** Bouton rond à icône (importer, caméra) : le libellé est lu par les lecteurs d'écran et affiché au survol. */
+function RoundButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="flex size-14 items-center justify-center rounded-full bg-white/15 text-white transition-transform hover:bg-white/25 active:scale-95"
+    >
+      {children}
+    </button>
   );
 }

@@ -8,7 +8,10 @@
 const VERSION = "v1";
 const PAGES = `kf-pages-${VERSION}`;
 const STATIC = `kf-static-${VERSION}`;
-const KEEP = [PAGES, STATIC];
+// Fichiers de lecture de texte (≈ 26 Mo) : gardés à part, ni limités en nombre ni effacés à la déconnexion
+// (aucune donnée d'enquête dedans). Nom à changer quand le moteur ou les modèles changent.
+const OCR = "kf-ocr-ppocrv5-1";
+const KEEP = [PAGES, STATIC, OCR];
 const SHELL = ["/", "/adresse", "/transaction", "/dossiers", "/graphe", "/surveillance", "/procedure", "/requisition", "/cours", "/aide"];
 const MAX_STATIC = 400;
 
@@ -80,6 +83,15 @@ async function staticCacheFirst(request) {
   return res;
 }
 
+async function ocrCacheFirst(request) {
+  const cache = await caches.open(OCR);
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  const res = await fetch(request);
+  if (res.ok && res.type === "basic") await cache.put(request, res.clone());
+  return res;
+}
+
 async function staleWhileRevalidate(request) {
   const cache = await caches.open(STATIC);
   const hit = await cache.match(request);
@@ -108,10 +120,14 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(staticCacheFirst(request));
     return;
   }
-  if (/\.(png|svg|ico|webmanifest|js|wasm|traineddata|gz|json)$/.test(url.pathname)) event.respondWith(staleWhileRevalidate(request));
+  if (url.pathname.startsWith("/ocr/")) {
+    event.respondWith(ocrCacheFirst(request));
+    return;
+  }
+  if (/\.(png|svg|ico|webmanifest|js|json)$/.test(url.pathname)) event.respondWith(staleWhileRevalidate(request));
 });
 
 // Déconnexion : la page demande l'effacement des copies locales.
 self.addEventListener("message", (event) => {
-  if (event.data === "kf-clear") event.waitUntil(Promise.all(KEEP.map((k) => caches.delete(k))));
+  if (event.data === "kf-clear") event.waitUntil(Promise.all([PAGES, STATIC].map((k) => caches.delete(k))));
 });

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Fichiers du lecteur de texte copiés depuis node_modules (scripts/copy-ocr.mjs).
+    "public/ocr/**",
   ]),
 ]);
 

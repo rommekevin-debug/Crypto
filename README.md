@@ -110,19 +110,24 @@ Au tout premier lancement, un message de bienvenue présente l'outil (tracer, an
 
 ### Lecture d'un QR code
 
-Icône QR code dans le champ de recherche : la caméra arrière s'ouvre et lit le QR code (adresse seule, `bitcoin:…?amount=…`, `tron:…`, `ethereum:…`, y compris le destinataire d'un transfert de jeton `ethereum:0xCONTRAT/transfer?address=…`), puis ouvre la fiche. Sans caméra (refusée, ordinateur), le bouton « Photo ou capture d'écran » lit une image de la galerie. Tout se passe dans le téléphone : aucune image n'est envoyée. L'en-tête `Permissions-Policy` autorise la caméra pour le site lui-même seulement (`camera=(self)`).
+Icône QR code dans le champ de recherche : la caméra arrière s'ouvre et lit le QR code (adresse seule, `bitcoin:…?amount=…`, `tron:…`, `ethereum:…`, y compris le destinataire d'un transfert de jeton `ethereum:0xCONTRAT/transfer?address=…`), puis ouvre la fiche. En bas de l'écran, comme dans l'appareil photo du téléphone : le déclencheur (icône appareil photo) prend l'adresse écrite en photo, l'icône image à sa gauche importe une photo ou une capture d'écran de la galerie (seule icône proposée sans caméra : refusée, ordinateur). Tout se passe dans le téléphone : aucune image n'est envoyée. L'en-tête `Permissions-Policy` autorise la caméra pour le site lui-même seulement (`camera=(self)`).
 
 ### Adresse écrite sur une capture d'écran
 
-Si l'image ne contient pas de QR code, le texte est lu dans le téléphone (reconnaissance de caractères tesseract.js, modèle anglais, environ 15 Mo servis par le site lui-même depuis `/ocr`, téléchargés à la première utilisation puis gardés en cache). Les adresses trouvées s'affichent en liste ; on touche celle à consulter. Le bouton « Photographier une adresse écrite » prend la photo depuis la caméra ouverte (papier, écran d'un autre appareil).
+Si l'image ne contient pas de QR code, le texte est lu dans le téléphone, sans rien envoyer : modèles **PP-OCRv5** de PaddleOCR (détection des lignes et lecture, licence Apache-2.0) exécutés par **ONNX Runtime Web** (licence MIT, WebAssembly). Les adresses trouvées s'affichent en liste ; on touche celle à consulter.
 
-- La photo reste affichée : on **encadre l'adresse au doigt** puis « Lire la zone » (zone agrandie, lecture limitée aux lettres et chiffres).
+- **Photo prise depuis la caméra** : en pleine définition du capteur quand le navigateur le permet (Chrome sur Android), sinon la meilleure image du flux vidéo (jusqu'à 3840 × 2160).
+- **Lecture en deux temps**, comme PaddleOCR : un premier modèle repère chaque ligne de texte, même penchée (papier photographié de biais, écran photographié de travers) ; la ligne est redressée, puis un second modèle la lit. Si aucune adresse n'est trouvée, deuxième lecture avec les lignes étirées (lettres identiques côte à côte, « rrr ») puis, sur une grande photo, repérage en plus haute définition (petit texte).
+- La photo reste affichée : on peut **encadrer l'adresse au doigt** puis « Lire la zone ».
 - Le **texte lu** est affiché et modifiable : on sélectionne l'adresse (ou on corrige un caractère), puis « Rechercher ».
-- Deux versions de l'image sont lues : en niveaux de gris (captures nettes) et en noir et blanc par seuil local (photos : grain, éclairage inégal, léger flou).
-
-- La lecture confond des caractères voisins (`0`/`O`, `1`/`l`, `q`/`g`…), coupe les adresses en fin de ligne et voit parfois un caractère en double. Le site essaie des corrections, mais **ne propose qu'une adresse dont la somme de contrôle est juste** (base58, bech32, casse EIP-55) : une adresse corrigée est signalée comme telle.
-- Exception : une adresse `0x` écrite tout en minuscules n'a pas de contrôle ; elle est signalée « à comparer caractère par caractère avec l'image ».
-- Les fichiers de reconnaissance sont copiés depuis `node_modules` dans `public/ocr` avant `dev` et `build` (`scripts/copy-ocr.mjs`, dossier non versionné). La reconnaissance tourne en WebAssembly : la CSP ajoute `'wasm-unsafe-eval'` (exécution de WebAssembly seulement, pas d'`eval` JavaScript) ; aucun domaine externe n'est autorisé.
+- La lecture confond parfois des caractères voisins (`0`/`O`, `1`/`l`, `B`/`8`, `rn`/`m`…), coupe les adresses en fin de ligne ou fusionne deux lettres identiques. Le site essaie des corrections, mais **ne propose qu'une adresse dont la somme de contrôle est juste** (base58, bech32, casse EIP-55) : une adresse corrigée est signalée comme telle.
+  - Adresse `0x` en casse mélangée : sa somme de contrôle ne porte que sur la casse des lettres, donc le nombre de corrections essayées est limité pour garder le risque d'une adresse fausse sous 1 sur 1 000 ; une adresse `0x` à contrôle faux n'est jamais « devinée » en minuscules.
+  - Une adresse `0x` écrite tout en minuscules n'a pas de contrôle : elle est signalée « à comparer caractère par caractère avec l'image ».
+  - Une adresse Solana n'a pas de somme de contrôle : elle n'est retenue que lue telle quelle, jamais corrigée ni recollée à des mots voisins.
+- **Banc d'essai** (110 images générées : captures d'écran claires et sombres, SMS, photos d'écran inclinées avec reflet et trame, images de caméra en 720p et 1080p, procès-verbaux photographiés de près, de loin et de biais) : 107 adresses lues sur 110, **aucune adresse fausse** ; l'ancien lecteur (tesseract.js) en lisait 26 sur les 60 images ordinaires, avec 12 adresses fausses. Environ 0,6 s par photo sur un ordinateur à 4 cœurs (1,4 s sur un seul cœur) ; plus lent sur un téléphone, non mesuré sur un appareil réel.
+- **Téléchargement** à la première lecture : environ 26 Mo (moteur WebAssembly compressé 3,8 Mo, modèle de détection 4,9 Mo, modèle de lecture 16,6 Mo), avec une barre de progression ; ensuite gardé sur l'appareil par le service worker (cache séparé, non effacé à la déconnexion : il ne contient aucune donnée d'enquête), lecture possible hors ligne.
+- **Plusieurs cœurs** : la lecture utilise jusqu'à 4 cœurs du téléphone si la page est isolée. Le site envoie pour cela `Cross-Origin-Opener-Policy: same-origin` et `Cross-Origin-Embedder-Policy: require-corp` (aucune ressource extérieure ne peut être chargée ni piloter la page, ce qui renforce aussi la CSP). Sans isolation (ancien navigateur, version locale ouverte depuis un fichier), un seul cœur, environ deux fois plus lent.
+- Les fichiers de reconnaissance sont copiés depuis `node_modules` dans `public/ocr` avant `dev` et `build` (`scripts/copy-ocr.mjs`, dossier non versionné ; le moteur WebAssembly y est compressé en gzip). Le module `ort.wasm.min.mjs` est chargé tel quel depuis `/ocr` (import non empaqueté, servi en `text/javascript`). La reconnaissance tourne en WebAssembly : la CSP ajoute `'wasm-unsafe-eval'` (exécution de WebAssembly seulement, pas d'`eval` JavaScript) ; aucun domaine externe n'est autorisé.
 
 ### Aide à la procédure
 
@@ -363,9 +368,9 @@ Les tests tournent aussi automatiquement sur GitHub à chaque envoi de code : on
 
 Bibliothèques utilisées, toutes libres :
 - licence MIT : Next.js, React, @xyflow/react (graphe) et ses dépendances zustand, classcat et react-compiler-runtime, zod, @noble/hashes, @scure/base, clsx, tailwind-merge, Tailwind CSS, Vitest ;
-- licence Apache-2.0 : class-variance-authority, jsQR (lecture des QR codes, chargée seulement à l'ouverture du lecteur), tesseract.js et tesseract.js-core (lecture du texte d'une capture, chargés seulement si l'image n'a pas de QR code), et leurs dépendances idb-keyval et wasm-feature-detect, fake-indexeddb (tests uniquement) ;
-- licence MIT également : @tesseract.js-data/eng (modèle de lecture anglais) et les dépendances de tesseract.js bmp-js, is-url, node-fetch (avec whatwg-url, tr46), opencollective-postinstall, regenerator-runtime, zlibjs ;
-- licence BSD-2-Clause : webidl-conversions (dépendance de node-fetch).
+- licence Apache-2.0 : class-variance-authority, jsQR (lecture des QR codes, chargée seulement à l'ouverture du lecteur), fake-indexeddb (tests uniquement) ;
+- lecture du texte d'une photo (chargée seulement si l'image n'a pas de QR code) : onnxruntime-web et onnxruntime-common (MIT, seuls leurs fichiers `dist` sont servis) ; modèles PP-OCRv5 mobile de PaddleOCR (Apache-2.0), redistribués sans modification par le paquet npm pdfmarkdown-ppocrv5-models (Apache-2.0, fichiers de données seulement, licence jointe au paquet) ;
+- dépendances installées avec onnxruntime-web mais ni servies ni exécutées par le site (elles ne figurent pas dans ses fichiers `dist`) : flatbuffers et long (Apache-2.0), protobufjs et @protobufjs/* (BSD-3-Clause), platform (MIT), guid-typescript (ISC, licence permissive équivalente à MIT, signalée car hors de la liste MIT / Apache / BSD).
 
 Les composants d'interface reprennent le style de shadcn/ui (MIT) et sont écrits dans le dépôt.
 

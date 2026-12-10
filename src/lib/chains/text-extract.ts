@@ -24,12 +24,16 @@ const ALT: Record<string, string[]> = {
   O: ["o", "0", "D"],
   o: ["0", "O"],
   D: ["0", "O"],
-  I: ["1", "l", "i"],
+  I: ["1", "l", "i", "f"],
   j: ["i"],
   J: ["I"],
-  l: ["1", "I", "i"],
-  "1": ["l", "I"],
+  l: ["1", "I", "i", "f"],
+  "1": ["l", "I", "f"],
   i: ["j", "l", "1"],
+  f: ["t", "1", "l", "I"],
+  t: ["f"],
+  r: ["n"],
+  n: ["r", "h"],
   "5": ["S", "s"],
   S: ["5", "s"],
   s: ["S", "5"],
@@ -126,13 +130,82 @@ function undouble(token: string, max: number): string[] {
   return out.slice(0, 40);
 }
 
+/**
+ * Variantes de longueur : « rn » lu « m » ou « n » (et l'inverse), lettre répétée lue une fois de moins
+ * (« rrr » lu « rr » : la lecture fusionne parfois les lettres identiques voisines).
+ */
+function respell(token: string): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < token.length; i++) {
+    if (token[i] === "m" || token[i] === "n") out.push(token.slice(0, i) + "rn" + token.slice(i + 1));
+    if (token[i] === "r" && token[i + 1] === "n") out.push(token.slice(0, i) + "m" + token.slice(i + 2));
+    if (i > 0 && token[i] === token[i - 1]) out.push(token.slice(0, i) + token[i] + token.slice(i));
+  }
+  return [...new Set(out)];
+}
+
+/** Confusions possibles entre caractères hexadécimaux (adresses 0x). */
+const HEX_ALT: Record<string, string[]> = {
+  "8": ["B"],
+  B: ["8"],
+  "0": ["D"],
+  D: ["0"],
+  "6": ["b"],
+  b: ["6"],
+  "1": ["f"],
+  f: ["1"],
+  c: ["C"],
+  C: ["c"],
+};
+
+/**
+ * Adresse 0x en casse mélangée dont la somme de contrôle (EIP-55) est fausse : essai de 1 ou 2 corrections.
+ * Cette somme de contrôle ne repose que sur la casse des lettres : une adresse prise au hasard la satisfait
+ * avec une probabilité de 1 sur 2^(nombre de lettres). Le nombre d'essais est donc limité pour que le risque
+ * de proposer une adresse fausse reste inférieur à 1 sur 1 000.
+ */
+function fixEip55(body: string): string | null {
+  const letters = body.replace(/[0-9]/g, "").length;
+  const budget = { n: Math.min(2000, Math.floor(2 ** letters / 1000)) };
+  if (budget.n < 1) return null;
+  const chars = [...body];
+  // Le résultat doit rester en casse mélangée : sinon il n'a plus de somme de contrôle et passerait toujours.
+  const ok = (b: string) => b !== b.toLowerCase() && b !== b.toUpperCase() && !!check(`0x${b}`);
+  const positions = chars.map((c, i) => (HEX_ALT[c] ? i : -1)).filter((i) => i >= 0);
+  const c = [...chars];
+  for (let n = 1; n <= 2; n++) {
+    const combos = (start: number, picked: number[]): string | null => {
+      if (picked.length === n) {
+        if (budget.n-- <= 0) return null;
+        for (const i of picked) c[i] = HEX_ALT[chars[i]][0];
+        const cand = c.join("");
+        for (const i of picked) c[i] = chars[i];
+        return ok(cand) ? cand : null;
+      }
+      for (let p = start; p < positions.length && budget.n > 0; p++) {
+        const r = combos(p + 1, [...picked, positions[p]]);
+        if (r) return r;
+      }
+      return null;
+    };
+    const r = combos(0, []);
+    if (r) return r;
+  }
+  return null;
+}
+
 const found = (s: string, corrected: boolean): FoundAddress | null => {
   const d = check(s);
+  // Une adresse Solana n'a pas de somme de contrôle : toute suite de 32 octets est « valide ».
+  // Elle n'est donc retenue que lue telle quelle, jamais obtenue par correction ou recollage hasardeux.
+  if (d?.chain === "solana" && corrected) return null;
   return d ? { chain: d.chain, address: d.address, verified: true, corrected } : null;
 };
 
 /** Variantes d'un jeton : d'abord tel quel, puis corrections de caractères ambigus, contrôlées par la somme de contrôle. */
-function resolve(token: string, deep: boolean): FoundAddress | null {
+function resolve(read: string, deep: boolean): FoundAddress | null {
+  // « 0 » initial perdu à la lecture (bord de l'image) : « x » suivi de 40 caractères.
+  const token = /^x/i.test(read) && read.length === 41 ? `0${read}` : read;
   // 0x… : on corrige seulement les caractères impossibles en hexadécimal.
   if (/^[0O]x/i.test(token)) {
     const body = token
@@ -145,10 +218,12 @@ function resolve(token: string, deep: boolean): FoundAddress | null {
     if (!/^[0-9a-fA-F]{40}$/.test(body)) return null;
     const mixed = /[a-f]/.test(body) && /[A-F]/.test(body);
     const exact = check(`0x${body}`);
-    if (exact) return { chain: exact.chain, address: exact.address, verified: mixed, corrected: body !== token.slice(2) };
-    // Casse mélangée mais somme de contrôle fausse : la lecture s'est trompée de casse ou de caractère.
-    const lower = check(`0x${body.toLowerCase()}`);
-    return lower ? { chain: lower.chain, address: lower.address, verified: false, corrected: true } : null;
+    if (exact) return { chain: exact.chain, address: exact.address, verified: mixed, corrected: body !== token.slice(2) || token !== read };
+    // Casse mélangée mais somme de contrôle fausse : la lecture s'est trompée de caractère (« B » lu « 8 »…).
+    // Jamais de repli « tout en minuscules » : il produirait une adresse fausse présentée comme plausible.
+    const fixed = mixed ? fixEip55(body) : null;
+    const d = fixed ? check(`0x${fixed}`) : null;
+    return d ? { chain: d.chain, address: d.address, verified: true, corrected: true } : null;
   }
 
   const direct = found(token, false);
@@ -175,6 +250,10 @@ function resolve(token: string, deep: boolean): FoundAddress | null {
       const d = attempt(v, 300);
       if (d) return d;
     }
+    for (const v of respell(rest.toLowerCase())) {
+      const d = attempt(v, 80);
+      if (d) return d;
+    }
     return null;
   }
 
@@ -191,17 +270,15 @@ function resolve(token: string, deep: boolean): FoundAddress | null {
   if (first || !deep) return first;
   // Caractère doublé à la lecture : une adresse TRON fait 34 caractères, une adresse bitcoin 26 à 35.
   const max = /^T/.test(forced) ? forced.length - 34 : 2;
-  if (max > 0) {
-    for (const v of undouble(token, max)) {
-      const f = v.replace(/[0O]/g, "o").replace(/[Il|]/g, "1");
-      const d = tryOne(f, 300);
-      if (d) return d;
-    }
+  const variants: [string, number][] = [...(max > 0 ? undouble(token, max) : []).map((v): [string, number] => [v, 300]), ...respell(token).map((v): [string, number] => [v, 80])];
+  for (const [v, n] of variants) {
+    const d = tryOne(v.replace(/[0O]/g, "o").replace(/[Il|]/g, "1"), n);
+    if (d) return d;
   }
   return null;
 }
 
-const LIKELY = /^(0x|[0O]x|bc[1lI|i]|ltc[1lI|i]|[13LMT])/i;
+const LIKELY = /^(0x|[0O]x|x[0-9a-f]{40}$|bc[1lI|i]|ltc[1lI|i]|[13LMT])/i;
 
 export function addressesFromText(text: string): FoundAddress[] {
   // Jetons alphanumériques, dans l'ordre de lecture (les retours à la ligne peuvent couper une adresse).
@@ -213,9 +290,21 @@ export function addressesFromText(text: string): FoundAddress[] {
   // Un mot ordinaire (« Montant », « TRANSFERT », « 2026 ») ne justifie pas la recherche de corrections, coûteuse :
   // il faut au moins un morceau qui mêle chiffres et lettres, ou des majuscules au milieu.
   const wordlike = (t: string) => /^([A-Z]?[a-z]+|[A-Z]+|\d+)$/.test(t);
-  const consider = (cand: string, deep: boolean) => {
+  const consider = (cand: string, deep: boolean, pieces: string[]) => {
     if (cand.length < 25 || cand.length > 90 || !LIKELY.test(cand)) return false;
     const r = resolve(cand, deep);
+    // Solana (sans somme de contrôle) : 43 ou 44 caractères, et jamais un mot ordinaire recollé à la suite
+    // (« …DivfNa » + « Elle » formerait sinon une fausse adresse).
+    if (r?.chain === "solana" && (cand.length < 43 || pieces.slice(1).some(wordlike))) return false;
+    // … ni une adresse à somme de contrôle suivie de lettres collées (« …DivfNa » + « E11eremet ») : on garde l'adresse.
+    if (r?.chain === "solana")
+      for (let k = 25; k < cand.length; k++) {
+        const head = found(cand.slice(0, k), false);
+        if (head && head.chain !== "solana") {
+          if (!out.has(head.address.toLowerCase())) out.set(head.address.toLowerCase(), head);
+          return true;
+        }
+      }
     if (r && !out.has(r.address.toLowerCase())) out.set(r.address.toLowerCase(), r);
     return !!r;
   };
@@ -223,12 +312,14 @@ export function addressesFromText(text: string): FoundAddress[] {
     if (seq[i].length < 3) continue;
     let cand = "";
     let deep = false;
+    const pieces: string[] = [];
     // Le jeton seul, puis recollé aux 3 suivants (adresse coupée en fin de ligne ou par des espaces).
     for (let span = 0; span < 5 && i + span < seq.length; span++) {
       cand += seq[i + span];
+      pieces.push(seq[i + span]);
       deep ||= !wordlike(seq[i + span]);
       if (cand.length > 90) break;
-      if (consider(cand, deep)) break;
+      if (consider(cand, deep, pieces)) break;
     }
   }
   return [...out.values()];

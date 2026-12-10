@@ -39,7 +39,16 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), interest-cohort=()" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          // Isolation de la page : rien d'extérieur ne peut s'y charger ni la piloter, et la lecture de texte
+          // peut utiliser plusieurs cœurs du téléphone (mémoire partagée entre les fils d'exécution).
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
         ],
+      },
+      {
+        // Moteur de lecture de texte chargé comme module : le navigateur exige un type JavaScript.
+        source: "/ocr/:file*.mjs",
+        headers: [{ key: "Content-Type", value: "text/javascript; charset=utf-8" }],
       },
       {
         // Le service worker est toujours relu (jamais de vieille version en cache).
