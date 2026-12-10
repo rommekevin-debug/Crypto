@@ -186,6 +186,14 @@ export const IconUndo = (p: P) => (
     <path d="M4.5 9.5h9.5a5.5 5.5 0 0 1 0 11H11" />
   </svg>
 );
+export const IconTrash = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4.5 7h15" />
+    <path d="M9.5 7V4.75h5V7" />
+    <path d="M6.5 7l.9 12.25h9.2L17.5 7" />
+    <path d="M10 10.5v5.5M14 10.5v5.5" />
+  </svg>
+);
 export const IconClock = (p: P) => (
   <svg {...base(p)}>
     <circle cx="12" cy="12" r="8" />

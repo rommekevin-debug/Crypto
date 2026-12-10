@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PisteMark } from "@/components/piste/piste";
 import { useRouter } from "next/navigation";
 import { createContext, type RefObject, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -388,7 +389,7 @@ function Results({
     const working = projects.find((p) => p.id === activeId) ?? scratch;
     const mine: Record<string, DossierLabel[]> = {};
     for (const a of working?.addresses ?? []) if (a.chain === chain && a.labels.length) mine[a.address] = a.labels;
-    const inGraph = new Set((working?.flows ?? []).filter((f) => f.chain === chain && f.txid).map((f) => `${f.txid}|${f.asset ?? ""}`));
+    const inGraph = new Set((working?.flows ?? []).filter((f) => f.chain === chain && f.txid).map((f) => graphKey(f.txid, f.asset, f.from, f.to)));
     return { public: cpLabels, mine, inGraph };
   }, [projects, activeId, scratch, cpLabels, chain]);
 
@@ -638,6 +639,7 @@ interface ListContext {
   inGraph: Set<string>;
   twins: Map<string, string>;
 }
+const graphKey = (txid: string | null, asset: string | null, from: string, to: string) => `${txid}|${asset ?? ""}|${from.toLowerCase()}|${to.toLowerCase()}`;
 const LabelsContext = createContext<ListContext>({ public: {}, mine: {}, inGraph: new Set(), twins: new Map() });
 
 /** Badges d'une contrepartie : étiquettes publiques (serveur) et étiquettes posées dans le dossier en cours. */
@@ -691,6 +693,7 @@ function AddressLink({ a, self, chain, skip }: { a: string | null; self: string;
       </a>
       <TwinBadge a={a} />
       <AddressBadges a={a} skip={skip} />
+      <PisteMark chain={chain} address={a} />
     </span>
   );
 }
@@ -716,7 +719,8 @@ function GraphButton({ t, self, onFollow }: { t: Transfer; self: string; onFollo
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
   const flows = transferToFlows(t, self);
   if (flows.length === 0) return null;
-  if (inGraph.has(`${t.txid}|${t.asset}`))
+  // Une même transaction peut porter deux flux (entrée puis sortie d'un contrat) : chacun compte à part.
+  if (flows.every((f) => inGraph.has(graphKey(f.txid, f.asset, f.from, f.to))))
     return (
       <a href="/graphe" className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold text-in" title="Déjà dans le graphe — ouvrir le graphe">
         ✓ Graphe

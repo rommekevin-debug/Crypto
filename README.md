@@ -73,6 +73,7 @@ Outil web qui suit des fonds de transaction en transaction à partir d'une adres
   - TronGrid ne donne pas le nombre total de transactions ;
   - la « première activité » est la date d'activation du compte.
 - **Suivre les fonds** : touchez une contrepartie pour ouvrir sa fiche.
+- **Fil rouge** : bandeau en haut de la fiche (fixe sous la barre du haut sur téléphone, en tête de la colonne de gauche sur ordinateur) qui montre où l'on en est : « 1 départ › 2 vous êtes ici › 3 Binance plateforme ». Il suit les transactions ajoutées au graphe du dossier (l'argent remonté jusqu'au départ, puis la suite déjà consultée ; arrêt à une plateforme, 12 étapes au plus) ; sans graphe, les fiches ouvertes dans l'onglet. Chaque étape se touche pour y revenir. « Piste » ouvre le détail (autres pistes numérotées « 3b », « 3c », bouton de réquisition sur la plateforme) ; dans la liste des transactions, les adresses de la piste portent « Étape N » ou « ✓ consultée ». La corbeille rouge réinitialise le fil rouge après confirmation (il repart de l'adresse affichée ; graphe et dossier intacts ; « Annuler » pendant quelques secondes).
 - **Adresses sosies** : une contrepartie qui commence et finit comme l'adresse consultée sans être identique est signalée « Adresse sosie ? » (empoisonnement d'adresse).
 
 ### Graphe des flux

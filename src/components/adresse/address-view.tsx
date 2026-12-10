@@ -29,6 +29,7 @@ import { todayUtc } from "@/lib/prices/client";
 import { LabelsCard, PlatformAlert, SanctionAlert } from "./labels-card";
 import { TransferList } from "./transfer-list";
 import { NetworkScan } from "./network-scan";
+import { PisteBar, PisteProvider } from "@/components/piste/piste";
 
 function readHash(): string {
   if (typeof window === "undefined") return "";
@@ -159,9 +160,13 @@ function SheetLoader({ chain, address }: { chain: Chain; address: string }) {
         </Card>
       )}
       {sheet && (
-        // Ordinateur : la fiche à gauche (elle reste visible pendant qu'on parcourt la liste), les transactions à droite.
-        <div className="space-y-5 desk:grid desk:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] desk:items-start desk:gap-8 desk:space-y-0">
+        <PisteProvider chain={sheet.summary.chain} address={sheet.summary.address}>
+          {/* Fil rouge : collé sous l'en-tête sur téléphone et tablette ; en tête de la colonne fixe sur ordinateur. */}
+          <PisteBar className="sticky top-14 -mx-4 mb-5 rounded-none border-x-0 desk:hidden" />
+          {/* Ordinateur : la fiche à gauche (elle reste visible pendant qu'on parcourt la liste), les transactions à droite. */}
+          <div className="space-y-5 desk:grid desk:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] desk:items-start desk:gap-8 desk:space-y-0">
           <div className="space-y-5 desk:sticky desk:top-24 desk:max-h-[calc(100dvh-7rem)] desk:overflow-y-auto desk:overscroll-contain desk:pr-1">
+            <PisteBar className="hidden rounded-xl desk:flex" />
             <Summary sheet={sheet} />
           </div>
           <TransferList
@@ -171,7 +176,8 @@ function SheetLoader({ chain, address }: { chain: Chain; address: string }) {
             initialAsset={startAsset(sheet)}
             selfIsPlatform={sheet.labels.some((l) => l.category === "plateforme")}
           />
-        </div>
+          </div>
+        </PisteProvider>
       )}
     </>
   );

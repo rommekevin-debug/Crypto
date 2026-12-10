@@ -96,7 +96,7 @@ describe("index des plateformes : recherche sur le serveur", () => {
       requested.push(path);
       if (path === "manifest.json") return new Response(JSON.stringify(manifest));
       const f = files.get(path);
-      return new Response(f ?? new Uint8Array(), { status: 200 });
+      return new Response(f ? f.slice() : null, { status: 200 });
     });
   });
   afterEach(() => vi.unstubAllGlobals());
