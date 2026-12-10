@@ -209,10 +209,10 @@ Chaque trame s'exporte **pré-remplie** (enquêteur, cadre de la commission roga
   | Source | Contenu | Licence | Niveau |
   |---|---|---|---|
   | OFAC, liste SDN (Trésor américain) | 1 030 adresses Bitcoin, Litecoin, Ethereum et Tron (dont USDT) | domaine public | Établi |
-  | dawsbot/eth-labels (branche v1, mise à jour en septembre 2026) | environ 113 000 étiquettes d'explorateurs sur 9 réseaux (Ethereum, Base, Arbitrum, Optimism, BNB Chain, Avalanche, World Chain, Celo, Gnosis) : notamment 19 000 adresses de dépôt Bitget, 6 000 Deribit, 5 400 Binance, 1 100 Bithumb, 1 000 Coinbase (dont Coinbase Prime), 590 Kraken, 570 OKX, 530 HTX, et des centaines d'autres plateformes ; ponts, échanges décentralisés, robots, hameçonnage | MIT | Probable |
+  | dawsbot/eth-labels (branche v1, liste mise à jour en juillet 2026) | environ 113 000 étiquettes d'explorateurs sur 9 réseaux (Ethereum, Base, Arbitrum, Optimism, BNB Chain, Avalanche, World Chain, Celo, Gnosis) : notamment 19 000 adresses de dépôt Bitget, 6 000 Deribit, 5 400 Binance, 1 100 Bithumb, 1 000 Coinbase (dont Coinbase Prime), 590 Kraken, 570 OKX, 530 HTX, et des centaines d'autres plateformes ; ponts, échanges décentralisés, robots, hameçonnage | MIT | Probable |
   | brianleect/etherscan-labels (2023) | environ 45 000 étiquettes d'Etherscan, BscScan, Polygonscan, Arbiscan, Optimism, Snowtrace et FtmScan | MIT | Probable |
   | Forta, labelled-datasets (2023) | environ 16 000 adresses d'hameçonnage, contrats malveillants et leurs créateurs | MIT | Probable |
-  | MyEtherWallet, ethereum-lists | 715 adresses frauduleuses signalées (« darklist ») | MIT | Probable |
+  | MyEtherWallet, ethereum-lists | 715 adresses frauduleuses signalées (« darklist », dernière mise à jour en novembre 2020) | MIT | Probable |
   | Ransomwhere (Jack Cable, Zenodo, doi:10.5281/zenodo.13999026, octobre 2024) | 11 178 adresses Bitcoin ayant reçu des rançons, avec la famille du rançongiciel (Locky, Conti, Ryuk, Netwalker…) | CC BY 4.0 | Probable |
   | Blockscout, étiquettes livrées avec les transferts (dont celles de l'Open Labels Initiative) | contreparties des réseaux lus par Blockscout (Ethereum, Base, Arbitrum, Optimism…) classées plateforme, échange décentralisé, pont ou mélangeur d'après leur étiquette générique (« Exchange », « Bridge »…) ; lues en direct, sans requête supplémentaire | aucune licence publiée pour ces données (code de l'Open Labels Initiative sous MIT) | Probable, provenance non vérifiée |
 
