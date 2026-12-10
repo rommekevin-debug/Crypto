@@ -27,6 +27,7 @@ sur le site touche une ligne adaptée pour la version locale : mettre à jour `v
 | Mot de passe d'accès facultatif | Sans objet (fichier sur le poste) |
 | Solana : nœud de la Solana Foundation | Solana : nœud public PublicNode (le premier refuse les navigateurs) |
 | Mode hors ligne par service worker | Sans objet (tout est dans le fichier) |
+| Listes des plateformes et étiquettes communautaires lues par le serveur sur la branche `donnees-plateformes` | Mêmes listes, lues depuis le poste (raw.githubusercontent.com) : seules de petites tranches rangées par empreinte sont téléchargées, l'adresse consultée n'est pas envoyée ; mises à jour chaque lundi sans reconstruire le fichier |
 
 ## Fonctionnement
 
