@@ -229,7 +229,7 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
           )}
         </div>
         <CopyText text={s.address} what="Adresse" />
-        <LabelChips items={items} onOpen={setDetail} empty={!main && items.length === 0} platformsUnavailable={sheet.platformsUnavailable} />
+        <LabelChips items={items} onOpen={setDetail} empty={!main && items.length === 0} platformsUnavailable={sheet.platformsUnavailable} communityUnavailable={sheet.communityUnavailable} />
         {/* Sur téléphone, « Explorateur » est dans la barre d'action du bas. */}
         <div className="flex flex-wrap items-center gap-2">
           <a className={cn(buttonVariants({ size: "sm", variant: "outline" }), "hidden sm:inline-flex")} href={s.explorerUrl} target="_blank" rel="noreferrer noopener">

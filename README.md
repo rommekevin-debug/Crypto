@@ -190,21 +190,30 @@ Chaque trame s'exporte **pré-remplie** (enquêteur, cadre de la commission roga
   - un bandeau compte les transactions concernées.
 - **Étiquettes publiques** : chaque étiquette indique sa source (avec un lien), sa licence, sa date d'import et son niveau de certitude.
   - **OFAC** : niveau **Établi**, source officielle.
-  - Listes communautaires reprises d'Etherscan : niveau **Probable**, avec la mention « provenance non vérifiée, à confirmer par réquisition ».
+  - Listes communautaires (étiquettes des explorateurs, signalements de fraude, rançongiciels) : niveau **Probable**, avec la mention « provenance non vérifiée, à confirmer par réquisition ». Ce sont des indices pour orienter l'enquête, jamais une preuve.
+  - Les fraudes, piratages et rançongiciels ressortent en orange parmi les étiquettes de la fiche.
+  - Une étiquette relevée sur un autre réseau compatible Ethereum (même adresse 0x) est affichée avec la mention « (relevée sur Ethereum, Base…) ».
+  - Les mentions « sanction » des explorateurs ne donnent jamais le bandeau rouge : seule la liste officielle de l'OFAC le donne (Tornado Cash, par exemple, a été retiré de la liste OFAC en mars 2025).
 - **Étiquettes du dossier** (bouton « ＋ Étiquette » de la fiche) : vous posez votre propre étiquette, avec :
   - une catégorie, dont « Mis en cause » et « Victime » ;
   - un niveau : **Établi** (confirmé par réquisition, PV…), **Probable** ou **Hypothèse** ;
   - un fondement.
 
   Le bouton « Reprendre dans le dossier » part d'une étiquette publique : c'est ainsi que vous la **validez**. Chaque ajout ou retrait est inscrit au journal du dossier, et les étiquettes du dossier apparaissent en badge sur les contreparties.
-- **Mise à jour** : les listes sont réimportées **chaque lundi** par GitHub Actions (onglet Actions, « Mise à jour des étiquettes »). Les tests sont vérifiés avant d'enregistrer, puis Vercel republie le site. Lancement manuel : bouton « Run workflow ».
-- **Sources des étiquettes** (vérifiées le 3 décembre 2026) :
+- **Mise à jour** : chaque lundi, par GitHub Actions.
+  - La liste OFAC est embarquée dans le site (« Mise à jour des étiquettes ») : les tests sont vérifiés avant d'enregistrer, puis Vercel republie le site.
+  - Les listes communautaires (environ 157 000 étiquettes) sont publiées avec les listes officielles des plateformes, sur la branche `donnees-plateformes` (voir plus bas) : le site ne télécharge que la petite tranche utile (environ 3 ko), sans ralentir.
+  - Lancement manuel : bouton « Run workflow ».
+- **Sources des étiquettes** (licences vérifiées le 10 décembre 2026) :
 
   | Source | Contenu | Licence | Niveau |
   |---|---|---|---|
   | OFAC, liste SDN (Trésor américain) | 1 030 adresses Bitcoin, Litecoin, Ethereum et Tron (dont USDT) | domaine public | Établi |
-  | dawsbot/eth-labels | 372 adresses de plateformes d'échange et 5 594 adresses d'hameçonnage ou de piratage (Ethereum, 2022) | MIT | Probable |
-  | brianleect/etherscan-labels | environ 8 000 adresses de plateformes, mélangeurs (Tornado Cash), ponts, échanges décentralisés et jeux (Ethereum, 2023) | MIT | Probable |
+  | dawsbot/eth-labels (branche v1, mise à jour en septembre 2026) | environ 113 000 étiquettes d'explorateurs sur 9 réseaux (Ethereum, Base, Arbitrum, Optimism, BNB Chain, Avalanche, World Chain, Celo, Gnosis) : notamment 19 000 adresses de dépôt Bitget, 6 000 Deribit, 5 400 Binance, 1 100 Bithumb, 1 000 Coinbase (dont Coinbase Prime), 590 Kraken, 570 OKX, 530 HTX, et des centaines d'autres plateformes ; ponts, échanges décentralisés, robots, hameçonnage | MIT | Probable |
+  | brianleect/etherscan-labels (2023) | environ 45 000 étiquettes d'Etherscan, BscScan, Polygonscan, Arbiscan, Optimism, Snowtrace et FtmScan | MIT | Probable |
+  | Forta, labelled-datasets (2023) | environ 16 000 adresses d'hameçonnage, contrats malveillants et leurs créateurs | MIT | Probable |
+  | MyEtherWallet, ethereum-lists | 715 adresses frauduleuses signalées (« darklist ») | MIT | Probable |
+  | Ransomwhere (Jack Cable, Zenodo, doi:10.5281/zenodo.13999026, octobre 2024) | 11 178 adresses Bitcoin ayant reçu des rançons, avec la famille du rançongiciel (Locky, Conti, Ryuk, Netwalker…) | CC BY 4.0 | Probable |
   | Blockscout, étiquettes livrées avec les transferts (dont celles de l'Open Labels Initiative) | contreparties des réseaux lus par Blockscout (Ethereum, Base, Arbitrum, Optimism…) classées plateforme, échange décentralisé, pont ou mélangeur d'après leur étiquette générique (« Exchange », « Bridge »…) ; lues en direct, sans requête supplémentaire | aucune licence publiée pour ces données (code de l'Open Labels Initiative sous MIT) | Probable, provenance non vérifiée |
 
 - **Listes officielles des plateformes** : Binance, OKX et KuCoin publient elles-mêmes leurs adresses (« preuve de réserves »). Kryptoflux les consulte pour chaque adresse affichée (fiche, contreparties, graphe, suivi) :
@@ -212,10 +221,14 @@ Chaque trame s'exporte **pré-remplie** (enquêteur, cadre de la commission roga
   - **OKX** : environ 570 000 adresses lisibles par Kryptoflux (dont 474 000 sur Tron), chacune signée « I am an OKX address », sans distinction dépôt / portefeuille ;
   - **KuCoin** : environ 200 portefeuilles vérifiés par l'auditeur Hacken (rapport PDF mensuel) ; KuCoin ne publie pas ses adresses de dépôt.
   - Niveau **Établi** (publication de la plateforme elle-même). Le bandeau vert en tête de fiche donne la plateforme, la nature de l'adresse, la date de la liste et un bouton « Réquisition → ».
-  - **Mise à jour** : chaque lundi, GitHub Actions (« Mise à jour des listes officielles des plateformes ») ouvre les pages officielles dans un navigateur, clique sur le bouton de téléchargement, construit l'index et le publie sur la branche `donnees-plateformes`. Rien à redéployer : le site et la version locale lisent toujours la dernière version. En cas d'échec (page modifiée), la liste précédente reste en place et GitHub prévient par courriel.
+  - **Mise à jour** : chaque lundi, GitHub Actions (« Mise à jour des listes des plateformes et des étiquettes communautaires ») ouvre les pages officielles dans un navigateur, clique sur le bouton de téléchargement, construit l'index, y ajoute les listes communautaires et publie le tout sur la branche `donnees-plateformes`. Rien à redéployer : le site et la version locale lisent toujours la dernière version. En cas d'échec d'une partie (page modifiée, source indisponible), la version précédente de cette partie reste en place et GitHub prévient par courriel.
   - **Confidentialité** : l'index ne contient que des empreintes (SHA-256 tronquées), réparties en 4 096 tranches. Pour une adresse, le serveur ne télécharge que sa tranche (environ 20 ko) : l'adresse consultée n'est jamais envoyée.
-  - **Non couvertes** (aucune liste d'adresses publiée, vérifié le 10 décembre 2026) : Coinbase, Kraken, Bybit, Bitget, Gate, HTX, MEXC, BingX, CoinEx, BitMart, Crypto.com, Deribit, Bitfinex, Bitvavo. Seuls quelques dizaines de leurs portefeuilles Ethereum sont connus (listes reprises d'Etherscan, niveau Probable).
-  - **Non reprises** : les bases de Dune (licence BSL) et de DefiLlama (aucune licence), qu'il faudrait republier dans ce dépôt public ; les étiquettes de Tronscan, dont les conditions d'utilisation (4 janvier 2022) interdisent l'extraction automatique, la reproduction de ses données et les applications tierces sans accord écrit.
+  - **Sans liste officielle** (vérifié le 10 décembre 2026) : Coinbase, Kraken, Bybit, Bitget, Gate, HTX, MEXC, BingX, CoinEx, BitMart, Crypto.com, Deribit, Bitfinex, Bitvavo. Leurs adresses connues viennent des listes communautaires ci-dessus (niveau Probable) : par exemple environ 1 000 adresses Coinbase et 19 000 adresses de dépôt Bitget.
+  - **Non reprises** :
+    - les bases de Dune (licence BSL) et de DefiLlama (aucune licence), qu'il faudrait republier dans ce dépôt public ;
+    - les étiquettes de Tronscan, dont les conditions d'utilisation (4 janvier 2022) interdisent l'extraction automatique, la reproduction de ses données et les applications tierces sans accord écrit ;
+    - scamsniffer/scam-database (licence GPL-3, refusée) et CryptoScamDB (aucune licence) ;
+    - les données de l'Open Labels Initiative (aucune licence de réutilisation publiée pour les données) : seules les étiquettes que Blockscout livre avec les transferts sont lues, en direct.
 - **Adresse de dépôt probable** : quand la plupart des sorties d'une adresse partent vers une même plateforme (étiquetée par l'une des sources ci-dessus), la liste des transactions affiche « Adresse de dépôt probable chez … » : c'est ainsi que les plateformes regroupent les fonds de leurs clients. Cette déduction couvre aussi les plateformes sans liste officielle dès que leur portefeuille est étiqueté.
 
 ### Dossiers : enregistrer, reprendre, transmettre
@@ -270,6 +283,7 @@ Vérifiées le 3 décembre 2026.
 | Kraken (API publique) | cours en euros | aucune | 1 requête par seconde ; résultats gardés 6 heures en mémoire | cours journaliers (720 derniers jours), hebdomadaires au-delà |
 | Liste OFAC SDN | sanctions | aucune | fichier public, environ 30 Mo, téléchargé une fois par semaine par GitHub Actions | |
 | Listes officielles Binance, OKX, KuCoin | plateformes : adresses de dépôt et portefeuilles | aucune | fichiers publics (Binance : environ 335 Mo ; OKX : environ 110 Mo), téléchargés une fois par semaine par GitHub Actions ; index publié sur la branche `donnees-plateformes` (raw.githubusercontent.com) | Aucune licence de réutilisation publiée : données publiées par les plateformes pour que chacun les vérifie ; seules des empreintes sont conservées |
+| Listes communautaires d'étiquettes (dawsbot, brianleect, Forta, MyEtherWallet, Ransomwhere) | plateformes, fraudes, rançongiciels, ponts, échanges | aucune | fichiers publics (GitHub, Zenodo) téléchargés une fois par semaine par GitHub Actions ; index publié sur la même branche ; le serveur ne lit que la tranche utile (environ 3 ko), 16 tranches à la fois au plus | Licences MIT et CC BY 4.0 ; étiquettes rangées par empreinte d'adresse : l'adresse consultée n'est jamais envoyée |
 | Chainabuse | signalements | — | **désactivé** : 10 appels par mois en gratuit, conditions illisibles | Un accès « forces de l'ordre » se demande sur chainabuse.com/partner-contact |
 
 Résultats vérifiés le 3 décembre 2026, en comparant avec des sources indépendantes (script `npm run verify:live`) :
@@ -329,7 +343,8 @@ cp .env.example .env.local   # puis renseigner au moins APP_SECRET
 npm run dev                  # http://localhost:3000
 npm test                     # tests unitaires (réponses d'API enregistrées, dossiers locaux simulés)
 npm run verify:live          # contrôle sur les vraies API publiques (avec contrôle croisé Tron)
-npx tsx scripts/import-labels.mts   # régénère src/data/labels.json (OFAC + listes libres)
+npx tsx scripts/import-labels.mts   # régénère src/data/labels.json (liste OFAC)
+npx tsx scripts/import-community-labels.mts /tmp/index   # construit l'index des listes communautaires
 ```
 
 Les tests tournent aussi automatiquement sur GitHub à chaque envoi de code : onglet **Actions** du dépôt.

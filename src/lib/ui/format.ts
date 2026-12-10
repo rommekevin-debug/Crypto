@@ -80,7 +80,15 @@ export const CATEGORY_LABELS: Record<string, string> = {
 /** Accord en nombre : « 1 adresse », « 3 adresses » (0 et 1 au singulier, comme en français). */
 export const pl = (n: number, one: string, many: string) => (n > 1 ? many : one);
 
-/** Nom commercial d'une plateforme pour une réquisition : « Binance 14 » → « Binance », « Kraken: Hot Wallet » → « Kraken ». */
+/**
+ * Nom commercial d'une plateforme pour une réquisition : « Binance 14 » → « Binance », « Kraken: Hot Wallet » → « Kraken »,
+ * « Binance Hot Wallet 10 » → « Binance », « Coinbase 10 (relevée sur Ethereum) » → « Coinbase ».
+ */
 export function platformName(label: string): string {
-  return label.split(/:| — /)[0].replace(/\s+\d+$/, "").trim();
+  return label
+    .replace(/\s*\(relevée sur [^)]*\)\s*$/, "")
+    .split(/:| — /)[0]
+    .replace(/\s+(hot|cold)\s+wallet\b.*$/i, "")
+    .replace(/\s+\d+$/, "")
+    .trim();
 }

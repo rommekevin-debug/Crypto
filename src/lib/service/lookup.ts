@@ -8,6 +8,7 @@ import { AppError, ValidationError } from "@/lib/http/errors";
 import { createHttpGetter } from "@/lib/http/fetcher";
 import { ProviderQueue } from "@/lib/http/ratelimit";
 import { getMoneroTransaction, MONERO_SOURCE, type MoneroTx } from "@/lib/providers/monero";
+import { findCommunityLabels } from "@/lib/labels/community-lookup";
 import { findLabels, type KnownLabel } from "@/lib/labels/lookup";
 import { findPlatformLabels } from "@/lib/platforms/lookup";
 import { chainDisabledReason, getProvider } from "@/lib/providers/registry";
@@ -125,23 +126,32 @@ function wrap<T>(result: T, collector: ConsultationCollector, includeRaw: boolea
 const rank = (l: Pick<KnownLabel, "category" | "provenanceVerified">) => (l.category === "sanction" ? 0 : 2) + (l.provenanceVerified ? 0 : 1);
 
 /**
- * Étiquettes embarquées + listes officielles des plateformes. Quand une plateforme a elle-même publié
- * l'adresse, les étiquettes « plateforme » non vérifiées (listes communautaires) sont redondantes : retirées.
+ * Étiquettes embarquées (OFAC) + listes officielles des plateformes + grandes listes communautaires.
+ * Quand une plateforme a elle-même publié l'adresse, les étiquettes « plateforme » non vérifiées
+ * (listes communautaires) sont redondantes : retirées.
  */
 export function mergeLabels<T extends Pick<KnownLabel, "category" | "provenanceVerified">>(official: T[], others: T[]): T[] {
   const kept = official.length ? others.filter((l) => !(l.category === "plateforme" && !l.provenanceVerified)) : others;
   return [...official, ...kept].sort((a, b) => rank(a) - rank(b));
 }
 
-export async function labelsFor(chain: Chain, addresses: Iterable<string>): Promise<{ labels: Record<string, KnownLabel[]>; platformsUnavailable: boolean }> {
+export interface LabelsLookup {
+  labels: Record<string, KnownLabel[]>;
+  /** true : les listes officielles des plateformes n'ont pas pu être consultées. */
+  platformsUnavailable: boolean;
+  /** true : les listes communautaires n'ont pas pu être consultées. */
+  communityUnavailable: boolean;
+}
+
+export async function labelsFor(chain: Chain, addresses: Iterable<string>): Promise<LabelsLookup> {
   const list = [...new Set(addresses)];
-  const p = await findPlatformLabels(chain, list);
+  const [p, c] = await Promise.all([findPlatformLabels(chain, list), findCommunityLabels(chain, list)]);
   const labels: Record<string, KnownLabel[]> = {};
   for (const a of list) {
-    const l = mergeLabels(p.labels[a] ?? [], findLabels(chain, a));
+    const l = mergeLabels(p.labels[a] ?? [], [...findLabels(chain, a), ...(c.labels[a] ?? [])]);
     if (l.length) labels[a] = l;
   }
-  return { labels, platformsUnavailable: p.unavailable };
+  return { labels, platformsUnavailable: p.unavailable, communityUnavailable: c.unavailable };
 }
 
 const brief = ({ label, category, certainty, source, provenanceVerified }: KnownLabel): LabelBrief => ({ label, category, certainty, source, provenanceVerified });
@@ -152,6 +162,8 @@ export interface AddressSheet {
   labels: KnownLabel[];
   /** true : les listes officielles des plateformes n'ont pas pu être consultées. */
   platformsUnavailable: boolean;
+  /** true : les listes communautaires n'ont pas pu être consultées. */
+  communityUnavailable: boolean;
   assets: AssetOption[];
   source: string;
 }
@@ -160,7 +172,7 @@ export async function getAddressSheet(rawAddress: string, includeRaw: boolean): 
   const { detected, provider, http, collector } = context(rawAddress);
   const [summary, found] = await Promise.all([provider.getAddressSummary(detected.address, http), labelsFor(detected.chain, [detected.address])]);
   const labels = found.labels[detected.address] ?? [];
-  return wrap({ summary, kind: detected.kind, labels, platformsUnavailable: found.platformsUnavailable, assets: provider.assets, source: provider.sourceName }, collector, includeRaw);
+  return wrap({ summary, kind: detected.kind, labels, platformsUnavailable: found.platformsUnavailable, communityUnavailable: found.communityUnavailable, assets: provider.assets, source: provider.sourceName }, collector, includeRaw);
 }
 
 /** Résultat de l'analyse d'une adresse 0x sur un réseau compatible Ethereum. */

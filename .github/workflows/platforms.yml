@@ -1,10 +1,11 @@
-name: Mise à jour des listes officielles des plateformes
+name: Mise à jour des listes des plateformes et des étiquettes communautaires
 
 # Chaque lundi : télécharge les listes d'adresses publiées par Binance, OKX et KuCoin (preuves de
-# réserves, pages officielles), construit l'index d'empreintes (scripts/import-platforms.mts) et le
+# réserves, pages officielles), construit l'index d'empreintes (scripts/import-platforms.mts), puis
+# l'index des grandes listes communautaires d'étiquettes (scripts/import-community-labels.mts), et les
 # publie sur la branche « donnees-plateformes », remplacée à chaque fois (pas d'historique qui grossit).
 # Le site et la version locale lisent cette branche : rien à redéployer.
-# En cas d'échec (page modifiée, plateforme indisponible), la branche garde la liste précédente.
+# En cas d'échec d'une partie (page modifiée, source indisponible), la version précédente de cette partie est gardée.
 on:
   schedule:
     - cron: "41 5 * * 1"
@@ -29,27 +30,63 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Navigateur (Playwright) et lecteur PDF
+        id: navigateur
+        continue-on-error: true
         run: |
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
           sudo apt-get install -y poppler-utils unzip
-      - run: npx tsx scripts/import-platforms.mts "$RUNNER_TEMP/plateformes"
+      - name: Listes officielles des plateformes
+        id: plateformes
+        if: steps.navigateur.outcome == 'success'
+        continue-on-error: true
+        run: npx tsx scripts/import-platforms.mts "$RUNNER_TEMP/plateformes"
+      - name: Grandes listes communautaires d'étiquettes
+        id: communaute
+        continue-on-error: true
+        run: npx tsx scripts/import-community-labels.mts "$RUNNER_TEMP/plateformes"
       - name: Publier sur la branche donnees-plateformes
+        if: steps.plateformes.outcome == 'success' || steps.communaute.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
+          PLATEFORMES: ${{ steps.plateformes.outcome }}
+          COMMUNAUTE: ${{ steps.communaute.outcome }}
         run: |
-          cd "$RUNNER_TEMP/plateformes"
+          OUT="$RUNNER_TEMP/plateformes"
+          mkdir -p "$OUT"
+          # Une partie en échec : la version déjà publiée de cette partie est reprise telle quelle.
+          if [ "$PLATEFORMES" != success ] || [ "$COMMUNAUTE" != success ]; then
+            git fetch --depth 1 origin donnees-plateformes
+          fi
+          if [ "$PLATEFORMES" != success ]; then
+            rm -rf "$OUT/t" "$OUT/manifest.json"
+            git --work-tree="$OUT" checkout FETCH_HEAD -- t manifest.json
+          fi
+          if [ "$COMMUNAUTE" != success ]; then
+            rm -rf "$OUT/e" "$OUT/etiquettes.json"
+            git --work-tree="$OUT" checkout FETCH_HEAD -- e etiquettes.json || echo "Pas encore de listes communautaires publiées."
+          fi
+          cd "$OUT"
           cat > README.md <<'EOF'
-          # Données : listes officielles des plateformes
+          # Données : listes officielles des plateformes et listes communautaires d'étiquettes
 
           Branche produite automatiquement chaque lundi par `.github/workflows/platforms.yml`
-          (script `scripts/import-platforms.mts`). Ne pas modifier à la main : elle est remplacée à chaque mise à jour.
-          Contenu : `manifest.json` (sources, dates, nombres) et `t/*.bin` (empreintes SHA-256 tronquées, aucune adresse en clair).
+          (scripts `scripts/import-platforms.mts` et `scripts/import-community-labels.mts`).
+          Ne pas modifier à la main : elle est remplacée à chaque mise à jour.
+          Contenu :
+          - `manifest.json` et `t/*.bin` : listes officielles des plateformes (empreintes SHA-256 tronquées, aucune adresse en clair) ;
+          - `etiquettes.json` (sources, licences, dates) et `e/*.json` : listes communautaires (licences MIT et CC BY 4.0),
+            rangées par empreinte d'adresse, aucune adresse en clair.
           EOF
           echo '{"git":{"deploymentEnabled":false}}' > vercel.json
           git init -q -b donnees-plateformes
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -qm "Listes officielles des plateformes ($(date -u +%Y-%m-%d))"
+          git commit -qm "Listes des plateformes et étiquettes communautaires ($(date -u +%Y-%m-%d))"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" donnees-plateformes
+      - name: Signaler une partie en échec
+        if: steps.plateformes.outcome != 'success' || steps.communaute.outcome != 'success'
+        run: |
+          echo "::error::Mise à jour incomplète (plateformes : ${{ steps.plateformes.outcome }}, listes communautaires : ${{ steps.communaute.outcome }}). La version précédente de la partie en échec reste publiée."
+          exit 1

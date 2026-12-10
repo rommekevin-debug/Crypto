@@ -164,10 +164,25 @@ const CERT_TONE: Record<CertaintyKey, string> = { etabli: "text-etabli", probabl
 const CHIP_TONE: Record<string, string> = {
   sanction: "border-destructive/50 bg-destructive/10 text-destructive",
   plateforme: "border-in/50 bg-in/10 text-in",
+  // Fraude, piratage, rançongiciel : à repérer d'un coup d'œil.
+  arnaque: "border-probable/60 bg-probable/10 text-probable",
 };
 
 /** Pastilles des autres étiquettes (une ligne chacune, détail au toucher). */
-export function LabelChips({ items, onOpen, empty, platformsUnavailable }: { items: LabelItem[]; onOpen: (i: LabelItem) => void; empty: boolean; platformsUnavailable: boolean }) {
+export function LabelChips({
+  items,
+  onOpen,
+  empty,
+  platformsUnavailable,
+  communityUnavailable,
+}: {
+  items: LabelItem[];
+  onOpen: (i: LabelItem) => void;
+  empty: boolean;
+  platformsUnavailable: boolean;
+  communityUnavailable: boolean;
+}) {
+  const down = [platformsUnavailable && "listes officielles des plateformes", communityUnavailable && "listes communautaires"].filter(Boolean).join(" et ");
   return (
     <>
       {items.length > 0 && (
@@ -190,8 +205,12 @@ export function LabelChips({ items, onOpen, empty, platformsUnavailable }: { ite
           ))}
         </ul>
       )}
-      {empty && <p className="text-xs text-muted-foreground">Aucune étiquette connue{platformsUnavailable ? "." : " (listes Binance, OKX, KuCoin consultées)."}</p>}
-      {platformsUnavailable && <p className="text-xs text-probable">Listes officielles des plateformes injoignables : réessayez plus tard.</p>}
+      {empty && (
+        <p className="text-xs text-muted-foreground">
+          Aucune étiquette connue{down ? "." : " (sanctions OFAC, listes officielles Binance, OKX, KuCoin et listes communautaires consultées)."}
+        </p>
+      )}
+      {down && <p className="text-xs text-probable">{down[0].toUpperCase() + down.slice(1)} injoignables : réessayez plus tard.</p>}
     </>
   );
 }

@@ -3,10 +3,10 @@
  * Usage : npx tsx scripts/import-labels.mts
  * Lancé chaque semaine par GitHub Actions (.github/workflows/labels.yml) ; peut aussi être lancé à la main.
  *
- * Sources (vérifiées le 2026-12-03) :
- * - OFAC, liste SDN (Trésor américain) : domaine public, source officielle → « Établi », provenance vérifiée.
- * - dawsbot/eth-labels et brianleect/etherscan-labels : licence MIT, données reprises d'Etherscan
- *   (2022-2023) → « Probable », provenance NON vérifiée, à confirmer par réquisition.
+ * Source : OFAC, liste SDN (Trésor américain) : domaine public, source officielle → « Établi », provenance vérifiée.
+ * Petite (environ 1 000 adresses) et décisive, elle reste embarquée dans le site.
+ * Les grandes listes communautaires (environ 150 000 adresses) sont publiées à part, en tranches :
+ * voir scripts/import-community-labels.mts.
  */
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
@@ -15,14 +15,10 @@ import {
   type LabelSource,
   type LabelsFile,
   labelsFileSchema,
-  parseDawsbot,
-  parseEtherscanLabels,
   parseOfacSdn,
 } from "../src/lib/labels/format";
 
 const OFAC_URL = "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML";
-const DAWSBOT = "https://raw.githubusercontent.com/dawsbot/eth-labels/main/src/mainnet";
-const BRIANLEECT = "https://raw.githubusercontent.com/brianleect/etherscan-labels/main/data/etherscan/combined/combinedAllLabels.json";
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 const now = new Date().toISOString();
@@ -68,50 +64,6 @@ function add(source: Omit<LabelSource, "count">, rows: LabelRow[]) {
     r.rows,
   );
   for (const x of r.rejected) console.warn(`  écartée : ${x.currency} ${x.value} (uid ${x.uid})`);
-}
-
-// 2. dawsbot/eth-labels (MIT)
-for (const [file, category, fallback, label] of [
-  ["exchange", "plateforme", "Plateforme d'échange (nom inconnu)", "plateformes d'échange"],
-  ["phish-hack", "arnaque", "Hameçonnage / piratage", "hameçonnage et piratage"],
-] as const) {
-  const url = `${DAWSBOT}/${file}/all.json`;
-  const text = await get(url);
-  add(
-    {
-      id: `dawsbot-${file}`,
-      name: `dawsbot/eth-labels — ${label}`,
-      url,
-      licence: "MIT",
-      fetchedAt: now,
-      publishedAt: "2022",
-      sha256: sha(text),
-      certainty: "probable",
-      provenanceVerified: false,
-      note: "Liste communautaire reprenant des étiquettes d'Etherscan (2022). Provenance non vérifiée : à confirmer par réquisition.",
-    },
-    parseDawsbot(JSON.parse(text), category, fallback, `dawsbot-${file}`),
-  );
-}
-
-// 3. brianleect/etherscan-labels (MIT)
-{
-  const text = await get(BRIANLEECT);
-  add(
-    {
-      id: "etherscan-labels",
-      name: "brianleect/etherscan-labels — plateformes, mélangeurs, ponts, échanges décentralisés, jeux",
-      url: BRIANLEECT,
-      licence: "MIT",
-      fetchedAt: now,
-      publishedAt: "2023",
-      sha256: sha(text),
-      certainty: "probable",
-      provenanceVerified: false,
-      note: "Liste communautaire extraite d'Etherscan (2023). Provenance non vérifiée : à confirmer par réquisition.",
-    },
-    parseEtherscanLabels(JSON.parse(text), "etherscan-labels"),
-  );
 }
 
 // Tri stable : les différences d'un import à l'autre restent lisibles dans l'historique Git.
