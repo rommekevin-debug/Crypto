@@ -30,7 +30,7 @@ jobs:
       - run: npm ci
       - name: Navigateur (Playwright) et lecteur PDF
         run: |
-          npm install --no-save playwright@1.49.1
+          npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
           sudo apt-get install -y poppler-utils unzip
       - run: npx tsx scripts/import-platforms.mts "$RUNNER_TEMP/plateformes"
