@@ -347,12 +347,17 @@ npm ci
 cp .env.example .env.local   # puis renseigner au moins APP_SECRET
 npm run dev                  # http://localhost:3000
 npm test                     # tests unitaires (réponses d'API enregistrées, dossiers locaux simulés)
+npm run typecheck            # vérification des types
+npm run lint                 # règles de code
+npm run format               # remise en forme automatique (Prettier)
 npm run verify:live          # contrôle sur les vraies API publiques (avec contrôle croisé Tron)
 npx tsx scripts/import-labels.mts   # régénère src/data/labels.json (liste OFAC)
 npx tsx scripts/import-community-labels.mts /tmp/index   # construit l'index des listes communautaires
 ```
 
 Les tests tournent aussi automatiquement sur GitHub à chaque envoi de code : onglet **Actions** du dépôt.
+
+Organisation du code, règles à respecter et façon de proposer une modification : [CONTRIBUTING.md](CONTRIBUTING.md). Signaler une faille de sécurité : [SECURITY.md](SECURITY.md). Changements notables : [CHANGELOG.md](CHANGELOG.md).
 
 ## 8. Dépannage
 
@@ -366,8 +371,10 @@ Les tests tournent aussi automatiquement sur GitHub à chaque envoi de code : on
 
 ## Licences
 
+Le code de Kryptoflux est publié sous **licence MIT** (fichier [LICENSE](LICENSE)).
+
 Bibliothèques utilisées, toutes libres :
-- licence MIT : Next.js, React, @xyflow/react (graphe) et ses dépendances zustand, classcat et react-compiler-runtime, zod, @noble/hashes, @scure/base, clsx, tailwind-merge, Tailwind CSS, Vitest ;
+- licence MIT : Next.js, React, @xyflow/react (graphe) et ses dépendances zustand, classcat et react-compiler-runtime, zod, @noble/hashes, @scure/base, clsx, tailwind-merge, Tailwind CSS, Vitest, Prettier (mise en forme du code, développement uniquement) ;
 - licence Apache-2.0 : class-variance-authority, jsQR (lecture des QR codes, chargée seulement à l'ouverture du lecteur), fake-indexeddb (tests uniquement) ;
 - lecture du texte d'une photo (chargée seulement si l'image n'a pas de QR code) : onnxruntime-web et onnxruntime-common (MIT, seuls leurs fichiers `dist` sont servis) ; modèles PP-OCRv5 mobile de PaddleOCR (Apache-2.0), redistribués sans modification par le paquet npm pdfmarkdown-ppocrv5-models (Apache-2.0, fichiers de données seulement, licence jointe au paquet) ;
 - dépendances installées avec onnxruntime-web mais ni servies ni exécutées par le site (elles ne figurent pas dans ses fichiers `dist`) : flatbuffers et long (Apache-2.0), protobufjs et @protobufjs/* (BSD-3-Clause), platform (MIT), guid-typescript (ISC, licence permissive équivalente à MIT, signalée car hors de la liste MIT / Apache / BSD).
