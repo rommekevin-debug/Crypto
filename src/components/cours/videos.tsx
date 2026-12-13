@@ -317,10 +317,6 @@ const VIDEOS: Record<VideoId, Video> = {
   },
 };
 
-export const VIDEO_TITLES: Record<VideoId, string> = Object.fromEntries(
-  Object.entries(VIDEOS).map(([k, v]) => [k, v.title]),
-) as Record<VideoId, string>;
-
 export function VideoDiagram({ id }: { id: VideoId }) {
   const v = VIDEOS[id];
   const [step, setStep] = useState(0);

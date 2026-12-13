@@ -1,6 +1,7 @@
 import { CHAIN_LABELS, type Chain } from "@/lib/chains/types";
 import { formatFr } from "@/lib/amounts";
 import type { Flow, Project } from "@/lib/local/model";
+import { escapeXml as esc } from "@/lib/xml";
 import { layout, nodeId } from "./flows";
 
 /**
@@ -13,7 +14,6 @@ const RANK = { etabli: 0, probable: 1, hypothese: 2 } as const;
 const W = 250;
 const H = 62;
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const shortAddr = (a: string) => (a.length > 20 ? `${a.slice(0, 9)}…${a.slice(-7)}` : a);
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 

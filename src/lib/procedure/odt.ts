@@ -1,4 +1,5 @@
 import type { Block, PvDoc } from "./doc";
+import { escapeXml as esc } from "@/lib/xml";
 import { zipStore } from "./zip";
 
 /**
@@ -17,8 +18,6 @@ const NS = [
   'xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"',
   'xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0"',
 ].join(" ");
-
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Texte → contenu de paragraphe ODF (retours à la ligne, espaces multiples, tabulations). */
 function inline(s: string): string {

@@ -139,12 +139,3 @@ export async function findCommunityLabels(chain: Chain, addresses: Iterable<stri
     return { labels: {}, unavailable: true };
   }
 }
-
-/** Sources de l'index (pour l'affichage), null si injoignable. */
-export async function communitySources(): Promise<CommunityManifest["sources"] | null> {
-  try {
-    return (await getManifest()).sources;
-  } catch {
-    return null;
-  }
-}

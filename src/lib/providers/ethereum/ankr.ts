@@ -3,6 +3,7 @@ import { type EvmChain, NATIVE_ASSET } from "@/lib/chains/types";
 import { UpstreamError, ValidationError } from "@/lib/http/errors";
 import { EVM_TOKENS, decodeCursor, encodeCursor } from "./blockscout";
 import { decodeAbiString } from "./etherscan";
+import { direction, hexToDec, same, secondsToIso, topicToAddress } from "./shared";
 import type {
   AddressSummary,
   AssetAmount,
@@ -117,29 +118,6 @@ export function unwrapJsonRpc(data: unknown, source: string): unknown {
   return r.data.result ?? null;
 }
 
-const same = (a: string | null | undefined, b: string) => !!a && a.toLowerCase() === b.toLowerCase();
-
-function direction(
-  from: string | null | undefined,
-  to: string | null | undefined,
-  address: string,
-): Transfer["direction"] {
-  const isFrom = same(from, address);
-  const isTo = same(to, address);
-  if (isFrom && isTo) return "self";
-  return isFrom ? "out" : "in";
-}
-
-export const hexToDec = (h: string | null | undefined) =>
-  h && /^0x[0-9a-f]*$/i.test(h) ? BigInt(h === "0x" ? "0x0" : h).toString() : "0";
-
-/** Horodatage en secondes (nombre, chaîne décimale ou hexadécimale) → ISO 8601 UTC. */
-export function secondsToIso(v: number | string | null | undefined): string | null {
-  if (v === null || v === undefined || v === "") return null;
-  const n = typeof v === "number" ? v : /^0x/i.test(v) ? Number(hexToDec(v)) : Number(v);
-  return Number.isFinite(n) && n > 0 ? new Date(n * 1000).toISOString() : null;
-}
-
 const toInt = (v: number | string | null | undefined): number | null => {
   if (v === null || v === undefined || v === "") return null;
   const n = typeof v === "number" ? v : /^0x/i.test(v) ? Number(hexToDec(v)) : Number(v);
@@ -154,8 +132,6 @@ export function decimalToRaw(value: string, decimals: number): string {
   const raw = `${m[1] || "0"}${frac}`.replace(/^0+(?=\d)/, "");
   return raw || "0";
 }
-
-const topicToAddress = (t: string) => `0x${t.slice(-40)}`;
 
 function cursorFrom(token: string | null | undefined, count: number): string | null {
   return token && count > 0 ? encodeCursor({ token }) : null;

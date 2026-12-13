@@ -2,6 +2,7 @@ import { z } from "zod";
 import { type EvmChain, NATIVE_ASSET } from "@/lib/chains/types";
 import { UpstreamError } from "@/lib/http/errors";
 import { EVM_TOKENS, decodeCursor, encodeCursor } from "./blockscout";
+import { direction, hexToDec, secondsToIso, topicToAddress } from "./shared";
 import type {
   AddressSummary,
   AssetAmount,
@@ -121,24 +122,6 @@ export function unwrapRpc(data: unknown, source: string): unknown {
   if ((r.data as { status?: unknown }).status === "0") fail(source, String(r.data.result ?? "erreur").slice(0, 160));
   return r.data.result;
 }
-
-const same = (a: string | null | undefined, b: string) => !!a && a.toLowerCase() === b.toLowerCase();
-
-function direction(from: string | null, to: string | null, address: string): Transfer["direction"] {
-  const isFrom = same(from, address);
-  const isTo = same(to, address);
-  if (isFrom && isTo) return "self";
-  return isFrom ? "out" : "in";
-}
-
-function secondsToIso(s: string): string | null {
-  const n = Number(s);
-  return Number.isFinite(n) && n > 0 ? new Date(n * 1000).toISOString() : null;
-}
-
-const hexToDec = (h: string | null | undefined) =>
-  h && /^0x[0-9a-f]*$/i.test(h) ? BigInt(h === "0x" ? "0x0" : h).toString() : "0";
-const topicToAddress = (t: string) => `0x${t.slice(-40)}`;
 
 function nextCursor(page: number, count: number): string | null {
   return count < PAGE_SIZE || page >= MAX_PAGE ? null : encodeCursor({ page: String(page + 1) });

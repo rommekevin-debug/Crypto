@@ -167,12 +167,6 @@ export const IconGlobe = (p: P) => (
     <path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z" />
   </svg>
 );
-export const IconCopy = (p: P) => (
-  <svg {...base(p)}>
-    <rect x="8.5" y="8.5" width="11" height="11" rx="2" />
-    <path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" />
-  </svg>
-);
 export const IconFilter = (p: P) => (
   <svg {...base(p)}>
     <path d="M4 5.5h16l-6.2 7.3v5.2l-3.6 1.8v-7z" />
@@ -183,12 +177,6 @@ export const IconTarget = (p: P) => (
     <circle cx="12" cy="12" r="8" />
     <circle cx="12" cy="12" r="4" />
     <circle cx="12" cy="12" r="0.8" fill="currentColor" />
-  </svg>
-);
-export const IconUndo = (p: P) => (
-  <svg {...base(p)}>
-    <path d="M9 14 4.5 9.5 9 5" />
-    <path d="M4.5 9.5h9.5a5.5 5.5 0 0 1 0 11H11" />
   </svg>
 );
 export const IconTrash = (p: P) => (

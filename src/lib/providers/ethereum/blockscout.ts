@@ -14,6 +14,7 @@ import type {
   TransferPage,
   TxDetail,
 } from "../types";
+import { direction } from "./shared";
 
 export const ETH_TOKENS = {
   USDT: { contract: "0xdAC17F958D2ee523a2206206994597C13D831ec7", decimals: 6 },
@@ -220,15 +221,6 @@ export function decodeCursor(cursor: string): Record<string, string> {
 }
 
 /* ---------- Parseurs purs ---------- */
-
-const same = (a: string | null | undefined, b: string) => !!a && a.toLowerCase() === b.toLowerCase();
-
-function direction(from: string | null, to: string | null, address: string): Transfer["direction"] {
-  const isFrom = same(from, address);
-  const isTo = same(to, address);
-  if (isFrom && isTo) return "self";
-  return isFrom ? "out" : "in";
-}
 
 function toIso(ts: string | null): string | null {
   if (!ts) return null;

@@ -25,12 +25,10 @@ export interface KnownLabel {
 }
 
 let index: Map<string, KnownLabel[]> | null = null;
-let sources: LabelSource[] = [];
 
 function getIndex(): Map<string, KnownLabel[]> {
   if (index) return index;
   const file = labelsFileSchema.parse(raw);
-  sources = file.sources;
   const byId = new Map(file.sources.map((s) => [s.id, s]));
   index = new Map();
   for (const [chain, address, label, category, sourceId, sourceRef] of file.entries) {
@@ -73,9 +71,4 @@ export function findLabels(chain: Chain, address: string): KnownLabel[] {
   }
   const rank = (l: KnownLabel) => (l.category === "sanction" ? 0 : 2) + (l.provenanceVerified ? 0 : 1);
   return [...list].sort((a, b) => rank(a) - rank(b));
-}
-
-export function labelSources(): LabelSource[] {
-  getIndex();
-  return sources;
 }

@@ -102,12 +102,3 @@ export async function findPlatformLabels(chain: Chain, addresses: Iterable<strin
     return { labels: {}, unavailable: true };
   }
 }
-
-/** Plateformes couvertes et date de leur liste (pour l'affichage des sources). */
-export async function platformSources(): Promise<PlatformsManifest["sources"] | null> {
-  try {
-    return (await getManifest()).sources;
-  } catch {
-    return null;
-  }
-}

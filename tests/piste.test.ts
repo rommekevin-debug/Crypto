@@ -40,7 +40,7 @@ const consulted = (...addrs: string[]) =>
     watch: null,
     highlight: null,
   }));
-const labels = (c: string, a: string) => (a === C ? { label: "Binance", category: "plateforme" } : null);
+const labels = (_chain: string, a: string) => (a === C ? { label: "Binance", category: "plateforme" } : null);
 
 describe("fil rouge (piste)", () => {
   const project: Pick<Project, "flows" | "addresses"> = {
