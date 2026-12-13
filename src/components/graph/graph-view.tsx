@@ -56,7 +56,15 @@ import {
 import { exportAs } from "@/lib/export/run";
 import { deliver, signExport } from "@/lib/export/deliver";
 import { postJson } from "@/lib/ui/api";
-import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, short, utcParis, pl } from "@/lib/ui/format";
+import {
+  CATEGORY_LABELS,
+  CERTAINTY_HELP,
+  CERTAINTY_LABELS,
+  type CertaintyKey,
+  short,
+  utcParis,
+  pl,
+} from "@/lib/ui/format";
 import { buildGraphSvg } from "@/lib/graph/svg";
 import { NOTICE } from "@/lib/local/model";
 import { Tour, type TourStep } from "@/components/help/tour";
@@ -64,10 +72,26 @@ import { Timeline } from "./timeline";
 import { arrivalOf, TracePanel } from "./trace-panel";
 
 const VISITE_GRAPHE: TourStep[] = [
-  { target: '[data-tour="schema"]', title: "Le schéma des flux", text: "Chaque case est une adresse, chaque flèche de l'argent qui circule. Touchez une case ou une flèche pour le détail ; déplacez les cases du doigt." },
-  { target: '[data-tour="relier"]', title: "Relier deux adresses", text: "Pour noter un lien sans transaction (même propriétaire supposé…), passez en mode « Relier deux adresses »." },
-  { target: '[data-tour="affichage"]', title: "Frise chronologique", text: "Les mêmes flux, rangés dans l'ordre des dates." },
-  { target: '[data-tour="suivi"]', title: "Suivre la suite", text: "Adresses où l'argent est arrivé sans suite connue : « Suivre la suite » enchaîne les sauts tout seul." },
+  {
+    target: '[data-tour="schema"]',
+    title: "Le schéma des flux",
+    text: "Chaque case est une adresse, chaque flèche de l'argent qui circule. Touchez une case ou une flèche pour le détail ; déplacez les cases du doigt.",
+  },
+  {
+    target: '[data-tour="relier"]',
+    title: "Relier deux adresses",
+    text: "Pour noter un lien sans transaction (même propriétaire supposé…), passez en mode « Relier deux adresses ».",
+  },
+  {
+    target: '[data-tour="affichage"]',
+    title: "Frise chronologique",
+    text: "Les mêmes flux, rangés dans l'ordre des dates.",
+  },
+  {
+    target: '[data-tour="suivi"]',
+    title: "Suivre la suite",
+    text: "Adresses où l'argent est arrivé sans suite connue : « Suivre la suite » enchaîne les sauts tout seul.",
+  },
   { target: '[data-tour="export"]', title: "Exporter", text: "Le schéma en PDF ou en image, pour la procédure." },
 ];
 
@@ -81,7 +105,11 @@ export const HL_COLOR: Record<Highlight, string> = {
   bleu: "var(--etabli)",
   violet: "var(--hypothese)",
 };
-const COLOR: Record<Certainty, string> = { etabli: "var(--color-etabli)", probable: "var(--color-probable)", hypothese: "var(--color-hypothese)" };
+const COLOR: Record<Certainty, string> = {
+  etabli: "var(--color-etabli)",
+  probable: "var(--color-probable)",
+  hypothese: "var(--color-hypothese)",
+};
 
 /** Téléphone en portrait : schéma de haut en bas, plus lisible qu'une ligne trop large. */
 const NARROW = "(max-width: 639px)";
@@ -128,7 +156,9 @@ function totals(flows: Flow[]): string {
     cur.raw += BigInt(f.raw);
     sums.set(k, cur);
   }
-  return [...sums.entries()].map(([k, v]) => `${formatFr(v.raw.toString(), v.decimals)} ${k.split("|")[0]}`).join(" + ");
+  return [...sums.entries()]
+    .map(([k, v]) => `${formatFr(v.raw.toString(), v.decimals)} ${k.split("|")[0]}`)
+    .join(" + ");
 }
 
 function AddressNode({ data, selected }: NodeProps<Node<AddrData>>) {
@@ -146,9 +176,18 @@ function AddressNode({ data, selected }: NodeProps<Node<AddrData>>) {
               ? "border-primary ring-4 ring-primary/15"
               : "border-border"
       } ${data.linking && !data.linkSource ? "cursor-crosshair" : ""}`}
-      style={hl && !sanction ? { borderColor: hl, borderWidth: 2, background: `color-mix(in srgb, ${hl} 9%, var(--card))` } : undefined}
+      style={
+        hl && !sanction
+          ? { borderColor: hl, borderWidth: 2, background: `color-mix(in srgb, ${hl} 9%, var(--card))` }
+          : undefined
+      }
     >
-      <Handle type="target" position={data.vertical ? Position.Top : Position.Left} isConnectable={false} className="!opacity-0" />
+      <Handle
+        type="target"
+        position={data.vertical ? Position.Top : Position.Left}
+        isConnectable={false}
+        className="!opacity-0"
+      />
       <div className="flex items-center gap-1">
         <span className="inline-flex items-center gap-1 rounded bg-muted px-1 text-[10px]">
           <ChainIcon chain={data.chain} size={12} />
@@ -173,17 +212,38 @@ function AddressNode({ data, selected }: NodeProps<Node<AddrData>>) {
           Note : {data.note}
         </p>
       )}
-      <Handle type="source" position={data.vertical ? Position.Bottom : Position.Right} isConnectable={false} className="!opacity-0" />
+      <Handle
+        type="source"
+        position={data.vertical ? Position.Bottom : Position.Right}
+        isConnectable={false}
+        className="!opacity-0"
+      />
     </div>
   );
 }
 
-function PairEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, markerEnd, selected }: EdgeProps<Edge<PairData>>) {
+function PairEdge({
+  id,
+  sourceX,
+  sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  data,
+  markerEnd,
+  selected,
+}: EdgeProps<Edge<PairData>>) {
   const [path, lx, ly] = getBezierPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition });
   const c = data?.certainty ?? "etabli";
   return (
     <>
-      <BaseEdge id={id} path={path} markerEnd={markerEnd} interactionWidth={28} style={{
+      <BaseEdge
+        id={id}
+        path={path}
+        markerEnd={markerEnd}
+        interactionWidth={28}
+        style={{
           stroke: COLOR[c],
           strokeWidth: data?.highlight ? 5 : selected ? 3.5 : 2,
           strokeDasharray: DASH[c],
@@ -242,7 +302,10 @@ function GraphInner({ project }: { project: Project | null }) {
   const placed = useMemo(
     () =>
       vertical
-        ? layout(flows, {}, 170, 240).map((n) => ({ ...n, ...(dragged[n.id] ?? vPositions[n.id] ?? { x: n.y, y: n.x }) }))
+        ? layout(flows, {}, 170, 240).map((n) => ({
+            ...n,
+            ...(dragged[n.id] ?? vPositions[n.id] ?? { x: n.y, y: n.x }),
+          }))
         : layout(flows, { ...(project?.positions ?? {}), ...dragged }, 380, 120),
     [flows, project?.positions, dragged, vPositions, vertical],
   );
@@ -275,9 +338,11 @@ function GraphInner({ project }: { project: Project | null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- la clé résume la liste des adresses
   }, [key]);
 
-  const entryOf = (chain: Chain, address: string) => project?.addresses.find((a) => a.chain === chain && a.address === address);
+  const entryOf = (chain: Chain, address: string) =>
+    project?.addresses.find((a) => a.chain === chain && a.address === address);
   const mineOf = (chain: Chain, address: string) =>
-    entryOf(chain, address)?.labels.map((l) => ({ label: l.label, certainty: l.certainty, category: l.category })) ?? [];
+    entryOf(chain, address)?.labels.map((l) => ({ label: l.label, certainty: l.certainty, category: l.category })) ??
+    [];
 
   const nodes: Node<AddrData>[] = placed.map((n) => {
     const e = entryOf(n.chain, n.address);
@@ -312,7 +377,10 @@ function GraphInner({ project }: { project: Project | null }) {
     const certainty = list.reduce<Certainty>((w, f) => (RANK[f.certainty] > RANK[w] ? f.certainty : w), "etabli");
     const links = list.filter((f) => f.kind === "lien").length;
     const amount = totals(list);
-    const dates = list.map((f) => f.time).filter((t): t is string => !!t).sort();
+    const dates = list
+      .map((f) => f.time)
+      .filter((t): t is string => !!t)
+      .sort();
     const summary = [
       amount || (links ? "lien d'hypothèse" : ""),
       list.length > 1 ? `${list.length} flux` : dates[0] ? dates[0].slice(0, 10) : "",
@@ -346,7 +414,10 @@ function GraphInner({ project }: { project: Project | null }) {
       buildGraphSvg({
         flows,
         positions: { ...project.positions, ...(vertical ? {} : dragged) },
-        title: project.kind === "dossier" ? `Dossier ${project.procedureNumber}${project.title ? ` — ${project.title}` : ""}` : "Consultation libre",
+        title:
+          project.kind === "dossier"
+            ? `Dossier ${project.procedureNumber}${project.title ? ` — ${project.title}` : ""}`
+            : "Consultation libre",
         labelOf,
         notice: NOTICE,
       }),
@@ -358,7 +429,9 @@ function GraphInner({ project }: { project: Project | null }) {
     try {
       const r = await exportAs(project.id, "graphe", signExport);
       await deliver(r);
-      setExportMsg(`PDF du graphe exporté (${r.filename}). Empreinte SHA-256 inscrite au journal : ${r.sha256.slice(0, 16)}…`);
+      setExportMsg(
+        `PDF du graphe exporté (${r.filename}). Empreinte SHA-256 inscrite au journal : ${r.sha256.slice(0, 16)}…`,
+      );
     } catch (e) {
       setExportMsg(e instanceof Error ? e.message : "Export impossible.");
     }
@@ -405,7 +478,12 @@ function GraphInner({ project }: { project: Project | null }) {
         <>
           <GraphGuide />
           <div className="flex flex-wrap items-center gap-2">
-            <div role="radiogroup" aria-label="Que fait un toucher sur une adresse ?" data-tour="relier" className="inline-flex rounded-lg border border-border bg-card p-0.5">
+            <div
+              role="radiogroup"
+              aria-label="Que fait un toucher sur une adresse ?"
+              data-tour="relier"
+              className="inline-flex rounded-lg border border-border bg-card p-0.5"
+            >
               {(
                 [
                   ["choisir", "Déplacer, choisir"],
@@ -430,7 +508,8 @@ function GraphInner({ project }: { project: Project | null }) {
             <p role="status" className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-sm">
               {linkFrom ? (
                 <>
-                  <strong>2.</strong> Touchez maintenant l&apos;adresse <strong>d&apos;arrivée</strong> (départ : <span className="mono">{short(nodeById.get(linkFrom)?.address ?? "", 6)}</span>).
+                  <strong>2.</strong> Touchez maintenant l&apos;adresse <strong>d&apos;arrivée</strong> (départ :{" "}
+                  <span className="mono">{short(nodeById.get(linkFrom)?.address ?? "", 6)}</span>).
                 </>
               ) : (
                 <>
@@ -442,7 +521,11 @@ function GraphInner({ project }: { project: Project | null }) {
               </button>
             </p>
           )}
-          <div className="relative h-[62vh] min-h-[380px] overflow-hidden rounded-xl border border-border bg-card desk:h-[calc(100dvh-17rem)] desk:min-h-[560px]" aria-label="Graphe des flux" data-tour="schema">
+          <div
+            className="relative h-[62vh] min-h-[380px] overflow-hidden rounded-xl border border-border bg-card desk:h-[calc(100dvh-17rem)] desk:min-h-[560px]"
+            aria-label="Graphe des flux"
+            data-tour="schema"
+          >
             <ReactFlow
               nodes={nodes}
               edges={edges}
@@ -484,7 +567,9 @@ function GraphInner({ project }: { project: Project | null }) {
               onClose={() => setSel(null)}
             />
           )}
-          {selectedEdge?.data && <EdgePanel project={project} flows={selectedEdge.data.flows} onClose={() => setSel(null)} />}
+          {selectedEdge?.data && (
+            <EdgePanel project={project} flows={selectedEdge.data.flows} onClose={() => setSel(null)} />
+          )}
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={() => void rf.fitView({ padding: 0.2 })}>
               Tout afficher
@@ -502,26 +587,28 @@ function GraphInner({ project }: { project: Project | null }) {
             </Button>
           </div>
           <div className="space-y-3 desk:grid desk:grid-cols-2 desk:items-start desk:gap-4 desk:space-y-0">
-          <Card className="space-y-2" data-tour="export">
-            <CardTitle icon={IconDownload} className="mb-0">Exporter le graphe</CardTitle>
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="accent" onClick={() => void exportPdf()}>
-                PDF (schéma + détail des flèches)
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => exportImage("png")}>
-                Image PNG
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => exportImage("svg")}>
-                Image SVG
-              </Button>
-            </div>
-            {exportMsg && (
-              <p role="status" className="text-xs text-muted-foreground">
-                {exportMsg}
-              </p>
-            )}
-          </Card>
-          <LooseEnds ends={ends} />
+            <Card className="space-y-2" data-tour="export">
+              <CardTitle icon={IconDownload} className="mb-0">
+                Exporter le graphe
+              </CardTitle>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="accent" onClick={() => void exportPdf()}>
+                  PDF (schéma + détail des flèches)
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => exportImage("png")}>
+                  Image PNG
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => exportImage("svg")}>
+                  Image SVG
+                </Button>
+              </div>
+              {exportMsg && (
+                <p role="status" className="text-xs text-muted-foreground">
+                  {exportMsg}
+                </p>
+              )}
+            </Card>
+            <LooseEnds ends={ends} />
           </div>
         </>
       )}
@@ -547,7 +634,10 @@ const GESTES = [
 ] as const;
 function GraphGuide() {
   return (
-    <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border text-[12px] sm:grid-cols-4" aria-label="Mode d'emploi du graphe">
+    <ul
+      className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border text-[12px] sm:grid-cols-4"
+      aria-label="Mode d'emploi du graphe"
+    >
       {GESTES.map(([g, r], i) => (
         <li key={g} className="flex items-baseline gap-2 bg-card px-3 py-2">
           <span className="display text-muted-foreground">{i + 1}</span>
@@ -564,13 +654,9 @@ function GraphGuide() {
 function LooseEnds({ ends }: { ends: Flow[] }) {
   return (
     <Card className="space-y-3" data-tour="suivi">
-      <CardTitle className="mb-0">
-        Suivi automatique des fonds
-      </CardTitle>
+      <CardTitle className="mb-0">Suivi automatique des fonds</CardTitle>
       {ends.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Aucune piste ouverte.
-        </p>
+        <p className="text-sm text-muted-foreground">Aucune piste ouverte.</p>
       ) : (
         <>
           <p className="text-sm text-muted-foreground">Fonds arrivés ici, suite inconnue.</p>
@@ -579,14 +665,20 @@ function LooseEnds({ ends }: { ends: Flow[] }) {
               <li key={f.id} className="space-y-1.5 rounded-lg border border-border p-2.5">
                 <p className="text-sm">
                   <span className="mono font-medium">{short(f.to, 6)}</span> a reçu{" "}
-                  <strong>{f.raw !== null && f.decimals !== null ? `${formatFr(f.raw, f.decimals)} ${f.asset}` : "des fonds"}</strong>
+                  <strong>
+                    {f.raw !== null && f.decimals !== null ? `${formatFr(f.raw, f.decimals)} ${f.asset}` : "des fonds"}
+                  </strong>
                   {f.time ? ` le ${f.time.slice(0, 10)}` : ""}
                 </p>
                 <TracePanel flow={f} />
               </li>
             ))}
           </ul>
-          {ends.length > 5 && <p className="text-xs text-muted-foreground">+ {ends.length - 5} {pl(ends.length - 5, "autre", "autres")} : touchez l&apos;adresse dans le schéma.</p>}
+          {ends.length > 5 && (
+            <p className="text-xs text-muted-foreground">
+              + {ends.length - 5} {pl(ends.length - 5, "autre", "autres")} : touchez l&apos;adresse dans le schéma.
+            </p>
+          )}
         </>
       )}
     </Card>
@@ -664,48 +756,78 @@ function EmptyGraph() {
       >
         Ajoutez une première transaction depuis une fiche d&apos;adresse : le parcours de l&apos;argent se dessine ici.
       </EmptyState>
-    <Card>
-      <CardTitle icon={IconList}>Comment le remplir</CardTitle>
-      <ol className="list-decimal space-y-1 pl-5 text-sm">
-        <li>Recherchez une adresse (depuis l&apos;accueil).</li>
-        <li>
-          Dans la liste des transactions, touchez <strong>« + Graphe »</strong> pour ajouter une transaction, ou <strong>« Suivre »</strong>{" "}
-          pour que l&apos;outil suive l&apos;argent tout seul, saut après saut.
-        </li>
-        <li>Revenez ici : touchez une adresse pour ses options, glissez-la pour la déplacer, « Relier » pour poser un lien.</li>
-      </ol>
-      <p className="mt-2 text-xs text-muted-foreground">
-        Le graphe appartient au dossier ouvert (ou à la consultation libre). Il est enregistré dans cet appareil et inclus dans l&apos;export.
-      </p>
-      <a href="/aide#tutoriel" className="mt-2 inline-block text-sm text-primary underline">
-        Voir le tutoriel pas à pas
-      </a>
-    </Card>
+      <Card>
+        <CardTitle icon={IconList}>Comment le remplir</CardTitle>
+        <ol className="list-decimal space-y-1 pl-5 text-sm">
+          <li>Recherchez une adresse (depuis l&apos;accueil).</li>
+          <li>
+            Dans la liste des transactions, touchez <strong>« + Graphe »</strong> pour ajouter une transaction, ou{" "}
+            <strong>« Suivre »</strong> pour que l&apos;outil suive l&apos;argent tout seul, saut après saut.
+          </li>
+          <li>
+            Revenez ici : touchez une adresse pour ses options, glissez-la pour la déplacer, « Relier » pour poser un
+            lien.
+          </li>
+        </ol>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Le graphe appartient au dossier ouvert (ou à la consultation libre). Il est enregistré dans cet appareil et
+          inclus dans l&apos;export.
+        </p>
+        <a href="/aide#tutoriel" className="mt-2 inline-block text-sm text-primary underline">
+          Voir le tutoriel pas à pas
+        </a>
+      </Card>
     </div>
   );
 }
 
-const HL_LABEL: Record<Highlight, string> = { rouge: "Rouge", orange: "Orange", vert: "Vert", bleu: "Bleu", violet: "Violet" };
+const HL_LABEL: Record<Highlight, string> = {
+  rouge: "Rouge",
+  orange: "Orange",
+  vert: "Vert",
+  bleu: "Bleu",
+  violet: "Violet",
+};
 
 /** Options d'une adresse touchée dans le graphe. */
-function NodePanel({ project, data, arrival, onLink, onClose }: { project: Project; data: AddrData; arrival: Flow | null; onLink: () => void; onClose: () => void }) {
+function NodePanel({
+  project,
+  data,
+  arrival,
+  onLink,
+  onClose,
+}: {
+  project: Project;
+  data: AddrData;
+  arrival: Flow | null;
+  onLink: () => void;
+  onClose: () => void;
+}) {
   const [note, setNote] = useState(data.note);
   const [follow, setFollow] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (window.matchMedia("(min-width: 640px)").matches) ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (window.matchMedia("(min-width: 640px)").matches)
+      ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [data.address]);
   return (
     <div ref={ref}>
       <Sheet onClose={onClose} label={`Adresse ${CHAIN_LABELS[data.chain]}`} className="border-primary/40">
         <div className="flex items-start justify-between gap-2">
-          <CardTitle icon={IconWallet} className="mb-0">Adresse {CHAIN_LABELS[data.chain]}</CardTitle>
+          <CardTitle icon={IconWallet} className="mb-0">
+            Adresse {CHAIN_LABELS[data.chain]}
+          </CardTitle>
           <SheetClose />
         </div>
         <p className="mono break-all text-sm">{data.address}</p>
-        {[...data.mine.map((l) => ({ ...l, from: "dossier" })), ...data.pub.map((l) => ({ label: l.label, certainty: l.certainty, category: l.category, from: l.source }))].map((l, i) => (
+        {[
+          ...data.mine.map((l) => ({ ...l, from: "dossier" })),
+          ...data.pub.map((l) => ({ label: l.label, certainty: l.certainty, category: l.category, from: l.source })),
+        ].map((l, i) => (
           <div key={i} className="flex flex-wrap items-center gap-1 text-xs">
-            <Badge variant={l.category === "sanction" ? "danger" : "default"}>{CATEGORY_LABELS[l.category] ?? l.category}</Badge>
+            <Badge variant={l.category === "sanction" ? "danger" : "default"}>
+              {CATEGORY_LABELS[l.category] ?? l.category}
+            </Badge>
             <span>{l.label}</span>
             <Badge variant={l.certainty}>{CERTAINTY_LABELS[l.certainty]}</Badge>
             <span className="text-muted-foreground">({l.from})</span>
@@ -719,7 +841,11 @@ function NodePanel({ project, data, arrival, onLink, onClose }: { project: Proje
           <button type="button" className={actionCls} onClick={onLink}>
             Relier à…
           </button>
-          <button type="button" className={actionCls} onClick={() => void setWatch(data.chain, data.address, !data.watched)}>
+          <button
+            type="button"
+            className={actionCls}
+            onClick={() => void setWatch(data.chain, data.address, !data.watched)}
+          >
             {data.watched ? "Ne plus surveiller" : "Surveiller"}
           </button>
           <CopyButton text={data.address} what="Adresse" />
@@ -730,11 +856,16 @@ function NodePanel({ project, data, arrival, onLink, onClose }: { project: Proje
             <p className="text-sm">
               <strong>Où est parti l&apos;argent ?</strong>{" "}
               <span className="text-muted-foreground">
-                Dernière arrivée : {arrival.raw !== null && arrival.decimals !== null ? `${formatFr(arrival.raw, arrival.decimals)} ${arrival.asset}` : ""}{" "}
+                Dernière arrivée :{" "}
+                {arrival.raw !== null && arrival.decimals !== null
+                  ? `${formatFr(arrival.raw, arrival.decimals)} ${arrival.asset}`
+                  : ""}{" "}
                 {arrival.time ? `le ${arrival.time.slice(0, 10)}` : ""}.
               </span>
             </p>
-            {follow ? <TracePanel flow={arrival} defaultOpen /> : (
+            {follow ? (
+              <TracePanel flow={arrival} defaultOpen />
+            ) : (
               <Button size="sm" variant="accent" onClick={() => setFollow(true)}>
                 Suivre les fonds
               </Button>
@@ -752,13 +883,19 @@ function NodePanel({ project, data, arrival, onLink, onClose }: { project: Proje
                 aria-pressed={data.highlight === h}
                 aria-label={HL_LABEL[h]}
                 title={HL_LABEL[h]}
-                onClick={() => void setAddressHighlight(project.id, data.chain, data.address, data.highlight === h ? null : h)}
+                onClick={() =>
+                  void setAddressHighlight(project.id, data.chain, data.address, data.highlight === h ? null : h)
+                }
                 className={`size-9 rounded-full border-2 ${data.highlight === h ? "ring-2 ring-foreground ring-offset-2 ring-offset-card" : ""}`}
                 style={{ background: HL_COLOR[h], borderColor: HL_COLOR[h] }}
               />
             ))}
             {data.highlight && (
-              <button type="button" className="text-xs underline" onClick={() => void setAddressHighlight(project.id, data.chain, data.address, null)}>
+              <button
+                type="button"
+                className="text-xs underline"
+                onClick={() => void setAddressHighlight(project.id, data.chain, data.address, null)}
+              >
                 Retirer la couleur
               </button>
             )}
@@ -775,7 +912,6 @@ function NodePanel({ project, data, arrival, onLink, onClose }: { project: Proje
             rows={2}
             className={cn(fieldClass, "min-h-0 rounded-md p-2 text-sm font-normal")}
           />
-          
         </label>
 
         <button
@@ -805,15 +941,15 @@ function EdgePanel({ project, flows, onClose }: { project: Project; flows: Flow[
   const f0 = flows[0];
   return (
     <Sheet onClose={onClose} label={`${flows.length} flux de ${short(f0.from, 6)} vers ${short(f0.to, 6)}`}>
-          <div className="flex items-start justify-between gap-2">
-            <CardTitle>
-              {flows.length} flux de {short(f0.from, 6)} vers {short(f0.to, 6)}
-            </CardTitle>
-            <SheetClose />
-          </div>
-          {flows.map((f) => (
-            <FlowItem key={f.id} projectId={project.id} f={f} />
-          ))}
+      <div className="flex items-start justify-between gap-2">
+        <CardTitle>
+          {flows.length} flux de {short(f0.from, 6)} vers {short(f0.to, 6)}
+        </CardTitle>
+        <SheetClose />
+      </div>
+      {flows.map((f) => (
+        <FlowItem key={f.id} projectId={project.id} f={f} />
+      ))}
     </Sheet>
   );
 }
@@ -860,7 +996,12 @@ function FlowItem({ projectId, f }: { projectId: string; f: Flow }) {
         </select>
       </label>
       <label className="flex items-center gap-2 text-xs">
-        <input type="checkbox" className={checkClass} checked={f.highlight} onChange={(e) => void updateFlow(projectId, f.id, { highlight: e.target.checked })} />
+        <input
+          type="checkbox"
+          className={checkClass}
+          checked={f.highlight}
+          onChange={(e) => void updateFlow(projectId, f.id, { highlight: e.target.checked })}
+        />
         Mettre cette flèche en évidence (trait épais)
       </label>
       <textarea
@@ -890,33 +1031,51 @@ function FlowItem({ projectId, f }: { projectId: string; f: Flow }) {
 }
 
 /** Lien posé par l'enquêteur entre deux adresses touchées dans le graphe (ex. « même personne », « échange hors blockchain »). */
-function LinkDialog({ from, to, onDone, onCancel }: { from: LayoutNode; to: LayoutNode; onDone: () => void; onCancel: () => void }) {
+function LinkDialog({
+  from,
+  to,
+  onDone,
+  onCancel,
+}: {
+  from: LayoutNode;
+  to: LayoutNode;
+  onDone: () => void;
+  onCancel: () => void;
+}) {
   const [certainty, setCertainty] = useState<Certainty>("hypothese");
   const [note, setNote] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (window.matchMedia("(min-width: 640px)").matches) ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (window.matchMedia("(min-width: 640px)").matches)
+      ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, []);
   const sameChain = from.chain === to.chain;
   return (
     <div ref={ref}>
       <Card className="space-y-3 border-primary/40">
-        <CardTitle icon={IconRoute} className="mb-0">Relier deux adresses</CardTitle>
+        <CardTitle icon={IconRoute} className="mb-0">
+          Relier deux adresses
+        </CardTitle>
         <p className="text-sm">
-          <span className="mono">{short(from.address, 6)}</span> <span aria-hidden>→</span> <span className="mono">{short(to.address, 6)}</span>
+          <span className="mono">{short(from.address, 6)}</span> <span aria-hidden>→</span>{" "}
+          <span className="mono">{short(to.address, 6)}</span>
         </p>
         {!sameChain ? (
           <p className="text-sm text-destructive">
-            Ces adresses sont sur deux blockchains différentes ({CHAIN_LABELS[from.chain]}, {CHAIN_LABELS[to.chain]}) : un lien ne peut relier que deux
-            adresses d&apos;un même réseau. Pour un passage d&apos;un réseau à l&apos;autre (pont), notez-le sur chaque adresse.
+            Ces adresses sont sur deux blockchains différentes ({CHAIN_LABELS[from.chain]}, {CHAIN_LABELS[to.chain]}) :
+            un lien ne peut relier que deux adresses d&apos;un même réseau. Pour un passage d&apos;un réseau à
+            l&apos;autre (pont), notez-le sur chaque adresse.
           </p>
         ) : (
           <form
             className="space-y-3"
             onSubmit={async (e) => {
               e.preventDefault();
-              if (!note.trim()) return setMsg("Écrivez en une phrase pourquoi vous reliez ces adresses : c'est ce qui permettra de relire le dossier.");
+              if (!note.trim())
+                return setMsg(
+                  "Écrivez en une phrase pourquoi vous reliez ces adresses : c'est ce qui permettra de relire le dossier.",
+                );
               await addFlows([
                 {
                   kind: "lien",
@@ -942,10 +1101,20 @@ function LinkDialog({ from, to, onDone, onCancel }: { from: LayoutNode; to: Layo
                 Ce lien est… <Term id="certitude" icon />
               </legend>
               {(["etabli", "probable", "hypothese"] as const).map((c) => (
-                <label key={c} className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2 text-sm ${certainty === c ? "border-primary bg-primary/5" : "border-border"}`}>
-                  <input type="radio" name="certainty" className={cn(checkClass, "mt-0.5")} checked={certainty === c} onChange={() => setCertainty(c)} />
+                <label
+                  key={c}
+                  className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2 text-sm ${certainty === c ? "border-primary bg-primary/5" : "border-border"}`}
+                >
+                  <input
+                    type="radio"
+                    name="certainty"
+                    className={cn(checkClass, "mt-0.5")}
+                    checked={certainty === c}
+                    onChange={() => setCertainty(c)}
+                  />
                   <span>
-                    <strong>{CERTAINTY_LABELS[c]}</strong> <span className="text-xs text-muted-foreground">— {CERTAINTY_HELP[c]}</span>
+                    <strong>{CERTAINTY_LABELS[c]}</strong>{" "}
+                    <span className="text-xs text-muted-foreground">— {CERTAINTY_HELP[c]}</span>
                   </span>
                 </label>
               ))}

@@ -55,7 +55,9 @@ describe("adresses retrouvées dans un texte lu sur une image", () => {
 
 describe("addressesFromText : lectures réelles de tesseract", () => {
   it("bc1 lu « bcl », q lu g, l lu 1 et | sur deux lignes", () => {
-    const r = addressesFromText("Adresse du destinataire\nbclgarOsrrr7xfkvy51643|\nydnw9re59gtzzwf5mdq\nMontant : 0,25 BTC");
+    const r = addressesFromText(
+      "Adresse du destinataire\nbclgarOsrrr7xfkvy51643|\nydnw9re59gtzzwf5mdq\nMontant : 0,25 BTC",
+    );
     expect(r.map((a) => a.address)).toEqual(["bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq"]);
     expect(r[0].corrected).toBe(true);
   });
@@ -74,10 +76,16 @@ describe("addressesFromText : lecture après agrandissement", () => {
 
 describe("addressesFromText : photo d'un papier", () => {
   it("casse et j lu i (seuil local, mise en page automatique)", () => {
-    expect(addressesFromText("sur I'adresse suivante :\nTR7NHQjeKQxGTCi8q8ZY4pL8otSzgjLi6t\nle 12 novembre").map((a) => a.address)).toEqual(["TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"]);
+    expect(
+      addressesFromText("sur I'adresse suivante :\nTR7NHQjeKQxGTCi8q8ZY4pL8otSzgjLi6t\nle 12 novembre").map(
+        (a) => a.address,
+      ),
+    ).toEqual(["TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"]);
   });
   it("zone encadrée, une erreur", () => {
-    expect(addressesFromText("TR7NHqjeKQxGTCi8q8ZY4pL8otSzgiLj6t").map((a) => a.address)).toEqual(["TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"]);
+    expect(addressesFromText("TR7NHqjeKQxGTCi8q8ZY4pL8otSzgiLj6t").map((a) => a.address)).toEqual([
+      "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+    ]);
   });
 });
 
@@ -95,7 +103,11 @@ describe("addressesFromText : lectures PaddleOCR (photos du banc d'essai)", () =
     expect(r).toEqual([{ chain: "ethereum", address: ETH, verified: true, corrected: true }]);
   });
   it("0x : « 0 » initial perdu au bord de l'image", () => {
-    expect(addressesFromText(`Réseau ERC20\n${ETH.slice(1)}`)[0]).toMatchObject({ address: ETH, verified: true, corrected: true });
+    expect(addressesFromText(`Réseau ERC20\n${ETH.slice(1)}`)[0]).toMatchObject({
+      address: ETH,
+      verified: true,
+      corrected: true,
+    });
   });
   it("0x en casse mélangée fausse et non corrigeable : rien, jamais de repli en minuscules", () => {
     expect(addressesFromText("0xDE0B295669a9FD93d5F28D9Ec85E40f4cb697BAe")).toEqual([]);

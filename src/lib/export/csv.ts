@@ -11,7 +11,11 @@ import { eurPlain, PRICE_SOURCE, type PriceTable } from "@/lib/prices/pairs";
  */
 
 const DIRECTION: Record<SeenTransfer["direction"], string> = { in: "Entrant", out: "Sortant", self: "Vers soi-même" };
-const STATUS: Record<SeenTransfer["status"], string> = { confirmed: "Confirmée", pending: "Non confirmée", failed: "Échouée" };
+const STATUS: Record<SeenTransfer["status"], string> = {
+  confirmed: "Confirmée",
+  pending: "Non confirmée",
+  failed: "Échouée",
+};
 
 /** Protège une cellule : guillemets, et neutralisation des formules (=, +, -, @) pour les tableurs. */
 export function csvCell(v: string | number | null): string {
@@ -33,7 +37,9 @@ export function buildTransfersCsv(p: Project, prices?: PriceTable): string {
     if (!cur || rank[f.certainty] > rank[cur]) inGraph.set(k, f.certainty);
   }
   const labels = (chain: SeenTransfer["chain"], a: string) =>
-    (p.addresses.find((x) => x.chain === chain && x.address === a)?.labels ?? []).map((l) => `${l.label} (${CERTAINTY_LABELS[l.certainty]})`).join(" | ");
+    (p.addresses.find((x) => x.chain === chain && x.address === a)?.labels ?? [])
+      .map((l) => `${l.label} (${CERTAINTY_LABELS[l.certainty]})`)
+      .join(" | ");
 
   const header = [
     "Blockchain",
@@ -76,7 +82,10 @@ export function buildTransfersCsv(p: Project, prices?: PriceTable): string {
         eurPlain(prices, t),
         t.counterparties.join(" | "),
         t.counterpartyCount,
-        t.counterparties.map((c) => labels(t.chain, c)).filter(Boolean).join(" | "),
+        t.counterparties
+          .map((c) => labels(t.chain, c))
+          .filter(Boolean)
+          .join(" | "),
         t.note ?? "",
         t.fee === null ? "" : decimalFr(t.fee, 8),
         t.txid,
@@ -88,6 +97,11 @@ export function buildTransfersCsv(p: Project, prices?: PriceTable): string {
     });
   const lines = [header, ...rows].map((r) => r.map(csvCell).join(";"));
   lines.push("", csvCell(NOTICE));
-  if (prices) lines.push(csvCell(`Valeur estimée : montant × cours moyen en euros du jour UTC de la transaction (${PRICE_SOURCE}) ; cours hebdomadaire pour les dates de plus de deux ans. Indicatif.`));
+  if (prices)
+    lines.push(
+      csvCell(
+        `Valeur estimée : montant × cours moyen en euros du jour UTC de la transaction (${PRICE_SOURCE}) ; cours hebdomadaire pour les dates de plus de deux ans. Indicatif.`,
+      ),
+    );
   return `﻿${lines.join("\r\n")}\r\n`;
 }

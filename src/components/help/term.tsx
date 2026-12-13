@@ -43,7 +43,11 @@ export function Term({ id, children, icon = false }: { id: string; children?: Re
         {icon ? "?" : (children ?? entry.term)}
       </button>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] sm:items-center" onClick={() => setOpen(false)} role="presentation">
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] sm:items-center"
+          onClick={() => setOpen(false)}
+          role="presentation"
+        >
           <div
             role="dialog"
             aria-modal="true"

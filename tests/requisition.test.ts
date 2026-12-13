@@ -8,7 +8,17 @@ const project = {
     { chain: "tron" as const, address: DEP, labels: [{ label: "Binance (dépôt)", category: "plateforme" }] },
     { chain: "tron" as const, address: "TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81", labels: [] },
   ],
-  flows: [{ chain: "tron" as const, to: DEP, txid: "abc", time: "2026-01-02T03:04:05.000Z", raw: "1500000", decimals: 6, asset: "USDT" }],
+  flows: [
+    {
+      chain: "tron" as const,
+      to: DEP,
+      txid: "abc",
+      time: "2026-01-02T03:04:05.000Z",
+      raw: "1500000",
+      decimals: 6,
+      asset: "USDT",
+    },
+  ],
 };
 
 describe("réquisition", () => {
@@ -22,7 +32,9 @@ describe("réquisition", () => {
   it("l'adresse transmise par une fiche est cochée", () => {
     const c = candidates(project, { chain: "tron", address: "TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81" });
     expect(c.filter((x) => x.suggested)).toHaveLength(2);
-    expect(candidates(null, { chain: "ethereum", address: "0xabc" })).toEqual([expect.objectContaining({ suggested: true, ref: "ethereum:0xabc" })]);
+    expect(candidates(null, { chain: "ethereum", address: "0xabc" })).toEqual([
+      expect.objectContaining({ suggested: true, ref: "ethereum:0xabc" }),
+    ]);
   });
 
   it("texte français : cadre, transaction, montant, demandes", () => {
@@ -36,7 +48,9 @@ describe("réquisition", () => {
       frame: "flagrance",
       offence: "",
       date: "2026-12-03",
-      items: candidates(project, null).slice(0, 1).map((c) => c.item),
+      items: candidates(project, null)
+        .slice(0, 1)
+        .map((c) => c.item),
     });
     expect(t).toContain("article 60-1");
     expect(t).toContain("2026/123");
@@ -47,7 +61,19 @@ describe("réquisition", () => {
   });
 
   it("demande de gel en anglais", () => {
-    const t = buildRequest({ kind: "gel", lang: "en", asset: "USDT", recipient: "Tether", unit: "", officer: "", procedure: "", frame: "instruction", offence: "fraud", date: "2026-12-03", items: [] });
+    const t = buildRequest({
+      kind: "gel",
+      lang: "en",
+      asset: "USDT",
+      recipient: "Tether",
+      unit: "",
+      officer: "",
+      procedure: "",
+      frame: "instruction",
+      offence: "fraud",
+      date: "2026-12-03",
+      items: [],
+    });
     expect(t).toContain("issuer of USDT");
     expect(t).toContain("article 99-3");
   });

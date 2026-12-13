@@ -40,9 +40,26 @@ export function Box({
 }) {
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx={8} fill={fill} stroke={color} strokeWidth={1.5} strokeDasharray={dashed ? "4 3" : undefined} />
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        rx={8}
+        fill={fill}
+        stroke={color}
+        strokeWidth={1.5}
+        strokeDasharray={dashed ? "4 3" : undefined}
+      />
       {title && (
-        <text x={x + w / 2} y={y + (sub ? h / 2 - 3 : h / 2 + 4)} textAnchor="middle" fontSize={12} fontWeight={600} fill={C.fg}>
+        <text
+          x={x + w / 2}
+          y={y + (sub ? h / 2 - 3 : h / 2 + 4)}
+          textAnchor="middle"
+          fontSize={12}
+          fontWeight={600}
+          fill={C.fg}
+        >
           {title}
         </text>
       )}
@@ -59,7 +76,15 @@ export function Arrow({ d, color = C.muted, dashed, id }: { d: string; color?: s
   return (
     <g>
       <defs>
-        <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <marker
+          id={id}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
           <path d="M0,0 L10,5 L0,10 z" fill={color} />
         </marker>
       </defs>
@@ -68,7 +93,23 @@ export function Arrow({ d, color = C.muted, dashed, id }: { d: string; color?: s
   );
 }
 
-export function Label({ x, y, children, color = C.muted, size = 10, anchor = "middle", weight }: { x: number; y: number; children: ReactNode; color?: string; size?: number; anchor?: "start" | "middle" | "end"; weight?: number }) {
+export function Label({
+  x,
+  y,
+  children,
+  color = C.muted,
+  size = 10,
+  anchor = "middle",
+  weight,
+}: {
+  x: number;
+  y: number;
+  children: ReactNode;
+  color?: string;
+  size?: number;
+  anchor?: "start" | "middle" | "end";
+  weight?: number;
+}) {
   return (
     <text x={x} y={y} textAnchor={anchor} fontSize={size} fill={color} fontWeight={weight}>
       {children}
@@ -100,7 +141,15 @@ export function Lines({
 }) {
   const g = gap ?? size + 3;
   return (
-    <text x={x} y={y} textAnchor={anchor} fontSize={size} fill={color} fontWeight={weight} fontFamily={mono ? MONO : undefined}>
+    <text
+      x={x}
+      y={y}
+      textAnchor={anchor}
+      fontSize={size}
+      fill={color}
+      fontWeight={weight}
+      fontFamily={mono ? MONO : undefined}
+    >
       {lines.map((l, i) => (
         <tspan key={i} x={x} dy={i === 0 ? 0 : g}>
           {l}
@@ -134,8 +183,26 @@ export function Card({
 }) {
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx={8} fill={tint ? color : C.card} fillOpacity={tint ? 0.08 : 1} stroke={color} strokeWidth={1.5} strokeDasharray={dashed ? "4 3" : undefined} />
-      <text x={x + w / 2} y={y + 16} textAnchor="middle" fontSize={11} fontWeight={600} fill={color === C.line ? C.fg : color}>
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        rx={8}
+        fill={tint ? color : C.card}
+        fillOpacity={tint ? 0.08 : 1}
+        stroke={color}
+        strokeWidth={1.5}
+        strokeDasharray={dashed ? "4 3" : undefined}
+      />
+      <text
+        x={x + w / 2}
+        y={y + 16}
+        textAnchor="middle"
+        fontSize={11}
+        fontWeight={600}
+        fill={color === C.line ? C.fg : color}
+      >
         {title}
       </text>
       <Lines x={x + w / 2} y={y + 30} lines={lines} size={9.5} gap={12} />

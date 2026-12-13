@@ -10,7 +10,17 @@ import { Arrow, Box, C, Card, Label, Lines, MONO, Num } from "./diagram-kit";
 function Gear({ x, y, label = "SHA-256" }: { x: number; y: number; label?: string }) {
   return (
     <g>
-      <rect x={x} y={y} width={64} height={34} rx={17} fill={C.primary} fillOpacity={0.12} stroke={C.primary} strokeWidth={1.5} />
+      <rect
+        x={x}
+        y={y}
+        width={64}
+        height={34}
+        rx={17}
+        fill={C.primary}
+        fillOpacity={0.12}
+        stroke={C.primary}
+        strokeWidth={1.5}
+      />
       <text x={x + 32} y={y + 21} textAnchor="middle" fontSize={11} fontWeight={700} fill={C.primary}>
         {label}
       </text>
@@ -54,7 +64,17 @@ function Hachage() {
             <Arrow id={`hach-a${i}`} d={`M118,${y + 22} L136,${y + 22}`} />
             <Gear x={138} y={y + 5} />
             <Arrow id={`hach-b${i}`} d={`M204,${y + 22} L222,${y + 22}`} />
-            <rect x={224} y={y} width={132} height={44} rx={8} fill={r.c} fillOpacity={0.08} stroke={r.c} strokeWidth={1.5} />
+            <rect
+              x={224}
+              y={y}
+              width={132}
+              height={44}
+              rx={8}
+              fill={r.c}
+              fillOpacity={0.08}
+              stroke={r.c}
+              strokeWidth={1.5}
+            />
             <Lines x={290} y={y + 19} lines={r.out} size={10} mono color={C.fg} gap={14} />
           </g>
         );
@@ -64,7 +84,17 @@ function Hachage() {
       </Label>
       {pills.map((p, i) => (
         <g key={p.t}>
-          <rect x={4 + i * 89} y={150} width={84} height={26} rx={13} fill={p.c} fillOpacity={0.12} stroke={p.c} strokeWidth={1.2} />
+          <rect
+            x={4 + i * 89}
+            y={150}
+            width={84}
+            height={26}
+            rx={13}
+            fill={p.c}
+            fillOpacity={0.12}
+            stroke={p.c}
+            strokeWidth={1.2}
+          />
           <Label x={46 + i * 89} y={167} size={10} color={p.c} weight={600}>
             {p.t}
           </Label>
@@ -74,7 +104,10 @@ function Hachage() {
         x={180}
         y={194}
         size={9.5}
-        lines={["Impossible de remonter à l'entrée · même entrée = même empreinte ·", "deux entrées n'ont jamais la même · un détail change tout"]}
+        lines={[
+          "Impossible de remonter à l'entrée · même entrée = même empreinte ·",
+          "deux entrées n'ont jamais la même · un détail change tout",
+        ]}
       />
     </svg>
   );
@@ -84,7 +117,12 @@ function Key({ x, y, color, label }: { x: number; y: number; color: string; labe
   return (
     <g>
       <circle cx={x + 8} cy={y + 8} r={6.5} fill="none" stroke={color} strokeWidth={2.5} />
-      <path d={`M${x + 14},${y + 8} L${x + 30},${y + 8} M${x + 26},${y + 8} L${x + 26},${y + 13} M${x + 21},${y + 8} L${x + 21},${y + 12}`} stroke={color} strokeWidth={2.5} fill="none" />
+      <path
+        d={`M${x + 14},${y + 8} L${x + 30},${y + 8} M${x + 26},${y + 8} L${x + 26},${y + 13} M${x + 21},${y + 8} L${x + 21},${y + 12}`}
+        stroke={color}
+        strokeWidth={2.5}
+        fill="none"
+      />
       <Label x={x + 16} y={y + 28} size={9.5} color={color} weight={600}>
         {label}
       </Label>
@@ -93,7 +131,13 @@ function Key({ x, y, color, label }: { x: number; y: number; color: string; labe
 }
 
 function Asymetrique() {
-  const lane = (y: number, title: string, items: { t: string; s?: string; key?: [string, string] }[], tag: string, tagColor: string) => (
+  const lane = (
+    y: number,
+    title: string,
+    items: { t: string; s?: string; key?: [string, string] }[],
+    tag: string,
+    tagColor: string,
+  ) => (
     <g>
       <Label x={6} y={y} size={11} weight={700} anchor="start" color={tagColor}>
         {title}
@@ -118,14 +162,26 @@ function Asymetrique() {
       {lane(
         14,
         "Confidentialité : chiffrer",
-        [{ t: "Texte", s: "en clair" }, { t: "", key: [C.in, "clé publique"] }, { t: "Chiffré", s: "illisible" }, { t: "", key: [C.danger, "clé privée"] }, { t: "Texte", s: "lisible" }],
+        [
+          { t: "Texte", s: "en clair" },
+          { t: "", key: [C.in, "clé publique"] },
+          { t: "Chiffré", s: "illisible" },
+          { t: "", key: [C.danger, "clé privée"] },
+          { t: "Texte", s: "lisible" },
+        ],
         "c",
         C.primary,
       )}
       {lane(
         108,
         "Authenticité : signer",
-        [{ t: "Message", s: "paiement" }, { t: "", key: [C.danger, "clé privée"] }, { t: "Signé", s: "signature" }, { t: "", key: [C.in, "clé publique"] }, { t: "Vérifié ✓", s: "valide" }],
+        [
+          { t: "Message", s: "paiement" },
+          { t: "", key: [C.danger, "clé privée"] },
+          { t: "Signé", s: "signature" },
+          { t: "", key: [C.in, "clé publique"] },
+          { t: "Vérifié ✓", s: "valide" },
+        ],
         "s",
         C.in,
       )}
@@ -133,7 +189,10 @@ function Asymetrique() {
         x={180}
         y={186}
         size={9.5}
-        lines={["Une paire de clés : la privée reste secrète, la publique se partage.", "Un paiement crypto est un message signé par la clé privée."]}
+        lines={[
+          "Une paire de clés : la privée reste secrète, la publique se partage.",
+          "Un paiement crypto est un message signé par la clé privée.",
+        ]}
       />
     </svg>
   );
@@ -198,7 +257,17 @@ function Minage() {
           </text>
         </g>
       ))}
-      <rect x={14} y={110} width={104} height={18} rx={4} fill={C.danger} fillOpacity={0.12} stroke={C.danger} strokeWidth={1.2} />
+      <rect
+        x={14}
+        y={110}
+        width={104}
+        height={18}
+        rx={4}
+        fill={C.danger}
+        fillOpacity={0.12}
+        stroke={C.danger}
+        strokeWidth={1.2}
+      />
       <Label x={66} y={123} size={10} weight={700} color={C.danger}>
         nonce : ? (essais)
       </Label>
@@ -208,12 +277,34 @@ function Minage() {
         const y = 16 + i * 40;
         return (
           <g key={i}>
-            <Arrow id={`min-b${i}`} d={`M212,72 L230,${y + 14}`} color={t.ok ? C.in : C.muted} dashed={t.ok ? undefined : "3 3"} />
-            <rect x={232} y={y} width={124} height={30} rx={6} fill={t.ok ? C.in : C.card} fillOpacity={t.ok ? 0.1 : 1} stroke={t.ok ? C.in : C.line} strokeWidth={1.5} />
+            <Arrow
+              id={`min-b${i}`}
+              d={`M212,72 L230,${y + 14}`}
+              color={t.ok ? C.in : C.muted}
+              dashed={t.ok ? undefined : "3 3"}
+            />
+            <rect
+              x={232}
+              y={y}
+              width={124}
+              height={30}
+              rx={6}
+              fill={t.ok ? C.in : C.card}
+              fillOpacity={t.ok ? 0.1 : 1}
+              stroke={t.ok ? C.in : C.line}
+              strokeWidth={1.5}
+            />
             <text x={238} y={y + 12} fontSize={8.5} fill={C.muted}>
               {t.n}
             </text>
-            <text x={238} y={y + 24} fontSize={9.5} fontFamily={MONO} fill={t.ok ? C.in : C.danger} fontWeight={t.ok ? 700 : 400}>
+            <text
+              x={238}
+              y={y + 24}
+              fontSize={9.5}
+              fontFamily={MONO}
+              fill={t.ok ? C.in : C.danger}
+              fontWeight={t.ok ? 700 : 400}
+            >
               {t.h} {t.ok ? "✓" : "✗"}
             </text>
           </g>
@@ -223,7 +314,11 @@ function Minage() {
         x={180}
         y={154}
         size={10}
-        lines={["Le mineur change le nonce des milliards de fois", "jusqu'à une empreinte qui commence par assez de zéros.", "Le premier qui trouve gagne la récompense."]}
+        lines={[
+          "Le mineur change le nonce des milliards de fois",
+          "jusqu'à une empreinte qui commence par assez de zéros.",
+          "Le premier qui trouve gagne la récompense.",
+        ]}
       />
       <Label x={180} y={200} size={9.5} color={C.primary} weight={600}>
         Difficulté réglée tous les 2 016 blocs : ≈ 1 bloc / 10 min
@@ -253,8 +348,24 @@ function Halving() {
         const x = 12 + i * 57;
         return (
           <g key={year}>
-            <rect x={x} y={base - h} width={46} height={h} rx={4} fill={C.probable} fillOpacity={i === 5 ? 0.35 : 0.85} />
-            <text x={x + 23} y={base - h - 5} textAnchor="middle" fontSize={10} fontWeight={700} fill={C.fg} fontFamily={MONO}>
+            <rect
+              x={x}
+              y={base - h}
+              width={46}
+              height={h}
+              rx={4}
+              fill={C.probable}
+              fillOpacity={i === 5 ? 0.35 : 0.85}
+            />
+            <text
+              x={x + 23}
+              y={base - h - 5}
+              textAnchor="middle"
+              fontSize={10}
+              fontWeight={700}
+              fill={C.fg}
+              fontFamily={MONO}
+            >
               {lab}
             </text>
             <text x={x + 23} y={base + 14} textAnchor="middle" fontSize={10} fill={C.muted} fontFamily={MONO}>
@@ -273,7 +384,21 @@ function Halving() {
   );
 }
 
-function Step({ x, y, n, title, lines, color = C.primary }: { x: number; y: number; n: number; title: string; lines: string[]; color?: string }) {
+function Step({
+  x,
+  y,
+  n,
+  title,
+  lines,
+  color = C.primary,
+}: {
+  x: number;
+  y: number;
+  n: number;
+  title: string;
+  lines: string[];
+  color?: string;
+}) {
   return (
     <g>
       <rect x={x} y={y} width={108} height={62} rx={8} fill={C.card} stroke={color} strokeWidth={1.5} />
@@ -295,7 +420,14 @@ function Cheminement() {
       <Arrow id="che-2" d="M234,39 L246,39" />
       <Step x={248} y={8} n={3} title="Mempool" lines={["salle d'attente", "(non confirmée)"]} color={C.probable} />
       <Arrow id="che-3" d="M302,70 L302,96" />
-      <Step x={248} y={98} n={4} title="Sélection" lines={["mineur / validateur", "frais élevés d'abord"]} color={C.hyp} />
+      <Step
+        x={248}
+        y={98}
+        n={4}
+        title="Sélection"
+        lines={["mineur / validateur", "frais élevés d'abord"]}
+        color={C.hyp}
+      />
       <Arrow id="che-4" d="M248,129 L236,129" />
       <Step x={126} y={98} n={5} title="Nouveau bloc" lines={["ajouté à la chaîne", "1re confirmation"]} color={C.in} />
       <Arrow id="che-5" d="M126,129 L114,129" />
@@ -360,7 +492,10 @@ function Fork() {
         x={180}
         y={192}
         size={10}
-        lines={["En haut : Bitcoin (BTC). En bas : Bitcoin Cash (BCH). Les soldes d'avant", "la séparation existent sur les deux chaînes."]}
+        lines={[
+          "En haut : Bitcoin (BTC). En bas : Bitcoin Cash (BCH). Les soldes d'avant",
+          "la séparation existent sur les deux chaînes.",
+        ]}
       />
     </svg>
   );
@@ -398,7 +533,10 @@ function Arbre() {
         x={180}
         y={186}
         size={10}
-        lines={["Seed ou xprv : tout le portefeuille, fonds compris.", "xpub : toutes les adresses en lecture seule. Clé privée : une seule adresse."]}
+        lines={[
+          "Seed ou xprv : tout le portefeuille, fonds compris.",
+          "xpub : toutes les adresses en lecture seule. Clé privée : une seule adresse.",
+        ]}
       />
     </svg>
   );
@@ -407,15 +545,42 @@ function Arbre() {
 function Gas() {
   return (
     <svg viewBox="0 0 360 206">
-      <Card x={4} y={10} w={92} h={56} title="Gas utilisé" lines={["travail", "21 000 (envoi)"]} color={C.primary} tint />
+      <Card
+        x={4}
+        y={10}
+        w={92}
+        h={56}
+        title="Gas utilisé"
+        lines={["travail", "21 000 (envoi)"]}
+        color={C.primary}
+        tint
+      />
       <Label x={106} y={44} size={16} weight={700} color={C.fg}>
         ×
       </Label>
-      <Card x={116} y={10} w={92} h={56} title="Frais de base" lines={["selon l'affluence", "en gwei"]} color={C.danger} tint />
+      <Card
+        x={116}
+        y={10}
+        w={92}
+        h={56}
+        title="Frais de base"
+        lines={["selon l'affluence", "en gwei"]}
+        color={C.danger}
+        tint
+      />
       <Label x={218} y={44} size={16} weight={700} color={C.fg}>
         +
       </Label>
-      <Card x={228} y={10} w={128} h={56} title="Pourboire" lines={["pour passer avant", "en gwei"]} color={C.in} tint />
+      <Card
+        x={228}
+        y={10}
+        w={128}
+        h={56}
+        title="Pourboire"
+        lines={["pour passer avant", "en gwei"]}
+        color={C.in}
+        tint
+      />
       <Arrow id="gas-a" d="M162,68 L162,92" color={C.danger} />
       <Arrow id="gas-b" d="M292,68 L292,92" color={C.in} />
       <Box x={110} y={94} w={104} h={34} title="Brûlé" sub="ETH détruit" color={C.danger} />
@@ -434,8 +599,25 @@ function Gas() {
 function Pool() {
   return (
     <svg viewBox="0 0 360 214">
-      <Card x={4} y={14} w={100} h={62} title="Fournisseurs" lines={["déposent ETH", "et USDT, touchent", "une part des frais"]} color={C.in} />
-      <ellipse cx={180} cy={92} rx={62} ry={48} fill={C.primary} fillOpacity={0.08} stroke={C.primary} strokeWidth={1.5} />
+      <Card
+        x={4}
+        y={14}
+        w={100}
+        h={62}
+        title="Fournisseurs"
+        lines={["déposent ETH", "et USDT, touchent", "une part des frais"]}
+        color={C.in}
+      />
+      <ellipse
+        cx={180}
+        cy={92}
+        rx={62}
+        ry={48}
+        fill={C.primary}
+        fillOpacity={0.08}
+        stroke={C.primary}
+        strokeWidth={1.5}
+      />
       <Label x={180} y={76} size={11} weight={700} color={C.primary}>
         Pool (contrat)
       </Label>
@@ -445,7 +627,15 @@ function Pool() {
       <Label x={180} y={108} size={10} color={C.fg}>
         réserve USDT
       </Label>
-      <Card x={256} y={14} w={100} h={62} title="Utilisateur" lines={["échange 1 ETH", "contre des USDT", "sans inscription"]} color={C.hyp} />
+      <Card
+        x={256}
+        y={14}
+        w={100}
+        h={62}
+        title="Utilisateur"
+        lines={["échange 1 ETH", "contre des USDT", "sans inscription"]}
+        color={C.hyp}
+      />
       <Arrow id="pool-a" d="M104,52 L122,70" color={C.in} />
       <Arrow id="pool-b" d="M256,46 L238,66" color={C.hyp} />
       <Arrow id="pool-c" d="M238,112 L262,128" color={C.hyp} dashed="4 3" />
@@ -459,7 +649,10 @@ function Pool() {
         x={180}
         y={170}
         size={10}
-        lines={["Sur l'explorateur : un envoi vers le contrat, puis un autre jeton", "qui revient. Aucun titulaire de compte : on suit le jeton obtenu."]}
+        lines={[
+          "Sur l'explorateur : un envoi vers le contrat, puis un autre jeton",
+          "qui revient. Aucun titulaire de compte : on suit le jeton obtenu.",
+        ]}
       />
     </svg>
   );
@@ -468,14 +661,34 @@ function Pool() {
 function Pont() {
   return (
     <svg viewBox="0 0 360 214">
-      <rect x={4} y={8} width={120} height={150} rx={10} fill={C.primary} fillOpacity={0.05} stroke={C.primary} strokeOpacity={0.5} />
+      <rect
+        x={4}
+        y={8}
+        width={120}
+        height={150}
+        rx={10}
+        fill={C.primary}
+        fillOpacity={0.05}
+        stroke={C.primary}
+        strokeOpacity={0.5}
+      />
       <Label x={64} y={26} size={11} weight={700} color={C.primary}>
         Réseau A
       </Label>
       <Box x={10} y={38} w={108} h={34} title="0xAbc…" sub="envoie 1 000 USDC" />
       <Box x={10} y={98} w={108} h={40} title="Contrat du pont" sub="USDC bloqués" color={C.primary} />
       <Arrow id="pont-a" d="M64,72 L64,96" color={C.primary} />
-      <rect x={236} y={8} width={120} height={150} rx={10} fill={C.in} fillOpacity={0.05} stroke={C.in} strokeOpacity={0.5} />
+      <rect
+        x={236}
+        y={8}
+        width={120}
+        height={150}
+        rx={10}
+        fill={C.in}
+        fillOpacity={0.05}
+        stroke={C.in}
+        strokeOpacity={0.5}
+      />
       <Label x={296} y={26} size={11} weight={700} color={C.in}>
         Réseau B
       </Label>
@@ -491,7 +704,10 @@ function Pont() {
         x={180}
         y={180}
         size={10}
-        lines={["Les fonds « sautent » d'un réseau à l'autre : chercher la transaction", "d'arrivée sur le réseau B (même heure, montant moins les frais)."]}
+        lines={[
+          "Les fonds « sautent » d'un réseau à l'autre : chercher la transaction",
+          "d'arrivée sur le réseau B (même heure, montant moins les frais).",
+        ]}
       />
     </svg>
   );
@@ -518,7 +734,16 @@ function Nft() {
       </Label>
       {fields.map(([k, v], i) => (
         <g key={k}>
-          <rect x={134} y={10 + i * 35} width={222} height={29} rx={6} fill={C.card} stroke={C.line} strokeWidth={1.2} />
+          <rect
+            x={134}
+            y={10 + i * 35}
+            width={222}
+            height={29}
+            rx={6}
+            fill={C.card}
+            stroke={C.line}
+            strokeWidth={1.2}
+          />
           <text x={142} y={28 + i * 35} fontSize={10.5} fontWeight={600} fill={C.fg}>
             {k}
           </text>
@@ -531,7 +756,10 @@ function Nft() {
         x={180}
         y={172}
         size={10}
-        lines={["Fongible : 1 USDT vaut n'importe quel autre USDT (comme un billet).", "Non fongible : chaque NFT est unique (comme le tableau original)."]}
+        lines={[
+          "Fongible : 1 USDT vaut n'importe quel autre USDT (comme un billet).",
+          "Non fongible : chaque NFT est unique (comme le tableau original).",
+        ]}
       />
     </svg>
   );
@@ -609,9 +837,36 @@ function Saisie() {
 
 function TroisSaisies() {
   const cols = [
-    { t: ["Portefeuille", "personnel"], c: C.in, g: [["Ledger, appli, phrase"], ["les enquêteurs", "transfèrent", "à l'Agrasc"], ["codes trouvés ou", "coopération"]], foot: "À privilégier" },
-    { t: ["Plateforme", "en France"], c: C.primary, g: [["PSAN enregistré"], ["réquisition :", "quels actifs ?"], ["ordonnance ou PV", "d'OPJ, puis la", "plateforme transfère"]], foot: "Notifier l'Agrasc" },
-    { t: ["Plateforme", "à l'étranger"], c: C.probable, g: [["siège hors France"], ["réquisition pour", "identifier"], ["certificat de gel", "(UE) ou entraide :", "gel sur place"]], foot: "Magistrat seul" },
+    {
+      t: ["Portefeuille", "personnel"],
+      c: C.in,
+      g: [
+        ["Ledger, appli, phrase"],
+        ["les enquêteurs", "transfèrent", "à l'Agrasc"],
+        ["codes trouvés ou", "coopération"],
+      ],
+      foot: "À privilégier",
+    },
+    {
+      t: ["Plateforme", "en France"],
+      c: C.primary,
+      g: [
+        ["PSAN enregistré"],
+        ["réquisition :", "quels actifs ?"],
+        ["ordonnance ou PV", "d'OPJ, puis la", "plateforme transfère"],
+      ],
+      foot: "Notifier l'Agrasc",
+    },
+    {
+      t: ["Plateforme", "à l'étranger"],
+      c: C.probable,
+      g: [
+        ["siège hors France"],
+        ["réquisition pour", "identifier"],
+        ["certificat de gel", "(UE) ou entraide :", "gel sur place"],
+      ],
+      foot: "Magistrat seul",
+    },
   ];
   const top = [80, 104, 150];
   return (
@@ -620,7 +875,17 @@ function TroisSaisies() {
         const x = 4 + i * 119;
         return (
           <g key={c.t.join(" ")}>
-            <rect x={x} y={6} width={114} height={212} rx={10} fill={c.c} fillOpacity={0.06} stroke={c.c} strokeWidth={1.5} />
+            <rect
+              x={x}
+              y={6}
+              width={114}
+              height={212}
+              rx={10}
+              fill={c.c}
+              fillOpacity={0.06}
+              stroke={c.c}
+              strokeWidth={1.5}
+            />
             <Num x={x + 57} y={22} n={i + 1} color={c.c} />
             <Lines x={x + 57} y={46} lines={c.t} size={10.5} gap={13} weight={700} color={C.fg} />
             {c.g.map((l, k) => (
@@ -639,9 +904,21 @@ function TroisSaisies() {
 
 function Blanchiment() {
   const st = [
-    { t: "1. Placement", c: C.danger, l: ["argent sale → crypto", "distributeur, plateforme", "peu regardante,", "prête-nom"] },
-    { t: "2. Empilement", c: C.probable, l: ["brouiller les pistes", "swaps, mélangeurs,", "ponts, centaines", "d'adresses"] },
-    { t: "3. Intégration", c: C.in, l: ["retour à l'économie", "carte crypto, société", "écran, achats de", "biens, NFT"] },
+    {
+      t: "1. Placement",
+      c: C.danger,
+      l: ["argent sale → crypto", "distributeur, plateforme", "peu regardante,", "prête-nom"],
+    },
+    {
+      t: "2. Empilement",
+      c: C.probable,
+      l: ["brouiller les pistes", "swaps, mélangeurs,", "ponts, centaines", "d'adresses"],
+    },
+    {
+      t: "3. Intégration",
+      c: C.in,
+      l: ["retour à l'économie", "carte crypto, société", "écran, achats de", "biens, NFT"],
+    },
   ];
   return (
     <svg viewBox="0 0 360 196">

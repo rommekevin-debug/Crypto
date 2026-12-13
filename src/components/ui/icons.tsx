@@ -128,7 +128,12 @@ export const Logo = (p: P) => (
   <svg width={28} height={28} viewBox="0 0 32 32" aria-hidden="true" {...p}>
     <rect width="32" height="32" rx="7" fill={LOGO.bg} />
     <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="none" stroke="#ffffff" strokeOpacity="0.1" />
-    <path d="M11.19 17.06 20.78 9.97M14.53 14.38 20.78 21.97" stroke={LOGO.branch} strokeWidth="1.5" strokeLinecap="round" />
+    <path
+      d="M11.19 17.06 20.78 9.97M14.53 14.38 20.78 21.97"
+      stroke={LOGO.branch}
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
     <path d="M11.19 9.19v13.56" stroke={LOGO.ink} strokeWidth="2" strokeLinecap="round" />
     <circle cx="14.53" cy="14.38" r="1.47" fill={LOGO.ink} />
     <circle cx="20.78" cy="9.97" r="2.03" fill={LOGO.blue} />

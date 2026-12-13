@@ -3,7 +3,18 @@ import { type EvmChain, NATIVE_ASSET } from "@/lib/chains/types";
 import { UpstreamError, ValidationError } from "@/lib/http/errors";
 import { EVM_TOKENS, decodeCursor, encodeCursor } from "./blockscout";
 import { decodeAbiString } from "./etherscan";
-import type { AddressSummary, AssetAmount, AssetOption, ChainActivity, ChainProvider, HttpGetter, Movement, Transfer, TransferPage, TxDetail } from "../types";
+import type {
+  AddressSummary,
+  AssetAmount,
+  AssetOption,
+  ChainActivity,
+  ChainProvider,
+  HttpGetter,
+  Movement,
+  Transfer,
+  TransferPage,
+  TxDetail,
+} from "../types";
 
 /**
  * BNB Chain (BSC) : aucune source gratuite n'offre l'historique complet sans compte
@@ -26,7 +37,11 @@ const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a
 const rpcEnvelope = z
   .object({
     result: z.unknown().optional(),
-    error: z.object({ code: z.number().optional(), message: z.string().optional() }).passthrough().nullable().optional(),
+    error: z
+      .object({ code: z.number().optional(), message: z.string().optional() })
+      .passthrough()
+      .nullable()
+      .optional(),
   })
   .passthrough();
 
@@ -43,7 +58,9 @@ const ankrTx = z
   })
   .passthrough();
 
-const ankrTxPage = z.object({ transactions: z.array(z.unknown()).nullable().optional(), nextPageToken: z.string().nullable().optional() }).passthrough();
+const ankrTxPage = z
+  .object({ transactions: z.array(z.unknown()).nullable().optional(), nextPageToken: z.string().nullable().optional() })
+  .passthrough();
 
 const ankrTransfer = z
   .object({
@@ -60,10 +77,18 @@ const ankrTransfer = z
   })
   .passthrough();
 
-const ankrTransferPage = z.object({ transfers: z.array(z.unknown()).nullable().optional(), nextPageToken: z.string().nullable().optional() }).passthrough();
+const ankrTransferPage = z
+  .object({ transfers: z.array(z.unknown()).nullable().optional(), nextPageToken: z.string().nullable().optional() })
+  .passthrough();
 
 const rpcTx = z
-  .object({ hash: z.string(), from: z.string(), to: z.string().nullable(), value: z.string(), blockNumber: z.string().nullable() })
+  .object({
+    hash: z.string(),
+    from: z.string(),
+    to: z.string().nullable(),
+    value: z.string(),
+    blockNumber: z.string().nullable(),
+  })
   .passthrough();
 
 const rpcReceipt = z
@@ -94,14 +119,19 @@ export function unwrapJsonRpc(data: unknown, source: string): unknown {
 
 const same = (a: string | null | undefined, b: string) => !!a && a.toLowerCase() === b.toLowerCase();
 
-function direction(from: string | null | undefined, to: string | null | undefined, address: string): Transfer["direction"] {
+function direction(
+  from: string | null | undefined,
+  to: string | null | undefined,
+  address: string,
+): Transfer["direction"] {
   const isFrom = same(from, address);
   const isTo = same(to, address);
   if (isFrom && isTo) return "self";
   return isFrom ? "out" : "in";
 }
 
-export const hexToDec = (h: string | null | undefined) => (h && /^0x[0-9a-f]*$/i.test(h) ? BigInt(h === "0x" ? "0x0" : h).toString() : "0");
+export const hexToDec = (h: string | null | undefined) =>
+  h && /^0x[0-9a-f]*$/i.test(h) ? BigInt(h === "0x" ? "0x0" : h).toString() : "0";
 
 /** Horodatage en secondes (nombre, chaîne décimale ou hexadécimale) → ISO 8601 UTC. */
 export function secondsToIso(v: number | string | null | undefined): string | null {
@@ -131,7 +161,13 @@ function cursorFrom(token: string | null | undefined, count: number): string | n
   return token && count > 0 ? encodeCursor({ token }) : null;
 }
 
-export function parseAnkrTxPage(data: unknown, address: string, explorerBase: string, source: string, chain: EvmChain): TransferPage {
+export function parseAnkrTxPage(
+  data: unknown,
+  address: string,
+  explorerBase: string,
+  source: string,
+  chain: EvmChain,
+): TransferPage {
   const r = ankrTxPage.safeParse(unwrapJsonRpc(data, source));
   if (!r.success) fail(source, "liste de transactions dans un format inattendu");
   const list = r.data.transactions ?? [];
@@ -180,7 +216,10 @@ export function parseAnkrTransferPage(
     if (contract && !same(t.data.contractAddress, contract)) continue;
     const d = toInt(t.data.tokenDecimals ?? null);
     const decimals = d !== null && Number.isInteger(d) && d >= 0 && d <= 36 ? d : 0;
-    const raw = t.data.valueRawInteger && /^\d+$/.test(t.data.valueRawInteger) ? t.data.valueRawInteger : decimalToRaw(t.data.value ?? "0", decimals);
+    const raw =
+      t.data.valueRawInteger && /^\d+$/.test(t.data.valueRawInteger)
+        ? t.data.valueRawInteger
+        : decimalToRaw(t.data.value ?? "0", decimals);
     const dir = direction(t.data.fromAddress, t.data.toAddress, address);
     items.push({
       chain,
@@ -231,13 +270,32 @@ export class AnkrProvider implements ChainProvider {
     return { jsonrpc: "2.0", id: 1, method, params };
   }
 
-  private async ankr(http: HttpGetter, address: string, ttlSeconds: number, method: string, params: Record<string, unknown>) {
+  private async ankr(
+    http: HttpGetter,
+    address: string,
+    ttlSeconds: number,
+    method: string,
+    params: Record<string, unknown>,
+  ) {
     if (!this.ankrKey) throw new ValidationError(NO_HISTORY);
-    return http.getJson(`${this.ankrBase}/${this.ankrKey}`, { ttlSeconds, address, body: this.body(method, { blockchain: this.ankrChain, ...params }) });
+    return http.getJson(`${this.ankrBase}/${this.ankrKey}`, {
+      ttlSeconds,
+      address,
+      body: this.body(method, { blockchain: this.ankrChain, ...params }),
+    });
   }
 
-  private async rpc(http: HttpGetter, address: string, ttlSeconds: number, method: string, params: unknown[]): Promise<unknown> {
-    return unwrapJsonRpc(await http.getJson(this.rpcBase, { ttlSeconds, address, body: this.body(method, params) }), this.sourceName);
+  private async rpc(
+    http: HttpGetter,
+    address: string,
+    ttlSeconds: number,
+    method: string,
+    params: unknown[],
+  ): Promise<unknown> {
+    return unwrapJsonRpc(
+      await http.getJson(this.rpcBase, { ttlSeconds, address, body: this.body(method, params) }),
+      this.sourceName,
+    );
   }
 
   private async ethCall(http: HttpGetter, address: string, to: string, data: string): Promise<string | null> {
@@ -251,11 +309,26 @@ export class AnkrProvider implements ChainProvider {
 
   private async balances(address: string, http: HttpGetter): Promise<AssetAmount[]> {
     const native = await this.rpc(http, address, 120, "eth_getBalance", [address, "latest"]);
-    const balances: AssetAmount[] = [{ asset: NATIVE_ASSET[this.chain].symbol, contract: null, raw: hexToDec(typeof native === "string" ? native : null), decimals: 18 }];
+    const balances: AssetAmount[] = [
+      {
+        asset: NATIVE_ASSET[this.chain].symbol,
+        contract: null,
+        raw: hexToDec(typeof native === "string" ? native : null),
+        decimals: 18,
+      },
+    ];
     const arg = address.toLowerCase().replace(/^0x/, "").padStart(64, "0");
     for (const [symbol, t] of Object.entries(this.tokens)) {
-      const r = await this.rpc(http, address, 120, "eth_call", [{ to: t.contract, data: `0x70a08231${arg}` }, "latest"]);
-      balances.push({ asset: symbol, contract: t.contract, raw: hexToDec(typeof r === "string" ? r.slice(0, 66) : null), decimals: t.decimals });
+      const r = await this.rpc(http, address, 120, "eth_call", [
+        { to: t.contract, data: `0x70a08231${arg}` },
+        "latest",
+      ]);
+      balances.push({
+        asset: symbol,
+        contract: t.contract,
+        raw: hexToDec(typeof r === "string" ? r.slice(0, 66) : null),
+        decimals: t.decimals,
+      });
     }
     return balances;
   }
@@ -340,32 +413,63 @@ export class AnkrProvider implements ChainProvider {
     let createdContract: string | null = null;
     if (!pending) {
       const rc = rpcReceipt.safeParse(await this.rpc(http, key, 300, "eth_getTransactionReceipt", [txid]));
-      const blk = rpcBlock.safeParse(await this.rpc(http, key, 86400, "eth_getBlockByNumber", [tx.data.blockNumber, false]));
+      const blk = rpcBlock.safeParse(
+        await this.rpc(http, key, 86400, "eth_getBlockByNumber", [tx.data.blockNumber, false]),
+      );
       if (blk.success) time = secondsToIso(blk.data.timestamp);
       if (rc.success) {
         if (rc.data.status === "0x0") status = "failed";
         createdContract = rc.data.contractAddress ?? null;
         if (rc.data.effectiveGasPrice) {
-          fee = { asset: native.symbol, contract: null, raw: (BigInt(rc.data.gasUsed) * BigInt(rc.data.effectiveGasPrice)).toString(), decimals: 18 };
+          fee = {
+            asset: native.symbol,
+            contract: null,
+            raw: (BigInt(rc.data.gasUsed) * BigInt(rc.data.effectiveGasPrice)).toString(),
+            decimals: 18,
+          };
         }
         const meta = new Map<string, { symbol: string; decimals: number }>();
-        for (const [symbol, t] of Object.entries(this.tokens)) meta.set(t.contract.toLowerCase(), { symbol, decimals: t.decimals });
+        for (const [symbol, t] of Object.entries(this.tokens))
+          meta.set(t.contract.toLowerCase(), { symbol, decimals: t.decimals });
         // Transferts de jetons : événement Transfer à 3 sujets (les NFT en ont 4).
-        const logs = rc.data.logs.filter((l) => l.topics[0]?.toLowerCase() === TRANSFER_TOPIC && l.topics.length === 3).slice(0, 50);
+        const logs = rc.data.logs
+          .filter((l) => l.topics[0]?.toLowerCase() === TRANSFER_TOPIC && l.topics.length === 3)
+          .slice(0, 50);
         for (const l of logs) {
           const c = l.address.toLowerCase();
           if (!meta.has(c) && meta.size < 12) {
-            const [sym, dec] = await Promise.all([this.ethCall(http, key, c, "0x95d89b41"), this.ethCall(http, key, c, "0x313ce567")]);
+            const [sym, dec] = await Promise.all([
+              this.ethCall(http, key, c, "0x95d89b41"),
+              this.ethCall(http, key, c, "0x313ce567"),
+            ]);
             const d = Number(hexToDec(dec));
-            meta.set(c, { symbol: (sym && decodeAbiString(sym)) || "jeton inconnu", decimals: Number.isInteger(d) && d <= 36 ? d : 0 });
+            meta.set(c, {
+              symbol: (sym && decodeAbiString(sym)) || "jeton inconnu",
+              decimals: Number.isInteger(d) && d <= 36 ? d : 0,
+            });
           }
           const m = meta.get(c) ?? { symbol: "jeton inconnu", decimals: 0 };
-          movements.push({ from: topicToAddress(l.topics[1]), to: topicToAddress(l.topics[2]), asset: m.symbol, contract: l.address, raw: hexToDec(l.data.slice(0, 66)), decimals: m.decimals });
+          movements.push({
+            from: topicToAddress(l.topics[1]),
+            to: topicToAddress(l.topics[2]),
+            asset: m.symbol,
+            contract: l.address,
+            raw: hexToDec(l.data.slice(0, 66)),
+            decimals: m.decimals,
+          });
         }
       }
     }
     const value = hexToDec(tx.data.value);
-    if (value !== "0") movements.unshift({ from: tx.data.from, to: tx.data.to ?? createdContract, asset: native.symbol, contract: null, raw: value, decimals: 18 });
+    if (value !== "0")
+      movements.unshift({
+        from: tx.data.from,
+        to: tx.data.to ?? createdContract,
+        asset: native.symbol,
+        contract: null,
+        raw: value,
+        decimals: 18,
+      });
     return {
       chain: this.chain,
       txid: tx.data.hash,
@@ -379,15 +483,26 @@ export class AnkrProvider implements ChainProvider {
     };
   }
 
-  async getTransfers(address: string, opts: { asset: string; cursor: string | null }, http: HttpGetter): Promise<TransferPage> {
+  async getTransfers(
+    address: string,
+    opts: { asset: string; cursor: string | null },
+    http: HttpGetter,
+  ): Promise<TransferPage> {
     const asset = this.assets.find((a) => a.id === opts.asset);
     if (!asset) throw new UpstreamError(this.sourceName, null, `actif inconnu « ${opts.asset} »`);
     const pageToken = opts.cursor ? decodeCursor(opts.cursor).token : undefined;
-    if (opts.cursor && (typeof pageToken !== "string" || !pageToken)) throw new UpstreamError(this.sourceName, null, "curseur de pagination invalide");
+    if (opts.cursor && (typeof pageToken !== "string" || !pageToken))
+      throw new UpstreamError(this.sourceName, null, "curseur de pagination invalide");
     const ttl = pageToken ? 3600 : 120;
     const params = { address, descOrder: true, pageSize: PAGE_SIZE, ...(pageToken ? { pageToken } : {}) };
     if (asset.id === "native") {
-      return parseAnkrTxPage(await this.ankr(http, address, ttl, "ankr_getTransactionsByAddress", params), address, this.explorerBase, this.sourceName, this.chain);
+      return parseAnkrTxPage(
+        await this.ankr(http, address, ttl, "ankr_getTransactionsByAddress", params),
+        address,
+        this.explorerBase,
+        this.sourceName,
+        this.chain,
+      );
     }
     return parseAnkrTransferPage(
       await this.ankr(http, address, ttl, "ankr_getTokenTransfers", params),

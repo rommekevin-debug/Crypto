@@ -74,7 +74,12 @@ describe("filtres date et montant", () => {
 
   it("sans filtre : une seule page", async () => {
     let n = 0;
-    const r = await collectFiltered(async () => (n++, { items: [t("2026-11-20T00:00:00Z", "1")], nextCursor: "x" }), null, { from: null, to: null, minAmount: null }, { wanted: 25, maxPages: 3 });
+    const r = await collectFiltered(
+      async () => (n++, { items: [t("2026-11-20T00:00:00Z", "1")], nextCursor: "x" }),
+      null,
+      { from: null, to: null, minAmount: null },
+      { wanted: 25, maxPages: 3 },
+    );
     expect(n).toBe(1);
     expect(r.nextCursor).toBe("x");
   });
@@ -82,7 +87,15 @@ describe("filtres date et montant", () => {
 
 describe("validation des entrées (zod)", () => {
   it("valeurs par défaut et normalisation", () => {
-    expect(transfersInput.parse({ address: " x " })).toEqual({ address: "x", archiveRaw: true, asset: "native", cursor: null, from: null, to: null, minAmount: null });
+    expect(transfersInput.parse({ address: " x " })).toEqual({
+      address: "x",
+      archiveRaw: true,
+      asset: "native",
+      cursor: null,
+      from: null,
+      to: null,
+      minAmount: null,
+    });
     expect(transfersInput.parse({ address: "x", minAmount: "" }).minAmount).toBeNull();
     expect(transfersInput.parse({ address: "x", minAmount: "0,5" }).minAmount).toBe("0,5");
   });
@@ -101,11 +114,16 @@ describe("progression page par page", () => {
       p2: { items: [t("2026-11-18T00:00:00Z", "7")], nextCursor: null },
     };
     const seen: { page: number; n: number; scanned: number }[] = [];
-    const r = await collectFiltered((c) => Promise.resolve(pages[c ?? "start"]), null, { from: null, to: null, minAmount: "0.00000004" }, {
-      wanted: 25,
-      maxPages: 4,
-      onPage: (p) => seen.push({ page: p.page, n: p.matched.length, scanned: p.scannedItems }),
-    });
+    const r = await collectFiltered(
+      (c) => Promise.resolve(pages[c ?? "start"]),
+      null,
+      { from: null, to: null, minAmount: "0.00000004" },
+      {
+        wanted: 25,
+        maxPages: 4,
+        onPage: (p) => seen.push({ page: p.page, n: p.matched.length, scanned: p.scannedItems }),
+      },
+    );
     expect(r.items).toHaveLength(2);
     expect(seen).toEqual([
       { page: 1, n: 1, scanned: 2 },

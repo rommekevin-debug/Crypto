@@ -7,7 +7,15 @@ import { IconCheck, IconEye, IconGraph, IconSearch, IconShield } from "@/compone
 import type { ToneIcon } from "@/components/ui/tone-logo";
 import { cn } from "@/lib/utils";
 
-type Step = { title: string; text: string; href: string; link: string; icon: ToneIcon; tone: string; scene: () => ReactNode };
+type Step = {
+  title: string;
+  text: string;
+  href: string;
+  link: string;
+  icon: ToneIcon;
+  tone: string;
+  scene: () => ReactNode;
+};
 
 /** Taille de dessin des scènes (px) : chaque scène est mise à l'échelle de sa carte. */
 const SCENE_W = 240;
@@ -20,11 +28,16 @@ function SceneRecherche() {
     <div className="flex h-full flex-col justify-center gap-2.5 px-4">
       <div className="pc-rise flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 shadow-[var(--shadow)]">
         <IconSearch width={15} height={15} className="shrink-0 text-muted-foreground" />
-        <span className="mono pc-type overflow-hidden text-[12px] whitespace-nowrap">bc1qxy2kgdygjrsqtzq2n0yrf2493p83</span>
+        <span className="mono pc-type overflow-hidden text-[12px] whitespace-nowrap">
+          bc1qxy2kgdygjrsqtzq2n0yrf2493p83
+        </span>
         <span className="pc-caret h-4 w-px bg-foreground" />
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="pc-pop inline-flex items-center gap-1.5 rounded-full bg-in px-2.5 py-1 text-[11px] font-semibold text-background" style={{ "--d": "1.5s" } as CSSProperties}>
+        <span
+          className="pc-pop inline-flex items-center gap-1.5 rounded-full bg-in px-2.5 py-1 text-[11px] font-semibold text-background"
+          style={{ "--d": "1.5s" } as CSSProperties}
+        >
           <IconCheck width={12} height={12} strokeWidth={3} />
           <ChainIcon chain="bitcoin" size={14} className="ring-0" />
           Bitcoin reconnu
@@ -79,12 +92,25 @@ function SceneSuivre() {
         );
       })}
       {N.map((n, i) => (
-        <g key={i} className="pc-pop" style={{ "--d": `${i * 0.45}s`, transformOrigin: `${n.x}px ${n.y}px` } as CSSProperties}>
+        <g
+          key={i}
+          className="pc-pop"
+          style={{ "--d": `${i * 0.45}s`, transformOrigin: `${n.x}px ${n.y}px` } as CSSProperties}
+        >
           <circle cx={n.x} cy={n.y} r={i === 4 ? 14 : 9} fill="var(--card)" stroke={n.c} strokeWidth="2.5" />
           <circle cx={n.x} cy={n.y} r={i === 4 ? 6 : 3.5} fill={n.c} />
         </g>
       ))}
-      <text x="250" y="96" textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--in)" className="pc-pop" style={{ "--d": "2.3s" } as CSSProperties}>
+      <text
+        x="250"
+        y="96"
+        textAnchor="middle"
+        fontSize="11"
+        fontWeight="600"
+        fill="var(--in)"
+        className="pc-pop"
+        style={{ "--d": "2.3s" } as CSSProperties}
+      >
         Plateforme
       </text>
     </svg>
@@ -95,8 +121,14 @@ function SceneSurveiller() {
   return (
     <div className="relative flex h-full items-center justify-center">
       <span className="pc-radar absolute size-16 rounded-full border-2" style={{ borderColor: "var(--probable)" }} />
-      <span className="pc-radar absolute size-16 rounded-full border-2" style={{ borderColor: "var(--probable)", animationDelay: "1.1s" }} />
-      <span className="relative flex size-14 items-center justify-center rounded-full border-2 bg-card shadow-[var(--shadow)]" style={{ borderColor: "var(--probable)", color: "var(--probable)" }}>
+      <span
+        className="pc-radar absolute size-16 rounded-full border-2"
+        style={{ borderColor: "var(--probable)", animationDelay: "1.1s" }}
+      />
+      <span
+        className="relative flex size-14 items-center justify-center rounded-full border-2 bg-card shadow-[var(--shadow)]"
+        style={{ borderColor: "var(--probable)", color: "var(--probable)" }}
+      >
         <IconEye width={24} height={24} />
       </span>
       <span
@@ -122,7 +154,10 @@ function SceneRequerir() {
             style={{ width: `${w}%`, "--d": `${0.4 + i * 0.2}s` } as CSSProperties}
           />
         ))}
-        <span className="pc-pop mt-2 inline-block rounded bg-[var(--in)] px-1.5 py-0.5 text-[9px] font-bold text-background" style={{ "--d": "1.4s" } as CSSProperties}>
+        <span
+          className="pc-pop mt-2 inline-block rounded bg-[var(--in)] px-1.5 py-0.5 text-[9px] font-bold text-background"
+          style={{ "--d": "1.4s" } as CSSProperties}
+        >
           PDF
         </span>
       </div>
@@ -138,10 +173,42 @@ function SceneRequerir() {
 
 /** Le parcours type d'une enquête, de la première adresse à la réquisition. */
 const PARCOURS: Step[] = [
-  { title: "Coller une adresse", text: "Le réseau est reconnu automatiquement : solde, historique, étiquettes, alertes.", href: "/#recherche", link: "Rechercher", icon: IconSearch, tone: "var(--primary)", scene: SceneRecherche },
-  { title: "Suivre l'argent", text: "« Suivre » sur une transaction : l'outil enchaîne les sauts et dessine le graphe.", href: "/graphe", link: "Voir le graphe", icon: IconGraph, tone: "var(--hypothese)", scene: SceneSuivre },
-  { title: "Surveiller", text: "Les fonds dorment encore ? Soyez prévenu dès qu'ils bougent.", href: "/surveillance", link: "Surveillance", icon: IconEye, tone: "var(--probable)", scene: SceneSurveiller },
-  { title: "Requérir la plateforme", text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF signé.", href: "/requisition", link: "Réquisition", icon: IconShield, tone: "var(--in)", scene: SceneRequerir },
+  {
+    title: "Coller une adresse",
+    text: "Le réseau est reconnu automatiquement : solde, historique, étiquettes, alertes.",
+    href: "/#recherche",
+    link: "Rechercher",
+    icon: IconSearch,
+    tone: "var(--primary)",
+    scene: SceneRecherche,
+  },
+  {
+    title: "Suivre l'argent",
+    text: "« Suivre » sur une transaction : l'outil enchaîne les sauts et dessine le graphe.",
+    href: "/graphe",
+    link: "Voir le graphe",
+    icon: IconGraph,
+    tone: "var(--hypothese)",
+    scene: SceneSuivre,
+  },
+  {
+    title: "Surveiller",
+    text: "Les fonds dorment encore ? Soyez prévenu dès qu'ils bougent.",
+    href: "/surveillance",
+    link: "Surveillance",
+    icon: IconEye,
+    tone: "var(--probable)",
+    scene: SceneSurveiller,
+  },
+  {
+    title: "Requérir la plateforme",
+    text: "Arrivé chez une plateforme : réquisition pré-remplie, rapport PDF signé.",
+    href: "/requisition",
+    link: "Réquisition",
+    icon: IconShield,
+    tone: "var(--in)",
+    scene: SceneRequerir,
+  },
 ];
 
 /** Affiche une scène dessinée en SCENE_W × SCENE_H, à la largeur de la carte (agrandie au plus de 1,3 fois, centrée). */
@@ -187,7 +254,9 @@ function StepCard({ step, index }: { step: Step; index: number }) {
     >
       <div
         className="border-b border-border select-none"
-        style={{ background: `radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, ${step.tone} 22%, var(--card)) 0%, color-mix(in srgb, ${step.tone} 6%, var(--card)) 70%)` }}
+        style={{
+          background: `radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, ${step.tone} 22%, var(--card)) 0%, color-mix(in srgb, ${step.tone} 6%, var(--card)) 70%)`,
+        }}
         aria-hidden
       >
         <Fit>
@@ -198,7 +267,11 @@ function StepCard({ step, index }: { step: Step; index: number }) {
       </div>
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <div className="flex items-center gap-2">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full text-background shadow-[var(--shadow)]" style={{ background: step.tone }} aria-hidden>
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-full text-background shadow-[var(--shadow)]"
+            style={{ background: step.tone }}
+            aria-hidden
+          >
             <Icon width={16} height={16} strokeWidth={2.2} />
           </span>
           <span className="eyebrow" style={{ color: step.tone }}>

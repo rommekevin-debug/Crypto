@@ -28,7 +28,17 @@ import { postJson } from "@/lib/ui/api";
 import { type ExportedFile, exportAs } from "@/lib/export/run";
 import { download, share, signExport } from "@/lib/export/deliver";
 import { Term } from "@/components/help/term";
-import { IconCheck, IconDoc, IconDownload, IconFolder, IconList, IconPlus, IconSearch, IconShield, IconWallet } from "@/components/ui/icons";
+import {
+  IconCheck,
+  IconDoc,
+  IconDownload,
+  IconFolder,
+  IconList,
+  IconPlus,
+  IconSearch,
+  IconShield,
+  IconWallet,
+} from "@/components/ui/icons";
 import { SideTabs } from "@/components/ui/side-tabs";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ToneLogo } from "@/components/ui/tone-logo";
@@ -66,20 +76,46 @@ export function DossiersView() {
       id: "ouvert",
       short: "Ouvert",
       label: active ? "Dossier ouvert" : "Consultation libre",
-      hint: active ? active.procedureNumber : hasScratch ? `${scratch?.addresses.length ?? 0} ${pl(scratch?.addresses.length ?? 0, "adresse", "adresses")}` : "aucun",
+      hint: active
+        ? active.procedureNumber
+        : hasScratch
+          ? `${scratch?.addresses.length ?? 0} ${pl(scratch?.addresses.length ?? 0, "adresse", "adresses")}`
+          : "aucun",
       icon: <IconFolder width={16} height={16} />,
     },
-    { id: "dossiers", short: "Mes dossiers", label: "Mes dossiers", hint: `${projects.length} ${pl(projects.length, "enregistré", "enregistrés")}`, icon: <IconList width={16} height={16} /> },
-    { id: "nouveau", short: "Nouveau", label: "Nouveau dossier", hint: "n° de procédure", icon: <IconPlus width={16} height={16} /> },
-    { id: "importer", short: "Importer", label: "Importer un dossier", hint: "fichier .json", icon: <IconDownload width={16} height={16} /> },
-    { id: "exporter", short: "Exporter", label: "Exporter un dossier", hint: "PDF, CSV, sauvegarde", icon: <IconDoc width={16} height={16} /> },
+    {
+      id: "dossiers",
+      short: "Mes dossiers",
+      label: "Mes dossiers",
+      hint: `${projects.length} ${pl(projects.length, "enregistré", "enregistrés")}`,
+      icon: <IconList width={16} height={16} />,
+    },
+    {
+      id: "nouveau",
+      short: "Nouveau",
+      label: "Nouveau dossier",
+      hint: "n° de procédure",
+      icon: <IconPlus width={16} height={16} />,
+    },
+    {
+      id: "importer",
+      short: "Importer",
+      label: "Importer un dossier",
+      hint: "fichier .json",
+      icon: <IconDownload width={16} height={16} />,
+    },
+    {
+      id: "exporter",
+      short: "Exporter",
+      label: "Exporter un dossier",
+      hint: "PDF, CSV, sauvegarde",
+      icon: <IconDoc width={16} height={16} />,
+    },
   ];
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Vos dossiers">
-        Enregistrés dans cet appareil uniquement.
-      </PageHeader>
+      <PageHeader title="Vos dossiers">Enregistrés dans cet appareil uniquement.</PageHeader>
       <div className="grid gap-4 md:grid-cols-[13rem_1fr] md:items-start">
         <SideTabs label="Sections des dossiers" tabs={tabs} value={tab} onChange={go} />
         <div className="min-w-0 space-y-4" role="tabpanel">
@@ -108,7 +144,8 @@ export function DossiersView() {
                   </>
                 }
               >
-                Les consultations se font en « consultation libre ». Ouvrez un dossier pour les rattacher à une procédure.
+                Les consultations se font en « consultation libre ». Ouvrez un dossier pour les rattacher à une
+                procédure.
               </EmptyState>
             ))}
           {tab === "dossiers" &&
@@ -122,7 +159,8 @@ export function DossiersView() {
                       <span className="mr-auto min-w-0">
                         <span className="mono font-semibold">{p.procedureNumber}</span> — {p.title}
                         <span className="block text-xs text-muted-foreground">
-                          {p.addresses.length} {pl(p.addresses.length, "adresse", "adresses")} · modifié le {utcParis(p.updatedAt)}
+                          {p.addresses.length} {pl(p.addresses.length, "adresse", "adresses")} · modifié le{" "}
+                          {utcParis(p.updatedAt)}
                         </span>
                       </span>
                       {p.id === activeId ? (
@@ -168,7 +206,14 @@ export function DossiersView() {
             ))}
           {tab === "nouveau" && <CreateCard onCreated={() => go("ouvert")} />}
           {tab === "importer" && <ImportCard onImported={() => go("ouvert")} />}
-          {tab === "exporter" && ready && <ExportTab projects={projects} scratch={hasScratch ? scratch : null} activeId={activeId} onCreate={() => go("nouveau")} />}
+          {tab === "exporter" && ready && (
+            <ExportTab
+              projects={projects}
+              scratch={hasScratch ? scratch : null}
+              activeId={activeId}
+              onCreate={() => go("nouveau")}
+            />
+          )}
         </div>
       </div>
     </div>
@@ -176,7 +221,17 @@ export function DossiersView() {
 }
 
 /** Onglet « Exporter un dossier » : choix du dossier (l'ouvert par défaut), puis rapport PDF, tableau CSV ou sauvegarde. */
-function ExportTab({ projects, scratch, activeId, onCreate }: { projects: Project[]; scratch: Project | null; activeId: string | null; onCreate: () => void }) {
+function ExportTab({
+  projects,
+  scratch,
+  activeId,
+  onCreate,
+}: {
+  projects: Project[];
+  scratch: Project | null;
+  activeId: string | null;
+  onCreate: () => void;
+}) {
   const choices = [...projects, ...(scratch ? [scratch] : [])];
   const [picked, setPicked] = useState<string | null>(null);
   const id = picked ?? activeId ?? choices[0]?.id ?? null;
@@ -199,13 +254,23 @@ function ExportTab({ projects, scratch, activeId, onCreate }: { projects: Projec
     );
   return (
     <Card className="space-y-4">
-      <CardHead icon={IconDoc} tone="var(--hypothese)" eyebrow="Fichier à joindre ou à sauvegarder" title="Exporter un dossier" />
+      <CardHead
+        icon={IconDoc}
+        tone="var(--hypothese)"
+        eyebrow="Fichier à joindre ou à sauvegarder"
+        title="Exporter un dossier"
+      />
       {choices.length > 1 && (
         <div>
           <label htmlFor="export-pick" className="eyebrow mb-1.5 block">
             Dossier
           </label>
-          <select id="export-pick" value={project.id} onChange={(e) => setPicked(e.target.value)} className={cn(fieldClass, "text-sm")}>
+          <select
+            id="export-pick"
+            value={project.id}
+            onChange={(e) => setPicked(e.target.value)}
+            className={cn(fieldClass, "text-sm")}
+          >
             {choices.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.kind === "dossier" ? `${p.procedureNumber} — ${p.title}` : "Consultation libre"}
@@ -234,9 +299,9 @@ function StorageNotice() {
         </span>
       </summary>
       <p className="px-3.5 pb-3 leading-relaxed text-muted-foreground">
-        Les dossiers sont enregistrés uniquement dans ce navigateur, jamais sur le serveur. Ils peuvent être effacés (nettoyage, navigation
-        privée ; sur iPhone, après 7 jours sans visite si le site n&apos;est pas ajouté à l&apos;écran d&apos;accueil). Le fichier de sauvegarde
-        se réimporte sur n&apos;importe quel appareil.
+        Les dossiers sont enregistrés uniquement dans ce navigateur, jamais sur le serveur. Ils peuvent être effacés
+        (nettoyage, navigation privée ; sur iPhone, après 7 jours sans visite si le site n&apos;est pas ajouté à
+        l&apos;écran d&apos;accueil). Le fichier de sauvegarde se réimporte sur n&apos;importe quel appareil.
       </p>
     </details>
   );
@@ -256,7 +321,8 @@ function ExportPanel({ project }: { project: Project }) {
     setBusy(kind);
     setMsg(null);
     try {
-      const r = kind === "json" ? await exportProject(project.id, signExport) : await exportAs(project.id, kind, signExport);
+      const r =
+        kind === "json" ? await exportProject(project.id, signExport) : await exportAs(project.id, kind, signExport);
       setResult(r);
       if (!(await share(r))) download(r);
     } catch (e) {
@@ -279,7 +345,9 @@ function ExportPanel({ project }: { project: Project }) {
               {busy === x.kind ? "…" : x.icon}
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-medium">{x.kind === "json" ? "Exporter le dossier (sauvegarde)" : x.title}</span>
+              <span className="block text-sm font-medium">
+                {x.kind === "json" ? "Exporter le dossier (sauvegarde)" : x.title}
+              </span>
               <span className="block text-xs text-muted-foreground">{x.desc}</span>
             </span>
           </button>
@@ -292,7 +360,8 @@ function ExportPanel({ project }: { project: Project }) {
           </p>
           <p className="mono mt-1 break-all">{result.filename}</p>
           <p className="mt-2 text-muted-foreground">
-            Empreinte <Term id="sha256">SHA-256</Term> — à noter en procédure, elle prouve que le fichier n&apos;a pas été modifié :
+            Empreinte <Term id="sha256">SHA-256</Term> — à noter en procédure, elle prouve que le fichier n&apos;a pas
+            été modifié :
           </p>
           <p className="mono mt-0.5 break-all text-foreground">{result.sha256}</p>
           <Button size="sm" variant="outline" className="mt-2" onClick={() => download(result)}>
@@ -319,8 +388,8 @@ function Traceability({ project }: { project: Project }) {
       </summary>
       <div className="space-y-3 border-t border-border p-3">
         <p className="text-xs text-muted-foreground">
-          Chaque consultation est horodatée et signée par le serveur, avec l&apos;empreinte de la réponse reçue. Ce journal figure en entier dans le
-          rapport PDF.
+          Chaque consultation est horodatée et signée par le serveur, avec l&apos;empreinte de la réponse reçue. Ce
+          journal figure en entier dans le rapport PDF.
         </p>
         <Button
           size="sm"
@@ -356,10 +425,12 @@ function IntegrityView({ report }: { report: IntegrityReport }) {
         {okSig ? "✓" : "✗"} Signatures du journal : {report.signatures.valid}/{report.signatures.total} valides
       </p>
       <p className={okRaw ? "text-in" : "text-destructive"}>
-        {okRaw ? "✓" : "✗"} Réponses brutes : {report.raw.present}/{report.raw.expected} présentes, {report.raw.corrupted} {pl(report.raw.corrupted, "altérée", "altérées")}
+        {okRaw ? "✓" : "✗"} Réponses brutes : {report.raw.present}/{report.raw.expected} présentes,{" "}
+        {report.raw.corrupted} {pl(report.raw.corrupted, "altérée", "altérées")}
       </p>
       <p className="mt-1 text-muted-foreground">
-        La signature prouve que l&apos;enregistrement n&apos;a pas été modifié depuis sa création par ce serveur (clé APP_SECRET).
+        La signature prouve que l&apos;enregistrement n&apos;a pas été modifié depuis sa création par ce serveur (clé
+        APP_SECRET).
       </p>
     </div>
   );
@@ -374,9 +445,13 @@ function ProjectCard({ project, active, onExport }: { project: Project; active?:
           <ToneLogo icon={IconFolder} tone="var(--in)" size={44} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              {active && <span className="size-2 rounded-full bg-in shadow-[0_0_0_3px] shadow-in/20" aria-hidden="true" />}
+              {active && (
+                <span className="size-2 rounded-full bg-in shadow-[0_0_0_3px] shadow-in/20" aria-hidden="true" />
+              )}
               <p className="eyebrow">{active ? "Dossier ouvert" : "Dossier"}</p>
-              <span className="mono ml-auto text-[11px] text-muted-foreground">créé le {project.createdAt.slice(0, 10)}</span>
+              <span className="mono ml-auto text-[11px] text-muted-foreground">
+                créé le {project.createdAt.slice(0, 10)}
+              </span>
             </div>
             <h2 className="mt-1 text-xl font-semibold">
               <span className="mono">{project.procedureNumber}</span>
@@ -466,7 +541,11 @@ function AddressList({ project }: { project: Project }) {
                 <ChainIcon chain={a.chain} size={14} />
                 {CHAIN_LABELS[a.chain]}
               </Badge>
-              <a className="mono text-[13px] font-medium hover:text-primary" href={`/adresse#${addressRef(a.chain, a.address)}`} title={a.address}>
+              <a
+                className="mono text-[13px] font-medium hover:text-primary"
+                href={`/adresse#${addressRef(a.chain, a.address)}`}
+                title={a.address}
+              >
                 {short(a.address, 10)}
               </a>
               <span className="mono ml-auto text-[11px] text-muted-foreground">
@@ -476,7 +555,11 @@ function AddressList({ project }: { project: Project }) {
             {a.labels.length > 0 && (
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {a.labels.map((l) => (
-                  <Badge key={l.id} variant={l.category === "sanction" ? "danger" : l.certainty} title={`${CATEGORY_LABELS[l.category]} — ${CERTAINTY_LABELS[l.certainty]}${l.basis ? ` — ${l.basis}` : ""}`}>
+                  <Badge
+                    key={l.id}
+                    variant={l.category === "sanction" ? "danger" : l.certainty}
+                    title={`${CATEGORY_LABELS[l.category]} — ${CERTAINTY_LABELS[l.certainty]}${l.basis ? ` — ${l.basis}` : ""}`}
+                  >
                     {l.label} · {CERTAINTY_LABELS[l.certainty]}
                   </Badge>
                 ))}
@@ -490,7 +573,17 @@ function AddressList({ project }: { project: Project }) {
   );
 }
 
-function NoteField({ projectId, chain, address, initial }: { projectId: string; chain: Project["addresses"][number]["chain"]; address: string; initial: string }) {
+function NoteField({
+  projectId,
+  chain,
+  address,
+  initial,
+}: {
+  projectId: string;
+  chain: Project["addresses"][number]["chain"];
+  address: string;
+  initial: string;
+}) {
   const [value, setValue] = useState(initial);
   const [saved, setSaved] = useState(true);
   return (
@@ -536,11 +629,16 @@ function JournalView({ project }: { project: Project }) {
         {shown.map((e) =>
           e.type === "signed" ? (
             <li key={e.record.id} className="border-l-2 border-etabli pl-2">
-              <span className="font-medium">{ACTION_LABELS[e.record.action]}</span> · {utcParis(e.record.at)} · {e.record.source}
+              <span className="font-medium">{ACTION_LABELS[e.record.action]}</span> · {utcParis(e.record.at)} ·{" "}
+              {e.record.source}
               {e.record.fromCache && " (cache serveur)"}
               {e.record.address && <span className="mono block">{short(e.record.address, 10)}</span>}
-              {e.record.requestUrl && <span className="mono block break-all text-muted-foreground">{e.record.requestUrl}</span>}
-              {e.record.sha256 && <span className="mono block break-all text-muted-foreground">SHA-256 {e.record.sha256}</span>}
+              {e.record.requestUrl && (
+                <span className="mono block break-all text-muted-foreground">{e.record.requestUrl}</span>
+              )}
+              {e.record.sha256 && (
+                <span className="mono block break-all text-muted-foreground">SHA-256 {e.record.sha256}</span>
+              )}
             </li>
           ) : (
             <li key={e.id} className="border-l-2 border-border pl-2">
@@ -566,7 +664,8 @@ function ScratchCard({ scratch, onExport }: { scratch: Project; onExport: () => 
     <Card>
       <CardHead icon={IconSearch} tone="var(--etabli)" eyebrow="Sans dossier" title="Consultation libre en cours" />
       <p className="mb-3 text-xs text-muted-foreground">
-        {scratch.addresses.length} {pl(scratch.addresses.length, "adresse consultée", "adresses consultées")} hors dossier. Vous pouvez les enregistrer comme dossier (journal conservé).
+        {scratch.addresses.length} {pl(scratch.addresses.length, "adresse consultée", "adresses consultées")} hors
+        dossier. Vous pouvez les enregistrer comme dossier (journal conservé).
       </p>
       <form
         className="grid gap-2"
@@ -575,8 +674,20 @@ function ScratchCard({ scratch, onExport }: { scratch: Project; onExport: () => 
           if (num.trim() && title.trim()) void convertScratch(num, title);
         }}
       >
-        <Input placeholder="N° de procédure" value={num} onChange={(e) => setNum(e.target.value)} maxLength={200} required />
-        <Input placeholder="Intitulé" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={500} required />
+        <Input
+          placeholder="N° de procédure"
+          value={num}
+          onChange={(e) => setNum(e.target.value)}
+          maxLength={200}
+          required
+        />
+        <Input
+          placeholder="Intitulé"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={500}
+          required
+        />
         <Button type="submit" size="sm">
           Enregistrer comme dossier
         </Button>
@@ -626,8 +737,20 @@ function CreateCard({ onCreated }: { onCreated: () => void }) {
           onCreated();
         }}
       >
-        <Input placeholder="N° de procédure (texte libre)" value={num} onChange={(e) => setNum(e.target.value)} maxLength={200} required />
-        <Input placeholder="Intitulé" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={500} required />
+        <Input
+          placeholder="N° de procédure (texte libre)"
+          value={num}
+          onChange={(e) => setNum(e.target.value)}
+          maxLength={200}
+          required
+        />
+        <Input
+          placeholder="Intitulé"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={500}
+          required
+        />
         <Button type="submit">Créer et ouvrir</Button>
       </form>
     </Card>
@@ -640,8 +763,16 @@ function ImportCard({ onImported }: { onImported: () => void }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string; report?: IntegrityReport } | null>(null);
   return (
     <Card>
-      <CardHead icon={IconDownload} tone="var(--hypothese)" eyebrow="Depuis un fichier" title="Importer un dossier exporté" />
-      <p className="mb-2 text-xs text-muted-foreground">Choisissez un fichier « kryptoflux_….json » ou « traceur_….json », depuis ce téléphone, un ordinateur ou une clé.</p>
+      <CardHead
+        icon={IconDownload}
+        tone="var(--hypothese)"
+        eyebrow="Depuis un fichier"
+        title="Importer un dossier exporté"
+      />
+      <p className="mb-2 text-xs text-muted-foreground">
+        Choisissez un fichier « kryptoflux_….json » ou « traceur_….json », depuis ce téléphone, un ordinateur ou une
+        clé.
+      </p>
       <label htmlFor="import-file" className={buttonVariants({ variant: "outline", size: "sm" })}>
         Choisir un fichier…
       </label>

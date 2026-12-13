@@ -16,7 +16,12 @@ const fixture = (p: string) => JSON.parse(readFileSync(`tests/fixtures/${p}`, "u
 
 describe("détection des adresses des nouveaux réseaux", () => {
   it("Dogecoin (D…), avec faute de frappe signalée", () => {
-    expect(detectAddress("DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L")).toEqual({ ok: true, chain: "dogecoin", address: "DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L", kind: "doge-p2pkh" });
+    expect(detectAddress("DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L")).toEqual({
+      ok: true,
+      chain: "dogecoin",
+      address: "DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L",
+      kind: "doge-p2pkh",
+    });
     const r = detectAddress("DH5yaieqoZN36fDVciNyRueRGvGLR3mr7M");
     expect(r.ok).toBe(false);
   });
@@ -28,7 +33,11 @@ describe("détection des adresses des nouveaux réseaux", () => {
     expect(detectAddress(`bitcoincash:${cash.toUpperCase()}`)).toMatchObject({ ok: true, address: cash });
     // Même adresse au format « legacy » (vecteur de test de la spécification CashAddr) : seule, c'est une adresse Bitcoin.
     expect(detectAddress("1BpEi6DfDAUFd7GtittLSdBeYJvcoaVggu")).toMatchObject({ ok: true, chain: "bitcoin" });
-    expect(detectAddress("bitcoincash:1BpEi6DfDAUFd7GtittLSdBeYJvcoaVggu")).toMatchObject({ ok: true, chain: "bitcoincash", address: cash });
+    expect(detectAddress("bitcoincash:1BpEi6DfDAUFd7GtittLSdBeYJvcoaVggu")).toMatchObject({
+      ok: true,
+      chain: "bitcoincash",
+      address: cash,
+    });
     expect(detectAddress(cash.slice(0, -1) + (cash.endsWith("p") ? "q" : "p")).ok).toBe(false);
   });
 
@@ -38,7 +47,11 @@ describe("détection des adresses des nouveaux réseaux", () => {
   });
 
   it("Zcash transparent (t1…) suivi ; blindé (zs1…) reconnu, non traçable", () => {
-    expect(detectAddress("t1Tx4J86vRDvDfoDQQGJwfsWp53r4qpLLnM")).toMatchObject({ ok: true, chain: "zcash", kind: "zec-t1" });
+    expect(detectAddress("t1Tx4J86vRDvDfoDQQGJwfsWp53r4qpLLnM")).toMatchObject({
+      ok: true,
+      chain: "zcash",
+      kind: "zec-t1",
+    });
     const zs = bech32.encode("zs", bech32.toWords(new Uint8Array(43).fill(7)), 120);
     expect(detectShielded(zs)).toEqual({ ok: true, address: zs, kind: "zec-sapling" });
     const r = detectAddress(zs);
@@ -85,8 +98,14 @@ describe("détection des adresses des nouveaux réseaux", () => {
   it("les anciens formats restent reconnus comme avant", () => {
     expect(detectAddress("bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq")).toMatchObject({ ok: true, chain: "bitcoin" });
     expect(detectAddress("TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81")).toMatchObject({ ok: true, chain: "tron" });
-    expect(detectAddress("optimism:0x9f8c163cBA728e99993ABe7495F06c0A3c8Ac8b9")).toMatchObject({ ok: true, chain: "optimism" });
-    expect(detectAddress("avalanche:0x9f8c163cBA728e99993ABe7495F06c0A3c8Ac8b9")).toMatchObject({ ok: true, chain: "avalanche" });
+    expect(detectAddress("optimism:0x9f8c163cBA728e99993ABe7495F06c0A3c8Ac8b9")).toMatchObject({
+      ok: true,
+      chain: "optimism",
+    });
+    expect(detectAddress("avalanche:0x9f8c163cBA728e99993ABe7495F06c0A3c8Ac8b9")).toMatchObject({
+      ok: true,
+      chain: "avalanche",
+    });
   });
 });
 
@@ -116,8 +135,15 @@ describe("Blockchair (Dogecoin, Bitcoin Cash, Zcash)", () => {
     const m = blockchairToMempool(bch.data[hash]);
     expect(m.txid).toBe(hash);
     expect(m.vin).toHaveLength(3);
-    expect(m.vout[0]).toMatchObject({ scriptpubkey_address: "qp6d2zunuartf79ga3tgyzh9v2ezeqlqhsh2hjx687", value: 4355911 });
-    expect(m.status).toEqual({ confirmed: true, block_height: 980809, block_time: Date.parse("2026-12-08T10:13:01Z") / 1000 });
+    expect(m.vout[0]).toMatchObject({
+      scriptpubkey_address: "qp6d2zunuartf79ga3tgyzh9v2ezeqlqhsh2hjx687",
+      value: 4355911,
+    });
+    expect(m.status).toEqual({
+      confirmed: true,
+      block_height: 980809,
+      block_time: Date.parse("2026-12-08T10:13:01Z") / 1000,
+    });
   });
 
   it("liste d'une adresse : 2 appels (adresse, puis détail des transactions)", async () => {
@@ -126,12 +152,24 @@ describe("Blockchair (Dogecoin, Bitcoin Cash, Zcash)", () => {
       async getJson(url) {
         urls.push(url);
         if (url.includes("/dashboards/address/"))
-          return { data: { qp6d2zunuartf79ga3tgyzh9v2ezeqlqhsh2hjx687: { address: { balance: 1, transaction_count: 1 }, transactions: [hash] } }, context: { code: 200 } };
+          return {
+            data: {
+              qp6d2zunuartf79ga3tgyzh9v2ezeqlqhsh2hjx687: {
+                address: { balance: 1, transaction_count: 1 },
+                transactions: [hash],
+              },
+            },
+            context: { code: 200 },
+          };
         return bch;
       },
     };
     const p = new BlockchairProvider("https://api.blockchair.com", "bitcoincash");
-    const page = await p.getTransfers("qp6d2zunuartf79ga3tgyzh9v2ezeqlqhsh2hjx687", { asset: "native", cursor: null }, http);
+    const page = await p.getTransfers(
+      "qp6d2zunuartf79ga3tgyzh9v2ezeqlqhsh2hjx687",
+      { asset: "native", cursor: null },
+      http,
+    );
     expect(urls).toEqual([
       "https://api.blockchair.com/bitcoin-cash/dashboards/address/qp6d2zunuartf79ga3tgyzh9v2ezeqlqhsh2hjx687?limit=10&offset=0",
       `https://api.blockchair.com/bitcoin-cash/dashboards/transactions/${hash}`,
@@ -149,21 +187,42 @@ describe("Blockchair (Dogecoin, Bitcoin Cash, Zcash)", () => {
     const http: HttpGetter = {
       async getJson(url) {
         if (url.includes("/dashboards/address/"))
-          return { data: { t1Tx4J86vRDvDfoDQQGJwfsWp53r4qpLLnM: { address: { balance: 0, transaction_count: 1 }, transactions: [tx.transaction.hash] } }, context: { code: 200 } };
+          return {
+            data: {
+              t1Tx4J86vRDvDfoDQQGJwfsWp53r4qpLLnM: {
+                address: { balance: 0, transaction_count: 1 },
+                transactions: [tx.transaction.hash],
+              },
+            },
+            context: { code: 200 },
+          };
         return { data: { [tx.transaction.hash]: tx }, context: { code: 200 } };
       },
     };
     const p = new BlockchairProvider("https://api.blockchair.com", "zcash");
-    const [t] = (await p.getTransfers("t1Tx4J86vRDvDfoDQQGJwfsWp53r4qpLLnM", { asset: "native", cursor: null }, http)).items;
-    expect(t).toMatchObject({ direction: "out", raw: "100010000", note: "1 ZEC partis vers la partie blindée (destinataire et montant masqués)" });
+    const [t] = (await p.getTransfers("t1Tx4J86vRDvDfoDQQGJwfsWp53r4qpLLnM", { asset: "native", cursor: null }, http))
+      .items;
+    expect(t).toMatchObject({
+      direction: "out",
+      raw: "100010000",
+      note: "1 ZEC partis vers la partie blindée (destinataire et montant masqués)",
+    });
   });
 });
 
 describe("XRP Ledger", () => {
   it("paiement reçu avec tag de destination", () => {
     const r = fixture("xrpl/account_tx.json").result.transactions;
-    const t = r.map((e: never) => parseXrpPayment(e, "rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh", "https://livenet.xrpl.org")).find(Boolean);
-    expect(t).toMatchObject({ chain: "xrp", direction: "in", asset: "XRP", decimals: 6, note: expect.stringMatching(/^Tag de destination : \d+/) });
+    const t = r
+      .map((e: never) => parseXrpPayment(e, "rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh", "https://livenet.xrpl.org"))
+      .find(Boolean);
+    expect(t).toMatchObject({
+      chain: "xrp",
+      direction: "in",
+      asset: "XRP",
+      decimals: 6,
+      note: expect.stringMatching(/^Tag de destination : \d+/),
+    });
     expect(t.time).toMatch(/^20\d\d-/);
   });
 });
@@ -174,7 +233,13 @@ describe("TON", () => {
     const me = tonFromRaw(txs[0].account)!;
     const parsed = txs.map((t: never) => parseTonTx(t, me, "https://tonviewer.com"));
     const inn = parsed.find((t: { direction?: string } | null) => t?.direction === "in");
-    expect(inn).toMatchObject({ chain: "ton", asset: "TON", decimals: 9, raw: "70000000", note: "Commentaire : « refill »" });
+    expect(inn).toMatchObject({
+      chain: "ton",
+      asset: "TON",
+      decimals: 9,
+      raw: "70000000",
+      note: "Commentaire : « refill »",
+    });
     expect(inn.txid).toMatch(/^[0-9a-f]{64}$/);
     // Notification de jeton (1 nanoton) et envoi de frais vers son propre portefeuille de jetons : pas des paiements TON.
     expect(parsed.filter(Boolean)).toHaveLength(1);

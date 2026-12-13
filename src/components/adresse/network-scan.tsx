@@ -29,8 +29,13 @@ const link = (chain: EvmChain, address: string) => `/adresse#${chain}:${address}
 
 function holdings(n: Active): string {
   // Arrondi à 4 décimales pour ce résumé ; le montant exact figure sur la fiche du réseau.
-  const held = n.balances.filter((b) => b.raw !== "0").map((b) => amount(b.raw, b.decimals, b.asset).replace(/(,\d{4})\d+/, "$1"));
-  const parts = [n.txCount !== null ? `${n.txCount.toLocaleString("fr-FR")} opération${n.txCount > 1 ? "s" : ""}` : null, held.length ? held.join(" · ") : "solde nul"];
+  const held = n.balances
+    .filter((b) => b.raw !== "0")
+    .map((b) => amount(b.raw, b.decimals, b.asset).replace(/(,\d{4})\d+/, "$1"));
+  const parts = [
+    n.txCount !== null ? `${n.txCount.toLocaleString("fr-FR")} opération${n.txCount > 1 ? "s" : ""}` : null,
+    held.length ? held.join(" · ") : "solde nul",
+  ];
   return parts.filter(Boolean).join(" · ");
 }
 
@@ -56,7 +61,12 @@ export function NetworkScan({
       const r = await consult<Scan>(
         "/api/adresse/reseaux",
         { address },
-        { ttlSeconds: 300, chain: "ethereum", address, label: "Analyse multi-réseaux (Ethereum, Base, Arbitrum, Polygon, BNB Chain)" },
+        {
+          ttlSeconds: 300,
+          chain: "ethereum",
+          address,
+          label: "Analyse multi-réseaux (Ethereum, Base, Arbitrum, Polygon, BNB Chain)",
+        },
       );
       if (cancelled) return;
       if (r.ok) {
@@ -74,7 +84,12 @@ export function NetworkScan({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [address]);
 
-  if (error) return <p className="text-xs text-muted-foreground">Analyse des réseaux impossible ({error}). Affichage d&apos;Ethereum.</p>;
+  if (error)
+    return (
+      <p className="text-xs text-muted-foreground">
+        Analyse des réseaux impossible ({error}). Affichage d&apos;Ethereum.
+      </p>
+    );
   if (!scan)
     return (
       <section aria-busy="true" className="space-y-2 rounded-xl border border-border bg-card p-3.5">
@@ -89,7 +104,9 @@ export function NetworkScan({
 
   const active = scan.networks.filter((n): n is Active => n.status === "actif");
   const empty = scan.networks.filter((n) => n.status === "vide");
-  const unknown = scan.networks.filter((n): n is Extract<NetworkScanEntry, { reason: string }> => n.status === "indisponible" || n.status === "erreur");
+  const unknown = scan.networks.filter(
+    (n): n is Extract<NetworkScanEntry, { reason: string }> => n.status === "indisponible" || n.status === "erreur",
+  );
 
   return (
     <section aria-label="Réseaux" className="rounded-xl border border-border bg-card p-3.5">
@@ -116,7 +133,11 @@ export function NetworkScan({
                     <span className="block font-medium">{CHAIN_LABELS[n.chain]}</span>
                     <span className="mono block text-xs text-muted-foreground">{holdings(n)}</span>
                   </span>
-                  {on ? <span className="text-xs font-semibold text-primary">affiché</span> : <span className="chevron" aria-hidden />}
+                  {on ? (
+                    <span className="text-xs font-semibold text-primary">affiché</span>
+                  ) : (
+                    <span className="chevron" aria-hidden />
+                  )}
                 </a>
               </li>
             );
@@ -129,7 +150,13 @@ export function NetworkScan({
           {empty.map((n, i) => (
             <span key={n.chain}>
               {i > 0 && ", "}
-              <a href={link(n.chain, address)} className={cn("underline decoration-border underline-offset-2", n.chain === current && "font-medium text-foreground")}>
+              <a
+                href={link(n.chain, address)}
+                className={cn(
+                  "underline decoration-border underline-offset-2",
+                  n.chain === current && "font-medium text-foreground",
+                )}
+              >
                 {CHAIN_LABELS[n.chain]}
               </a>
             </span>
@@ -140,7 +167,8 @@ export function NetworkScan({
       {unknown.length > 0 && (
         <details className="plain mt-2 text-xs">
           <summary className="text-probable">
-            Non vérifié : {unknown.map((n) => CHAIN_LABELS[n.chain]).join(", ")} — ne pas conclure que l&apos;adresse y est vide (détail)
+            Non vérifié : {unknown.map((n) => CHAIN_LABELS[n.chain]).join(", ")} — ne pas conclure que l&apos;adresse y
+            est vide (détail)
           </summary>
           <ul className="mt-1.5 space-y-1 text-muted-foreground">
             {unknown.map((n) => (

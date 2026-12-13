@@ -113,12 +113,18 @@ export function AnimatedTabs<T extends string>({
           : undefined
       }
       data-tour={rest["data-tour"]}
-      className={cn("relative isolate inline-flex max-w-full gap-1 overflow-x-auto rounded-lg border border-border bg-muted p-1", className)}
+      className={cn(
+        "relative isolate inline-flex max-w-full gap-1 overflow-x-auto rounded-lg border border-border bg-muted p-1",
+        className,
+      )}
     >
       <span
         ref={pillRef}
         aria-hidden
-        className={cn("pointer-events-none absolute top-0 left-0 -z-10 rounded-md bg-primary opacity-0 shadow-[0_2px_8px_-2px_color-mix(in_oklab,var(--primary)_55%,transparent)] transition-[translate,width,height] duration-300 ease-[cubic-bezier(0.3,1.25,0.5,1)] motion-reduce:transition-none", pillClassName)}
+        className={cn(
+          "pointer-events-none absolute top-0 left-0 -z-10 rounded-md bg-primary opacity-0 shadow-[0_2px_8px_-2px_color-mix(in_oklab,var(--primary)_55%,transparent)] transition-[translate,width,height] duration-300 ease-[cubic-bezier(0.3,1.25,0.5,1)] motion-reduce:transition-none",
+          pillClassName,
+        )}
       />
       {items.map((t) => {
         const on = t.id === value;
@@ -132,7 +138,9 @@ export function AnimatedTabs<T extends string>({
             onClick={() => onChange(t.id)}
             className={cn(
               "min-h-10 shrink-0 rounded-md px-3 text-[13px] whitespace-nowrap transition-[color,background-color,scale] duration-200 ease-out active:scale-[0.97] motion-reduce:active:scale-100",
-              on ? "font-semibold text-primary-foreground" : "font-medium text-foreground/80 hover:bg-card/70 hover:text-foreground",
+              on
+                ? "font-semibold text-primary-foreground"
+                : "font-medium text-foreground/80 hover:bg-card/70 hover:text-foreground",
               tabClassName,
             )}
           >

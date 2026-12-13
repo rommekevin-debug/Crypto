@@ -38,7 +38,10 @@ const SECRET = "k".repeat(40);
 const sha = (s: string) => bytesToHex(sha256(utf8ToBytes(s)));
 const ADDR = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq";
 
-function consultation(body: string, at = "2026-12-03T10:00:00.000Z"): { record: AuditRecord; raw: Record<string, string> } {
+function consultation(
+  body: string,
+  at = "2026-12-03T10:00:00.000Z",
+): { record: AuditRecord; raw: Record<string, string> } {
   const h = sha(body);
   const record = signRecord(SECRET, {
     v: 1,
@@ -57,7 +60,10 @@ function consultation(body: string, at = "2026-12-03T10:00:00.000Z"): { record: 
   return { record, raw: { [h]: body } };
 }
 
-const verify = async (records: AuditRecord[]) => ({ total: records.length, valid: records.filter((r) => verifyRecord(SECRET, r)).length });
+const verify = async (records: AuditRecord[]) => ({
+  total: records.length,
+  valid: records.filter((r) => verifyRecord(SECRET, r)).length,
+});
 const signExport = async (h: string, label: string) =>
   signRecord(SECRET, {
     v: 1,
@@ -89,7 +95,9 @@ describe("dossiers locaux", () => {
     await recordConsultations([c.record], c.raw);
     const scratch = await getScratch();
     expect(scratch?.kind).toBe("libre");
-    expect(scratch?.addresses).toEqual([expect.objectContaining({ address: ADDR, consultations: 1, certainty: "etabli" })]);
+    expect(scratch?.addresses).toEqual([
+      expect.objectContaining({ address: ADDR, consultations: 1, certainty: "etabli" }),
+    ]);
     expect(await idbGet("raw", sha('{"a":1}'))).toBe('{"a":1}');
   });
 
@@ -108,7 +116,11 @@ describe("dossiers locaux", () => {
     const after = await getActiveProject();
     expect(after?.procedureNumber).toBe("2026/123");
     expect(after?.addresses[0].consultations).toBe(2);
-    expect(after?.journal.map((e) => (e.type === "signed" ? "signed" : e.action))).toEqual(["creation", "signed", "cache-local"]);
+    expect(after?.journal.map((e) => (e.type === "signed" ? "signed" : e.action))).toEqual([
+      "creation",
+      "signed",
+      "cache-local",
+    ]);
     expect(await getScratch()).toBeNull();
 
     await updateAddressNote(p.id, "bitcoin", ADDR, "Adresse de dépôt de la victime");
@@ -143,7 +155,10 @@ describe("dossiers locaux", () => {
     expect(imp.renamed).toBe(true);
     expect(imp.project.id).not.toBe(p.id);
     expect(imp.fileSha256).toBe(ex.sha256);
-    expect(imp.report).toEqual({ signatures: { total: 1, valid: 1, invalid: 0 }, raw: { expected: 1, present: 1, corrupted: 0 } });
+    expect(imp.report).toEqual({
+      signatures: { total: 1, valid: 1, invalid: 0 },
+      raw: { expected: 1, present: 1, corrupted: 0 },
+    });
     expect(await listProjects()).toHaveLength(2);
   });
 
@@ -248,7 +263,19 @@ describe("dossiers locaux", () => {
     const p = await createProject("2026/20", "Graphe");
     expect(await addFlows([flow(), flow()])).toBe(1);
     expect(await addFlows([flow()])).toBe(0);
-    expect(await addFlows([flow({ kind: "lien", txid: null, raw: null, asset: null, decimals: null, certainty: "hypothese", note: "même personne" })])).toBe(1);
+    expect(
+      await addFlows([
+        flow({
+          kind: "lien",
+          txid: null,
+          raw: null,
+          asset: null,
+          decimals: null,
+          certainty: "hypothese",
+          note: "même personne",
+        }),
+      ]),
+    ).toBe(1);
     let cur = await getActiveProject();
     expect(cur?.flows).toHaveLength(2);
     const id = cur!.flows[0].id;
@@ -269,7 +296,10 @@ describe("dossiers locaux", () => {
   it("graphe : retrait d'une adresse puis annulation", async () => {
     const p = await createProject("2026/22", "Annulation");
     await setActive(p.id);
-    await addFlows([flow({ txid: "a".repeat(64) }), flow({ from: "TJCVx7Lmm7wvfD7cTA1q4ZaYpdUXnmbW3e", to: "TXYZ", txid: "b".repeat(64) })]);
+    await addFlows([
+      flow({ txid: "a".repeat(64) }),
+      flow({ from: "TJCVx7Lmm7wvfD7cTA1q4ZaYpdUXnmbW3e", to: "TXYZ", txid: "b".repeat(64) }),
+    ]);
     const removed = await removeAddressFromGraph(p.id, "tron", "TXYZ");
     expect(removed).toHaveLength(1);
     expect((await getActiveProject())?.flows).toHaveLength(1);
@@ -308,7 +338,23 @@ describe("dossiers locaux", () => {
 
   it("transactions parcourues : sans doublon, exportées, ancien export sans liste accepté", async () => {
     const p = await createProject("2026/30", "Parcourues");
-    const t = { chain: "bitcoin" as const, viewed: ADDR, txid: "e".repeat(64), time: null, blockHeight: null, status: "pending" as const, direction: "in" as const, asset: "BTC", contract: null, raw: "5", decimals: 8, counterparties: [], counterpartyCount: 0, fee: "1", explorerUrl: "https://mempool.space/tx/x" };
+    const t = {
+      chain: "bitcoin" as const,
+      viewed: ADDR,
+      txid: "e".repeat(64),
+      time: null,
+      blockHeight: null,
+      status: "pending" as const,
+      direction: "in" as const,
+      asset: "BTC",
+      contract: null,
+      raw: "5",
+      decimals: 8,
+      counterparties: [],
+      counterpartyCount: 0,
+      fee: "1",
+      explorerUrl: "https://mempool.space/tx/x",
+    };
     expect(await recordSeen([t, t])).toBe(1);
     expect(await recordSeen([t, { ...t, direction: "out" }])).toBe(1);
     expect((await getActiveProject())?.seen).toHaveLength(2);

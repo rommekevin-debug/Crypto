@@ -61,7 +61,12 @@ export function getProvider(chain: Chain): Entry {
       break;
     case "litecoin":
       entry = {
-        provider: new MempoolProvider(env.LTC_API_BASE, env.LTC_EXPLORER_BASE, new URL(env.LTC_API_BASE).host, "litecoin"),
+        provider: new MempoolProvider(
+          env.LTC_API_BASE,
+          env.LTC_EXPLORER_BASE,
+          new URL(env.LTC_API_BASE).host,
+          "litecoin",
+        ),
         queue: new ProviderQueue(env.LTC_MIN_INTERVAL_MS),
         headers: {},
       };
@@ -70,7 +75,14 @@ export function getProvider(chain: Chain): Entry {
       // Polygon est réservé aux offres payantes chez Blockscout, mais gratuit chez Etherscan.
       if (env.ETHERSCAN_API_KEY) {
         entry = {
-          provider: new EtherscanProvider(env.ETHERSCAN_API_BASE, L2.polygon.chainId, "https://polygonscan.com", env.ETHERSCAN_API_KEY, "Etherscan (Polygon)", "polygon"),
+          provider: new EtherscanProvider(
+            env.ETHERSCAN_API_BASE,
+            L2.polygon.chainId,
+            "https://polygonscan.com",
+            env.ETHERSCAN_API_KEY,
+            "Etherscan (Polygon)",
+            "polygon",
+          ),
           queue: new ProviderQueue(env.ETHERSCAN_MIN_INTERVAL_MS),
           headers: {},
           // Etherscan signale un dépassement par une réponse 200 « rate limit reached ».
@@ -110,28 +122,51 @@ export function getProvider(chain: Chain): Entry {
       break;
     case "xrp":
       entry = {
-        provider: new XrplProvider(env.XRP_RPC_BASE, env.XRP_EXPLORER_BASE, `Nœud public XRP Ledger (${new URL(env.XRP_RPC_BASE).host})`),
+        provider: new XrplProvider(
+          env.XRP_RPC_BASE,
+          env.XRP_EXPLORER_BASE,
+          `Nœud public XRP Ledger (${new URL(env.XRP_RPC_BASE).host})`,
+        ),
         queue: new ProviderQueue(env.XRP_MIN_INTERVAL_MS),
         headers: {},
       };
       break;
     case "ton":
       entry = {
-        provider: new ToncenterProvider(env.TON_API_BASE, env.TON_EXPLORER_BASE, `toncenter (${new URL(env.TON_API_BASE).host})`),
-        queue: new ProviderQueue(env.TONCENTER_API_KEY ? Math.min(env.TON_MIN_INTERVAL_MS, 150) : env.TON_MIN_INTERVAL_MS),
+        provider: new ToncenterProvider(
+          env.TON_API_BASE,
+          env.TON_EXPLORER_BASE,
+          `toncenter (${new URL(env.TON_API_BASE).host})`,
+        ),
+        queue: new ProviderQueue(
+          env.TONCENTER_API_KEY ? Math.min(env.TON_MIN_INTERVAL_MS, 150) : env.TON_MIN_INTERVAL_MS,
+        ),
         headers: env.TONCENTER_API_KEY ? { "X-API-Key": env.TONCENTER_API_KEY } : {},
       };
       break;
     case "optimism":
       entry = {
-        provider: new BlockscoutProvider(env.OP_API_BASE, env.OP_EXPLORER_BASE, null, `Blockscout (${new URL(env.OP_API_BASE).host})`, "optimism"),
+        provider: new BlockscoutProvider(
+          env.OP_API_BASE,
+          env.OP_EXPLORER_BASE,
+          null,
+          `Blockscout (${new URL(env.OP_API_BASE).host})`,
+          "optimism",
+        ),
         queue: new ProviderQueue(env.OP_MIN_INTERVAL_MS),
         headers: {},
       };
       break;
     case "avalanche":
       entry = {
-        provider: new EtherscanProvider(env.AVAX_API_BASE, 43114, env.AVAX_EXPLORER_BASE, null, `Routescan (Avalanche)`, "avalanche"),
+        provider: new EtherscanProvider(
+          env.AVAX_API_BASE,
+          43114,
+          env.AVAX_EXPLORER_BASE,
+          null,
+          `Routescan (Avalanche)`,
+          "avalanche",
+        ),
         queue: new ProviderQueue(env.AVAX_MIN_INTERVAL_MS),
         headers: {},
         isRateLimited: async (res) => res.ok && /rate limit/i.test(await res.clone().text()),
@@ -145,7 +180,9 @@ export function getProvider(chain: Chain): Entry {
           "bsc",
           env.BSC_RPC_BASE,
           env.BSC_EXPLORER_BASE,
-          env.ANKR_API_KEY ? `Ankr et nœud public BNB Chain (${new URL(env.BSC_RPC_BASE).host})` : `Nœud public BNB Chain (${new URL(env.BSC_RPC_BASE).host})`,
+          env.ANKR_API_KEY
+            ? `Ankr et nœud public BNB Chain (${new URL(env.BSC_RPC_BASE).host})`
+            : `Nœud public BNB Chain (${new URL(env.BSC_RPC_BASE).host})`,
           "bsc",
         ),
         queue: new ProviderQueue(env.BSC_MIN_INTERVAL_MS),
@@ -155,14 +192,22 @@ export function getProvider(chain: Chain): Entry {
       break;
     case "solana":
       entry = {
-        provider: new SolanaRpcProvider(env.SOLANA_RPC_BASE, env.SOLANA_EXPLORER_BASE, `Nœud public Solana (${new URL(env.SOLANA_RPC_BASE).host})`),
+        provider: new SolanaRpcProvider(
+          env.SOLANA_RPC_BASE,
+          env.SOLANA_EXPLORER_BASE,
+          `Nœud public Solana (${new URL(env.SOLANA_RPC_BASE).host})`,
+        ),
         queue: new ProviderQueue(env.SOLANA_MIN_INTERVAL_MS),
         headers: {},
       };
       break;
     case "tron":
       entry = {
-        provider: new TronGridProvider(env.TRON_API_BASE, env.TRON_EXPLORER_BASE, `TronGrid (${new URL(env.TRON_API_BASE).host})`),
+        provider: new TronGridProvider(
+          env.TRON_API_BASE,
+          env.TRON_EXPLORER_BASE,
+          `TronGrid (${new URL(env.TRON_API_BASE).host})`,
+        ),
         queue: new ProviderQueue(env.TRON_MIN_INTERVAL_MS),
         headers: env.TRONGRID_API_KEY ? { "TRON-PRO-API-KEY": env.TRONGRID_API_KEY } : {},
         // TronGrid signale aussi un dépassement par un code 403 « frequency limit ».

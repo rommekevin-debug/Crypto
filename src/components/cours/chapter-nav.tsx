@@ -48,7 +48,18 @@ export function ChapterNav({ current, compact = false }: { current?: string; com
 /** Coche qui se dessine (chapitre terminé). */
 export function DrawnCheck({ size = 12, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" className={cn("check-draw", className)} aria-hidden>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn("check-draw", className)}
+      aria-hidden
+    >
       <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} />
     </svg>
   );
@@ -60,7 +71,11 @@ function ProgressRing({ n, total }: { n: number; total: number }) {
   const c = 2 * Math.PI * r;
   const pct = total ? n / total : 0;
   return (
-    <div className="relative size-24 shrink-0" role="img" aria-label={`${n} chapitre${n > 1 ? "s" : ""} terminé${n > 1 ? "s" : ""} sur ${total}`}>
+    <div
+      className="relative size-24 shrink-0"
+      role="img"
+      aria-label={`${n} chapitre${n > 1 ? "s" : ""} terminé${n > 1 ? "s" : ""} sur ${total}`}
+    >
       <svg viewBox="0 0 80 80" className="size-full -rotate-90" aria-hidden>
         <circle cx="40" cy="40" r={r} fill="none" stroke="var(--muted)" strokeWidth="7" />
         <circle
@@ -97,7 +112,10 @@ export function CourseHero() {
   const part = next ? partOf(next.slug) : null;
   const num = next ? COURSE.indexOf(next) + 1 : 0;
   return (
-    <section aria-label="Votre progression" className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 shadow-[var(--shadow)] sm:gap-5 sm:p-5">
+    <section
+      aria-label="Votre progression"
+      className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 shadow-[var(--shadow)] sm:gap-5 sm:p-5"
+    >
       <ProgressRing n={n} total={COURSE.length} />
       <div className="min-w-0 flex-1 space-y-2">
         {next ? (
@@ -162,68 +180,85 @@ export function PartsNav() {
                   "relative mt-5 flex size-6 items-center justify-center rounded-full border-2 bg-background transition-colors duration-300",
                   current && "path-pulse",
                 )}
-                style={{ borderColor: complete || current ? color : "var(--border)", background: complete ? color : undefined, color: complete ? "var(--background)" : color }}
+                style={{
+                  borderColor: complete || current ? color : "var(--border)",
+                  background: complete ? color : undefined,
+                  color: complete ? "var(--background)" : color,
+                }}
               >
-                {complete ? <DrawnCheck size={12} /> : current ? <span className="size-2 rounded-full" style={{ background: color }} /> : null}
+                {complete ? (
+                  <DrawnCheck size={12} />
+                ) : current ? (
+                  <span className="size-2 rounded-full" style={{ background: color }} />
+                ) : null}
               </span>
             </span>
-          <details
-            key={`${p.title}-${current}`}
-            open={current}
-            className="volet group min-w-0 flex-1 overflow-hidden rounded-xl border bg-card shadow-[var(--shadow)] transition-[border-color] duration-150 open:shadow-none"
-            style={{ borderColor: `color-mix(in srgb, ${color} 35%, var(--border))` }}
-          >
-            <summary
-              className="min-h-16 px-4 py-3 transition-[background-color] duration-150 active:brightness-95"
-              style={{ background: `color-mix(in srgb, ${color} 9%, var(--card))` }}
+            <details
+              key={`${p.title}-${current}`}
+              open={current}
+              className="volet group min-w-0 flex-1 overflow-hidden rounded-xl border bg-card shadow-[var(--shadow)] transition-[border-color] duration-150 open:shadow-none"
+              style={{ borderColor: `color-mix(in srgb, ${color} 35%, var(--border))` }}
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-background" style={{ background: color }}>
-                {pi + 1}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold">{p.title}</span>
-                <span className="block text-xs text-muted-foreground">{p.text}</span>
-                <span className="mt-1.5 flex items-center gap-2">
-                  <span className="h-1 w-20 overflow-hidden rounded-full bg-muted" aria-hidden>
-                    <span className="block h-full rounded-full" style={{ width: `${(n / chapters.length) * 100}%`, background: color }} />
-                  </span>
-                  <span className="mono text-[11px] font-medium" style={{ color }}>
-                    {n}/{chapters.length} · {minutes} min
+              <summary
+                className="min-h-16 px-4 py-3 transition-[background-color] duration-150 active:brightness-95"
+                style={{ background: `color-mix(in srgb, ${color} 9%, var(--card))` }}
+              >
+                <span
+                  className="flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-background"
+                  style={{ background: color }}
+                >
+                  {pi + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-semibold">{p.title}</span>
+                  <span className="block text-xs text-muted-foreground">{p.text}</span>
+                  <span className="mt-1.5 flex items-center gap-2">
+                    <span className="h-1 w-20 overflow-hidden rounded-full bg-muted" aria-hidden>
+                      <span
+                        className="block h-full rounded-full"
+                        style={{ width: `${(n / chapters.length) * 100}%`, background: color }}
+                      />
+                    </span>
+                    <span className="mono text-[11px] font-medium" style={{ color }}>
+                      {n}/{chapters.length} · {minutes} min
+                    </span>
                   </span>
                 </span>
-              </span>
-            </summary>
-            <ol className="border-t border-border p-1.5">
-              {chapters.map((c) => {
-                const ok = done.has(c.slug);
-                const num = COURSE.indexOf(c) + 1;
-                const isNext = c.slug === next?.slug;
-                return (
-                  <li key={c.slug}>
-                    <Link
-                      href={`/cours/${c.slug}`}
-                      className="flex min-h-12 items-center gap-3 rounded-lg px-2.5 py-2 transition-[background-color,scale] duration-150 hover:bg-muted/60 active:scale-[0.99] active:bg-muted"
-                    >
-                      <span
-                        className={cn("mono flex size-6 shrink-0 items-center justify-center rounded-full border text-[11px]", ok ? "text-background" : "border-border text-muted-foreground")}
-                        style={ok ? { background: color, borderColor: color } : undefined}
-                        aria-label={ok ? "terminé" : undefined}
+              </summary>
+              <ol className="border-t border-border p-1.5">
+                {chapters.map((c) => {
+                  const ok = done.has(c.slug);
+                  const num = COURSE.indexOf(c) + 1;
+                  const isNext = c.slug === next?.slug;
+                  return (
+                    <li key={c.slug}>
+                      <Link
+                        href={`/cours/${c.slug}`}
+                        className="flex min-h-12 items-center gap-3 rounded-lg px-2.5 py-2 transition-[background-color,scale] duration-150 hover:bg-muted/60 active:scale-[0.99] active:bg-muted"
                       >
-                        {ok ? <DrawnCheck /> : num}
-                      </span>
-                      <span className="min-w-0 flex-1 text-sm">
-                        {c.title}
-                        <span className="block text-xs text-muted-foreground">
-                          {c.minutes} min{isNext ? " · à faire ensuite" : ""}
+                        <span
+                          className={cn(
+                            "mono flex size-6 shrink-0 items-center justify-center rounded-full border text-[11px]",
+                            ok ? "text-background" : "border-border text-muted-foreground",
+                          )}
+                          style={ok ? { background: color, borderColor: color } : undefined}
+                          aria-label={ok ? "terminé" : undefined}
+                        >
+                          {ok ? <DrawnCheck /> : num}
                         </span>
-                      </span>
-                      <span className="chevron" aria-hidden />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
-          </details>
+                        <span className="min-w-0 flex-1 text-sm">
+                          {c.title}
+                          <span className="block text-xs text-muted-foreground">
+                            {c.minutes} min{isNext ? " · à faire ensuite" : ""}
+                          </span>
+                        </span>
+                        <span className="chevron" aria-hidden />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+            </details>
           </li>
         );
       })}

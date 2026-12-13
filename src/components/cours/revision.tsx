@@ -16,7 +16,9 @@ export function RevisionLink() {
   return (
     <Link href="/cours/revision" className={buttonVariants({ variant: "outline" })}>
       Réviser mes erreurs
-      <span className="mono ml-1 rounded-full bg-destructive px-1.5 text-[11px] leading-5 text-background">{list.length}</span>
+      <span className="mono ml-1 rounded-full bg-destructive px-1.5 text-[11px] leading-5 text-background">
+        {list.length}
+      </span>
     </Link>
   );
 }
@@ -71,14 +73,22 @@ export function RevisionView() {
                 : `${qs.length - s} question${qs.length - s > 1 ? "s restent" : " reste"} à revoir.`}
             </p>
             {s < qs.length && (
-              <button type="button" onClick={() => setRound((r) => r + 1)} className="font-medium text-primary underline underline-offset-4">
+              <button
+                type="button"
+                onClick={() => setRound((r) => r + 1)}
+                className="font-medium text-primary underline underline-offset-4"
+              >
                 Nouvelle série avec les erreurs restantes
               </button>
             )}
           </div>
         )}
       />
-      <button type="button" onClick={clearMistakes} className="min-h-10 text-xs font-medium text-muted-foreground underline underline-offset-4">
+      <button
+        type="button"
+        onClick={clearMistakes}
+        className="min-h-10 text-xs font-medium text-muted-foreground underline underline-offset-4"
+      >
         Vider la liste des erreurs
       </button>
     </div>

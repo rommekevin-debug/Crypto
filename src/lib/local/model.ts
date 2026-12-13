@@ -10,7 +10,18 @@ export const certaintySchema = z.enum(["etabli", "probable", "hypothese"]);
 export const dossierLabelSchema = z.object({
   id: z.string().uuid(),
   label: z.string().min(1).max(300),
-  category: z.enum(["sanction", "plateforme", "arnaque", "melangeur", "pont", "echange", "jeux", "victime", "suspect", "autre"]),
+  category: z.enum([
+    "sanction",
+    "plateforme",
+    "arnaque",
+    "melangeur",
+    "pont",
+    "echange",
+    "jeux",
+    "victime",
+    "suspect",
+    "autre",
+  ]),
   certainty: certaintySchema,
   /** Fondement : réquisition, procès-verbal, déduction… */
   basis: z.string().max(2000),
@@ -54,7 +65,18 @@ export const journalEntrySchema = z.discriminatedUnion("type", [
     type: z.literal("local"),
     id: z.string().uuid(),
     at: z.string().datetime(),
-    action: z.enum(["creation", "cache-local", "import", "conversion", "etiquette-ajout", "etiquette-retrait", "flux-ajout", "flux-modif", "flux-retrait", "surveillance"]),
+    action: z.enum([
+      "creation",
+      "cache-local",
+      "import",
+      "conversion",
+      "etiquette-ajout",
+      "etiquette-retrait",
+      "flux-ajout",
+      "flux-modif",
+      "flux-retrait",
+      "surveillance",
+    ]),
     address: z.string().max(120).nullable(),
     detail: z.string().max(2000),
     /** Identifiants des consultations signées d'origine (pour une réponse resservie par le cache). */
@@ -151,7 +173,8 @@ export const NOTICE =
 
 export function signedShas(p: Project): string[] {
   const s = new Set<string>();
-  for (const e of p.journal) if (e.type === "signed" && e.record.action === "consultation" && e.record.sha256) s.add(e.record.sha256);
+  for (const e of p.journal)
+    if (e.type === "signed" && e.record.action === "consultation" && e.record.sha256) s.add(e.record.sha256);
   return [...s];
 }
 

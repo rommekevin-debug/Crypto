@@ -45,7 +45,8 @@ function add(source: Omit<LabelSource, "count">, rows: LabelRow[]) {
 {
   const xml = await get(OFAC_URL);
   const r = parseOfacSdn(xml);
-  if (r.rows.length < 500) throw new Error(`OFAC : seulement ${r.rows.length} adresses extraites, import interrompu (format modifié ?)`);
+  if (r.rows.length < 500)
+    throw new Error(`OFAC : seulement ${r.rows.length} adresses extraites, import interrompu (format modifié ?)`);
   add(
     {
       id: "ofac-sdn",

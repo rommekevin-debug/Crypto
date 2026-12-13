@@ -11,7 +11,11 @@ export interface ExamQuestion extends QuizQuestion {
 }
 
 export function examQuestions(attempt: number): ExamQuestion[] {
-  return COURSE.filter((c) => c.quiz.length > 0).map((c) => ({ ...c.quiz[attempt % c.quiz.length], slug: c.slug, chapter: c.title }));
+  return COURSE.filter((c) => c.quiz.length > 0).map((c) => ({
+    ...c.quiz[attempt % c.quiz.length],
+    slug: c.slug,
+    chapter: c.title,
+  }));
 }
 
 /** Seuil de réussite conseillé : 80 % de bonnes réponses. */

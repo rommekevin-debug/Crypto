@@ -1,6 +1,16 @@
 "use client";
 
-import { createContext, type ReactNode, type PointerEvent, type TouchEvent, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  type PointerEvent,
+  type TouchEvent,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 const CloseCtx = createContext<() => void>(() => {});
@@ -28,7 +38,17 @@ const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefe
  * - fond assombri : un toucher ferme ; Échap ferme aussi.
  * Animations coupées si le téléphone limite les animations.
  */
-export function Sheet({ onClose, label, children, className }: { onClose: () => void; label: string; children: ReactNode; className?: string }) {
+export function Sheet({
+  onClose,
+  label,
+  children,
+  className,
+}: {
+  onClose: () => void;
+  label: string;
+  children: ReactNode;
+  className?: string;
+}) {
   const panel = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y: number; t: number; lastY: number; lastT: number; v: number } | null>(null);
@@ -130,7 +150,11 @@ export function Sheet({ onClose, label, children, className }: { onClose: () => 
           className,
         )}
       >
-        <div {...handle} className="flex cursor-grab touch-none justify-center pt-2.5 pb-1.5 active:cursor-grabbing sm:hidden" aria-hidden>
+        <div
+          {...handle}
+          className="flex cursor-grab touch-none justify-center pt-2.5 pb-1.5 active:cursor-grabbing sm:hidden"
+          aria-hidden
+        >
           <span className="h-1.5 w-11 rounded-full bg-foreground/25" />
         </div>
         <div

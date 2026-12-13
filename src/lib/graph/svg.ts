@@ -26,7 +26,9 @@ function total(list: Flow[]): string {
     cur.raw += BigInt(f.raw);
     sums.set(k, cur);
   }
-  return [...sums.entries()].map(([k, v]) => `${formatFr(v.raw.toString(), v.decimals)} ${k.split("|")[0]}`).join(" + ");
+  return [...sums.entries()]
+    .map(([k, v]) => `${formatFr(v.raw.toString(), v.decimals)} ${k.split("|")[0]}`)
+    .join(" + ");
 }
 
 export interface SvgInput {
@@ -59,7 +61,10 @@ export function buildGraphSvg({ flows, positions, title, labelOf, notice }: SvgI
   out.push(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">`,
     `<defs>${(Object.keys(COLORS) as (keyof typeof COLORS)[])
-      .map((c) => `<marker id="m-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${COLORS[c]}"/></marker>`)
+      .map(
+        (c) =>
+          `<marker id="m-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${COLORS[c]}"/></marker>`,
+      )
       .join("")}</defs>`,
     `<rect width="100%" height="100%" fill="#ffffff"/>`,
     `<text x="${pad}" y="34" font-size="18" font-weight="600" fill="#111">${esc(title)}</text>`,
@@ -84,8 +89,12 @@ export function buildGraphSvg({ flows, positions, title, labelOf, notice }: SvgI
       const yb = Math.max(a.y, b.y) + H + 50;
       d = `M${a.x + W / 2} ${a.y + H} C${a.x + W / 2} ${yb} ${x2} ${yb} ${x2} ${b.y + H}`;
     }
-    out.push(`<path d="${d}" fill="none" stroke="${COLORS[c]}" stroke-width="2" ${DASH[c] ? `stroke-dasharray="${DASH[c]}"` : ""} marker-end="url(#m-${c})"/>`);
-    const label = [total(list), list.length > 1 ? `${list.length} flux` : (list[0].time ?? "").slice(0, 10)].filter(Boolean).join(" · ");
+    out.push(
+      `<path d="${d}" fill="none" stroke="${COLORS[c]}" stroke-width="2" ${DASH[c] ? `stroke-dasharray="${DASH[c]}"` : ""} marker-end="url(#m-${c})"/>`,
+    );
+    const label = [total(list), list.length > 1 ? `${list.length} flux` : (list[0].time ?? "").slice(0, 10)]
+      .filter(Boolean)
+      .join(" · ");
     if (label) {
       const mx = (x1 + x2) / 2;
       const my = (y1 + y2) / 2 - 8;

@@ -39,14 +39,23 @@ export interface TraceReport {
 const MAX_PAGES = 3;
 
 /** Charge les transferts de l'adresse depuis le jour d'arrivée des fonds (chaque appel est journalisé dans le dossier). */
-async function loadAfter(a: Arrival): Promise<{ items: Transfer[]; labels: TransfersResult["counterpartyLabels"]; partial: boolean } | string> {
+async function loadAfter(
+  a: Arrival,
+): Promise<{ items: Transfer[]; labels: TransfersResult["counterpartyLabels"]; partial: boolean } | string> {
   const items: Transfer[] = [];
   const labels: TransfersResult["counterpartyLabels"] = {};
   let cursor: string | null = null;
   for (let page = 0; page < MAX_PAGES; page++) {
     const r: Awaited<ReturnType<typeof consult<TransfersResult>>> = await consult<TransfersResult>(
       "/api/adresse/transactions",
-      { address: addressRef(a.chain, a.address), asset: assetIdFor(a.chain, a.asset, a.contract), cursor, from: a.time.slice(0, 10), to: null, minAmount: null },
+      {
+        address: addressRef(a.chain, a.address),
+        asset: assetIdFor(a.chain, a.asset, a.contract),
+        cursor,
+        from: a.time.slice(0, 10),
+        to: null,
+        minAmount: null,
+      },
       { ttlSeconds: 600, chain: a.chain, address: a.address, label: `Suivi automatique (${a.asset})` },
     );
     if (!r.ok) return r.error;
@@ -62,7 +71,12 @@ async function loadAfter(a: Arrival): Promise<{ items: Transfer[]; labels: Trans
  * Suit les fonds saut par saut à partir d'une arrivée, jusqu'à une plateforme, un point de rupture,
  * des fonds immobiles ou la limite de sauts. Les flux ajoutés au dossier sont tous en « Hypothèse ».
  */
-export async function runTrace(start: Arrival, opts: TraceOptions, onProgress: (msg: string) => void, signal?: AbortSignal): Promise<TraceReport> {
+export async function runTrace(
+  start: Arrival,
+  opts: TraceOptions,
+  onProgress: (msg: string) => void,
+  signal?: AbortSignal,
+): Promise<TraceReport> {
   const report: TraceReport = { added: 0, proposed: 0, stops: [], errors: [] };
   const visited = new Set<string>();
   // Étiquettes posées par l'enquêteur dans le dossier en cours : elles arrêtent le suivi comme les étiquettes publiques.
@@ -81,7 +95,13 @@ export async function runTrace(start: Arrival, opts: TraceOptions, onProgress: (
       if (visited.has(key)) continue;
       visited.add(key);
       if (report.proposed >= opts.maxFlows) {
-        report.stops.push({ address: a.address, chain: a.chain, hop, reason: "limite du nombre de flux atteinte", category: null });
+        report.stops.push({
+          address: a.address,
+          chain: a.chain,
+          hop,
+          reason: "limite du nombre de flux atteinte",
+          category: null,
+        });
         continue;
       }
       onProgress(`Saut ${hop} sur ${opts.maxHops} · ${a.address.slice(0, 8)}…`);
@@ -96,7 +116,9 @@ export async function runTrace(start: Arrival, opts: TraceOptions, onProgress: (
           address: a.address,
           chain: a.chain,
           hop,
-          reason: r.partial ? "aucune sortie trouvée dans les transactions chargées (adresse très active : vérifiez à la main)" : "aucune sortie après l'arrivée : fonds probablement encore présents",
+          reason: r.partial
+            ? "aucune sortie trouvée dans les transactions chargées (adresse très active : vérifiez à la main)"
+            : "aucune sortie après l'arrivée : fonds probablement encore présents",
           category: null,
         });
         continue;
@@ -108,7 +130,9 @@ export async function runTrace(start: Arrival, opts: TraceOptions, onProgress: (
       report.added += await addFlows(kept);
       for (const n of arrivals.slice(0, room)) {
         const own = (mine.get(`${n.chain}:${n.address}`) ?? []).find((l) => l.category in STOP_CATEGORIES);
-        const stop = own ? { ...own, label: `${own.label} (étiquette du dossier)` } : (r.labels[n.address] ?? []).find((l) => l.category in STOP_CATEGORIES);
+        const stop = own
+          ? { ...own, label: `${own.label} (étiquette du dossier)` }
+          : (r.labels[n.address] ?? []).find((l) => l.category in STOP_CATEGORIES);
         if (stop)
           report.stops.push({
             address: n.address,
@@ -117,9 +141,17 @@ export async function runTrace(start: Arrival, opts: TraceOptions, onProgress: (
             reason: `${stop.label} — ${STOP_CATEGORIES[stop.category]}`,
             category: stop.category,
             label: own ? own.label : stop.label,
-            requestAddress: stop.category === "plateforme" ? (/deposit|dépôt/i.test(stop.label) ? n.address : a.address) : undefined,
+            requestAddress:
+              stop.category === "plateforme" ? (/deposit|dépôt/i.test(stop.label) ? n.address : a.address) : undefined,
           });
-        else if (hop === opts.maxHops) report.stops.push({ address: n.address, chain: n.chain, hop, reason: "limite de sauts atteinte : relancez à partir de ce flux si besoin", category: null });
+        else if (hop === opts.maxHops)
+          report.stops.push({
+            address: n.address,
+            chain: n.chain,
+            hop,
+            reason: "limite de sauts atteinte : relancez à partir de ce flux si besoin",
+            category: null,
+          });
         else next.push(n);
       }
     }

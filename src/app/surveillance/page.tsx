@@ -7,9 +7,7 @@ export const metadata: Metadata = { title: "Adresses surveillées — Kryptoflux
 export default function SurveillancePage() {
   return (
     <div className="space-y-5">
-      <PageHeader title="Adresses surveillées">
-        Contrôlées à chaque ouverture de session.
-      </PageHeader>
+      <PageHeader title="Adresses surveillées">Contrôlées à chaque ouverture de session.</PageHeader>
       <WatchCenter />
     </div>
   );

@@ -13,11 +13,20 @@ import { cn } from "@/lib/utils";
 import { addressRef, detectAddress } from "@/lib/chains/detect";
 import { CHAIN_LABELS } from "@/lib/chains/types";
 import type { Project, ProjectAddress } from "@/lib/local/model";
-import { clearWatchAlert, getActiveProject, getScratch, restoreWatch, setActive, setWatch, stopWatch } from "@/lib/local/store";
+import {
+  clearWatchAlert,
+  getActiveProject,
+  getScratch,
+  restoreWatch,
+  setActive,
+  setWatch,
+  stopWatch,
+} from "@/lib/local/store";
 import { CATEGORY_LABELS, short, utcParis } from "@/lib/ui/format";
 import { checkWatched } from "@/lib/watch/check";
 
-const projectName = (p: Project) => (p.kind === "dossier" ? `Dossier ${p.procedureNumber}${p.title ? ` — ${p.title}` : ""}` : "Consultation libre");
+const projectName = (p: Project) =>
+  p.kind === "dossier" ? `Dossier ${p.procedureNumber}${p.title ? ` — ${p.title}` : ""}` : "Consultation libre";
 
 type Entry = { p: Project; a: ProjectAddress; open: boolean };
 
@@ -32,7 +41,12 @@ export function WatchCenter() {
   const current = projects.find((p) => p.id === activeId) ?? scratch;
   const entries: Entry[] = [...projects, ...(scratch ? [scratch] : [])]
     .flatMap((p) => p.addresses.filter((a) => a.watch).map((a) => ({ p, a, open: p.id === current?.id })))
-    .sort((x, y) => Number(!!y.a.watch?.alert) - Number(!!x.a.watch?.alert) || Number(y.open) - Number(x.open) || (y.a.watch?.since ?? "").localeCompare(x.a.watch?.since ?? ""));
+    .sort(
+      (x, y) =>
+        Number(!!y.a.watch?.alert) - Number(!!x.a.watch?.alert) ||
+        Number(y.open) - Number(x.open) ||
+        (y.a.watch?.since ?? "").localeCompare(x.a.watch?.since ?? ""),
+    );
   const alerts = entries.filter((e) => e.a.watch?.alert).length;
   const dossiers = new Set(entries.map((e) => e.p.id)).size;
 
@@ -41,20 +55,29 @@ export function WatchCenter() {
       {entries.length > 0 && (
         <ul className="grid grid-cols-3 gap-2" aria-label="Résumé">
           <Stat value={entries.length} label={entries.length > 1 ? "adresses surveillées" : "adresse surveillée"} />
-          <Stat value={alerts} label={alerts > 1 ? "mouvements à lire" : "mouvement à lire"} tone={alerts ? "var(--probable)" : undefined} />
+          <Stat
+            value={alerts}
+            label={alerts > 1 ? "mouvements à lire" : "mouvement à lire"}
+            tone={alerts ? "var(--probable)" : undefined}
+          />
           <Stat value={dossiers} label={dossiers > 1 ? "dossiers concernés" : "dossier concerné"} />
         </ul>
       )}
 
       <Card>
-        <CardHead icon={IconEye} tone="var(--probable)" eyebrow={current ? projectName(current) : "Consultation libre"} title="Surveiller une adresse" />
+        <CardHead
+          icon={IconEye}
+          tone="var(--probable)"
+          eyebrow={current ? projectName(current) : "Consultation libre"}
+          title="Surveiller une adresse"
+        />
         <AddWatch />
       </Card>
 
       {entries.length === 0 ? (
         <EmptyState icon={IconEye} tone="var(--probable)" title="Aucune adresse surveillée" className="py-5">
-          Collez une adresse ci-dessus, ou touchez « Surveiller cette adresse » sur une fiche d&apos;adresse : utile pour un portefeuille
-          d&apos;escroc encore approvisionné, ou des fonds immobiles qui pourraient partir.
+          Collez une adresse ci-dessus, ou touchez « Surveiller cette adresse » sur une fiche d&apos;adresse : utile
+          pour un portefeuille d&apos;escroc encore approvisionné, ou des fonds immobiles qui pourraient partir.
         </EmptyState>
       ) : (
         <Card className="p-0 sm:p-0">
@@ -62,7 +85,10 @@ export function WatchCenter() {
           {/* Téléphone : une carte par adresse. */}
           <ul className="divide-y divide-border border-t border-border sm:hidden">
             {entries.map((e) => (
-              <li key={`${e.p.id}:${e.a.chain}:${e.a.address}`} className={cn("space-y-2 p-4", e.a.watch?.alert && "bg-probable/10")}>
+              <li
+                key={`${e.p.id}:${e.a.chain}:${e.a.address}`}
+                className={cn("space-y-2 p-4", e.a.watch?.alert && "bg-probable/10")}
+              >
                 <AddressCell e={e} />
                 <StateCell e={e} />
                 <p className="text-xs text-muted-foreground">Dernier contrôle : {checked(e.a)}</p>
@@ -92,7 +118,10 @@ export function WatchCenter() {
               </thead>
               <tbody className="divide-y divide-border">
                 {entries.map((e) => (
-                  <tr key={`${e.p.id}:${e.a.chain}:${e.a.address}`} className={cn("align-top", e.a.watch?.alert && "bg-probable/10")}>
+                  <tr
+                    key={`${e.p.id}:${e.a.chain}:${e.a.address}`}
+                    className={cn("align-top", e.a.watch?.alert && "bg-probable/10")}
+                  >
                     <td className="px-4 py-3 sm:pl-5">
                       <AddressCell e={e} />
                     </td>
@@ -161,7 +190,11 @@ function StateCell({ e }: { e: Entry }) {
     return (
       <div className="space-y-1">
         <p className="font-medium text-probable">Mouvement : {w.alert}</p>
-        <button type="button" className="min-h-9 text-xs font-medium text-primary underline underline-offset-2" onClick={() => void clearWatchAlert(e.p.id, e.a.chain, e.a.address)}>
+        <button
+          type="button"
+          className="min-h-9 text-xs font-medium text-primary underline underline-offset-2"
+          onClick={() => void clearWatchAlert(e.p.id, e.a.chain, e.a.address)}
+        >
           J&apos;ai pris connaissance
         </button>
       </div>
@@ -228,7 +261,13 @@ function AddWatch() {
         const a = p?.addresses.find((x) => x.chain === d.chain && x.address === d.address);
         const r = p && a ? await checkWatched(p.id, a) : { ok: false as const, error: "Dossier introuvable." };
         setValue("");
-        setState({ busy: false, msg: r.ok ? `Adresse ${CHAIN_LABELS[d.chain]} ajoutée : état de référence relevé.` : `Ajoutée, mais premier contrôle impossible : ${r.error}`, err: !r.ok });
+        setState({
+          busy: false,
+          msg: r.ok
+            ? `Adresse ${CHAIN_LABELS[d.chain]} ajoutée : état de référence relevé.`
+            : `Ajoutée, mais premier contrôle impossible : ${r.error}`,
+          err: !r.ok,
+        });
       }}
     >
       <label className="sr-only" htmlFor="watch-add">

@@ -62,7 +62,10 @@ export function LogoMarquee({
 
   return (
     <div
-      className={cn("logo-marquee relative cursor-grab touch-pan-y overflow-hidden select-none active:cursor-grabbing", className)}
+      className={cn(
+        "logo-marquee relative cursor-grab touch-pan-y overflow-hidden select-none active:cursor-grabbing",
+        className,
+      )}
       onPointerEnter={(e) => e.pointerType === "mouse" && (st.current.hover = true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && (st.current.hover = false)}
       onPointerDown={(e) => {

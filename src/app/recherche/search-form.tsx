@@ -31,15 +31,41 @@ export function classify(raw: string): Item {
         : t.candidates.length === 1
           ? `Transaction ${CHAIN_LABELS[t.candidates[0]]}`
           : "Transaction (réseau cherché automatiquement)";
-    return { kind: "transaction", href: `/transaction#${raw.trim()}`, text: raw.trim(), label: t.candidates[0] === "ethereum" ? "Transaction Ethereum ou réseau compatible" : label, chain: t.candidates.length === 1 ? t.candidates[0] : null };
+    return {
+      kind: "transaction",
+      href: `/transaction#${raw.trim()}`,
+      text: raw.trim(),
+      label: t.candidates[0] === "ethereum" ? "Transaction Ethereum ou réseau compatible" : label,
+      chain: t.candidates.length === 1 ? t.candidates[0] : null,
+    };
   }
   if (t && !t.ok) return { kind: "erreur", text: raw, error: t.error };
   const x = detectMonero(raw);
-  if (x?.ok) return { kind: "monero", href: `/adresse#${x.address}`, text: x.address, label: `${MONERO_KIND_LABELS[x.kind]} · non traçable` };
+  if (x?.ok)
+    return {
+      kind: "monero",
+      href: `/adresse#${x.address}`,
+      text: x.address,
+      label: `${MONERO_KIND_LABELS[x.kind]} · non traçable`,
+    };
   const z = detectShielded(raw.trim());
-  if (z?.ok) return { kind: "monero", href: `/adresse#${z.address}`, text: z.address, label: `${SHIELDED_LABELS[z.kind]} · non traçable`, zcash: true };
+  if (z?.ok)
+    return {
+      kind: "monero",
+      href: `/adresse#${z.address}`,
+      text: z.address,
+      label: `${SHIELDED_LABELS[z.kind]} · non traçable`,
+      zcash: true,
+    };
   const a = detectAddress(raw);
-  if (a.ok) return { kind: "adresse", href: `/adresse#${addressRef(a.chain, a.address)}`, text: a.address, label: ADDRESS_KIND_LABELS[a.kind], chain: a.chain };
+  if (a.ok)
+    return {
+      kind: "adresse",
+      href: `/adresse#${addressRef(a.chain, a.address)}`,
+      text: a.address,
+      label: ADDRESS_KIND_LABELS[a.kind],
+      chain: a.chain,
+    };
   return { kind: "erreur", text: raw, error: a.error };
 }
 
@@ -214,13 +240,28 @@ export function SearchForm() {
                   <span className="mono block truncate" title={it.text}>
                     {short(it.text, 10)}
                   </span>
-                  <span className={`flex items-center gap-1.5 text-xs ${it.kind === "erreur" ? "text-destructive" : "text-muted-foreground"}`}>
-                    {it.kind === "monero" ? it.zcash ? <ChainIcon chain="zcash" size={14} /> : <CoinIcon coin="xmr" size={14} /> : it.kind !== "erreur" && it.chain && <ChainIcon chain={it.chain} size={14} />}
+                  <span
+                    className={`flex items-center gap-1.5 text-xs ${it.kind === "erreur" ? "text-destructive" : "text-muted-foreground"}`}
+                  >
+                    {it.kind === "monero" ? (
+                      it.zcash ? (
+                        <ChainIcon chain="zcash" size={14} />
+                      ) : (
+                        <CoinIcon coin="xmr" size={14} />
+                      )
+                    ) : (
+                      it.kind !== "erreur" && it.chain && <ChainIcon chain={it.chain} size={14} />
+                    )}
                     {it.kind === "erreur" ? it.error : it.label}
                   </span>
                 </span>
                 {it.kind !== "erreur" && (
-                  <a href={it.href} target="_blank" rel="noopener" className="shrink-0 text-[13px] font-medium text-primary">
+                  <a
+                    href={it.href}
+                    target="_blank"
+                    rel="noopener"
+                    className="shrink-0 text-[13px] font-medium text-primary"
+                  >
                     Ouvrir ↗
                   </a>
                 )}

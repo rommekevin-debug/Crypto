@@ -72,16 +72,29 @@ function getEngine(): Promise<Engine> {
       onProgress?.(Math.min(0.99, got / total), PREPARE);
     };
     // Module chargé tel quel depuis /ocr, sans empaquetage : il charge lui-même ses fichiers voisins.
-    const ort: OrtModule = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ `${BASE}ort.wasm.min.mjs`);
+    const ort: OrtModule = await import(
+      /* webpackIgnore: true */ /* turbopackIgnore: true */ `${BASE}ort.wasm.min.mjs`
+    );
     ort.env.logLevel = "error";
     ort.env.wasm.wasmPaths = BASE;
     // Plusieurs cœurs seulement si la page est isolée (en-têtes COOP/COEP, voir next.config.ts).
-    ort.env.wasm.numThreads = globalThis.crossOriginIsolated ? Math.max(1, Math.min(4, navigator.hardwareConcurrency || 1)) : 1;
+    ort.env.wasm.numThreads = globalThis.crossOriginIsolated
+      ? Math.max(1, Math.min(4, navigator.hardwareConcurrency || 1))
+      : 1;
     // Moteur WebAssembly servi compressé (≈ 4 Mo au lieu de 15), décompressé par le navigateur.
     const gz = await download(FILES.wasm, tick);
-    ort.env.wasm.wasmBinary = await new Response(new Blob([gz as BlobPart]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-    const [detBytes, recBytes, dictBytes] = await Promise.all([download(FILES.det, tick), download(FILES.rec, tick), download(FILES.dict, tick)]);
-    const options: Ort.InferenceSession.SessionOptions = { executionProviders: ["wasm"], graphOptimizationLevel: "all" };
+    ort.env.wasm.wasmBinary = await new Response(
+      new Blob([gz as BlobPart]).stream().pipeThrough(new DecompressionStream("gzip")),
+    ).arrayBuffer();
+    const [detBytes, recBytes, dictBytes] = await Promise.all([
+      download(FILES.det, tick),
+      download(FILES.rec, tick),
+      download(FILES.dict, tick),
+    ]);
+    const options: Ort.InferenceSession.SessionOptions = {
+      executionProviders: ["wasm"],
+      graphOptimizationLevel: "all",
+    };
     const det = await ort.InferenceSession.create(detBytes, options);
     const rec = await ort.InferenceSession.create(recBytes, options);
     const dict = new TextDecoder()
@@ -143,7 +156,8 @@ async function detect(e: Engine, img: ImageBitmap, limit: number): Promise<Box[]
   // Normalisation de l'entraînement, canaux dans l'ordre bleu, vert, rouge.
   const mean = [0.485, 0.456, 0.406];
   const std = [0.229, 0.224, 0.225];
-  for (let i = 0; i < n; i++) for (let ch = 0; ch < 3; ch++) data[ch * n + i] = (px[i * 4 + 2 - ch] / 255 - mean[ch]) / std[ch];
+  for (let i = 0; i < n; i++)
+    for (let ch = 0; ch < 3; ch++) data[ch * n + i] = (px[i * 4 + 2 - ch] / 255 - mean[ch]) / std[ch];
   const out = await e.det.run({ [e.det.inputNames[0]]: new e.ort.Tensor("float32", data, [1, 3, H, W]) });
   const prob = out[e.det.outputNames[0]].data as Float32Array;
 
@@ -264,7 +278,13 @@ async function recognize(e: Engine, img: ImageBitmap, b: Box, stretch: number): 
 }
 
 /** Une lecture complète : lignes repérées, rangées dans l'ordre de lecture, puis lues une à une. */
-async function pass(e: Engine, img: ImageBitmap, limit: number, stretch: number, progress: (p: number) => void): Promise<string> {
+async function pass(
+  e: Engine,
+  img: ImageBitmap,
+  limit: number,
+  stretch: number,
+  progress: (p: number) => void,
+): Promise<string> {
   const boxes = (await detect(e, img, limit)).sort((p, q) => p.cy - q.cy);
   const rows: Box[][] = [];
   for (const b of boxes) {
@@ -322,7 +342,8 @@ export async function readAddresses(img: ImageBitmap, progress: Progress, zone?:
       progress(0, step);
       const t = await pass(e, src, limit, stretch, (p) => progress(p, step));
       text ||= t;
-      for (const f of addressesFromText(t)) if (!found.has(f.address.toLowerCase())) found.set(f.address.toLowerCase(), f);
+      for (const f of addressesFromText(t))
+        if (!found.has(f.address.toLowerCase())) found.set(f.address.toLowerCase(), f);
       if (found.size) return { found: [...found.values()], text: t };
     }
     return { found: [], text };

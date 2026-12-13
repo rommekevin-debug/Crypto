@@ -80,7 +80,10 @@ export function ReadingAids({ articleId, minutes, toc }: { articleId: string; mi
   return (
     <>
       <div className="pointer-events-none fixed inset-x-0 top-14 z-20 h-[3px] bg-transparent" aria-hidden>
-        <div className="h-full origin-left bg-primary transition-[scale] duration-150 ease-out" style={{ scale: `${p} 1` }} />
+        <div
+          className="h-full origin-left bg-primary transition-[scale] duration-150 ease-out"
+          style={{ scale: `${p} 1` }}
+        />
       </div>
       <button
         type="button"
@@ -92,7 +95,16 @@ export function ReadingAids({ articleId, minutes, toc }: { articleId: string; mi
           hidden && "pointer-events-none translate-y-[140%] opacity-0",
         )}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          aria-hidden
+        >
           <path d="M4 6h16M4 12h10M4 18h13" />
         </svg>
         Sections
@@ -167,7 +179,9 @@ export function RevealOnScroll({ rootId }: { rootId: string }) {
     const root = document.getElementById(rootId);
     if (!root || typeof IntersectionObserver === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const els = [...root.querySelectorAll<HTMLElement>("[data-reveal-block]")].filter((el) => el.getBoundingClientRect().top > window.innerHeight);
+    const els = [...root.querySelectorAll<HTMLElement>("[data-reveal-block]")].filter(
+      (el) => el.getBoundingClientRect().top > window.innerHeight,
+    );
     for (const el of els) el.classList.add("reveal-pending");
     const io = new IntersectionObserver(
       (entries) => {
@@ -190,7 +204,17 @@ export function RevealOnScroll({ rootId }: { rootId: string }) {
 }
 
 /** Carte « Chapitre suivant » : un toucher, ou un glissement vers la gauche, ouvre la suite. */
-export function NextChapterCard({ href, eyebrow, title, color }: { href: string; eyebrow: string; title: string; color?: string }) {
+export function NextChapterCard({
+  href,
+  eyebrow,
+  title,
+  color,
+}: {
+  href: string;
+  eyebrow: string;
+  title: string;
+  color?: string;
+}) {
   const router = useRouter();
   const ref = useRef<HTMLAnchorElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -229,7 +253,9 @@ export function NextChapterCard({ href, eyebrow, title, color }: { href: string;
         translate: dx ? `${dx}px 0` : undefined,
         transition: dx ? "none" : undefined,
         borderColor: color ? `color-mix(in srgb, ${color} 40%, var(--border))` : undefined,
-        background: color ? `linear-gradient(110deg, var(--card) 40%, color-mix(in srgb, ${color} 12%, var(--card)))` : undefined,
+        background: color
+          ? `linear-gradient(110deg, var(--card) 40%, color-mix(in srgb, ${color} 12%, var(--card)))`
+          : undefined,
       }}
     >
       <span className="min-w-0 flex-1">
@@ -242,7 +268,16 @@ export function NextChapterCard({ href, eyebrow, title, color }: { href: string;
         style={{ background: "var(--primary)" }}
         aria-hidden
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>
       </span>

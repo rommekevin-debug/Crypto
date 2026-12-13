@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 
-const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const norm = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 
 /** Champ de filtre du lexique : masque les définitions (éléments `[data-term]` voisins) qui ne contiennent pas le texte saisi. */
 export function GlossaryFilter({ total }: { total: number }) {
@@ -27,9 +31,20 @@ export function GlossaryFilter({ total }: { total: number }) {
       <label htmlFor="lexique-filtre" className="sr-only">
         Chercher un mot du lexique
       </label>
-      <Input id="lexique-filtre" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher un mot (ex. txid, mempool…)" autoComplete="off" />
+      <Input
+        id="lexique-filtre"
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Chercher un mot (ex. txid, mempool…)"
+        autoComplete="off"
+      />
       <p className="text-xs text-muted-foreground" role="status">
-        {q.trim() ? (shown ? `${shown} définition${shown > 1 ? "s" : ""}` : "Aucune définition ne correspond.") : `${total} définitions`}
+        {q.trim()
+          ? shown
+            ? `${shown} définition${shown > 1 ? "s" : ""}`
+            : "Aucune définition ne correspond."
+          : `${total} définitions`}
       </p>
     </div>
   );

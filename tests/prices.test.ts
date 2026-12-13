@@ -28,7 +28,13 @@ describe("valeur en euros", () => {
   });
   it("exports : texte, valeur tableur et demandes de cours", () => {
     const prices = { "XBTEUR|2024-03-01": { eur: "57000", basis: "jour" as const, from: "2024-03-01" } };
-    const it = { chain: "bitcoin" as const, contract: null, raw: "100000000", decimals: 8, time: "2024-03-01T10:00:00.000Z" };
+    const it = {
+      chain: "bitcoin" as const,
+      contract: null,
+      raw: "100000000",
+      decimals: 8,
+      time: "2024-03-01T10:00:00.000Z",
+    };
     expect(eurText(prices, it)).toBe("57 000,00 €");
     expect(eurPlain(prices, it)).toBe("57000,00");
     expect(eurText(prices, { ...it, time: "2024-03-02T00:00:00.000Z" })).toBeNull();
@@ -54,7 +60,10 @@ describe("cours Kraken", () => {
   });
   it("date ancienne : bougie hebdomadaire ; jour sans cotation : null", () => {
     const daily = parseOhlc(ohlc);
-    const weekly = parseOhlc({ error: [], result: { X: [[day("2020-03-05"), "1", "1", "1", "8000", "7900", "1", 1]] } });
+    const weekly = parseOhlc({
+      error: [],
+      result: { X: [[day("2020-03-05"), "1", "1", "1", "8000", "7900", "1", 1]] },
+    });
     expect(findPrice("2020-03-08", daily, weekly)).toEqual({ eur: "7900", basis: "semaine", from: "2020-03-05" });
     expect(findPrice("2020-03-12", daily, weekly)).toBeNull();
     expect(findPrice("2026-01-05", daily, weekly)).toBeNull();

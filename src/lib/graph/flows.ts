@@ -31,13 +31,20 @@ export function transferToFlows(t: Transfer, self: string): FlowInput[] {
         .map((o) => ({ ...base, from: self, to: o.address as string, raw: o.value, detail: "" }));
     }
     const senders = [...new Set(t.btc.inputs.map((i) => i.address).filter((a): a is string => !!a && a !== self))];
-    const detail = senders.length > 1 ? `Montant total reçu par l'adresse ; ${senders.length} adresses ont payé ensemble cette transaction.` : "";
+    const detail =
+      senders.length > 1
+        ? `Montant total reçu par l'adresse ; ${senders.length} adresses ont payé ensemble cette transaction.`
+        : "";
     return senders.map((from) => ({ ...base, from, to: self, raw: t.raw, detail }));
   }
 
   const other = t.counterparties[0];
   if (!other || t.direction === "self") return [];
-  return [t.direction === "out" ? { ...base, from: self, to: other, raw: t.raw, detail: "" } : { ...base, from: other, to: self, raw: t.raw, detail: "" }];
+  return [
+    t.direction === "out"
+      ? { ...base, from: self, to: other, raw: t.raw, detail: "" }
+      : { ...base, from: other, to: self, raw: t.raw, detail: "" },
+  ];
 }
 
 export const nodeId = (chain: Chain, address: string) => `${chain}:${address}`;
@@ -55,7 +62,12 @@ export interface LayoutNode {
  * une adresse est placée une colonne après la plus lointaine de celles qui l'ont alimentée.
  * Les positions déplacées à la main par l'enquêteur sont conservées.
  */
-export function layout(flows: Flow[], positions: Record<string, { x: number; y: number }> = {}, colWidth = 280, rowHeight = 130): LayoutNode[] {
+export function layout(
+  flows: Flow[],
+  positions: Record<string, { x: number; y: number }> = {},
+  colWidth = 280,
+  rowHeight = 130,
+): LayoutNode[] {
   const sorted = [...flows].sort((a, b) => (a.time ?? "9999").localeCompare(b.time ?? "9999"));
   const order: string[] = [];
   const meta = new Map<string, { chain: Chain; address: string }>();

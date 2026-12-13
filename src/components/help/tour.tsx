@@ -53,7 +53,9 @@ export function Tour({ id, steps }: { id: (typeof TOUR_IDS)[number]; steps: Tour
   useEffect(() => {
     let seen = true;
     try {
-      seen = localStorage.getItem(KEY(id)) === "vue" || (navigator.webdriver && localStorage.getItem("kryptoflux-visite-tests") !== "1");
+      seen =
+        localStorage.getItem(KEY(id)) === "vue" ||
+        (navigator.webdriver && localStorage.getItem("kryptoflux-visite-tests") !== "1");
     } catch {
       seen = true;
     }
@@ -180,18 +182,30 @@ export function Tour({ id, steps }: { id: (typeof TOUR_IDS)[number]; steps: Tour
         <div className="mt-3 flex items-center gap-2">
           <span className="mr-auto flex gap-1" aria-hidden>
             {active.map((_, k) => (
-              <span key={k} className={`h-1.5 rounded-full transition-all ${k === i ? "w-4 bg-foreground" : "w-1.5 bg-border"}`} />
+              <span
+                key={k}
+                className={`h-1.5 rounded-full transition-all ${k === i ? "w-4 bg-foreground" : "w-1.5 bg-border"}`}
+              />
             ))}
           </span>
           <button type="button" onClick={finish} className="min-h-9 px-1.5 text-sm text-muted-foreground">
             Passer
           </button>
           {i > 0 && (
-            <button type="button" onClick={() => setI(i - 1)} className="min-h-9 rounded-lg border border-border px-2.5 text-sm" aria-label="Étape précédente">
+            <button
+              type="button"
+              onClick={() => setI(i - 1)}
+              className="min-h-9 rounded-lg border border-border px-2.5 text-sm"
+              aria-label="Étape précédente"
+            >
               ←
             </button>
           )}
-          <button type="button" onClick={() => (last ? finish() : setI(i + 1))} className="min-h-9 rounded-lg bg-foreground px-3 text-sm font-medium text-background">
+          <button
+            type="button"
+            onClick={() => (last ? finish() : setI(i + 1))}
+            className="min-h-9 rounded-lg bg-foreground px-3 text-sm font-medium text-background"
+          >
             {last ? "Terminer" : "Suivant"}
           </button>
         </div>

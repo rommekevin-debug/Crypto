@@ -12,7 +12,15 @@ const ease = (t: number) => 1 - (1 - t) ** 3;
  * Les lecteurs d'écran lisent directement la valeur finale ; animation coupée si le téléphone limite
  * les animations. Le texte est écrit hors de React pendant l'animation (aucun rendu à chaque image).
  */
-export function CountUp({ cents, duration = 900, className }: { cents: bigint; duration?: number; className?: string }) {
+export function CountUp({
+  cents,
+  duration = 900,
+  className,
+}: {
+  cents: bigint;
+  duration?: number;
+  className?: string;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const from = useRef(0);
 

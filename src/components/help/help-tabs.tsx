@@ -58,7 +58,14 @@ export function HelpTabs({ sections }: { sections: HelpSection[] }) {
       />
       <div className="min-w-0">
         {sections.map((s) => (
-          <section key={s.id} id={s.id} data-help-section={s.id} role="tabpanel" aria-label={s.label} hidden={s.id !== active}>
+          <section
+            key={s.id}
+            id={s.id}
+            data-help-section={s.id}
+            role="tabpanel"
+            aria-label={s.label}
+            hidden={s.id !== active}
+          >
             {s.content}
           </section>
         ))}

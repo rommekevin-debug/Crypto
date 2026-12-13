@@ -100,7 +100,8 @@ export function detectMonero(raw: string): MoneroDetect | null {
   const bytes = decodeMoneroBase58(input);
   if (!bytes) return /^[48]/.test(input) ? { ok: false, error: ERR_CHECKSUM } : null;
   const prefix = bytes[0];
-  if (TEST_PREFIXES.has(prefix)) return { ok: false, error: "Adresse d'un réseau de test Monero : sans valeur réelle, non prise en charge." };
+  if (TEST_PREFIXES.has(prefix))
+    return { ok: false, error: "Adresse d'un réseau de test Monero : sans valeur réelle, non prise en charge." };
   const net = MAINNET[prefix];
   if (!net || net.bytes !== bytes.length) return /^[48]/.test(input) ? { ok: false, error: ERR_CHECKSUM } : null;
   const body = bytes.slice(0, -4);

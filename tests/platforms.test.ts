@@ -1,6 +1,15 @@
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { findCodes, KEY_BYTES, platformKey, platformLabel, RECORD_BYTES, SHARD_COUNT, shardName, split } from "@/lib/platforms/format";
+import {
+  findCodes,
+  KEY_BYTES,
+  platformKey,
+  platformLabel,
+  RECORD_BYTES,
+  SHARD_COUNT,
+  shardName,
+  split,
+} from "@/lib/platforms/format";
 
 vi.mock("server-only", () => ({}));
 
@@ -30,7 +39,9 @@ const OKX_TRON = "T9yViTH9SkW5EZMpx7kQoQKiWSEeUu4xvo"; // liste officielle OKX d
 describe("index des plateformes : format", () => {
   it("forme canonique : 0x et bech32 en minuscules, base58 inchangé", () => {
     expect(platformKey("0x79041813EEDEE1cec81409b84cc8d3e9ab3cdb4a")).toBe(BINANCE_ETH_DEPOT);
-    expect(platformKey("BC1QA49CTL3TEJED67XQ7VAR6VVFJQ6CFR54ADY55W")).toBe("bc1qa49ctl3tejed67xq7var6vvfjq6cfr54ady55w");
+    expect(platformKey("BC1QA49CTL3TEJED67XQ7VAR6VVFJQ6CFR54ADY55W")).toBe(
+      "bc1qa49ctl3tejed67xq7var6vvfjq6cfr54ady55w",
+    );
     expect(platformKey(BINANCE_TRON_DEPOT)).toBe(BINANCE_TRON_DEPOT);
   });
 
@@ -44,7 +55,10 @@ describe("index des plateformes : format", () => {
   });
 
   it("recherche binaire : retrouve chaque adresse et ses codes, pas les autres", async () => {
-    const many: [string, number][] = Array.from({ length: 3000 }, (_, i) => [`T${String(i).padStart(33, "A")}`, 1 + (i % 3)]);
+    const many: [string, number][] = Array.from({ length: 3000 }, (_, i) => [
+      `T${String(i).padStart(33, "A")}`,
+      1 + (i % 3),
+    ]);
     const files = build([...many, [BINANCE_TRON_DEPOT, 1], [BINANCE_TRON_DEPOT, 3]]);
     const lookup = (a: string) => {
       const { shard, key } = split(new Uint8Array(createHash("sha256").update(platformKey(a)).digest()));
@@ -74,8 +88,24 @@ describe("index des plateformes : recherche sur le serveur", () => {
       { code: 3, platform: "OKX", kind: "plateforme", source: "okx-por" },
     ],
     sources: [
-      { id: "binance-por", name: "Binance — preuve de réserves (liste officielle)", url: "https://www.binance.com/en/proof-of-reserves", publishedAt: "2026-12-01", fetchedAt: "2026-12-10T05:41:00.000Z", count: 2, sha256: "x" },
-      { id: "okx-por", name: "OKX — preuve de réserves", url: "https://www.okx.com/en-us/proof-of-reserves/download", publishedAt: "2026-11-01", fetchedAt: "2026-12-10T05:41:00.000Z", count: 1, sha256: "y" },
+      {
+        id: "binance-por",
+        name: "Binance — preuve de réserves (liste officielle)",
+        url: "https://www.binance.com/en/proof-of-reserves",
+        publishedAt: "2026-12-01",
+        fetchedAt: "2026-12-10T05:41:00.000Z",
+        count: 2,
+        sha256: "x",
+      },
+      {
+        id: "okx-por",
+        name: "OKX — preuve de réserves",
+        url: "https://www.okx.com/en-us/proof-of-reserves/download",
+        publishedAt: "2026-11-01",
+        fetchedAt: "2026-12-10T05:41:00.000Z",
+        count: 1,
+        sha256: "y",
+      },
     ],
     total: 3,
   };
@@ -105,7 +135,13 @@ describe("index des plateformes : recherche sur le serveur", () => {
     const { findPlatformLabels } = await import("@/lib/platforms/lookup");
     const r = await findPlatformLabels("tron", [BINANCE_TRON_DEPOT, OKX_TRON, "TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE"]);
     expect(r.unavailable).toBe(false);
-    expect(r.labels[BINANCE_TRON_DEPOT][0]).toMatchObject({ label: "Binance — adresse de dépôt d'un client", category: "plateforme", certainty: "etabli", provenanceVerified: true, publishedAt: "2026-12-01" });
+    expect(r.labels[BINANCE_TRON_DEPOT][0]).toMatchObject({
+      label: "Binance — adresse de dépôt d'un client",
+      category: "plateforme",
+      certainty: "etabli",
+      provenanceVerified: true,
+      publishedAt: "2026-12-01",
+    });
     expect(r.labels[OKX_TRON][0].label).toBe("OKX — adresse de la plateforme");
     expect(Object.keys(r.labels)).toHaveLength(2);
     // Seules les tranches utiles sont téléchargées : jamais l'adresse elle-même.

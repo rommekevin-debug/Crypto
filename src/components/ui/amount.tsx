@@ -30,7 +30,15 @@ export function Amount({
   const n = formatFr(raw, decimals);
   return (
     <span className={cn("inline-flex min-w-0 items-baseline gap-1", className)} title={`${sign ?? ""}${n} ${asset}`}>
-      {chain && <AssetIcon chain={chain} contract={contract} asset={asset} size={size === "lg" ? 20 : 16} className="self-center" />}
+      {chain && (
+        <AssetIcon
+          chain={chain}
+          contract={contract}
+          asset={asset}
+          size={size === "lg" ? 20 : 16}
+          className="self-center"
+        />
+      )}
       <span
         className={cn(
           "mono truncate font-semibold tracking-tight",
@@ -40,7 +48,9 @@ export function Amount({
         {sign}
         {n}
       </span>
-      <span className={cn("shrink-0 font-medium text-muted-foreground", size === "lg" ? "text-sm" : "text-[11px]")}>{asset}</span>
+      <span className={cn("shrink-0 font-medium text-muted-foreground", size === "lg" ? "text-sm" : "text-[11px]")}>
+        {asset}
+      </span>
     </span>
   );
 }

@@ -1,4 +1,13 @@
-import { type Block, type Chapter, COURSE, type DiagramId, NOTE_TITLES, parseInline, PARTS, partOf } from "@/lib/help/course";
+import {
+  type Block,
+  type Chapter,
+  COURSE,
+  type DiagramId,
+  NOTE_TITLES,
+  parseInline,
+  PARTS,
+  partOf,
+} from "@/lib/help/course";
 import { GLOSSARY_BY_ID, termLabel } from "@/lib/help/glossary";
 import { SOURCES_BY_ID, type SourceRef } from "@/lib/help/sources";
 import { VIDEO_SCRIPTS } from "@/lib/help/video-scripts";
@@ -39,7 +48,11 @@ const LIGHT: Rgb = [0.95, 0.96, 0.97];
 const BORDER: Rgb = [0.8, 0.82, 0.86];
 const LINK: Rgb = [0.1, 0.3, 0.75];
 const GREEN: Rgb = [0.08, 0.5, 0.25];
-const NOTE_COLOR: Record<keyof typeof NOTE_TITLES, Rgb> = { retenir: [0.1, 0.3, 0.75], terrain: [0.08, 0.5, 0.25], attention: [0.75, 0.15, 0.1] };
+const NOTE_COLOR: Record<keyof typeof NOTE_TITLES, Rgb> = {
+  retenir: [0.1, 0.3, 0.75],
+  terrain: [0.08, 0.5, 0.25],
+  attention: [0.75, 0.15, 0.1],
+};
 const CASE_COLOR: Rgb = [0.8, 0.42, 0.05];
 const PART_RGB: Record<(typeof PARTS)[number]["tone"], Rgb> = {
   primary: [0.15, 0.17, 0.22],
@@ -106,7 +119,13 @@ class CourseWriter {
           const g = GLOSSARY_BY_ID[x.id];
           if (!g) return { ...base, text: x.v };
           this.terms.add(x.id);
-          return { ...base, text: x.v || termLabel(x.id), bold: base.bold || x.bold, color: LINK, dest: termDest(x.id) };
+          return {
+            ...base,
+            text: x.v || termLabel(x.id),
+            bold: base.bold || x.bold,
+            color: LINK,
+            dest: termDest(x.id),
+          };
         }
         case "source": {
           const src = SOURCES_BY_ID[x.id];
@@ -243,7 +262,8 @@ class CourseWriter {
     const pad = 4;
     const n = head.length;
     const widths = head.map(() => W / n);
-    const cellLines = (cells: string[], bold: boolean) => cells.map((c, i) => this.wrap(this.runs(c, bold ? { bold: true } : {}), widths[i] - 2 * pad, size));
+    const cellLines = (cells: string[], bold: boolean) =>
+      cells.map((c, i) => this.wrap(this.runs(c, bold ? { bold: true } : {}), widths[i] - 2 * pad, size));
     const draw = (lines: Line[][], fill?: Rgb) => {
       const h = Math.max(...lines.map((l) => l.length)) * lh + 2 * pad;
       this.ensure(h);
@@ -273,7 +293,12 @@ class CourseWriter {
   /** Lien « à voir dans l'application » pour les éléments animés. */
   online(slug: string, what: string) {
     const label = `Voir ${what} dans le chapitre en ligne`;
-    if (!this.origin) return this.rich(`(${what[0].toUpperCase()}${what.slice(1)} se consulte dans l'application.)`, { size: 8.5, color: GREY, base: { italic: true } });
+    if (!this.origin)
+      return this.rich(`(${what[0].toUpperCase()}${what.slice(1)} se consulte dans l'application.)`, {
+        size: 8.5,
+        color: GREY,
+        base: { italic: true },
+      });
     this.ensure(LH);
     const w = textWidth(label, 8.5);
     this.doc.text(M, this.y, label, { size: 8.5, color: LINK, italic: true });
@@ -314,7 +339,11 @@ class CourseWriter {
         return;
       case "cas":
         this.ensure(LH * 4);
-        this.rich(`Cas pratique · ${b.title}`, { indent: 10, base: { bold: true, color: CASE_COLOR }, bar: CASE_COLOR });
+        this.rich(`Cas pratique · ${b.title}`, {
+          indent: 10,
+          base: { bold: true, color: CASE_COLOR },
+          bar: CASE_COLOR,
+        });
         this.rich("La situation", { indent: 10, size: 8.5, base: { bold: true, color: GREY }, bar: CASE_COLOR });
         this.rich(b.text, { indent: 10, bar: CASE_COLOR });
         this.rich("La question", { indent: 10, size: 8.5, base: { bold: true, color: GREY }, bar: CASE_COLOR });
@@ -418,10 +447,19 @@ class CourseWriter {
       this.rich(`${k + 1}. ${q.q}`, { base: { bold: true } });
       q.options.forEach((o, oi) => {
         const good = oi === q.answer;
-        const lines = this.wrap(this.runs(good ? `${o} (bonne réponse)` : o, good ? { bold: true, color: GREEN } : {}), W - 30, 9.5);
+        const lines = this.wrap(
+          this.runs(good ? `${o} (bonne réponse)` : o, good ? { bold: true, color: GREEN } : {}),
+          W - 30,
+          9.5,
+        );
         lines.forEach((l, j) => {
           this.ensure(13);
-          if (j === 0) this.doc.text(M + 12, this.y, `${String.fromCharCode(65 + oi)}.`, { size: 9.5, bold: good, color: good ? GREEN : GREY });
+          if (j === 0)
+            this.doc.text(M + 12, this.y, `${String.fromCharCode(65 + oi)}.`, {
+              size: 9.5,
+              bold: good,
+              color: good ? GREEN : GREY,
+            });
           this.drawLine(l, M + 28, this.y, 9.5);
           this.y += 13;
         });
@@ -434,14 +472,18 @@ class CourseWriter {
   /** Annexe : définitions de tous les termes du lexique utilisés, par ordre alphabétique. */
   glossary() {
     // Les renvois « Voir aussi » d'un terme cité sont ajoutés aussi, pour que leurs liens mènent quelque part.
-    for (const id of [...this.terms]) for (const s of GLOSSARY_BY_ID[id]?.see ?? []) if (GLOSSARY_BY_ID[s]) this.terms.add(s);
+    for (const id of [...this.terms])
+      for (const s of GLOSSARY_BY_ID[id]?.see ?? []) if (GLOSSARY_BY_ID[s]) this.terms.add(s);
     const ids = [...this.terms].sort((a, b) => GLOSSARY_BY_ID[a].term.localeCompare(GLOSSARY_BY_ID[b].term, "fr"));
     if (!ids.length) return;
     this.newPage();
     this.doc.anchor("definitions", this.y);
     this.doc.bookmark("Définitions (lexique)", "definitions");
     this.rich("Définitions", { size: 18, base: { bold: true } });
-    this.rich("Termes du lexique cités dans ce document. Dans le texte, chaque terme souligné en bleu renvoie ici.", { size: 9, color: GREY });
+    this.rich("Termes du lexique cités dans ce document. Dans le texte, chaque terme souligné en bleu renvoie ici.", {
+      size: 9,
+      color: GREY,
+    });
     this.gap(8);
     for (const id of ids) {
       const g = GLOSSARY_BY_ID[id];
@@ -476,7 +518,9 @@ const day = (d: Date) => d.toISOString().slice(0, 10).split("-").reverse().join(
 export function buildCoursePdf(input: CoursePdfInput): Uint8Array {
   const origin = input.origin && /^https:\/\/[A-Za-z0-9.-]+(:\d+)?$/.test(input.origin) ? input.origin : null;
   const whole = input.chapters.length > 1;
-  const title = whole ? `${COURSE_TITLE} (cours complet)` : `${input.chapters[0]?.title ?? COURSE_TITLE} (cours Kryptoflux)`;
+  const title = whole
+    ? `${COURSE_TITLE} (cours complet)`
+    : `${input.chapters[0]?.title ?? COURSE_TITLE} (cours Kryptoflux)`;
   const w = new CourseWriter(title, input.generatedAt, origin, input.diagrams);
 
   if (whole) {
@@ -484,7 +528,10 @@ export function buildCoursePdf(input: CoursePdfInput): Uint8Array {
     w.rich("Kryptoflux · Cours", { size: 10, base: { bold: true, color: GREY } });
     w.rich(COURSE_TITLE, { size: 24, base: { bold: true } });
     w.gap(4);
-    w.rich(`${input.chapters.length} chapitres · ${input.chapters.reduce((s, c) => s + c.minutes, 0)} min de lecture · version du ${day(input.generatedAt)}`, { color: GREY });
+    w.rich(
+      `${input.chapters.length} chapitres · ${input.chapters.reduce((s, c) => s + c.minutes, 0)} min de lecture · version du ${day(input.generatedAt)}`,
+      { color: GREY },
+    );
     w.gap(20);
     w.rich("Sommaire", { size: 13, base: { bold: true } });
     w.gap(4);
@@ -519,7 +566,9 @@ export function buildCoursePdf(input: CoursePdfInput): Uint8Array {
     w.chapter(c);
   });
   w.glossary();
-  w.footers(`Kryptoflux · document de formation, exporté le ${day(input.generatedAt)} · ne remplace pas les textes officiels`);
+  w.footers(
+    `Kryptoflux · document de formation, exporté le ${day(input.generatedAt)} · ne remplace pas les textes officiels`,
+  );
   return w.doc.output();
 }
 

@@ -56,7 +56,11 @@ export function QuizRunner({
 
   if (over) {
     return (
-      <section aria-labelledby="quiz-titre" className="step-in-right space-y-4 rounded-xl border border-border bg-card p-4 text-center sm:p-5" role="status">
+      <section
+        aria-labelledby="quiz-titre"
+        className="step-in-right space-y-4 rounded-xl border border-border bg-card p-4 text-center sm:p-5"
+        role="status"
+      >
         <h2 id="quiz-titre" className="text-lg font-semibold">
           {title} : terminé
         </h2>
@@ -67,7 +71,13 @@ export function QuizRunner({
             const ok = picked[i] === x.answer;
             return (
               <li key={i} className="flex gap-2">
-                <span className={cn("mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-background", ok ? "bg-in" : "bg-destructive")} aria-label={ok ? "juste" : "faux"}>
+                <span
+                  className={cn(
+                    "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-background",
+                    ok ? "bg-in" : "bg-destructive",
+                  )}
+                  aria-label={ok ? "juste" : "faux"}
+                >
                   {ok ? "✓" : "✗"}
                 </span>
                 <span className={cn(ok && "text-muted-foreground")}>{x.q}</span>
@@ -75,7 +85,11 @@ export function QuizRunner({
             );
           })}
         </ul>
-        <button type="button" onClick={restart} className="min-h-11 rounded-lg border-[1.5px] border-primary/75 bg-card px-4 text-sm font-semibold text-primary active:scale-[0.97]">
+        <button
+          type="button"
+          onClick={restart}
+          className="min-h-11 rounded-lg border-[1.5px] border-primary/75 bg-card px-4 text-sm font-semibold text-primary active:scale-[0.97]"
+        >
           Recommencer
         </button>
       </section>
@@ -99,18 +113,33 @@ export function QuizRunner({
             key={i}
             className={cn(
               "h-1.5 flex-1 rounded-full transition-colors duration-300",
-              i === k ? "bg-primary" : picked[i] === null ? "bg-muted" : picked[i] === x.answer ? "bg-in" : "bg-destructive/70",
+              i === k
+                ? "bg-primary"
+                : picked[i] === null
+                  ? "bg-muted"
+                  : picked[i] === x.answer
+                    ? "bg-in"
+                    : "bg-destructive/70",
             )}
           />
         ))}
       </div>
       <div className="relative">
-        {k + 1 < n && <span className="absolute inset-x-3 -bottom-2 h-6 rounded-b-xl border border-t-0 border-border bg-muted" aria-hidden />}
+        {k + 1 < n && (
+          <span
+            className="absolute inset-x-3 -bottom-2 h-6 rounded-b-xl border border-t-0 border-border bg-muted"
+            aria-hidden
+          />
+        )}
         <fieldset
           key={k}
           className={cn(
             "step-in-right relative space-y-2 rounded-xl border bg-card p-4 shadow-[var(--shadow)] transition-colors duration-300 sm:p-5",
-            state === "good" ? "quiz-good border-in/60" : state === "bad" ? "quiz-bad border-destructive/50" : "border-border",
+            state === "good"
+              ? "quiz-good border-in/60"
+              : state === "bad"
+                ? "quiz-bad border-destructive/50"
+                : "border-border",
           )}
         >
           <legend className="sr-only">Question {k + 1}</legend>
@@ -137,7 +166,11 @@ export function QuizRunner({
                 <span
                   className={cn(
                     "mono flex size-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold",
-                    st === "good" ? "border-in bg-in text-background" : st === "bad" ? "border-destructive bg-destructive text-background" : "border-border text-muted-foreground",
+                    st === "good"
+                      ? "border-in bg-in text-background"
+                      : st === "bad"
+                        ? "border-destructive bg-destructive text-background"
+                        : "border-border text-muted-foreground",
                   )}
                   aria-hidden
                 >
@@ -149,7 +182,9 @@ export function QuizRunner({
           })}
           {p !== null && (
             <div className="fade-in space-y-3 pt-1" aria-live="polite">
-              <p className={cn("text-sm font-semibold", state === "good" ? "text-in" : "text-destructive")}>{state === "good" ? "Bonne réponse." : "Ce n'est pas ça."}</p>
+              <p className={cn("text-sm font-semibold", state === "good" ? "text-in" : "text-destructive")}>
+                {state === "good" ? "Bonne réponse." : "Ce n'est pas ça."}
+              </p>
               <p className="text-sm text-muted-foreground">
                 <Rich text={q.why} />
               </p>
@@ -178,7 +213,9 @@ export function Quiz({ slug, questions }: { slug: string; questions: QuizQuestio
       onFinish={() => markDone(slug)}
       finishNote={(s) => (
         <p className="text-sm text-muted-foreground">
-          {s === questions.length ? "Sans faute : chapitre terminé." : "Chapitre terminé. Les questions ratées sont à revoir dans « Réviser mes erreurs », depuis le sommaire du cours."}
+          {s === questions.length
+            ? "Sans faute : chapitre terminé."
+            : "Chapitre terminé. Les questions ratées sont à revoir dans « Réviser mes erreurs », depuis le sommaire du cours."}
         </p>
       )}
     />

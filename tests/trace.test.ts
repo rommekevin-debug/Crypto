@@ -19,7 +19,15 @@ const t = (over: Partial<Transfer>): Transfer => ({
   explorerUrl: "x",
   ...over,
 });
-const arrival = { chain: "tron" as const, address: A, time: "2026-01-01T09:00:00.000Z", raw: "1000", decimals: 6, asset: "USDT", contract: USDT };
+const arrival = {
+  chain: "tron" as const,
+  address: A,
+  time: "2026-01-01T09:00:00.000Z",
+  raw: "1000",
+  decimals: 6,
+  asset: "USDT",
+  contract: USDT,
+};
 
 describe("suivi automatique", () => {
   it("actif attendu par l'API", () => {

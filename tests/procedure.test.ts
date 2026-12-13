@@ -2,24 +2,90 @@ import { describe, expect, it } from "vitest";
 import { pvText } from "@/lib/procedure/doc";
 import { buildOdt } from "@/lib/procedure/odt";
 import { buildPvPdf } from "@/lib/procedure/pdf";
-import { buildPv, EMPTY_AFFAIRE, EMPTY_SPECIFIC, MISSION_ITEMS, type PvInput, type TemplateId, TEMPLATES } from "@/lib/procedure/templates";
+import {
+  buildPv,
+  EMPTY_AFFAIRE,
+  EMPTY_SPECIFIC,
+  MISSION_ITEMS,
+  type PvInput,
+  type TemplateId,
+  TEMPLATES,
+} from "@/lib/procedure/templates";
 import { crc32 } from "@/lib/procedure/zip";
 
 const input = (mode: PvInput["mode"]): PvInput => ({
   mode,
-  identity: { compagnie: "Compagnie Alpha", codeUnite: "77777", opj: "l'adjudant TEST Jean", residence: "VILLEBLEUE", courriel: "opj@example.org" },
-  affaire: { ...EMPTY_AFFAIRE, delegation: "99/9/9", delegationDate: "02/02/2026", tribunal: "VILLEROUGE", contre: "Paul EXEMPLE", pour: "Escroquerie", dossierJustice: "JI-42", parquet: "P-1" },
-  specific: { ...EMPTY_SPECIFIC, numPv: "00042", plateforme: "Binance", requerons: "Société BINANCE FRANCE SAS", envoi: "Envoi : portail", fichier: "retour.xlsx", ordonnanceDate: "01/03/2026", montants: { "tron:TB1": "5 000 USDT" } },
+  identity: {
+    compagnie: "Compagnie Alpha",
+    codeUnite: "77777",
+    opj: "l'adjudant TEST Jean",
+    residence: "VILLEBLEUE",
+    courriel: "opj@example.org",
+  },
+  affaire: {
+    ...EMPTY_AFFAIRE,
+    delegation: "99/9/9",
+    delegationDate: "02/02/2026",
+    tribunal: "VILLEROUGE",
+    contre: "Paul EXEMPLE",
+    pour: "Escroquerie",
+    dossierJustice: "JI-42",
+    parquet: "P-1",
+  },
+  specific: {
+    ...EMPTY_SPECIFIC,
+    numPv: "00042",
+    plateforme: "Binance",
+    requerons: "Société BINANCE FRANCE SAS",
+    envoi: "Envoi : portail",
+    fichier: "retour.xlsx",
+    ordonnanceDate: "01/03/2026",
+    montants: { "tron:TB1": "5 000 USDT" },
+  },
   targets: [{ chain: "tron", address: "TB1", label: null }],
   flows: [
-    { chain: "tron", from: "TA1", to: "TB1", txid: "ab".repeat(32), time: "2026-11-02T10:00:00.000Z", raw: "5000000000", decimals: 6, asset: "USDT" },
-    { chain: "tron", from: "TB1", to: "TC1", txid: "cd".repeat(32), time: "2026-11-03T11:30:00.000Z", raw: "4990000000", decimals: 6, asset: "USDT" },
+    {
+      chain: "tron",
+      from: "TA1",
+      to: "TB1",
+      txid: "ab".repeat(32),
+      time: "2026-11-02T10:00:00.000Z",
+      raw: "5000000000",
+      decimals: 6,
+      asset: "USDT",
+    },
+    {
+      chain: "tron",
+      from: "TB1",
+      to: "TC1",
+      txid: "cd".repeat(32),
+      time: "2026-11-03T11:30:00.000Z",
+      raw: "4990000000",
+      decimals: 6,
+      asset: "USDT",
+    },
   ],
   mission: [...MISSION_ITEMS],
   now: new Date("2026-12-04T10:00:00Z"),
 });
 const IDS = Object.keys(TEMPLATES) as TemplateId[];
-const SECRETS = ["Compagnie Alpha", "77777", "TEST Jean", "VILLEBLEUE", "opj@example.org", "99/9/9", "VILLEROUGE", "Paul EXEMPLE", "Escroquerie", "JI-42", "00042", "TB1", "BINANCE", "retour.xlsx", "5 000"];
+const SECRETS = [
+  "Compagnie Alpha",
+  "77777",
+  "TEST Jean",
+  "VILLEBLEUE",
+  "opj@example.org",
+  "99/9/9",
+  "VILLEROUGE",
+  "Paul EXEMPLE",
+  "Escroquerie",
+  "JI-42",
+  "00042",
+  "TB1",
+  "BINANCE",
+  "retour.xlsx",
+  "5 000",
+];
 
 describe("trames de PV", () => {
   it.each(IDS)("%s vierge : aucune valeur du dossier ni exemple", (id) => {

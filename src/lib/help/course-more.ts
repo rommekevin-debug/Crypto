@@ -9,7 +9,8 @@ export const MORE_CHAPTERS: Chapter[] = [
     slug: "chiffrement",
     title: "Le chiffrement : empreintes, clés et signatures",
     minutes: 8,
-    summary: "Les trois outils mathématiques qui protègent une blockchain : l'empreinte, la paire de clés et la signature.",
+    summary:
+      "Les trois outils mathématiques qui protègent une blockchain : l'empreinte, la paire de clés et la signature.",
     blocks: [
       {
         type: "p",
@@ -41,13 +42,23 @@ export const MORE_CHAPTERS: Chapter[] = [
         head: ["Entrée", "Algorithme", "Sortie"],
         rows: [["Texte, fichier, image, bloc…", "SHA-256, SHA-512…", "Empreinte de taille fixe"]],
       },
-      { type: "diagram", id: "hachage", caption: "Deux phrases qui ne diffèrent que par une majuscule donnent deux empreintes sans aucun rapport." },
+      {
+        type: "diagram",
+        id: "hachage",
+        caption: "Deux phrases qui ne diffèrent que par une majuscule donnent deux empreintes sans aucun rapport.",
+      },
       {
         type: "cards",
         items: [
           { front: "Irréversible", back: "Impossible de retrouver la donnée d'origine à partir de l'empreinte." },
-          { front: "Déterministe", back: "La même donnée donne toujours la même empreinte, sur n'importe quel ordinateur." },
-          { front: "Résistante aux collisions", back: "On ne sait pas trouver deux données différentes qui donnent la même empreinte." },
+          {
+            front: "Déterministe",
+            back: "La même donnée donne toujours la même empreinte, sur n'importe quel ordinateur.",
+          },
+          {
+            front: "Résistante aux collisions",
+            back: "On ne sait pas trouver deux données différentes qui donnent la même empreinte.",
+          },
           { front: "Sensible", back: "Changer un seul caractère change toute l'empreinte." },
         ],
       },
@@ -69,7 +80,12 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Une image aide : la clé publique est un cadenas ouvert que l'on distribue à tout le monde ; n'importe qui peut fermer une boîte avec, mais seul le propriétaire de la clé privée peut la rouvrir. À l'inverse, pour signer, le propriétaire appose un cachet que lui seul peut fabriquer (clé privée), mais que tout le monde peut reconnaître (clé publique).",
       },
-      { type: "diagram", id: "asymetrique", caption: "En haut, on chiffre pour que seul le destinataire lise. En bas, on signe pour que tout le monde puisse vérifier l'auteur." },
+      {
+        type: "diagram",
+        id: "asymetrique",
+        caption:
+          "En haut, on chiffre pour que seul le destinataire lise. En bas, on signe pour que tout le monde puisse vérifier l'auteur.",
+      },
       {
         type: "table",
         head: ["Usage", "On utilise", "Résultat"],
@@ -110,7 +126,11 @@ export const MORE_CHAPTERS: Chapter[] = [
     quiz: [
       {
         q: "À partir d'une empreinte SHA-256, peut-on retrouver le texte d'origine ?",
-        options: ["Oui, en inversant le calcul", "Non, le calcul ne marche que dans un sens", "Oui, en interrogeant la blockchain"],
+        options: [
+          "Oui, en inversant le calcul",
+          "Non, le calcul ne marche que dans un sens",
+          "Oui, en interrogeant la blockchain",
+        ],
         answer: 1,
         why: "Le hachage est irréversible : c'est ce qui le rend utile pour prouver l'intégrité.",
       },
@@ -128,7 +148,11 @@ export const MORE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Peut-on retrouver la clé privée à partir d'une adresse publiée sur un site ?",
-        options: ["Oui, avec un logiciel spécialisé", "Non, chaque étape de calcul est à sens unique", "Oui, si l'adresse a déjà servi"],
+        options: [
+          "Oui, avec un logiciel spécialisé",
+          "Non, chaque étape de calcul est à sens unique",
+          "Oui, si l'adresse a déjà servi",
+        ],
         answer: 1,
         why: "Clé privée → clé publique → adresse : chaque étape est à sens unique. On peut publier son adresse sans risque.",
       },
@@ -138,7 +162,8 @@ export const MORE_CHAPTERS: Chapter[] = [
     slug: "bitcoin",
     title: "Bitcoin en détail : minage, halving et forks",
     minutes: 7,
-    summary: "D'où vient Bitcoin, comment les mineurs ajoutent les blocs, pourquoi il n'y aura jamais plus de 21 millions de bitcoins, et ce qu'est un fork.",
+    summary:
+      "D'où vient Bitcoin, comment les mineurs ajoutent les blocs, pourquoi il n'y aura jamais plus de 21 millions de bitcoins, et ce qu'est un fork.",
     sources: [{ id: "livre-blanc-btc" }],
     blocks: [
       {
@@ -156,7 +181,11 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Pour ajouter un bloc, les [[noeud|nœuds]] du réseau doivent se mettre d'accord : c'est le rôle de l'algorithme de consensus. Bitcoin utilise la [[pow|preuve de travail]] : le [[minage|mineur]] doit prouver qu'il a dépensé beaucoup de calcul.",
       },
-      { type: "diagram", id: "minage", caption: "Le mineur fait varier le nonce jusqu'à obtenir une empreinte qui commence par assez de zéros." },
+      {
+        type: "diagram",
+        id: "minage",
+        caption: "Le mineur fait varier le nonce jusqu'à obtenir une empreinte qui commence par assez de zéros.",
+      },
       {
         type: "p",
         text: "Concrètement, le mineur calcule l'empreinte de son bloc candidat. Elle doit commencer par un certain nombre de zéros. Comme les transactions du bloc ne changent pas, il fait varier un nombre prévu pour cela, le [[nonce]], et recommence des milliards de fois par seconde. Le premier qui trouve diffuse son bloc ; les autres le vérifient en un instant et passent au suivant.",
@@ -170,7 +199,12 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Le mineur gagnant se paie avec la première transaction du bloc, la [[transaction-coinbase|transaction coinbase]] : des bitcoins tout neufs, plus les frais des transactions incluses. C'est la seule façon dont des bitcoins sont créés, et la récompense diminue avec le temps : c'est le [[halving]].",
       },
-      { type: "diagram", id: "halving", caption: "La récompense est divisée par deux tous les quatre ans environ : la création de bitcoins ralentit jusqu'au plafond." },
+      {
+        type: "diagram",
+        id: "halving",
+        caption:
+          "La récompense est divisée par deux tous les quatre ans environ : la création de bitcoins ralentit jusqu'au plafond.",
+      },
       {
         type: "chiffres",
         items: [
@@ -186,7 +220,12 @@ export const MORE_CHAPTERS: Chapter[] = [
         text: "Une transaction coinbase n'a pas d'expéditeur : ces bitcoins sortent du minage. Une adresse qui en reçoit appartient à un mineur ou à un groupement de mineurs. Le minage peut aussi servir à blanchir (matériel payé avec de l'argent sale), et une consommation électrique anormale peut révéler une ferme de minage.",
       },
       { type: "h", text: "Le cheminement d'une transaction" },
-      { type: "diagram", id: "cheminement", caption: "De la signature à la confirmation : la transaction attend dans la mempool avant d'entrer dans un bloc." },
+      {
+        type: "diagram",
+        id: "cheminement",
+        caption:
+          "De la signature à la confirmation : la transaction attend dans la mempool avant d'entrer dans un bloc.",
+      },
       {
         type: "p",
         text: "Tant qu'elle est dans la [[mempool]], une transaction est visible sur les explorateurs mais « non confirmée ». Avec des frais trop bas, elle peut y rester longtemps, voire être abandonnée.",
@@ -215,13 +254,25 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Un [[fork]] (fourche) est une mise à jour des règles du réseau. Il sert à ajouter une fonction, corriger une faille ou trancher un désaccord entre les utilisateurs.",
       },
-      { type: "diagram", id: "fork", caption: "Soft fork : la chaîne reste unique. Hard fork : elle se sépare, et une nouvelle monnaie apparaît." },
+      {
+        type: "diagram",
+        id: "fork",
+        caption: "Soft fork : la chaîne reste unique. Hard fork : elle se sépare, et une nouvelle monnaie apparaît.",
+      },
       {
         type: "table",
         head: ["Type", "Ce qui se passe", "Exemple"],
         rows: [
-          ["Soft fork", "Modification compatible : les anciens logiciels continuent de fonctionner, la chaîne reste unique.", "[[segwit|SegWit]] (2017), [[taproot|Taproot]] (2021)"],
-          ["Hard fork", "Modification incompatible : si une partie du réseau refuse, la chaîne se sépare en deux monnaies.", "Bitcoin Cash (août 2017)"],
+          [
+            "Soft fork",
+            "Modification compatible : les anciens logiciels continuent de fonctionner, la chaîne reste unique.",
+            "[[segwit|SegWit]] (2017), [[taproot|Taproot]] (2021)",
+          ],
+          [
+            "Hard fork",
+            "Modification incompatible : si une partie du réseau refuse, la chaîne se sépare en deux monnaies.",
+            "Bitcoin Cash (août 2017)",
+          ],
         ],
       },
       {
@@ -229,7 +280,8 @@ export const MORE_CHAPTERS: Chapter[] = [
         title: "l'adresse sur deux chaînes",
         text: "Un suspect détient des bitcoins depuis 2016 sur une adresse commençant par 3. Il les a tous vendus en 2019.",
         question: "Reste-t-il quelque chose à chercher sur cette adresse ?",
-        answer: "Peut-être. L'adresse existait avant la séparation de Bitcoin Cash (après le bloc 478 558, en août 2017) : son solde de l'époque a été « dupliqué » en BCH, contrôlé par la même clé privée. Si ces BCH n'ont jamais été déplacés, ils sont toujours là. Vérifiez l'adresse sur un explorateur Bitcoin Cash (Blockchair, par exemple).",
+        answer:
+          "Peut-être. L'adresse existait avant la séparation de Bitcoin Cash (après le bloc 478 558, en août 2017) : son solde de l'époque a été « dupliqué » en BCH, contrôlé par la même clé privée. Si ces BCH n'ont jamais été déplacés, ils sont toujours là. Vérifiez l'adresse sur un explorateur Bitcoin Cash (Blockchair, par exemple).",
       },
     ],
     quiz: [
@@ -291,11 +343,23 @@ export const MORE_CHAPTERS: Chapter[] = [
       {
         type: "cards",
         items: [
-          { front: "Smart contract", back: "Programme déposé sur la blockchain : il s'exécute tout seul et ne peut plus être modifié. Il a sa propre adresse 0x…" },
-          { front: "DApp", back: "Application décentralisée : un site dont la logique tourne dans des contrats (échange, prêt, jeu…)." },
-          { front: "ERC-20", back: "Norme des jetons interchangeables créés par un contrat : USDT, USDC… Leurs frais se paient en ETH." },
+          {
+            front: "Smart contract",
+            back: "Programme déposé sur la blockchain : il s'exécute tout seul et ne peut plus être modifié. Il a sa propre adresse 0x…",
+          },
+          {
+            front: "DApp",
+            back: "Application décentralisée : un site dont la logique tourne dans des contrats (échange, prêt, jeu…).",
+          },
+          {
+            front: "ERC-20",
+            back: "Norme des jetons interchangeables créés par un contrat : USDT, USDC… Leurs frais se paient en ETH.",
+          },
           { front: "ERC-721", back: "Norme des NFT : chaque jeton est unique et numéroté." },
-          { front: "Validateur", back: "Équivalent du mineur depuis 2022 : il bloque des ETH en garantie pour valider les blocs." },
+          {
+            front: "Validateur",
+            back: "Équivalent du mineur depuis 2022 : il bloque des ETH en garantie pour valider les blocs.",
+          },
         ],
       },
       {
@@ -324,7 +388,12 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Chaque opération coûte du [[gas]], une unité de travail : 21 000 gas pour un simple envoi d'ETH, bien davantage pour un échange sur une DApp. Le prix du gas se compte en [[gwei]] (1 gwei = 0,000000001 ETH).",
       },
-      { type: "diagram", id: "gas", caption: "Frais = gas utilisé × (frais de base + pourboire). Les frais de base sont détruits, le pourboire va au validateur." },
+      {
+        type: "diagram",
+        id: "gas",
+        caption:
+          "Frais = gas utilisé × (frais de base + pourboire). Les frais de base sont détruits, le pourboire va au validateur.",
+      },
       {
         type: "p",
         text: "Depuis 2021 (mise à jour [[eip-1559|EIP-1559]]), la part « frais de base » est [[burn|brûlée]] : ces ETH sont détruits. Les validateurs reçoivent de nouveaux ETH à chaque époque (32 blocs) ; quand le réseau est très utilisé, il peut se détruire plus d'ETH qu'il ne s'en crée.",
@@ -339,7 +408,8 @@ export const MORE_CHAPTERS: Chapter[] = [
         title: "le petit envoi d'ETH",
         text: "Une adresse 0x… qui détient 40 000 USDT reçoit 0,01 ETH d'une autre adresse. Une minute plus tard, les USDT partent.",
         question: "Que vous apprend le petit envoi d'ETH ?",
-        answer: "Il sert à payer le gas. L'adresse qui l'a envoyé est très probablement contrôlée par la même personne ou par un complice : elle « alimente » le portefeuille. C'est un lien à ajouter au dossier (probable) et une piste à remonter : d'où vient cet ETH ?",
+        answer:
+          "Il sert à payer le gas. L'adresse qui l'a envoyé est très probablement contrôlée par la même personne ou par un complice : elle « alimente » le portefeuille. C'est un lien à ajouter au dossier (probable) et une piste à remonter : d'où vient cet ETH ?",
       },
     ],
     quiz: [
@@ -388,7 +458,11 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Un échangeur décentralisé ne met pas en relation un acheteur et un vendeur : il puise dans une réserve, le pool. Des fournisseurs de liquidité y déposent deux jetons (par exemple ETH et USDT) et touchent une part des frais ; les utilisateurs échangent l'un contre l'autre.",
       },
-      { type: "diagram", id: "pool", caption: "Les fournisseurs remplissent la réserve, les utilisateurs y échangent un jeton contre l'autre." },
+      {
+        type: "diagram",
+        id: "pool",
+        caption: "Les fournisseurs remplissent la réserve, les utilisateurs y échangent un jeton contre l'autre.",
+      },
       { type: "h", text: "Les échangeurs décentralisés (DEX)" },
       {
         type: "p",
@@ -399,7 +473,11 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Un [[pont]] relie deux blockchains : on dépose des jetons d'un côté, on récupère l'équivalent de l'autre, sans avoir à les vendre puis les racheter.",
       },
-      { type: "diagram", id: "pont", caption: "Le pont verrouille les jetons sur le premier réseau et les libère sur le second." },
+      {
+        type: "diagram",
+        id: "pont",
+        caption: "Le pont verrouille les jetons sur le premier réseau et les libère sur le second.",
+      },
       {
         type: "note",
         tone: "terrain",
@@ -410,7 +488,11 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Un [[nft|NFT]] (jeton non fongible) est un certificat de propriété unique, inscrit sur la blockchain, qui renvoie à un bien numérique ou matériel. Fongible veut dire interchangeable : une affiche d'un tableau de Monet en vaut une autre ; le tableau original, lui, est unique.",
       },
-      { type: "diagram", id: "nft", caption: "Un NFT permet d'identifier son créateur, son numéro unique, son contenu et son propriétaire actuel." },
+      {
+        type: "diagram",
+        id: "nft",
+        caption: "Un NFT permet d'identifier son créateur, son numéro unique, son contenu et son propriétaire actuel.",
+      },
       {
         type: "list",
         items: [
@@ -430,7 +512,8 @@ export const MORE_CHAPTERS: Chapter[] = [
         title: "le NFT à 600 ETH",
         text: "Deux adresses s'échangent plusieurs fois le même NFT à des prix croissants, jusqu'à 600 ETH. Puis une troisième adresse l'achète à ce prix.",
         question: "Que faut-il vérifier ?",
-        answer: "Si les adresses sont liées : mêmes sources de fonds, ETH de frais venant de la même adresse, même plateforme. Des ventes en boucle entre adresses liées gonflent le prix (wash trading). L'acheteur final peut être une victime, ou la vente peut servir à justifier l'origine de fonds sales.",
+        answer:
+          "Si les adresses sont liées : mêmes sources de fonds, ETH de frais venant de la même adresse, même plateforme. Des ventes en boucle entre adresses liées gonflent le prix (wash trading). L'acheteur final peut être une victime, ou la vente peut servir à justifier l'origine de fonds sales.",
       },
     ],
     quiz: [
@@ -442,7 +525,11 @@ export const MORE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Que fait un pont ?",
-        options: ["Il fait passer des jetons d'une blockchain à une autre", "Il mélange les fonds de plusieurs personnes", "Il convertit en euros"],
+        options: [
+          "Il fait passer des jetons d'une blockchain à une autre",
+          "Il mélange les fonds de plusieurs personnes",
+          "Il convertit en euros",
+        ],
         answer: 0,
         why: "Verrouillés d'un côté, libérés de l'autre : il faut chercher la transaction d'arrivée.",
       },
@@ -458,7 +545,8 @@ export const MORE_CHAPTERS: Chapter[] = [
     slug: "plainte",
     title: "Recevoir la plainte d'une victime",
     minutes: 7,
-    summary: "Cinq conseils pour une plainte exploitable : plateforme ou protocole, rôle de la crypto, transaction réelle ou non, bonnes questions, résumé des faits.",
+    summary:
+      "Cinq conseils pour une plainte exploitable : plateforme ou protocole, rôle de la crypto, transaction réelle ou non, bonnes questions, résumé des faits.",
     sources: [{ id: "amf-listes-blanches" }, { id: "amf-listes-noires" }],
     blocks: [
       {
@@ -527,19 +615,28 @@ export const MORE_CHAPTERS: Chapter[] = [
         title: "« J'ai investi dans le bitcoin »",
         text: "Une victime a fait trois virements de 5 000 € vers un compte bancaire lituanien pour « acheter du bitcoin » sur un site qui affiche aujourd'hui 31 000 € de gains. Elle n'a jamais eu de portefeuille ni de compte sur une plateforme.",
         question: "Quel préjudice indiquez-vous, et quels mots-clés ?",
-        answer: "Aucune crypto n'a circulé : le préjudice est de 15 000 € en euros, pas en « monnaie virtuelle ». Résumé : FAUX INVESTISSEMENT, site absent de la liste blanche de l'AMF (vérifier la liste noire), trois virements vers un compte en Lituanie. Les premiers actes visent la banque destinataire, pas une blockchain.",
+        answer:
+          "Aucune crypto n'a circulé : le préjudice est de 15 000 € en euros, pas en « monnaie virtuelle ». Résumé : FAUX INVESTISSEMENT, site absent de la liste blanche de l'AMF (vérifier la liste noire), trois virements vers un compte en Lituanie. Les premiers actes visent la banque destinataire, pas une blockchain.",
       },
     ],
     quiz: [
       {
         q: "La victime a viré des euros vers un faux site de placement en cryptos. Le préjudice à saisir est…",
-        options: ["En « monnaie virtuelle »", "En euros, car aucune crypto n'a circulé", "Nul, puisque les gains affichés existent"],
+        options: [
+          "En « monnaie virtuelle »",
+          "En euros, car aucune crypto n'a circulé",
+          "Nul, puisque les gains affichés existent",
+        ],
         answer: 1,
         why: "Dans le faux investissement, la crypto n'est qu'un prétexte : seule de la monnaie ayant cours légal a été perdue.",
       },
       {
         q: "Une plateforme citée par la victime n'apparaît pas dans la liste des prestataires autorisés de l'AMF. Hypothèse la plus probable ?",
-        options: ["Une plateforme étrangère sérieuse", "Un site fictif d'escroquerie au faux investissement", "Une erreur de l'AMF"],
+        options: [
+          "Une plateforme étrangère sérieuse",
+          "Un site fictif d'escroquerie au faux investissement",
+          "Une erreur de l'AMF",
+        ],
         answer: 1,
         why: "Seuls les prestataires autorisés peuvent servir des clients en France ; l'absence de la liste est un signal fort, à confirmer par la liste noire.",
       },
@@ -555,12 +652,9 @@ export const MORE_CHAPTERS: Chapter[] = [
     slug: "enquete",
     title: "Les cryptos dans l'enquête : des faits aux réquisitions",
     minutes: 8,
-    summary: "Analyser les faits, recueillir les bons éléments, qualifier, se renseigner sur une adresse et savoir à qui demander de l'aide.",
-    sources: [
-      { id: "cpp-60-1" },
-      { id: "cpp-77-1-1" },
-      { id: "cpp-99-3" },
-    ],
+    summary:
+      "Analyser les faits, recueillir les bons éléments, qualifier, se renseigner sur une adresse et savoir à qui demander de l'aide.",
+    sources: [{ id: "cpp-60-1" }, { id: "cpp-77-1-1" }, { id: "cpp-99-3" }],
     blocks: [
       {
         type: "p",
@@ -599,9 +693,21 @@ export const MORE_CHAPTERS: Chapter[] = [
             "Escroquerie (faux placement), blanchiment",
             "Réquisition à la plateforme (identité, IP, retraits), traçage des retraits, comptes bancaires",
           ],
-          ["Compte crypto en ligne piraté ; la victime affirme n'avoir rien fait.", "Accès frauduleux à un système de traitement automatisé de données ([[stad|STAD]]), vol", "Connexions et IP auprès de la plateforme, hameçonnage, traçage des fonds"],
-          ["La victime utilise Electrum sur son ordinateur ; un jour, le portefeuille est vide.", "Extraction frauduleuse de données (logiciel malveillant)", "Examen de l'ordinateur (faux Electrum, virus), traçage des fonds sortants"],
-          ["Vente d'une moto payée « par un [[portefeuille-materiel|Ledger]] avec les BTC dessus » ; le lendemain, plus rien.", "Escroquerie", "Traçage depuis l'adresse du Ledger, plateformes de sortie"],
+          [
+            "Compte crypto en ligne piraté ; la victime affirme n'avoir rien fait.",
+            "Accès frauduleux à un système de traitement automatisé de données ([[stad|STAD]]), vol",
+            "Connexions et IP auprès de la plateforme, hameçonnage, traçage des fonds",
+          ],
+          [
+            "La victime utilise Electrum sur son ordinateur ; un jour, le portefeuille est vide.",
+            "Extraction frauduleuse de données (logiciel malveillant)",
+            "Examen de l'ordinateur (faux Electrum, virus), traçage des fonds sortants",
+          ],
+          [
+            "Vente d'une moto payée « par un [[portefeuille-materiel|Ledger]] avec les BTC dessus » ; le lendemain, plus rien.",
+            "Escroquerie",
+            "Traçage depuis l'adresse du Ledger, plateformes de sortie",
+          ],
         ],
       },
       {
@@ -609,18 +715,34 @@ export const MORE_CHAPTERS: Chapter[] = [
         title: "le Ledger « déjà rempli »",
         text: "L'acheteur de la moto a remis au vendeur un Ledger contenant 0,4 BTC. Le lendemain, le Ledger affiche 0.",
         question: "Comment les bitcoins ont-ils pu partir alors que le vendeur a le boîtier ?",
-        answer: "Celui qui a préparé le Ledger connaissait la [[seed|phrase de récupération]] (il l'a générée ou notée). Avec elle, il a reconstitué le portefeuille ailleurs et vidé les fonds. Un portefeuille matériel n'est sûr que si l'on génère soi-même la phrase. Piste : tracer la transaction de vidage depuis l'adresse du Ledger.",
+        answer:
+          "Celui qui a préparé le Ledger connaissait la [[seed|phrase de récupération]] (il l'a générée ou notée). Avec elle, il a reconstitué le portefeuille ailleurs et vidé les fonds. Un portefeuille matériel n'est sûr que si l'on génère soi-même la phrase. Piste : tracer la transaction de vidage depuis l'adresse du Ledger.",
       },
       { type: "h", text: "Qualifier les faits" },
       {
         type: "table",
         head: ["Faits", "Qualifications fréquentes"],
         rows: [
-          ["Faux placement, faux conseiller", "Escroquerie (<<src:cp-313-1|art. 313-1 CP>>), en bande organisée le cas échéant"],
-          ["Rançongiciel", "Extorsion (<<src:cp-312-1|art. 312-1 CP>>), atteintes aux systèmes de traitement automatisé de données (<<src:cp-323-1|art. 323-1 CP>> et suivants)"],
-          ["Piratage d'un portefeuille", "Extraction frauduleuse de données d'un système (<<src:cp-323-3|art. 323-3 CP>>)"],
-          ["Minage à l'insu de la victime (cryptojacking)", "Atteinte à un système de traitement automatisé de données"],
-          ["Administrer un marché illicite du darknet", "Délit de l'<<src:cp-323-3-2|art. 323-3-2 CP>> (créé par la <<src:loi-lopmi|loi du 24 janvier 2023>>)"],
+          [
+            "Faux placement, faux conseiller",
+            "Escroquerie (<<src:cp-313-1|art. 313-1 CP>>), en bande organisée le cas échéant",
+          ],
+          [
+            "Rançongiciel",
+            "Extorsion (<<src:cp-312-1|art. 312-1 CP>>), atteintes aux systèmes de traitement automatisé de données (<<src:cp-323-1|art. 323-1 CP>> et suivants)",
+          ],
+          [
+            "Piratage d'un portefeuille",
+            "Extraction frauduleuse de données d'un système (<<src:cp-323-3|art. 323-3 CP>>)",
+          ],
+          [
+            "Minage à l'insu de la victime (cryptojacking)",
+            "Atteinte à un système de traitement automatisé de données",
+          ],
+          [
+            "Administrer un marché illicite du darknet",
+            "Délit de l'<<src:cp-323-3-2|art. 323-3-2 CP>> (créé par la <<src:loi-lopmi|loi du 24 janvier 2023>>)",
+          ],
           ["Fonds confiés puis détournés", "Abus de confiance (<<src:cp-314-1|art. 314-1 CP>>)"],
           ["Conversion, dissimulation des fonds", "[[blanchiment|Blanchiment]] (<<src:cp-324-1|art. 324-1 CP>>)"],
         ],
@@ -630,9 +752,18 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Côté faits", "Côté crypto"],
         rows: [
-          ["Affaires similaires : [[taj|TAJ]] (traitement d'antécédents judiciaires), [[pharos|Pharos]] (plateforme de signalement des contenus illicites en ligne), <<src:amf-listes-noires|listes noires de l'AMF>>, autres unités saisies", "Analyse des adresses : DeBank, Rabby, WalletExplorer (montants, réseaux, jetons, NFT, staking)"],
-          ["Signalements publics : Chainabuse, hacked.slowmist (piratages), Arkham Intelligence", "Adresses de plateformes, de ponts, d'interaction : qui a envoyé, qui a reçu"],
-          ["kycnot.me : services crypto sans vérification d'identité", "Contrats : créateur, propriétaire (Etherscan, de.fi scanner, Certik)"],
+          [
+            "Affaires similaires : [[taj|TAJ]] (traitement d'antécédents judiciaires), [[pharos|Pharos]] (plateforme de signalement des contenus illicites en ligne), <<src:amf-listes-noires|listes noires de l'AMF>>, autres unités saisies",
+            "Analyse des adresses : DeBank, Rabby, WalletExplorer (montants, réseaux, jetons, NFT, staking)",
+          ],
+          [
+            "Signalements publics : Chainabuse, hacked.slowmist (piratages), Arkham Intelligence",
+            "Adresses de plateformes, de ponts, d'interaction : qui a envoyé, qui a reçu",
+          ],
+          [
+            "kycnot.me : services crypto sans vérification d'identité",
+            "Contrats : créateur, propriétaire (Etherscan, de.fi scanner, Certik)",
+          ],
         ],
       },
       {
@@ -677,9 +808,21 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Société", "Demande", "Fondement"],
         rows: [
-          ["En France", "Réquisition", "Art. <<src:cpp-60-1|60-1>>, <<src:cpp-77-1-1|77-1-1>> ou <<src:cpp-99-3|99-3>> CPP"],
-          ["Dans l'Union européenne", "[[dee|Décision d'enquête européenne]] (DEE), validée par un magistrat", "Art. 694-15 et suivants CPP"],
-          ["Hors de l'Union", "[[entraide|Demande d'entraide pénale internationale]] (DEPI)", "Traité d'entraide judiciaire (MLAT) ou réciprocité"],
+          [
+            "En France",
+            "Réquisition",
+            "Art. <<src:cpp-60-1|60-1>>, <<src:cpp-77-1-1|77-1-1>> ou <<src:cpp-99-3|99-3>> CPP",
+          ],
+          [
+            "Dans l'Union européenne",
+            "[[dee|Décision d'enquête européenne]] (DEE), validée par un magistrat",
+            "Art. 694-15 et suivants CPP",
+          ],
+          [
+            "Hors de l'Union",
+            "[[entraide|Demande d'entraide pénale internationale]] (DEPI)",
+            "Traité d'entraide judiciaire (MLAT) ou réciprocité",
+          ],
         ],
       },
       {
@@ -697,9 +840,15 @@ export const MORE_CHAPTERS: Chapter[] = [
         head: ["Niveau", "Contacts"],
         rows: [
           ["Proximité", "Votre référent Fintech local ; la communauté Fintech (groupe Tchap)"],
-          ["Gendarmerie", "[[guti|GUTI]] (guichet unique téléphonie et internet), CYBER.A.I.D.E, [[c3n|C3N]] et son groupe crypto"],
+          [
+            "Gendarmerie",
+            "[[guti|GUTI]] (guichet unique téléphonie et internet), CYBER.A.I.D.E, [[c3n|C3N]] et son groupe crypto",
+          ],
           ["Police", "Office anti-cybercriminalité (OFAC, à ne pas confondre avec le service américain des sanctions)"],
-          ["Ministère", "Groupe crypto du [[comcyber-mi|COMCYBER-MI]] (commandement du ministère de l'Intérieur dans le cyberespace) (demande par la boîte organique)"],
+          [
+            "Ministère",
+            "Groupe crypto du [[comcyber-mi|COMCYBER-MI]] (commandement du ministère de l'Intérieur dans le cyberespace) (demande par la boîte organique)",
+          ],
           ["Saisie", "Agrasc, à contacter avant toute saisie : crypto.agrasc@agrasc.gouv.fr"],
         ],
       },
@@ -707,7 +856,11 @@ export const MORE_CHAPTERS: Chapter[] = [
     quiz: [
       {
         q: "Une réquisition à une plateforme permet-elle de geler le compte ?",
-        options: ["Oui, toujours", "Non : elle donne des informations, le gel exige une décision judiciaire", "Seulement si la plateforme est étrangère"],
+        options: [
+          "Oui, toujours",
+          "Non : elle donne des informations, le gel exige une décision judiciaire",
+          "Seulement si la plateforme est étrangère",
+        ],
         answer: 1,
         why: "Réquisition = information. Saisie ou gel = ordonnance (ou PV d'[[opj|OPJ]] autorisé), puis [[certificat-gel|certificat de gel]] à l'étranger.",
       },
@@ -729,11 +882,9 @@ export const MORE_CHAPTERS: Chapter[] = [
     slug: "perquisition",
     title: "La perquisition : trouver les cryptos",
     minutes: 8,
-    summary: "Préparer l'équipe, repérer phrases, boîtiers et applications, constater sur un appareil allumé et rédiger le PV d'identification.",
-    sources: [
-      { id: "cpp-56" },
-      { id: "cpp-57-1" },
-    ],
+    summary:
+      "Préparer l'équipe, repérer phrases, boîtiers et applications, constater sur un appareil allumé et rédiger le PV d'identification.",
+    sources: [{ id: "cpp-56" }, { id: "cpp-57-1" }],
     blocks: [
       {
         type: "p",
@@ -744,7 +895,12 @@ export const MORE_CHAPTERS: Chapter[] = [
         tone: "attention",
         text: "**Sensibilisez toute l'équipe avant d'entrer.** Une liste de mots anglais sur un papier, une plaque de métal gravée ou un boîtier qui ressemble à une clé USB ne doivent être ni négligés ni jetés.",
       },
-      { type: "diagram", id: "perquisition", caption: "Sur un appareil allumé, regarder avant d'éteindre ; dans les lieux, chercher les supports de la phrase et les boîtiers." },
+      {
+        type: "diagram",
+        id: "perquisition",
+        caption:
+          "Sur un appareil allumé, regarder avant d'éteindre ; dans les lieux, chercher les supports de la phrase et les boîtiers.",
+      },
       {
         type: "checklist",
         title: "Avant la perquisition",
@@ -762,11 +918,31 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Élément", "À quoi il ressemble", "Points d'attention"],
         rows: [
-          ["Phrase de récupération", "12, 15, 18, 21 ou 24 mots, souvent en anglais, sur papier, carnet, plaque ou cylindre en métal", "Peut être complétée d'un mot secret ([[passphrase]]) ou faire partie d'un portefeuille [[multisig|multisignature]]"],
-          ["[[portefeuille-materiel|Portefeuille matériel]]", "Ledger, Trezor : boîtier type clé USB, carte, montre", "Code PIN de 4 à 8 chiffres ; la phrase permet de s'en passer"],
-          ["Portefeuille papier", "Feuille avec des QR codes et des clés", "Clé privée en clair : elle donne le contrôle des fonds"],
-          ["QR code", "Imprimé ou affiché en évidence", "Peut contenir une adresse ou une clé : le lire avant de conclure"],
-          ["Carte crypto", "Carte de paiement Binance, Crypto.com, Wirex…", "Révèle un compte sur une plateforme : à requérir"],
+          [
+            "Phrase de récupération",
+            "12, 15, 18, 21 ou 24 mots, souvent en anglais, sur papier, carnet, plaque ou cylindre en métal",
+            "Peut être complétée d'un mot secret ([[passphrase]]) ou faire partie d'un portefeuille [[multisig|multisignature]]",
+          ],
+          [
+            "[[portefeuille-materiel|Portefeuille matériel]]",
+            "Ledger, Trezor : boîtier type clé USB, carte, montre",
+            "Code PIN de 4 à 8 chiffres ; la phrase permet de s'en passer",
+          ],
+          [
+            "Portefeuille papier",
+            "Feuille avec des QR codes et des clés",
+            "Clé privée en clair : elle donne le contrôle des fonds",
+          ],
+          [
+            "QR code",
+            "Imprimé ou affiché en évidence",
+            "Peut contenir une adresse ou une clé : le lire avant de conclure",
+          ],
+          [
+            "Carte crypto",
+            "Carte de paiement Binance, Crypto.com, Wirex…",
+            "Révèle un compte sur une plateforme : à requérir",
+          ],
           ["Adresses notées", "Chaînes commençant par 1, 3, bc1, 0x, T…", "Les relever en entier, sans erreur"],
         ],
       },
@@ -789,8 +965,16 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Type de portefeuille", "Exemples", "Où chercher"],
         rows: [
-          ["Site internet (web wallet)", "MyEtherWallet, Guarda, comptes Coinbase, CEX.io", "Historique, favoris, mots de passe enregistrés"],
-          ["[[portefeuille-logiciel|Logiciel ou application]]", "Electrum, Sparrow (Bitcoin) ; Exodus (multi-réseaux)", "Applications installées, fichiers du logiciel"],
+          [
+            "Site internet (web wallet)",
+            "MyEtherWallet, Guarda, comptes Coinbase, CEX.io",
+            "Historique, favoris, mots de passe enregistrés",
+          ],
+          [
+            "[[portefeuille-logiciel|Logiciel ou application]]",
+            "Electrum, Sparrow (Bitcoin) ; Exodus (multi-réseaux)",
+            "Applications installées, fichiers du logiciel",
+          ],
           ["Extension de navigateur", "MetaMask, Trust Wallet, Rabby", "Barre d'extensions du navigateur"],
           ["Matériel (portefeuille froid)", "Ledger, Trezor", "Bureau, coffre, trousseau ; logiciel Ledger Live"],
         ],
@@ -816,14 +1000,16 @@ export const MORE_CHAPTERS: Chapter[] = [
         title: "la phrase à 0 ETH",
         text: "Vous trouvez une phrase de 12 mots. Restaurée dans MetaMask, elle affiche un solde de 0 ETH.",
         question: "Quelles sont les causes possibles, et que faire ?",
-        answer: "MetaMask n'affiche que le réseau choisi et le premier compte. Les fonds peuvent être sur un autre réseau (Bitcoin, Tron, BNB Chain, Polygon…), sur un autre compte ou chemin de dérivation, derrière une passphrase, ou déjà partis (l'historique le dira). À faire : tester les autres réseaux et plusieurs adresses avec un outil adapté, hors ligne (Electrum, outil [[bip39|BIP39]], du nom de la norme des phrases de récupération), chercher une passphrase dans les documents saisis et lire l'historique des adresses.",
+        answer:
+          "MetaMask n'affiche que le réseau choisi et le premier compte. Les fonds peuvent être sur un autre réseau (Bitcoin, Tron, BNB Chain, Polygon…), sur un autre compte ou chemin de dérivation, derrière une passphrase, ou déjà partis (l'historique le dira). À faire : tester les autres réseaux et plusieurs adresses avec un outil adapté, hors ligne (Electrum, outil [[bip39|BIP39]], du nom de la norme des phrases de récupération), chercher une passphrase dans les documents saisis et lire l'historique des adresses.",
       },
       {
         type: "cas",
         title: "deux phrases, trois adresses",
         text: "Vous trouvez deux phrases. L'enquête a établi que les fonds étaient sur trois adresses : une Bitcoin commençant par 1, et deux Ethereum commençant par 0x.",
         question: "Comment rattacher chaque adresse à une phrase ?",
-        answer: "En dérivant, hors ligne, les adresses de chaque phrase sur les bons chemins : m/44'/0' pour une adresse Bitcoin commençant par 1, m/44'/60' pour Ethereum (comptes 0, 1, 2…). Quand l'adresse calculée est identique à celle de l'enquête, la phrase est rattachée. On le consigne au PV (voir <</cours/cles-adresses|clés et dérivation>>).",
+        answer:
+          "En dérivant, hors ligne, les adresses de chaque phrase sur les bons chemins : m/44'/0' pour une adresse Bitcoin commençant par 1, m/44'/60' pour Ethereum (comptes 0, 1, 2…). Quand l'adresse calculée est identique à celle de l'enquête, la phrase est rattachée. On le consigne au PV (voir <</cours/cles-adresses|clés et dérivation>>).",
       },
       { type: "h", text: "Le procès-verbal d'identification" },
       {
@@ -848,7 +1034,11 @@ export const MORE_CHAPTERS: Chapter[] = [
     quiz: [
       {
         q: "Vous trouvez une liste de 24 mots anglais dans un tiroir. Que faire ?",
-        options: ["La laisser : ce n'est qu'une liste", "La saisir sous scellé fermé, sans la recopier en procédure", "La photographier et l'annexer au PV"],
+        options: [
+          "La laisser : ce n'est qu'une liste",
+          "La saisir sous scellé fermé, sans la recopier en procédure",
+          "La photographier et l'annexer au PV",
+        ],
         answer: 1,
         why: "C'est sans doute une phrase de récupération : elle donne le contrôle des fonds et ne doit circuler dans aucune pièce.",
       },
@@ -860,7 +1050,10 @@ export const MORE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Un ordinateur allumé est trouvé. Premier réflexe ?",
-        options: ["L'éteindre pour le placer sous scellé", "Regarder les applications et extensions de portefeuille ouvertes avant de l'éteindre"],
+        options: [
+          "L'éteindre pour le placer sous scellé",
+          "Regarder les applications et extensions de portefeuille ouvertes avant de l'éteindre",
+        ],
         answer: 1,
         why: "Éteint, il peut redevenir chiffré ou verrouillé : les constatations sur système allumé sont précieuses.",
       },
@@ -870,7 +1063,8 @@ export const MORE_CHAPTERS: Chapter[] = [
     slug: "cadre-juridique",
     title: "Le cadre juridique des actifs numériques",
     minutes: 8,
-    summary: "Ce que dit la loi : définition, PSAN et MiCA, obligations des plateformes, blanchiment et services spécialisés.",
+    summary:
+      "Ce que dit la loi : définition, PSAN et MiCA, obligations des plateformes, blanchiment et services spécialisés.",
     sources: [
       { id: "cmf-l54-10-1" },
       { id: "mica" },
@@ -915,9 +1109,21 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["", "PSAN ou CASP", "« Exchanger » étranger"],
         rows: [
-          ["Autorisation", "Agrément MiCA (l'AMF en France) ; enregistrement PSAN avant juillet 2026", "Aucune en France"],
-          ["Identification des clients", "Obligatoire, quel que soit le montant (depuis 2021)", "Selon ses règles internes"],
-          ["Réquisition", "Directe (code de procédure pénale)", "Souvent acceptée pour identifier ; entraide pour le reste"],
+          [
+            "Autorisation",
+            "Agrément MiCA (l'AMF en France) ; enregistrement PSAN avant juillet 2026",
+            "Aucune en France",
+          ],
+          [
+            "Identification des clients",
+            "Obligatoire, quel que soit le montant (depuis 2021)",
+            "Selon ses règles internes",
+          ],
+          [
+            "Réquisition",
+            "Directe (code de procédure pénale)",
+            "Souvent acceptée pour identifier ; entraide pour le reste",
+          ],
           ["Saisie", "Ordonnance ou PV d'OPJ, transfert à l'Agrasc", "Certificat de gel (UE) ou demande d'entraide"],
         ],
       },
@@ -931,7 +1137,11 @@ export const MORE_CHAPTERS: Chapter[] = [
         text: "Les plateformes appliquent aussi la « travel rule » (<<src:tfr|règlement (UE) 2023/1113>>) (transmettre l'identité de l'expéditeur et du bénéficiaire de chaque transfert). Depuis le 1er janvier 2026, la <<src:dac8|directive DAC8>> les oblige à déclarer à l'administration fiscale les opérations de leurs clients.",
       },
       { type: "h", text: "Le blanchiment par les cryptos" },
-      { type: "diagram", id: "blanchiment", caption: "Placer l'argent sale, brouiller les pistes, le réinjecter : à chaque bout, une société identifiable." },
+      {
+        type: "diagram",
+        id: "blanchiment",
+        caption: "Placer l'argent sale, brouiller les pistes, le réinjecter : à chaque bout, une société identifiable.",
+      },
       {
         type: "list",
         items: [
@@ -957,12 +1167,27 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Service", "Rôle"],
         rows: [
-          ["[[uncyber|UNCyber]] (unité nationale cyber) et le [[c3n|C3N]] (centre de lutte contre les criminalités numériques), gendarmerie", "Enquêtes cyber du haut du spectre ; groupe crypto : traçage, appui aux unités"],
-          ["[[cnac|CNAC]] (centre national d'assistance cyber) et [[guti|GUTI]] (guichet unique téléphonie et internet), gendarmerie", "Appui technique à distance ou sur place, notamment pour les actifs numériques"],
+          [
+            "[[uncyber|UNCyber]] (unité nationale cyber) et le [[c3n|C3N]] (centre de lutte contre les criminalités numériques), gendarmerie",
+            "Enquêtes cyber du haut du spectre ; groupe crypto : traçage, appui aux unités",
+          ],
+          [
+            "[[cnac|CNAC]] (centre national d'assistance cyber) et [[guti|GUTI]] (guichet unique téléphonie et internet), gendarmerie",
+            "Appui technique à distance ou sur place, notamment pour les actifs numériques",
+          ],
           ["OFAC (police)", "Office anti-cybercriminalité, saisi pour les rançongiciels"],
-          ["[[bl2c|BL2C]] (brigade de lutte contre la cybercriminalité, préfecture de police de Paris)", "Cybercriminalité à Paris, appui aux saisies d'actifs numériques"],
-          ["[[piac|PIAC]] (plateforme d'identification des avoirs criminels)", "Repérer les biens à saisir en France et à l'étranger ; bureau de recouvrement des avoirs, membre du réseau international [[carin|CARIN]]"],
-          ["Cyberdouane, [[onaf|ONAF]] (office national antifraude), [[dnef|DNEF]] (direction nationale d'enquêtes fiscales)", "Fraudes douanières et fiscales en ligne, blanchiment"],
+          [
+            "[[bl2c|BL2C]] (brigade de lutte contre la cybercriminalité, préfecture de police de Paris)",
+            "Cybercriminalité à Paris, appui aux saisies d'actifs numériques",
+          ],
+          [
+            "[[piac|PIAC]] (plateforme d'identification des avoirs criminels)",
+            "Repérer les biens à saisir en France et à l'étranger ; bureau de recouvrement des avoirs, membre du réseau international [[carin|CARIN]]",
+          ],
+          [
+            "Cyberdouane, [[onaf|ONAF]] (office national antifraude), [[dnef|DNEF]] (direction nationale d'enquêtes fiscales)",
+            "Fraudes douanières et fiscales en ligne, blanchiment",
+          ],
           ["Agrasc", "Gestion, vente et restitution des actifs saisis ; assistance aux enquêteurs et magistrats"],
           ["Europol, Eurojust", "Coopération européenne, liste des exchangers"],
         ],
@@ -987,7 +1212,11 @@ export const MORE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Depuis 2025, des fonds passés par une crypto anonymisante (Monero, mélangeur)…",
-        options: ["Sont présumés blanchis, sauf preuve contraire", "Ne peuvent plus être saisis", "Échappent à toute enquête"],
+        options: [
+          "Sont présumés blanchis, sauf preuve contraire",
+          "Ne peuvent plus être saisis",
+          "Échappent à toute enquête",
+        ],
         answer: 0,
         why: "La <<src:loi-narcotrafic|loi du 13 juin 2025>> a étendu la présomption de blanchiment de l'<<src:cp-324-1-1|article 324-1-1 CP>>.",
       },
@@ -997,7 +1226,8 @@ export const MORE_CHAPTERS: Chapter[] = [
     slug: "saisie",
     title: "Saisir et confisquer les cryptos",
     minutes: 10,
-    summary: "Les trois questions avant de saisir, les trois façons de saisir, le PV de transfert, puis vente, restitution et confiscation, avec l'Agrasc.",
+    summary:
+      "Les trois questions avant de saisir, les trois façons de saisir, le PV de transfert, puis vente, restitution et confiscation, avec l'Agrasc.",
     sources: [
       { id: "cp-131-21" },
       { id: "cpp-saisies-speciales" },
@@ -1023,9 +1253,18 @@ export const MORE_CHAPTERS: Chapter[] = [
       {
         type: "cards",
         items: [
-          { front: "Puis-je saisir ?", back: "La base légale : tout ce qui est confiscable est saisissable (art. 131-21 CP). La confiscation est encourue pour tout crime et tout délit puni de plus d'un an d'emprisonnement, sauf délits de presse." },
-          { front: "Pourquoi saisir ?", back: "Le fondement : instrument, produit ou objet, valeur, patrimoine… avec le contrôle de proportionnalité et les droits des tiers de bonne foi." },
-          { front: "Comment saisir ?", back: "La procédure et son auteur : ordonnance du juge, ou OPJ autorisé par le magistrat, puis transfert vers l'Agrasc." },
+          {
+            front: "Puis-je saisir ?",
+            back: "La base légale : tout ce qui est confiscable est saisissable (art. 131-21 CP). La confiscation est encourue pour tout crime et tout délit puni de plus d'un an d'emprisonnement, sauf délits de presse.",
+          },
+          {
+            front: "Pourquoi saisir ?",
+            back: "Le fondement : instrument, produit ou objet, valeur, patrimoine… avec le contrôle de proportionnalité et les droits des tiers de bonne foi.",
+          },
+          {
+            front: "Comment saisir ?",
+            back: "La procédure et son auteur : ordonnance du juge, ou OPJ autorisé par le magistrat, puis transfert vers l'Agrasc.",
+          },
         ],
       },
       { type: "h", text: "Les fondements (<<src:cp-131-21|art. 131-21 CP>>)" },
@@ -1033,11 +1272,27 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Fondement", "Ce qui peut être saisi", "Proportionnalité"],
         rows: [
-          ["Instrument (al. 2)", "Le bien qui a servi ou devait servir à l'infraction, appartenant au mis en cause ou à sa libre disposition", "Contrôlée"],
-          ["Produit ou objet (al. 3)", "Le gain tiré de l'infraction, ou ce sur quoi elle porte, en quelques mains qu'il se trouve", "Non"],
+          [
+            "Instrument (al. 2)",
+            "Le bien qui a servi ou devait servir à l'infraction, appartenant au mis en cause ou à sa libre disposition",
+            "Contrôlée",
+          ],
+          [
+            "Produit ou objet (al. 3)",
+            "Le gain tiré de l'infraction, ou ce sur quoi elle porte, en quelques mains qu'il se trouve",
+            "Non",
+          ],
           ["En valeur (al. 10)", "N'importe quel bien du mis en cause, à hauteur du produit estimé", "Non"],
-          ["Élargie (al. 6)", "Les biens d'origine non justifiée, pour un crime ou délit puni d'au moins 5 ans ayant procuré un profit", "Contrôlée"],
-          ["Patrimoine (al. 7)", "Tout le patrimoine, pour une liste d'infractions (étendue en 2024 à la corruption et au trafic d'influence)", "Contrôlée"],
+          [
+            "Élargie (al. 6)",
+            "Les biens d'origine non justifiée, pour un crime ou délit puni d'au moins 5 ans ayant procuré un profit",
+            "Contrôlée",
+          ],
+          [
+            "Patrimoine (al. 7)",
+            "Tout le patrimoine, pour une liste d'infractions (étendue en 2024 à la corruption et au trafic d'influence)",
+            "Contrôlée",
+          ],
         ],
       },
       {
@@ -1076,7 +1331,12 @@ export const MORE_CHAPTERS: Chapter[] = [
         text: "L'Agrasc indique alors la marche à suivre, transmet ses trames et, si elle prend l'actif en charge, ouvre un portefeuille et communique une **adresse de réception** pour chaque actif et chaque réseau. C'est aussi le cas pour une plateforme établie en France : l'Agrasc doit être prévenue avant, car c'est elle qui organise ensuite le transfert avec la plateforme.",
       },
       { type: "h", text: "Trois façons de saisir" },
-      { type: "diagram", id: "trois-saisies", caption: "Selon l'endroit où sont les fonds : portefeuille personnel, plateforme française ou plateforme étrangère." },
+      {
+        type: "diagram",
+        id: "trois-saisies",
+        caption:
+          "Selon l'endroit où sont les fonds : portefeuille personnel, plateforme française ou plateforme étrangère.",
+      },
       { type: "h", text: "1. Transfert par les enquêteurs" },
       {
         type: "p",
@@ -1138,8 +1398,14 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Saisie par OPJ", "Les 10 jours courent à partir…"],
         rows: [
-          ["Entre les mains d'une plateforme établie en France (<<src:cpp-706-154|art. 706-154 CPP>>)", "Du jour d'**envoi** du PV de saisie à la plateforme, et non du jour du transfert effectif"],
-          ["Depuis le support du mis en cause en perquisition (Ledger, MetaMask…)", "Du jour du PV de saisie et de transfert"],
+          [
+            "Entre les mains d'une plateforme établie en France (<<src:cpp-706-154|art. 706-154 CPP>>)",
+            "Du jour d'**envoi** du PV de saisie à la plateforme, et non du jour du transfert effectif",
+          ],
+          [
+            "Depuis le support du mis en cause en perquisition (Ledger, MetaMask…)",
+            "Du jour du PV de saisie et de transfert",
+          ],
         ],
       },
       {
@@ -1164,11 +1430,26 @@ export const MORE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Étape", "Ce qu'il faut savoir"],
         rows: [
-          ["Vente avant jugement", "Possible quand le bien n'est plus utile à la manifestation de la vérité et que sa conservation en ferait baisser la valeur (art. <<src:cpp-41-5|41-5>> et <<src:cpp-99-2|99-2>> CPP). Décision du parquet ou du juge d'instruction, recours suspensif. Première vente de bitcoins par l'Agrasc en mars 2021 : 610 BTC, environ 24 M€."],
-          ["Affectation", "Des biens saisis peuvent être affectés à des services ; contacter l'Agrasc avant toute décision."],
-          ["Restitution", "En nombre de cryptos, jamais en euros. Si les cryptos ont été vendues avant jugement, c'est le prix de vente qui est restitué."],
-          ["Confiscation", "Le jugement indique le nombre et le type d'actifs confisqués. Les actifs sont ensuite vendus."],
-          ["Victimes", "Les parties civiles sont indemnisées en priorité sur le prix de vente des biens confisqués (<<src:cpp-706-164|art. 706-164 CPP>>)."],
+          [
+            "Vente avant jugement",
+            "Possible quand le bien n'est plus utile à la manifestation de la vérité et que sa conservation en ferait baisser la valeur (art. <<src:cpp-41-5|41-5>> et <<src:cpp-99-2|99-2>> CPP). Décision du parquet ou du juge d'instruction, recours suspensif. Première vente de bitcoins par l'Agrasc en mars 2021 : 610 BTC, environ 24 M€.",
+          ],
+          [
+            "Affectation",
+            "Des biens saisis peuvent être affectés à des services ; contacter l'Agrasc avant toute décision.",
+          ],
+          [
+            "Restitution",
+            "En nombre de cryptos, jamais en euros. Si les cryptos ont été vendues avant jugement, c'est le prix de vente qui est restitué.",
+          ],
+          [
+            "Confiscation",
+            "Le jugement indique le nombre et le type d'actifs confisqués. Les actifs sont ensuite vendus.",
+          ],
+          [
+            "Victimes",
+            "Les parties civiles sont indemnisées en priorité sur le prix de vente des biens confisqués (<<src:cpp-706-164|art. 706-164 CPP>>).",
+          ],
         ],
       },
       {
@@ -1181,7 +1462,8 @@ export const MORE_CHAPTERS: Chapter[] = [
         title: "la saisie chez le suspect",
         text: "En perquisition, le suspect accepte d'ouvrir son application Exodus : 0,52 BTC et 8 000 USDT sur Tron. Vous avez l'autorisation du parquet.",
         question: "Dans quel ordre procédez-vous ?",
-        answer: "1. Vérifier que l'Agrasc a fourni une adresse de réception pour chaque actif et chaque réseau (BTC, et USDT sur Tron). 2. Constater les soldes (captures). 3. Enregistrer les adresses de l'Agrasc comme destinataires. 4. Vérifier qu'il reste du TRX pour payer les frais des USDT. 5. Transférer en présence constante du suspect, noter txid, heure et frais. 6. Vérifier la réception sur un explorateur. 7. Rédiger le PV avec les captures, l'envoyer à l'Agrasc ; ordonnance de maintien dans les 10 jours.",
+        answer:
+          "1. Vérifier que l'Agrasc a fourni une adresse de réception pour chaque actif et chaque réseau (BTC, et USDT sur Tron). 2. Constater les soldes (captures). 3. Enregistrer les adresses de l'Agrasc comme destinataires. 4. Vérifier qu'il reste du TRX pour payer les frais des USDT. 5. Transférer en présence constante du suspect, noter txid, heure et frais. 6. Vérifier la réception sur un explorateur. 7. Rédiger le PV avec les captures, l'envoyer à l'Agrasc ; ordonnance de maintien dans les 10 jours.",
       },
     ],
     quiz: [
@@ -1199,13 +1481,21 @@ export const MORE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Saisie par OPJ entre les mains d'une plateforme établie en France : le délai de 10 jours court à partir…",
-        options: ["Du transfert effectif vers l'Agrasc", "De l'envoi du PV de saisie à la plateforme", "De la réception de l'ordonnance"],
+        options: [
+          "Du transfert effectif vers l'Agrasc",
+          "De l'envoi du PV de saisie à la plateforme",
+          "De la réception de l'ordonnance",
+        ],
         answer: 1,
         why: "C'est l'envoi du PV à la plateforme qui fait courir le délai, même si le transfert intervient plus tard.",
       },
       {
         q: "Un OPJ veut saisir tout le patrimoine (al. 7 de l'article 131-21 CP). Que doit-il établir en plus de l'autorisation du magistrat ?",
-        options: ["Rien de plus", "Des raisons plausibles de soupçonner que la disparition des biens est imminente", "L'accord du mis en cause"],
+        options: [
+          "Rien de plus",
+          "Des raisons plausibles de soupçonner que la disparition des biens est imminente",
+          "L'accord du mis en cause",
+        ],
         answer: 1,
         why: "Article 706-148 CPP : condition propre aux saisies de patrimoine par OPJ, à démontrer en procédure avant la saisie.",
       },

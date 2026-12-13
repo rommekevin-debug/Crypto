@@ -97,7 +97,8 @@ export const SOURCES: Source[] = [
   },
   {
     id: "loi-warsmann",
-    title: "Loi n° 2024-582 du 24 juin 2024 améliorant l'efficacité des dispositifs de saisie et de confiscation des avoirs criminels (loi Warsmann)",
+    title:
+      "Loi n° 2024-582 du 24 juin 2024 améliorant l'efficacité des dispositifs de saisie et de confiscation des avoirs criminels (loi Warsmann)",
     publisher: LEGIFRANCE,
     url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000049775573/",
   },
@@ -109,7 +110,8 @@ export const SOURCES: Source[] = [
   },
   {
     id: "ord-2025-1091",
-    title: "Ordonnance n° 2025-1091 du 19 novembre 2025 portant réécriture du code de procédure pénale (partie législative)",
+    title:
+      "Ordonnance n° 2025-1091 du 19 novembre 2025 portant réécriture du code de procédure pénale (partie législative)",
     publisher: LEGIFRANCE,
     url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000052650320",
     note: "Le nouveau code s'applique au 1er janvier 2029 ; les articles actuels restent en vigueur jusque-là.",
@@ -123,7 +125,8 @@ export const SOURCES: Source[] = [
   },
   {
     id: "tfr",
-    title: "Règlement (UE) 2023/1113 du 31 mai 2023 sur les informations accompagnant les transferts de fonds et de crypto-actifs (« travel rule »)",
+    title:
+      "Règlement (UE) 2023/1113 du 31 mai 2023 sur les informations accompagnant les transferts de fonds et de crypto-actifs (« travel rule »)",
     publisher: EURLEX,
     url: "https://eur-lex.europa.eu/eli/reg/2023/1113/oj",
   },
@@ -135,7 +138,8 @@ export const SOURCES: Source[] = [
   },
   {
     id: "ue-2018-1805",
-    title: "Règlement (UE) 2018/1805 du 14 novembre 2018 concernant la reconnaissance mutuelle des décisions de gel et de confiscation",
+    title:
+      "Règlement (UE) 2018/1805 du 14 novembre 2018 concernant la reconnaissance mutuelle des décisions de gel et de confiscation",
     publisher: EURLEX,
     url: "https://eur-lex.europa.eu/eli/reg/2018/1805/oj",
   },
@@ -180,7 +184,8 @@ export const SOURCES: Source[] = [
   // Documents fondateurs
   {
     id: "livre-blanc-btc",
-    title: "Satoshi Nakamoto, « Bitcoin : un système de paiement électronique pair-à-pair » (2008), traduction française",
+    title:
+      "Satoshi Nakamoto, « Bitcoin : un système de paiement électronique pair-à-pair » (2008), traduction française",
     publisher: "bitcoin.org",
     url: "https://bitcoin.org/files/bitcoin-paper/bitcoin_fr.pdf",
   },

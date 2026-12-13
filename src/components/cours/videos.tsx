@@ -29,11 +29,46 @@ function At({ from, to, step, children }: { from: number; to?: number; step: num
   );
 }
 
-function Node({ x, y, w = 92, h = 44, color = C.line, title, sub, tint }: { x: number; y: number; w?: number; h?: number; color?: string; title: string; sub?: string; tint?: boolean }) {
+function Node({
+  x,
+  y,
+  w = 92,
+  h = 44,
+  color = C.line,
+  title,
+  sub,
+  tint,
+}: {
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  color?: string;
+  title: string;
+  sub?: string;
+  tint?: boolean;
+}) {
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx={9} fill={tint ? color : C.card} fillOpacity={tint ? 0.12 : 1} stroke={color} strokeWidth={1.6} />
-      <text x={x + w / 2} y={y + (sub ? h / 2 - 3 : h / 2 + 4)} textAnchor="middle" fontSize={11.5} fontWeight={600} fill={C.fg}>
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        rx={9}
+        fill={tint ? color : C.card}
+        fillOpacity={tint ? 0.12 : 1}
+        stroke={color}
+        strokeWidth={1.6}
+      />
+      <text
+        x={x + w / 2}
+        y={y + (sub ? h / 2 - 3 : h / 2 + 4)}
+        textAnchor="middle"
+        fontSize={11.5}
+        fontWeight={600}
+        fill={C.fg}
+      >
         {title}
       </text>
       {sub && (
@@ -46,7 +81,19 @@ function Node({ x, y, w = 92, h = 44, color = C.line, title, sub, tint }: { x: n
 }
 
 /** Trajet tracé progressivement. */
-function Path({ d, step, from, color = C.muted, dashed }: { d: string; step: number; from: number; color?: string; dashed?: boolean }) {
+function Path({
+  d,
+  step,
+  from,
+  color = C.muted,
+  dashed,
+}: {
+  d: string;
+  step: number;
+  from: number;
+  color?: string;
+  dashed?: boolean;
+}) {
   const on = step >= from;
   return (
     <path
@@ -56,21 +103,38 @@ function Path({ d, step, from, color = C.muted, dashed }: { d: string; step: num
       stroke={color}
       strokeWidth={1.8}
       className="vid-draw"
-      style={dashed ? { opacity: on ? 1 : 0 } : { strokeDasharray: 1, strokeDashoffset: on ? 0 : 1, opacity: on ? 1 : 0 }}
+      style={
+        dashed ? { opacity: on ? 1 : 0 } : { strokeDasharray: 1, strokeDashoffset: on ? 0 : 1, opacity: on ? 1 : 0 }
+      }
       strokeDasharray={dashed ? "4 4" : undefined}
     />
   );
 }
 
 /** Pièce qui se déplace d'un point à l'autre selon le plan. */
-function Coin({ step, at, color = C.probable, label, r = 11 }: { step: number; at: Record<number, [number, number] | null>; color?: string; label?: string; r?: number }) {
+function Coin({
+  step,
+  at,
+  color = C.probable,
+  label,
+  r = 11,
+}: {
+  step: number;
+  at: Record<number, [number, number] | null>;
+  color?: string;
+  label?: string;
+  r?: number;
+}) {
   let pos: [number, number] | null = null;
   for (const k of Object.keys(at)
     .map(Number)
     .sort((a, b) => a - b))
     if (step >= k) pos = at[k];
   return (
-    <g className="vid-move" style={{ transform: pos ? `translate(${pos[0]}px, ${pos[1]}px)` : undefined, opacity: pos ? 1 : 0 }}>
+    <g
+      className="vid-move"
+      style={{ transform: pos ? `translate(${pos[0]}px, ${pos[1]}px)` : undefined, opacity: pos ? 1 : 0 }}
+    >
       <circle r={r} fill={color} stroke={C.card} strokeWidth={2} />
       {label && (
         <text y={3.5} textAnchor="middle" fontSize={8.5} fontWeight={700} fill="#fff">
@@ -111,16 +175,38 @@ const VIDEOS: Record<VideoId, Video> = {
         <At from={4} step={s}>
           {[0, 1, 2, 3].map((k) => (
             <g key={k}>
-              <rect x={150 + k * 66} y={196} width={54} height={30} rx={5} fill={k === 3 ? C.primary : C.card} fillOpacity={k === 3 ? 0.15 : 1} stroke={k === 3 ? C.primary : C.line} strokeWidth={1.5} />
+              <rect
+                x={150 + k * 66}
+                y={196}
+                width={54}
+                height={30}
+                rx={5}
+                fill={k === 3 ? C.primary : C.card}
+                fillOpacity={k === 3 ? 0.15 : 1}
+                stroke={k === 3 ? C.primary : C.line}
+                strokeWidth={1.5}
+              />
               <text x={177 + k * 66} y={215} textAnchor="middle" fontSize={9.5} fontFamily={MONO} fill={C.muted}>
                 {k === 3 ? "nouveau" : `bloc ${k + 1}`}
               </text>
-              {k > 0 && <line x1={150 + k * 66 - 12} y1={211} x2={150 + k * 66} y2={211} stroke={C.line} strokeWidth={1.5} />}
+              {k > 0 && (
+                <line x1={150 + k * 66 - 12} y1={211} x2={150 + k * 66} y2={211} stroke={C.line} strokeWidth={1.5} />
+              )}
             </g>
           ))}
         </At>
         <At from={5} step={s}>
-          <rect x={330} y={74} width={108} height={48} rx={11} fill="none" stroke={C.danger} strokeWidth={2} strokeDasharray="5 4" />
+          <rect
+            x={330}
+            y={74}
+            width={108}
+            height={48}
+            rx={11}
+            fill="none"
+            stroke={C.danger}
+            strokeWidth={2}
+            strokeDasharray="5 4"
+          />
           <text x={60} y={214} textAnchor="middle" fontSize={10.5} fontWeight={600} fill={C.danger}>
             Suivre la monnaie →
           </text>
@@ -159,7 +245,17 @@ const VIDEOS: Record<VideoId, Video> = {
           </text>
         </At>
         <At from={5} step={s}>
-          <rect x={150} y={204} width={190} height={30} rx={8} fill={C.out} fillOpacity={0.12} stroke={C.out} strokeWidth={1.5} />
+          <rect
+            x={150}
+            y={204}
+            width={190}
+            height={30}
+            rx={8}
+            fill={C.out}
+            fillOpacity={0.12}
+            stroke={C.out}
+            strokeWidth={1.5}
+          />
           <text x={245} y={223} textAnchor="middle" fontSize={11} fontWeight={600} fill={C.fg}>
             Réquisition : identité + gel
           </text>
@@ -221,7 +317,9 @@ const VIDEOS: Record<VideoId, Video> = {
   },
 };
 
-export const VIDEO_TITLES: Record<VideoId, string> = Object.fromEntries(Object.entries(VIDEOS).map(([k, v]) => [k, v.title])) as Record<VideoId, string>;
+export const VIDEO_TITLES: Record<VideoId, string> = Object.fromEntries(
+  Object.entries(VIDEOS).map(([k, v]) => [k, v.title]),
+) as Record<VideoId, string>;
 
 export function VideoDiagram({ id }: { id: VideoId }) {
   const v = VIDEOS[id];
@@ -259,18 +357,31 @@ export function VideoDiagram({ id }: { id: VideoId }) {
   };
 
   return (
-    <figure ref={box} className="overflow-hidden rounded-xl border border-border bg-card" aria-label={`Vidéo : ${v.title}`}>
+    <figure
+      ref={box}
+      className="overflow-hidden rounded-xl border border-border bg-card"
+      aria-label={`Vidéo : ${v.title}`}
+    >
       <figcaption className="flex items-center gap-2 border-b border-border px-3.5 py-2">
-        <span className="rounded bg-foreground px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-background">Vidéo</span>
+        <span className="rounded bg-foreground px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-background">
+          Vidéo
+        </span>
         <span className="text-sm font-semibold">{v.title}</span>
-        <span className="ml-auto whitespace-nowrap text-xs text-muted-foreground">{Math.round(((last + 1) * SCENE_MS) / 1000)} s</span>
+        <span className="ml-auto whitespace-nowrap text-xs text-muted-foreground">
+          {Math.round(((last + 1) * SCENE_MS) / 1000)} s
+        </span>
       </figcaption>
       <div className="relative">
         <svg viewBox="0 0 448 240" className="vid-anim block w-full" role="img" aria-label={v.scenes[step]}>
           {v.draw(step)}
         </svg>
         {!started && (
-          <button type="button" onClick={play} className="absolute inset-0 grid place-items-center bg-background/55 backdrop-blur-[1px]" aria-label={`Lire la vidéo : ${v.title}`}>
+          <button
+            type="button"
+            onClick={play}
+            className="absolute inset-0 grid place-items-center bg-background/55 backdrop-blur-[1px]"
+            aria-label={`Lire la vidéo : ${v.title}`}
+          >
             <span className="grid size-14 place-items-center rounded-full bg-foreground text-background shadow-lg">
               <svg viewBox="0 0 24 24" className="ml-1 size-6" aria-hidden>
                 <path d="M7 4.5v15l12.5-7.5z" fill="currentColor" />
@@ -294,13 +405,29 @@ export function VideoDiagram({ id }: { id: VideoId }) {
             aria-label={playing ? "Pause" : step >= last && started ? "Revoir" : "Lecture"}
           >
             <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
-              {playing ? <path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" /> : <path d="M7 4.5v15l12.5-7.5z" fill="currentColor" />}
+              {playing ? (
+                <path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" />
+              ) : (
+                <path d="M7 4.5v15l12.5-7.5z" fill="currentColor" />
+              )}
             </svg>
           </button>
-          <button type="button" onClick={() => (setStarted(true), setStep(Math.max(0, step - 1)))} disabled={step === 0} className="grid size-9 shrink-0 place-items-center rounded-full border border-border disabled:opacity-40" aria-label="Plan précédent">
+          <button
+            type="button"
+            onClick={() => (setStarted(true), setStep(Math.max(0, step - 1)))}
+            disabled={step === 0}
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-border disabled:opacity-40"
+            aria-label="Plan précédent"
+          >
             ‹
           </button>
-          <button type="button" onClick={() => (setStarted(true), setStep(Math.min(last, step + 1)))} disabled={step === last} className="grid size-9 shrink-0 place-items-center rounded-full border border-border disabled:opacity-40" aria-label="Plan suivant">
+          <button
+            type="button"
+            onClick={() => (setStarted(true), setStep(Math.min(last, step + 1)))}
+            disabled={step === last}
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-border disabled:opacity-40"
+            aria-label="Plan suivant"
+          >
             ›
           </button>
           <div className="flex flex-1 gap-1" role="group" aria-label="Plans de la vidéo">
@@ -316,7 +443,15 @@ export function VideoDiagram({ id }: { id: VideoId }) {
                 <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-muted">
                   <span
                     key={`${k}-${step}-${playing}`}
-                    className={k < step ? "block h-full w-full bg-foreground" : k === step && playing ? "vid-progress block h-full bg-foreground" : k === step ? "block h-full w-1/2 bg-foreground/60" : "block h-full w-0"}
+                    className={
+                      k < step
+                        ? "block h-full w-full bg-foreground"
+                        : k === step && playing
+                          ? "vid-progress block h-full bg-foreground"
+                          : k === step
+                            ? "block h-full w-1/2 bg-foreground/60"
+                            : "block h-full w-0"
+                    }
                     style={k === step && playing ? { animationDuration: `${SCENE_MS}ms` } : undefined}
                   />
                 </span>

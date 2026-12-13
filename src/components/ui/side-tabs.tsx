@@ -38,7 +38,9 @@ export function SideTabs<T extends string>({
             <span className="min-w-0">
               <span className="block text-[11px] leading-tight md:hidden">{t.short}</span>
               <span className="hidden whitespace-nowrap md:block">{t.label}</span>
-              <span className={`mono hidden truncate text-[11px] font-normal md:block ${value === t.id ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+              <span
+                className={`mono hidden truncate text-[11px] font-normal md:block ${value === t.id ? "text-primary-foreground/80" : "text-muted-foreground"}`}
+              >
                 {t.hint}
               </span>
             </span>

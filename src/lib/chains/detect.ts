@@ -2,15 +2,23 @@ import { base58, bech32, bech32m, createBase58check } from "@scure/base";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { keccak_256 } from "@noble/hashes/sha3.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import { bchFromLegacy, detectBitcoinCash, detectDogecoin, detectShielded, detectTon, detectXrp, detectZcashTransparent, SHIELDED_LABELS } from "./formats";
+import {
+  bchFromLegacy,
+  detectBitcoinCash,
+  detectDogecoin,
+  detectShielded,
+  detectTon,
+  detectXrp,
+  detectZcashTransparent,
+  SHIELDED_LABELS,
+} from "./formats";
 import { detectMonero } from "./monero";
 import { type AddressKind, type Chain, CHAIN_LABELS, CHAINS, isEvm } from "./types";
 
 const base58check = createBase58check(sha256);
 
 export type DetectResult =
-  | { ok: true; chain: Chain; address: string; kind: AddressKind }
-  | { ok: false; error: string };
+  { ok: true; chain: Chain; address: string; kind: AddressKind } | { ok: false; error: string };
 
 const ERR_UNKNOWN =
   "Format d'adresse non reconnu. Formats acceptés : Bitcoin (1…, 3…, bc1…), Litecoin (L…, M…, ltc1…), Dogecoin (D…), Bitcoin Cash (bitcoincash:q…), Zcash (t1…, t3…), Ethereum et réseaux compatibles (0x suivi de 40 caractères hexadécimaux), Tron (T…, 34 caractères), Solana (32 à 44 caractères), XRP (r…), TON (EQ…, UQ…), Monero (4…, 8…).";
@@ -40,8 +48,7 @@ function detectEvm(input: string): DetectResult | null {
   if (!/^[0-9a-fA-F]{40}$/.test(body)) {
     return {
       ok: false,
-      error:
-        "Adresse 0x invalide : elle doit contenir exactement 40 caractères hexadécimaux après « 0x ».",
+      error: "Adresse 0x invalide : elle doit contenir exactement 40 caractères hexadécimaux après « 0x ».",
     };
   }
   const checksummed = toEip55(body);
@@ -78,8 +85,7 @@ function detectBitcoinBase58(input: string): DetectResult | null {
   }
   return {
     ok: false,
-    error:
-      "Adresse Bitcoin invalide : format ou somme de contrôle incorrect. Vérifiez une faute de frappe.",
+    error: "Adresse Bitcoin invalide : format ou somme de contrôle incorrect. Vérifiez une faute de frappe.",
   };
 }
 
@@ -133,7 +139,10 @@ function detectBitcoinBech32(input: string): DetectResult | null {
 function detectLitecoin(input: string): DetectResult | null {
   const lower = input.toLowerCase();
   if (lower.startsWith("ltc1")) {
-    const invalid: DetectResult = { ok: false, error: "Adresse Litecoin ltc1 invalide : somme de contrôle incorrecte. Vérifiez une faute de frappe." };
+    const invalid: DetectResult = {
+      ok: false,
+      error: "Adresse Litecoin ltc1 invalide : somme de contrôle incorrecte. Vérifiez une faute de frappe.",
+    };
     if (input !== lower && input !== input.toUpperCase()) return invalid;
     for (const codec of [bech32, bech32m]) {
       try {
@@ -142,7 +151,8 @@ function detectLitecoin(input: string): DetectResult | null {
         const v = d.words[0];
         if ((v === 0) !== (codec === bech32)) return invalid;
         const prog = bech32.fromWords(d.words.slice(1));
-        if (prog.length < 2 || prog.length > 40 || (v === 0 && prog.length !== 20 && prog.length !== 32)) return invalid;
+        if (prog.length < 2 || prog.length > 40 || (v === 0 && prog.length !== 20 && prog.length !== 32))
+          return invalid;
         return { ok: true, chain: "litecoin", address: lower, kind: "ltc-segwit" };
       } catch {
         /* essai suivant */
@@ -156,7 +166,10 @@ function detectLitecoin(input: string): DetectResult | null {
     if (payload[0] === 0x30) return { ok: true, chain: "litecoin", address: input, kind: "ltc-p2pkh" };
     if (payload[0] === 0x32) return { ok: true, chain: "litecoin", address: input, kind: "ltc-p2sh" };
   }
-  return { ok: false, error: "Adresse Litecoin invalide : format ou somme de contrôle incorrect. Vérifiez une faute de frappe." };
+  return {
+    ok: false,
+    error: "Adresse Litecoin invalide : format ou somme de contrôle incorrect. Vérifiez une faute de frappe.",
+  };
 }
 
 const PREFIX = new RegExp(`^(${CHAINS.join("|")}):(.+)$`, "i");
@@ -203,7 +216,13 @@ function detectPlain(input: string): DetectResult {
   const xmr = detectMonero(input);
   if (xmr) return { ok: false, error: xmr.ok ? MONERO_MESSAGE : xmr.error };
   const shielded = detectShielded(input);
-  if (shielded) return { ok: false, error: shielded.ok ? `${SHIELDED_LABELS[shielded.kind]} : montants et adresses masqués, pas de suivi possible.` : shielded.error };
+  if (shielded)
+    return {
+      ok: false,
+      error: shielded.ok
+        ? `${SHIELDED_LABELS[shielded.kind]} : montants et adresses masqués, pas de suivi possible.`
+        : shielded.error,
+    };
   if (!input) return { ok: false, error: "Saisissez une adresse." };
   if (input.length > 110) return { ok: false, error: ERR_UNKNOWN };
   if (/^[mn2]/.test(input) && decodeBase58check(input)) {
@@ -212,7 +231,8 @@ function detectPlain(input: string): DetectResult {
   // Une adresse Tron valide peut commencer par « TB1 » : elle passe avant le test « réseau de test Bitcoin (tb1…) ».
   const tron = detectTron(input);
   if (tron?.ok) return tron;
-  const r = detectEvm(input) ?? detectBitcoinBech32(input) ?? detectLitecoin(input) ?? tron ?? detectBitcoinBase58(input);
+  const r =
+    detectEvm(input) ?? detectBitcoinBech32(input) ?? detectLitecoin(input) ?? tron ?? detectBitcoinBase58(input);
   if (r?.ok) return r;
   const more = detectMore(input);
   if (more?.ok) return more;
@@ -261,7 +281,8 @@ export function isSolanaSignature(input: string): boolean {
 }
 
 /** `monero` : l'identifiant est aussi cherché sur Monero si aucun réseau candidat ne le connaît. */
-export type TxidDetect = { ok: true; txid: string; candidates: Chain[]; monero: boolean } | { ok: false; error: string };
+export type TxidDetect =
+  { ok: true; txid: string; candidates: Chain[]; monero: boolean } | { ok: false; error: string };
 
 /**
  * Reconnaît un identifiant de transaction (txid). « 0x » + 64 caractères : réseaux compatibles Ethereum ;
@@ -280,18 +301,21 @@ export function detectTxid(raw: string): TxidDetect | null {
     input = m[2];
   }
   if (isSolanaSignature(input)) {
-    if (forced && forced !== "solana") return { ok: false, error: `Cet identifiant n'a pas le format d'une transaction ${CHAIN_LABELS[forced]}.` };
+    if (forced && forced !== "solana")
+      return { ok: false, error: `Cet identifiant n'a pas le format d'une transaction ${CHAIN_LABELS[forced]}.` };
     return { ok: true, txid: input, candidates: ["solana"], monero: false };
   }
   // Identifiant TON en base64 (44 caractères), tel que l'affichent certains explorateurs.
   if (/^[A-Za-z0-9+/_-]{43}=$/.test(input) && /[+/_=-]/.test(input)) {
-    if (forced && forced !== "ton") return { ok: false, error: `Cet identifiant n'a pas le format d'une transaction ${CHAIN_LABELS[forced]}.` };
+    if (forced && forced !== "ton")
+      return { ok: false, error: `Cet identifiant n'a pas le format d'une transaction ${CHAIN_LABELS[forced]}.` };
     return { ok: true, txid: input, candidates: ["ton"], monero: false };
   }
   const evm = /^0x[0-9a-fA-F]{64}$/.test(input);
   const bare = /^[0-9a-fA-F]{64}$/.test(input);
   if (!evm && !bare) return null;
-  if (forced === "solana") return { ok: false, error: "Cet identifiant n'a pas le format d'une signature de transaction Solana." };
+  if (forced === "solana")
+    return { ok: false, error: "Cet identifiant n'a pas le format d'une signature de transaction Solana." };
   // Ordre d'essai : réseaux les plus fréquents d'abord ; un identifiant tout en MAJUSCULES vient en général du XRP Ledger.
   const upper = !evm && input === input.toUpperCase() && /[A-F]/.test(input);
   const candidates: Chain[] = evm
@@ -300,7 +324,8 @@ export function detectTxid(raw: string): TxidDetect | null {
       ? ["xrp", "bitcoin", "tron", "litecoin", "ton", "dogecoin", "bitcoincash", "zcash"]
       : ["bitcoin", "tron", "litecoin", "xrp", "ton", "dogecoin", "bitcoincash", "zcash"];
   if (forced) {
-    if (evm !== isEvm(forced)) return { ok: false, error: `Cet identifiant n'a pas le format d'une transaction ${CHAIN_LABELS[forced]}.` };
+    if (evm !== isEvm(forced))
+      return { ok: false, error: `Cet identifiant n'a pas le format d'une transaction ${CHAIN_LABELS[forced]}.` };
     return { ok: true, txid: input.toLowerCase(), candidates: [forced], monero: false };
   }
   return { ok: true, txid: input.toLowerCase(), candidates, monero: !evm };

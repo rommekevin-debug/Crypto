@@ -17,7 +17,10 @@ describe("surveillance d'adresse", () => {
     expect(describeChange(fingerprintOf(s()), s())).toBeNull();
   });
   it("nouvelles transactions et solde vidé", () => {
-    const c = describeChange(fingerprintOf(s()), s({ txCount: 11, tokenTransferCount: 3, balances: [{ asset: "USDT", raw: "0", decimals: 6 }] }));
+    const c = describeChange(
+      fingerprintOf(s()),
+      s({ txCount: 11, tokenTransferCount: 3, balances: [{ asset: "USDT", raw: "0", decimals: 6 }] }),
+    );
     expect(c).toBe("2 nouvelles transactions ; solde USDT : 5 → 0");
   });
 });

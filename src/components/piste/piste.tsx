@@ -9,7 +9,15 @@ import { toast } from "@/components/ui/toast";
 import { Sheet, SheetClose } from "@/components/ui/sheet";
 import { addressRef } from "@/lib/chains/detect";
 import type { Chain } from "@/lib/chains/types";
-import { buildPiste, type Piste, type PisteStep, type StepLabel, stepKey, stepOf, type TrailItem } from "@/lib/graph/piste";
+import {
+  buildPiste,
+  type Piste,
+  type PisteStep,
+  type StepLabel,
+  stepKey,
+  stepOf,
+  type TrailItem,
+} from "@/lib/graph/piste";
 import type { KnownLabel } from "@/lib/labels/lookup";
 import { pisteSince, pushTrail, setPisteSince, setTrail as saveTrail } from "@/lib/local/trail";
 import { postJson } from "@/lib/ui/api";
@@ -60,7 +68,10 @@ export function PisteProvider({ chain, address, children }: { chain: Chain; addr
     };
     restart(new Date().toISOString(), [{ chain, address }]);
     setPanel(false);
-    toast({ message: "Fil rouge réinitialisé : il repart de cette adresse.", action: { label: "Annuler", onClick: () => restart(prev.since, prev.trail) } });
+    toast({
+      message: "Fil rouge réinitialisé : il repart de cette adresse.",
+      action: { label: "Annuler", onClick: () => restart(prev.since, prev.trail) },
+    });
   };
 
   const labelOf = useMemo(() => {
@@ -72,20 +83,29 @@ export function PisteProvider({ chain, address, children }: { chain: Chain; addr
     return (c: Chain, a: string) => mine.get(stepKey(c, a)) ?? publicLabels[stepKey(c, a)] ?? null;
   }, [working, publicLabels]);
 
-  const piste = useMemo(() => (ready ? buildPiste(working, chain, address, labelOf, trail, since) : null), [ready, working, chain, address, labelOf, trail, since]);
+  const piste = useMemo(
+    () => (ready ? buildPiste(working, chain, address, labelOf, trail, since) : null),
+    [ready, working, chain, address, labelOf, trail, since],
+  );
 
   // Étiquettes publiques des étapes (plateformes, etc.), demandées une fois par adresse.
   useEffect(() => {
-    const missing = [...(piste?.steps ?? []), ...(piste?.branches ?? [])].filter((s) => !(stepKey(s.chain, s.address) in publicLabels));
+    const missing = [...(piste?.steps ?? []), ...(piste?.branches ?? [])].filter(
+      (s) => !(stepKey(s.chain, s.address) in publicLabels),
+    );
     if (!missing.length) return;
     let cancelled = false;
-    void postJson<Record<string, KnownLabel[]>>("/api/etiquettes", { items: missing.map((s) => ({ chain: s.chain, address: s.address })) }).then((r) => {
+    void postJson<Record<string, KnownLabel[]>>("/api/etiquettes", {
+      items: missing.map((s) => ({ chain: s.chain, address: s.address })),
+    }).then((r) => {
       if (cancelled) return;
       const next: Record<string, StepLabel | null> = {};
       for (const s of missing) {
-        const l = r.ok ? r.data[`${s.chain}:${s.address}`] ?? [] : [];
+        const l = r.ok ? (r.data[`${s.chain}:${s.address}`] ?? []) : [];
         const best = l.find((x) => x.category === "plateforme") ?? l[0];
-        next[stepKey(s.chain, s.address)] = best ? { label: best.category === "plateforme" ? platformName(best.label) : best.label, category: best.category } : null;
+        next[stepKey(s.chain, s.address)] = best
+          ? { label: best.category === "plateforme" ? platformName(best.label) : best.label, category: best.category }
+          : null;
       }
       setPublicLabels((p) => ({ ...p, ...next }));
     });
@@ -94,7 +114,10 @@ export function PisteProvider({ chain, address, children }: { chain: Chain; addr
     };
   }, [piste, publicLabels]);
 
-  const consulted = useMemo(() => new Set((working?.addresses ?? []).map((a) => stepKey(a.chain, a.address))), [working]);
+  const consulted = useMemo(
+    () => new Set((working?.addresses ?? []).map((a) => stepKey(a.chain, a.address))),
+    [working],
+  );
   return (
     <Ctx.Provider value={{ piste, consulted, open: () => setPanel(true), reset }}>
       {children}
@@ -106,8 +129,18 @@ export function PisteProvider({ chain, address, children }: { chain: Chain; addr
 const TONE: Record<PisteStep["state"], { ring: string; dot: string; text: string; word: string }> = {
   depart: { ring: "border-border bg-muted", dot: "bg-muted-foreground", text: "text-muted-foreground", word: "départ" },
   ici: { ring: "border-primary bg-primary-soft", dot: "bg-primary", text: "text-primary", word: "vous êtes ici" },
-  suivie: { ring: "border-border bg-muted", dot: "bg-muted-foreground", text: "text-muted-foreground", word: "consultée" },
-  "a-suivre": { ring: "border-dashed border-probable/70 bg-transparent", dot: "bg-probable", text: "text-probable", word: "à suivre" },
+  suivie: {
+    ring: "border-border bg-muted",
+    dot: "bg-muted-foreground",
+    text: "text-muted-foreground",
+    word: "consultée",
+  },
+  "a-suivre": {
+    ring: "border-dashed border-probable/70 bg-transparent",
+    dot: "bg-probable",
+    text: "text-probable",
+    word: "à suivre",
+  },
   plateforme: { ring: "border-in/60 bg-in/12", dot: "bg-in", text: "text-in", word: "plateforme" },
 };
 
@@ -118,7 +151,14 @@ function Chip({ s }: { s: PisteStep }) {
   const t = TONE[s.state];
   const inner = (
     <>
-      <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full font-mono text-[10.5px] font-semibold text-primary-foreground", t.dot)}>{s.n}</span>
+      <span
+        className={cn(
+          "flex size-5 shrink-0 items-center justify-center rounded-full font-mono text-[10.5px] font-semibold text-primary-foreground",
+          t.dot,
+        )}
+      >
+        {s.n}
+      </span>
       <span className="flex min-w-0 flex-col leading-tight">
         <span className={cn("max-w-36 truncate text-xs", s.label ? "font-medium" : "font-mono")}>{name(s)}</span>
         <span className={cn("text-[10.5px]", t.text)}>{t.word}</span>
@@ -143,15 +183,27 @@ export function PisteBar({ className }: { className?: string }) {
   const { piste, open, reset } = useContext(Ctx);
   const [confirming, setConfirming] = useState(false);
   if (!piste || piste.steps.length < 2) return null;
-  const frame = cn("z-10 flex min-h-[3.25rem] items-center gap-1.5 border border-border bg-card/95 px-2 py-1.5 backdrop-blur", className);
+  const frame = cn(
+    "z-10 flex min-h-[3.25rem] items-center gap-1.5 border border-border bg-card/95 px-2 py-1.5 backdrop-blur",
+    className,
+  );
   if (confirming)
     return (
-      <div role="alertdialog" aria-label="Réinitialiser le fil rouge" className={cn(frame, "flex-wrap justify-between gap-y-1")}>
+      <div
+        role="alertdialog"
+        aria-label="Réinitialiser le fil rouge"
+        className={cn(frame, "flex-wrap justify-between gap-y-1")}
+      >
         <p className="min-w-0 px-1 text-[13px]">
-          <strong>Réinitialiser le fil rouge ?</strong> <span className="text-muted-foreground">Graphe et dossier intacts.</span>
+          <strong>Réinitialiser le fil rouge ?</strong>{" "}
+          <span className="text-muted-foreground">Graphe et dossier intacts.</span>
         </p>
         <span className="flex shrink-0 gap-1.5">
-          <button type="button" onClick={() => setConfirming(false)} className="min-h-9 rounded-full border border-border px-3 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() => setConfirming(false)}
+            className="min-h-9 rounded-full border border-border px-3 text-xs font-semibold"
+          >
             Annuler
           </button>
           <button
@@ -181,13 +233,22 @@ export function PisteBar({ className }: { className?: string }) {
         </button>
         {piste.steps.map((s, i) => (
           <span key={s.n} className="flex shrink-0 items-center gap-1.5">
-            {i > 0 && <span className="text-muted-foreground" aria-hidden>›</span>}
+            {i > 0 && (
+              <span className="text-muted-foreground" aria-hidden>
+                ›
+              </span>
+            )}
             <Chip s={s} />
           </span>
         ))}
         {piste.branches.length > 0 && (
-          <button type="button" onClick={open} className="ml-1 min-h-9 shrink-0 rounded-full border border-dashed border-border px-3 text-xs text-primary">
-            +{piste.branches.length} autre{piste.branches.length > 1 ? "s" : ""} piste{piste.branches.length > 1 ? "s" : ""}
+          <button
+            type="button"
+            onClick={open}
+            className="ml-1 min-h-9 shrink-0 rounded-full border border-dashed border-border px-3 text-xs text-primary"
+          >
+            +{piste.branches.length} autre{piste.branches.length > 1 ? "s" : ""} piste
+            {piste.branches.length > 1 ? "s" : ""}
           </button>
         )}
       </div>
@@ -217,8 +278,24 @@ function StepCard({ s }: { s: PisteStep }) {
   const m = money(s);
   return (
     <li className="relative pb-3 pl-9">
-      <span className={cn("absolute top-0 left-0 flex size-6 items-center justify-center rounded-full font-mono text-[11px] font-semibold text-primary-foreground", t.dot)}>{s.n}</span>
-      <div className={cn("rounded-lg border-[1.5px] p-2.5", s.state === "ici" ? "border-primary bg-primary-soft" : s.state === "plateforme" ? "border-in/60 bg-in/10" : "border-border bg-background")}>
+      <span
+        className={cn(
+          "absolute top-0 left-0 flex size-6 items-center justify-center rounded-full font-mono text-[11px] font-semibold text-primary-foreground",
+          t.dot,
+        )}
+      >
+        {s.n}
+      </span>
+      <div
+        className={cn(
+          "rounded-lg border-[1.5px] p-2.5",
+          s.state === "ici"
+            ? "border-primary bg-primary-soft"
+            : s.state === "plateforme"
+              ? "border-in/60 bg-in/10"
+              : "border-border bg-background",
+        )}
+      >
         <div className="flex items-baseline justify-between gap-2">
           {s.state === "ici" ? (
             <strong className="min-w-0 truncate text-sm">{s.label ?? "Adresse"}</strong>
@@ -234,7 +311,10 @@ function StepCard({ s }: { s: PisteStep }) {
         </p>
         {m && <p className="font-mono text-xs text-muted-foreground">{m}</p>}
         {s.state === "plateforme" && (
-          <Link href={`/requisition#plateforme:${platformName(s.label ?? "")}:${addressRef(s.chain, s.address)}`} className={buttonVariants({ size: "sm", className: "mt-2 min-h-8 rounded-full px-3 text-xs" })}>
+          <Link
+            href={`/requisition#plateforme:${platformName(s.label ?? "")}:${addressRef(s.chain, s.address)}`}
+            className={buttonVariants({ size: "sm", className: "mt-2 min-h-8 rounded-full px-3 text-xs" })}
+          >
             Préparer la réquisition →
           </Link>
         )}
@@ -257,7 +337,10 @@ function PistePanel({ piste, onClose }: { piste: Piste; onClose: () => void }) {
           <SheetClose />
         </div>
         <p className="text-xs text-muted-foreground">
-          {piste.source === "graphe" ? "D'après les transactions ajoutées au graphe du dossier." : "Fiches ouvertes dans cet onglet (adresses pas encore dans le graphe)."} Touchez une étape pour y revenir.
+          {piste.source === "graphe"
+            ? "D'après les transactions ajoutées au graphe du dossier."
+            : "Fiches ouvertes dans cet onglet (adresses pas encore dans le graphe)."}{" "}
+          Touchez une étape pour y revenir.
         </p>
         <ol className="relative mt-2 before:absolute before:top-3 before:bottom-6 before:left-3 before:w-0.5 before:bg-border">
           {piste.steps.map((s) => (
@@ -285,11 +368,20 @@ export function PisteMark({ chain, address }: { chain: Chain; address: string })
   const s = stepOf(piste, chain, address);
   if (s)
     return (
-      <span className={cn("inline-flex items-center rounded-full border px-2 py-px text-[11px] font-semibold whitespace-nowrap", s.state === "plateforme" ? "border-in/50 text-in" : "border-primary/50 text-primary")}>
+      <span
+        className={cn(
+          "inline-flex items-center rounded-full border px-2 py-px text-[11px] font-semibold whitespace-nowrap",
+          s.state === "plateforme" ? "border-in/50 text-in" : "border-primary/50 text-primary",
+        )}
+      >
         Étape {s.n}
       </span>
     );
   if (consulted.has(stepKey(chain, address)))
-    return <span className="inline-flex items-center rounded-full border border-in/50 px-2 py-px text-[11px] font-semibold whitespace-nowrap text-in">✓ consultée</span>;
+    return (
+      <span className="inline-flex items-center rounded-full border border-in/50 px-2 py-px text-[11px] font-semibold whitespace-nowrap text-in">
+        ✓ consultée
+      </span>
+    );
   return null;
 }

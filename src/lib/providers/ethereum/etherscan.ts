@@ -2,7 +2,18 @@ import { z } from "zod";
 import { type EvmChain, NATIVE_ASSET } from "@/lib/chains/types";
 import { UpstreamError } from "@/lib/http/errors";
 import { EVM_TOKENS, decodeCursor, encodeCursor } from "./blockscout";
-import type { AddressSummary, AssetAmount, AssetOption, ChainActivity, ChainProvider, HttpGetter, Movement, Transfer, TransferPage, TxDetail } from "../types";
+import type {
+  AddressSummary,
+  AssetAmount,
+  AssetOption,
+  ChainActivity,
+  ChainProvider,
+  HttpGetter,
+  Movement,
+  Transfer,
+  TransferPage,
+  TxDetail,
+} from "../types";
 
 /**
  * Source « API V2 d'Etherscan » (un seul point d'accès, réseau choisi par chainid).
@@ -50,7 +61,13 @@ const tokenItem = z
 const rpc = z.object({ result: z.unknown() }).passthrough();
 
 const rpcTx = z
-  .object({ hash: z.string(), from: z.string(), to: z.string().nullable(), value: z.string(), blockNumber: z.string().nullable() })
+  .object({
+    hash: z.string(),
+    from: z.string(),
+    to: z.string().nullable(),
+    value: z.string(),
+    blockNumber: z.string().nullable(),
+  })
   .passthrough();
 
 const rpcReceipt = z
@@ -79,7 +96,11 @@ export function unwrapList(data: unknown, source: string): unknown[] {
   const r = envelope.safeParse(data);
   if (!r.success) fail(source, "réponse dans un format inattendu");
   if (Array.isArray(r.data.result)) return r.data.result;
-  if (r.data.status === "0" && /no (transactions|records|token transfers)/i.test(r.data.message + String(r.data.result ?? ""))) return [];
+  if (
+    r.data.status === "0" &&
+    /no (transactions|records|token transfers)/i.test(r.data.message + String(r.data.result ?? ""))
+  )
+    return [];
   fail(source, typeof r.data.result === "string" ? r.data.result.slice(0, 160) : r.data.message.slice(0, 160));
 }
 
@@ -115,14 +136,22 @@ function secondsToIso(s: string): string | null {
   return Number.isFinite(n) && n > 0 ? new Date(n * 1000).toISOString() : null;
 }
 
-const hexToDec = (h: string | null | undefined) => (h && /^0x[0-9a-f]*$/i.test(h) ? BigInt(h === "0x" ? "0x0" : h).toString() : "0");
+const hexToDec = (h: string | null | undefined) =>
+  h && /^0x[0-9a-f]*$/i.test(h) ? BigInt(h === "0x" ? "0x0" : h).toString() : "0";
 const topicToAddress = (t: string) => `0x${t.slice(-40)}`;
 
 function nextCursor(page: number, count: number): string | null {
   return count < PAGE_SIZE || page >= MAX_PAGE ? null : encodeCursor({ page: String(page + 1) });
 }
 
-export function parseEsTxList(data: unknown, address: string, page: number, explorerBase: string, source: string, chain: EvmChain): TransferPage {
+export function parseEsTxList(
+  data: unknown,
+  address: string,
+  page: number,
+  explorerBase: string,
+  source: string,
+  chain: EvmChain,
+): TransferPage {
   const items: Transfer[] = unwrapList(data, source).map((x) => {
     const t = txItem.safeParse(x);
     if (!t.success) fail(source, "transaction dans un format inattendu");
@@ -146,7 +175,14 @@ export function parseEsTxList(data: unknown, address: string, page: number, expl
   return { items, nextCursor: nextCursor(page, items.length) };
 }
 
-export function parseEsTokenTx(data: unknown, address: string, page: number, explorerBase: string, source: string, chain: EvmChain): TransferPage {
+export function parseEsTokenTx(
+  data: unknown,
+  address: string,
+  page: number,
+  explorerBase: string,
+  source: string,
+  chain: EvmChain,
+): TransferPage {
   const items: Transfer[] = unwrapList(data, source).map((x) => {
     const t = tokenItem.safeParse(x);
     if (!t.success) fail(source, "transfert de jeton dans un format inattendu");
@@ -225,7 +261,10 @@ export class EtherscanProvider implements ChainProvider {
 
   private async ethCall(http: HttpGetter, address: string, to: string, data: string): Promise<string | null> {
     try {
-      const r = unwrapRpc(await this.call(http, address, 300, { module: "proxy", action: "eth_call", to, data, tag: "latest" }), this.sourceName);
+      const r = unwrapRpc(
+        await this.call(http, address, 300, { module: "proxy", action: "eth_call", to, data, tag: "latest" }),
+        this.sourceName,
+      );
       return typeof r === "string" ? r : null;
     } catch {
       return null;
@@ -233,11 +272,27 @@ export class EtherscanProvider implements ChainProvider {
   }
 
   private async balances(address: string, http: HttpGetter): Promise<AssetAmount[]> {
-    const native = unwrapString(await this.call(http, address, 120, { module: "account", action: "balance", address, tag: "latest" }), this.sourceName);
-    const balances: AssetAmount[] = [{ asset: NATIVE_ASSET[this.chain].symbol, contract: null, raw: /^\d+$/.test(native) ? native : "0", decimals: 18 }];
+    const native = unwrapString(
+      await this.call(http, address, 120, { module: "account", action: "balance", address, tag: "latest" }),
+      this.sourceName,
+    );
+    const balances: AssetAmount[] = [
+      {
+        asset: NATIVE_ASSET[this.chain].symbol,
+        contract: null,
+        raw: /^\d+$/.test(native) ? native : "0",
+        decimals: 18,
+      },
+    ];
     for (const [symbol, t] of Object.entries(this.tokens)) {
       const raw = unwrapString(
-        await this.call(http, address, 120, { module: "account", action: "tokenbalance", contractaddress: t.contract, address, tag: "latest" }),
+        await this.call(http, address, 120, {
+          module: "account",
+          action: "tokenbalance",
+          contractaddress: t.contract,
+          address,
+          tag: "latest",
+        }),
         this.sourceName,
       );
       balances.push({ asset: symbol, contract: t.contract, raw: /^\d+$/.test(raw) ? raw : "0", decimals: t.decimals });
@@ -247,7 +302,17 @@ export class EtherscanProvider implements ChainProvider {
 
   private async firstSeen(address: string, http: HttpGetter): Promise<string | null> {
     const first = async (action: string) => {
-      const items = unwrapList(await this.call(http, address, 86400, { module: "account", action, address, sort: "asc", page: "1", offset: "1" }), this.sourceName);
+      const items = unwrapList(
+        await this.call(http, address, 86400, {
+          module: "account",
+          action,
+          address,
+          sort: "asc",
+          page: "1",
+          offset: "1",
+        }),
+        this.sourceName,
+      );
       const t = z.object({ timeStamp: z.string() }).passthrough().safeParse(items[0]);
       return t.success ? secondsToIso(t.data.timeStamp) : null;
     };
@@ -265,7 +330,10 @@ export class EtherscanProvider implements ChainProvider {
 
     let isContract: boolean | null = null;
     try {
-      const code = unwrapRpc(await this.call(http, address, 86400, { module: "proxy", action: "eth_getCode", address, tag: "latest" }), this.sourceName);
+      const code = unwrapRpc(
+        await this.call(http, address, 86400, { module: "proxy", action: "eth_getCode", address, tag: "latest" }),
+        this.sourceName,
+      );
       if (typeof code === "string") isContract = code !== "0x" && code !== "0x0";
     } catch {
       isContract = null;
@@ -278,7 +346,11 @@ export class EtherscanProvider implements ChainProvider {
         this.getTransfers(address, { asset: "native", cursor: null }, http),
         this.getTransfers(address, { asset: "ERC20", cursor: null }, http),
       ]);
-      lastSeen = [txs.items[0]?.time, tts.items[0]?.time].filter((x): x is string => !!x).sort().at(-1) ?? null;
+      lastSeen =
+        [txs.items[0]?.time, tts.items[0]?.time]
+          .filter((x): x is string => !!x)
+          .sort()
+          .at(-1) ?? null;
     }
 
     return {
@@ -299,7 +371,10 @@ export class EtherscanProvider implements ChainProvider {
 
   async getTransaction(txid: string, http: HttpGetter): Promise<TxDetail | null> {
     const key = `tx:${txid}`;
-    const txRaw = unwrapRpc(await this.call(http, key, 300, { module: "proxy", action: "eth_getTransactionByHash", txhash: txid }), this.sourceName);
+    const txRaw = unwrapRpc(
+      await this.call(http, key, 300, { module: "proxy", action: "eth_getTransactionByHash", txhash: txid }),
+      this.sourceName,
+    );
     if (txRaw === null || txRaw === undefined) return null;
     const tx = rpcTx.safeParse(txRaw);
     if (!tx.success) fail(this.sourceName, "transaction dans un format inattendu");
@@ -313,36 +388,76 @@ export class EtherscanProvider implements ChainProvider {
     let createdContract: string | null = null;
     if (!pending) {
       const rc = rpcReceipt.safeParse(
-        unwrapRpc(await this.call(http, key, 300, { module: "proxy", action: "eth_getTransactionReceipt", txhash: txid }), this.sourceName),
+        unwrapRpc(
+          await this.call(http, key, 300, { module: "proxy", action: "eth_getTransactionReceipt", txhash: txid }),
+          this.sourceName,
+        ),
       );
       const blk = rpcBlock.safeParse(
-        unwrapRpc(await this.call(http, key, 86400, { module: "proxy", action: "eth_getBlockByNumber", tag: tx.data.blockNumber!, boolean: "false" }), this.sourceName),
+        unwrapRpc(
+          await this.call(http, key, 86400, {
+            module: "proxy",
+            action: "eth_getBlockByNumber",
+            tag: tx.data.blockNumber!,
+            boolean: "false",
+          }),
+          this.sourceName,
+        ),
       );
       if (blk.success) time = secondsToIso(hexToDec(blk.data.timestamp));
       if (rc.success) {
         if (rc.data.status === "0x0") status = "failed";
         createdContract = rc.data.contractAddress ?? null;
         if (rc.data.effectiveGasPrice) {
-          fee = { asset: native.symbol, contract: null, raw: (BigInt(rc.data.gasUsed) * BigInt(rc.data.effectiveGasPrice)).toString(), decimals: 18 };
+          fee = {
+            asset: native.symbol,
+            contract: null,
+            raw: (BigInt(rc.data.gasUsed) * BigInt(rc.data.effectiveGasPrice)).toString(),
+            decimals: 18,
+          };
         }
         const meta = new Map<string, { symbol: string; decimals: number }>();
-        for (const [symbol, t] of Object.entries(this.tokens)) meta.set(t.contract.toLowerCase(), { symbol, decimals: t.decimals });
+        for (const [symbol, t] of Object.entries(this.tokens))
+          meta.set(t.contract.toLowerCase(), { symbol, decimals: t.decimals });
         // Transferts ERC-20 : événement Transfer à 3 sujets (les NFT ERC-721 en ont 4).
-        const logs = rc.data.logs.filter((l) => l.topics[0]?.toLowerCase() === TRANSFER_TOPIC && l.topics.length === 3).slice(0, 50);
+        const logs = rc.data.logs
+          .filter((l) => l.topics[0]?.toLowerCase() === TRANSFER_TOPIC && l.topics.length === 3)
+          .slice(0, 50);
         for (const l of logs) {
           const c = l.address.toLowerCase();
           if (!meta.has(c) && meta.size < 12) {
-            const [sym, dec] = await Promise.all([this.ethCall(http, key, c, "0x95d89b41"), this.ethCall(http, key, c, "0x313ce567")]);
+            const [sym, dec] = await Promise.all([
+              this.ethCall(http, key, c, "0x95d89b41"),
+              this.ethCall(http, key, c, "0x313ce567"),
+            ]);
             const d = Number(hexToDec(dec));
-            meta.set(c, { symbol: (sym && decodeAbiString(sym)) || "jeton inconnu", decimals: Number.isInteger(d) && d <= 36 ? d : 0 });
+            meta.set(c, {
+              symbol: (sym && decodeAbiString(sym)) || "jeton inconnu",
+              decimals: Number.isInteger(d) && d <= 36 ? d : 0,
+            });
           }
           const m = meta.get(c) ?? { symbol: "jeton inconnu", decimals: 0 };
-          movements.push({ from: topicToAddress(l.topics[1]), to: topicToAddress(l.topics[2]), asset: m.symbol, contract: l.address, raw: hexToDec(l.data.slice(0, 66)), decimals: m.decimals });
+          movements.push({
+            from: topicToAddress(l.topics[1]),
+            to: topicToAddress(l.topics[2]),
+            asset: m.symbol,
+            contract: l.address,
+            raw: hexToDec(l.data.slice(0, 66)),
+            decimals: m.decimals,
+          });
         }
       }
     }
     const value = hexToDec(tx.data.value);
-    if (value !== "0") movements.unshift({ from: tx.data.from, to: tx.data.to ?? createdContract, asset: native.symbol, contract: null, raw: value, decimals: 18 });
+    if (value !== "0")
+      movements.unshift({
+        from: tx.data.from,
+        to: tx.data.to ?? createdContract,
+        asset: native.symbol,
+        contract: null,
+        raw: value,
+        decimals: 18,
+      });
     return {
       chain: this.chain,
       txid: tx.data.hash,
@@ -356,18 +471,45 @@ export class EtherscanProvider implements ChainProvider {
     };
   }
 
-  async getTransfers(address: string, opts: { asset: string; cursor: string | null }, http: HttpGetter): Promise<TransferPage> {
+  async getTransfers(
+    address: string,
+    opts: { asset: string; cursor: string | null },
+    http: HttpGetter,
+  ): Promise<TransferPage> {
     const asset = this.assets.find((a) => a.id === opts.asset);
     if (!asset) throw new UpstreamError(this.sourceName, null, `actif inconnu « ${opts.asset} »`);
     const page = opts.cursor ? Number(decodeCursor(opts.cursor).page) : 1;
-    if (!Number.isInteger(page) || page < 1 || page > MAX_PAGE) throw new UpstreamError(this.sourceName, null, "curseur de pagination invalide");
+    if (!Number.isInteger(page) || page < 1 || page > MAX_PAGE)
+      throw new UpstreamError(this.sourceName, null, "curseur de pagination invalide");
     const ttl = page > 1 ? 3600 : 120;
-    const base = { module: "account", address, page: String(page), offset: String(PAGE_SIZE), sort: "desc", startblock: "0", endblock: "99999999999" };
+    const base = {
+      module: "account",
+      address,
+      page: String(page),
+      offset: String(PAGE_SIZE),
+      sort: "desc",
+      startblock: "0",
+      endblock: "99999999999",
+    };
     if (asset.id === "native") {
-      return parseEsTxList(await this.call(http, address, ttl, { ...base, action: "txlist" }), address, page, this.explorerBase, this.sourceName, this.chain);
+      return parseEsTxList(
+        await this.call(http, address, ttl, { ...base, action: "txlist" }),
+        address,
+        page,
+        this.explorerBase,
+        this.sourceName,
+        this.chain,
+      );
     }
     const q: Record<string, string> = { ...base, action: "tokentx" };
     if (asset.contract) q.contractaddress = asset.contract;
-    return parseEsTokenTx(await this.call(http, address, ttl, q), address, page, this.explorerBase, this.sourceName, this.chain);
+    return parseEsTokenTx(
+      await this.call(http, address, ttl, q),
+      address,
+      page,
+      this.explorerBase,
+      this.sourceName,
+      this.chain,
+    );
   }
 }

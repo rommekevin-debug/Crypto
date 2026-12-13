@@ -24,7 +24,11 @@ const subscribe = (l: () => void) => {
 const EMPTY: BarAction[] = [];
 
 export function useBarActions(): BarAction[] {
-  return useSyncExternalStore(subscribe, () => actions, () => EMPTY);
+  return useSyncExternalStore(
+    subscribe,
+    () => actions,
+    () => EMPTY,
+  );
 }
 
 /** À appeler dans une page : déclare ses actions tant qu'elle est affichée. `deps` : quand les recalculer. */

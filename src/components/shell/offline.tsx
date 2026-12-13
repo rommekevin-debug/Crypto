@@ -33,13 +33,16 @@ export function OfflineSupport() {
 
   if (!offline) return null;
   return (
-    <div role="status" className="fade-in mb-4 flex items-start gap-3 rounded-xl border-[1.5px] border-probable bg-probable/10 p-3 text-sm">
+    <div
+      role="status"
+      className="fade-in mb-4 flex items-start gap-3 rounded-xl border-[1.5px] border-probable bg-probable/10 p-3 text-sm"
+    >
       <IconOffline width={20} height={20} className="mt-0.5 shrink-0 text-probable" />
       <div className="min-w-0 flex-1">
         <p className="font-semibold">Hors ligne</p>
         <p className="text-[13px] leading-relaxed text-muted-foreground">
-          Les pages déjà visitées, les fiches déjà consultées et vos dossiers restent lisibles sur ce téléphone. Les nouvelles recherches
-          reprendront au retour du réseau.
+          Les pages déjà visitées, les fiches déjà consultées et vos dossiers restent lisibles sur ce téléphone. Les
+          nouvelles recherches reprendront au retour du réseau.
         </p>
       </div>
       <button

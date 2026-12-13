@@ -20,7 +20,8 @@ function b58check(input: string): Uint8Array | null {
   }
 }
 
-const typo = (name: string) => `Adresse ${name} invalide : format ou somme de contrôle incorrect. Vérifiez une faute de frappe.`;
+const typo = (name: string) =>
+  `Adresse ${name} invalide : format ou somme de contrôle incorrect. Vérifiez une faute de frappe.`;
 
 /* ---------- Dogecoin : D… (P2PKH, 0x1e), A… ou 9… (P2SH, 0x16) ---------- */
 
@@ -65,7 +66,8 @@ export function detectShielded(input: string): FormatResult<ShieldedKind> | null
   if (lower.startsWith("zs1") && input.length >= 70 && input.length <= 90) {
     try {
       const d = bech32.decode(lower as `${string}1${string}`, 120);
-      if (d.prefix === "zs" && bech32.fromWords(d.words).length === 43) return { ok: true, address: lower, kind: "zec-sapling" };
+      if (d.prefix === "zs" && bech32.fromWords(d.words).length === 43)
+        return { ok: true, address: lower, kind: "zec-sapling" };
     } catch {
       /* somme de contrôle fausse */
     }
@@ -93,7 +95,13 @@ export function detectShielded(input: string): FormatResult<ShieldedKind> | null
 const CASH_CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
 
 function cashPolymod(values: number[]): bigint {
-  const GEN = [BigInt("0x98f2bc8e61"), BigInt("0x79b76d99e2"), BigInt("0xf33e5fb3c4"), BigInt("0xae2eabe2a8"), BigInt("0x1e4f43e470")];
+  const GEN = [
+    BigInt("0x98f2bc8e61"),
+    BigInt("0x79b76d99e2"),
+    BigInt("0xf33e5fb3c4"),
+    BigInt("0xae2eabe2a8"),
+    BigInt("0x1e4f43e470"),
+  ];
   let c = BigInt(1);
   for (const d of values) {
     const c0 = c >> BigInt(35);
@@ -107,7 +115,8 @@ export function detectBitcoinCash(raw: string): FormatResult<"bch-p2pkh" | "bch-
   const lower = raw.toLowerCase();
   const body = lower.startsWith("bitcoincash:") ? lower.slice(12) : lower;
   if (!/^[qp][qpzry9x8gf2tvdw0s3jn54khce6mua7l]{41}$/.test(body)) return null;
-  if (raw !== lower && raw !== raw.toUpperCase()) return { ok: false, error: "Adresse Bitcoin Cash invalide : mélange de majuscules et de minuscules." };
+  if (raw !== lower && raw !== raw.toUpperCase())
+    return { ok: false, error: "Adresse Bitcoin Cash invalide : mélange de majuscules et de minuscules." };
   const prefix = [..."bitcoincash"].map((c) => c.charCodeAt(0) & 31);
   const data = [...body].map((c) => CASH_CHARSET.indexOf(c));
   if (cashPolymod([...prefix, 0, ...data]) !== BigInt(0)) return { ok: false, error: typo("Bitcoin Cash") };
@@ -169,7 +178,8 @@ export function detectXrp(input: string): (FormatResult<"xrp"> & { tag?: number 
   if (/^X[1-9A-HJ-NP-Za-km-z]{46}$/.test(input)) {
     const body = xrpDecode(input);
     // X-adresse : 0x05 0x44 (réseau principal) + compte (20 octets) + drapeau + tag (8 octets).
-    if (!body || body.length !== 31 || body[0] !== 0x05 || body[1] !== 0x44) return { ok: false, error: typo("XRP (X…)") };
+    if (!body || body.length !== 31 || body[0] !== 0x05 || body[1] !== 0x44)
+      return { ok: false, error: typo("XRP (X…)") };
     const account = new Uint8Array(21);
     account.set(body.slice(2, 22), 1);
     const flag = body[22];
@@ -241,6 +251,7 @@ export function detectTon(input: string): FormatResult<"ton"> | null {
   if (!/^[EUk0][Qf][A-Za-z0-9_\-+/]{46}$/.test(input)) return null;
   const d = decodeTonFriendly(input);
   if (!d) return { ok: false, error: typo("TON") };
-  if (d.testnet) return { ok: false, error: "Adresse d'un réseau de test TON : sans valeur réelle, non prise en charge." };
+  if (d.testnet)
+    return { ok: false, error: "Adresse d'un réseau de test TON : sans valeur réelle, non prise en charge." };
   return { ok: true, address: tonFriendly(d.workchain, d.hash), kind: "ton" };
 }

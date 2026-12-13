@@ -27,7 +27,8 @@ export const PLATFORMS: PlatformEntry[] = [
     name: "OKX",
     kind: "plateforme",
     url: "https://www.okx.com/help/okx-law-enforcement-request-guide",
-    channel: "Portail Kodex ; courriel enforcement@okx.com en cas d'urgence ou d'impossibilité d'accès au portail. Demandes en anglais.",
+    channel:
+      "Portail Kodex ; courriel enforcement@okx.com en cas d'urgence ou d'impossibilité d'accès au portail. Demandes en anglais.",
     freeze: null,
   },
   {
@@ -58,10 +59,34 @@ export const PLATFORMS: PlatformEntry[] = [
     channel: "Formulaire « Judicial Assistance » du centre d'assistance (contenu non détaillé publiquement).",
     freeze: null,
   },
-  { name: "Tether (USDT)", kind: "emetteur", url: null, channel: "Aucun canal public vérifié. Tether gèle des adresses sur demande formelle des autorités.", freeze: "Gel d'adresse (liste noire du contrat USDT)." },
-  { name: "Circle (USDC)", kind: "emetteur", url: null, channel: "Aucun canal public vérifié. Circle indique se conformer aux décisions de justice qui la concernent.", freeze: "Gel d'adresse (liste noire du contrat USDC)." },
-  { name: "Coinbase", kind: "plateforme", url: null, channel: "Aucun canal vérifié pour la France (formulaire en ligne documenté pour d'autres pays).", freeze: null },
-  { name: "Kraken", kind: "plateforme", url: null, channel: "Aucun canal public vérifié (rapport de transparence uniquement).", freeze: null },
+  {
+    name: "Tether (USDT)",
+    kind: "emetteur",
+    url: null,
+    channel: "Aucun canal public vérifié. Tether gèle des adresses sur demande formelle des autorités.",
+    freeze: "Gel d'adresse (liste noire du contrat USDT).",
+  },
+  {
+    name: "Circle (USDC)",
+    kind: "emetteur",
+    url: null,
+    channel: "Aucun canal public vérifié. Circle indique se conformer aux décisions de justice qui la concernent.",
+    freeze: "Gel d'adresse (liste noire du contrat USDC).",
+  },
+  {
+    name: "Coinbase",
+    kind: "plateforme",
+    url: null,
+    channel: "Aucun canal vérifié pour la France (formulaire en ligne documenté pour d'autres pays).",
+    freeze: null,
+  },
+  {
+    name: "Kraken",
+    kind: "plateforme",
+    url: null,
+    channel: "Aucun canal public vérifié (rapport de transparence uniquement).",
+    freeze: null,
+  },
   { name: "Bybit", kind: "plateforme", url: null, channel: "Aucun canal public vérifié.", freeze: null },
 ];
 

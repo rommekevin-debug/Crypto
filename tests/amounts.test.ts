@@ -49,7 +49,11 @@ describe("conversion des montants", () => {
   });
 
   it("aller-retour exact", () => {
-    for (const [raw, d] of [["123456789", 8], ["1", 18], ["999999999999", 6]] as const) {
+    for (const [raw, d] of [
+      ["123456789", 8],
+      ["1", 18],
+      ["999999999999", 6],
+    ] as const) {
       expect(parseUnits(formatUnits(raw, d), d)).toBe(BigInt(raw));
     }
   });

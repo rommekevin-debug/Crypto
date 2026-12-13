@@ -32,12 +32,35 @@ export function ScoreRing({ score, total, need }: { score: number; total: number
   const color = ok ? "var(--in)" : need === undefined ? "var(--primary)" : "var(--probable)";
   const mark = need !== undefined && total ? (need / total) * 360 : null;
   return (
-    <div className={cn("relative mx-auto size-36", ok && shown === score && "score-glow")} role="img" aria-label={`Score : ${score} sur ${total}`}>
+    <div
+      className={cn("relative mx-auto size-36", ok && shown === score && "score-glow")}
+      role="img"
+      aria-label={`Score : ${score} sur ${total}`}
+    >
       <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
         <circle cx="60" cy="60" r={r} fill="none" stroke="var(--muted)" strokeWidth="10" />
-        <circle cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="10" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct)} />
+        <circle
+          cx="60"
+          cy="60"
+          r={r}
+          fill="none"
+          stroke={color}
+          strokeWidth="10"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - pct)}
+        />
         {mark !== null && (
-          <line x1="60" y1="2" x2="60" y2="18" stroke="var(--foreground)" strokeWidth="2.5" strokeLinecap="round" transform={`rotate(${mark} 60 60)`} />
+          <line
+            x1="60"
+            y1="2"
+            x2="60"
+            y2="18"
+            stroke="var(--foreground)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            transform={`rotate(${mark} 60 60)`}
+          />
         )}
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center leading-none" aria-hidden>

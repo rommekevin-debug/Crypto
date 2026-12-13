@@ -17,7 +17,15 @@ const HOP_CHOICES = [10, 20] as const;
 
 export function arrivalOf(flow: Flow): Arrival | null {
   if (flow.kind !== "transaction" || !flow.raw || !flow.time || flow.decimals === null || !flow.asset) return null;
-  return { chain: flow.chain, address: flow.to, time: flow.time, raw: flow.raw, decimals: flow.decimals, asset: flow.asset, contract: flow.contract };
+  return {
+    chain: flow.chain,
+    address: flow.to,
+    time: flow.time,
+    raw: flow.raw,
+    decimals: flow.decimals,
+    asset: flow.asset,
+    contract: flow.contract,
+  };
 }
 
 /** Lancement du suivi automatique à partir d'un flux du graphe. */
@@ -57,7 +65,12 @@ export function TraceRunner({
     setReport(null);
     abort.current = new AbortController();
     const pre = before?.length ? await addFlows(before) : 0;
-    const r = await runTrace(start, { maxHops: hops, maxFlows: hops * 3, maxBranches: 3 }, setProgress, abort.current.signal);
+    const r = await runTrace(
+      start,
+      { maxHops: hops, maxFlows: hops * 3, maxBranches: 3 },
+      setProgress,
+      abort.current.signal,
+    );
     setReport({ ...r, added: r.added + pre });
     setBusy(false);
   }
@@ -82,13 +95,19 @@ export function TraceRunner({
     <div className="fade-in space-y-2 rounded-md border border-primary/30 bg-primary-soft/60 p-2.5 text-xs">
       <p className="font-medium">Suivi automatique depuis {short(start.address)}</p>
       <p className="text-muted-foreground">
-        L&apos;outil cherche les sorties qui suivent l&apos;arrivée des fonds (même actif, ordre chronologique, montant), saut après saut. Il
-        s&apos;arrête à une plateforme, un <Term id="point-rupture">point de rupture</Term> ou des fonds immobiles. Les flux ajoutés sont tous
-        en « Hypothèse » (pointillés) : vérifiez-les un par un.
+        L&apos;outil cherche les sorties qui suivent l&apos;arrivée des fonds (même actif, ordre chronologique,
+        montant), saut après saut. Il s&apos;arrête à une plateforme, un{" "}
+        <Term id="point-rupture">point de rupture</Term> ou des fonds immobiles. Les flux ajoutés sont tous en «
+        Hypothèse » (pointillés) : vérifiez-les un par un.
       </p>
       <label className="flex items-center gap-2">
         Nombre de sauts
-        <select value={hops} onChange={(e) => setHops(Number(e.target.value) === 20 ? 20 : 10)} disabled={busy} className="min-h-10 rounded-md border-[1.5px] px-2 border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20">
+        <select
+          value={hops}
+          onChange={(e) => setHops(Number(e.target.value) === 20 ? 20 : 10)}
+          disabled={busy}
+          className="min-h-10 rounded-md border-[1.5px] px-2 border-foreground/25 bg-card shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-foreground/45 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20"
+        >
           {HOP_CHOICES.map((n) => (
             <option key={n} value={n}>
               {n}
@@ -119,8 +138,7 @@ export function TraceRunner({
         <div role="status" className="space-y-1.5 border-t border-border pt-2">
           <p className="font-medium">
             {report.added} flux ajouté{report.added > 1 ? "s" : ""} au graphe
-            {report.proposed > report.added ? ` (${report.proposed - report.added} déjà présents)` : ""}.
-            {" "}
+            {report.proposed > report.added ? ` (${report.proposed - report.added} déjà présents)` : ""}.{" "}
             <Link href="/graphe" className="text-primary underline underline-offset-2">
               Voir le graphe →
             </Link>
@@ -132,7 +150,9 @@ export function TraceRunner({
                   // Le but du suivi : une plateforme qui connaît son client. Mise en évidence, avec l'adresse à requérir.
                   <li key={i} className="space-y-1.5 rounded-lg border-[1.5px] border-in/60 bg-in/10 p-2.5">
                     <p>
-                      <strong className="text-in">Plateforme atteinte au saut {s.hop} : {s.label}</strong>{" "}
+                      <strong className="text-in">
+                        Plateforme atteinte au saut {s.hop} : {s.label}
+                      </strong>{" "}
                       (
                       <a className="mono text-primary" href={`/adresse#${addressRef(s.chain, s.address)}`}>
                         {short(s.address)}
@@ -141,7 +161,10 @@ export function TraceRunner({
                     </p>
                     <p className="text-xs">
                       Adresse à indiquer dans la réquisition :{" "}
-                      <a className="mono font-semibold text-primary" href={`/adresse#${addressRef(s.chain, s.requestAddress)}`}>
+                      <a
+                        className="mono font-semibold text-primary"
+                        href={`/adresse#${addressRef(s.chain, s.requestAddress)}`}
+                      >
                         {short(s.requestAddress)}
                       </a>
                       {s.requestAddress === s.address

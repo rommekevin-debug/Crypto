@@ -11,7 +11,10 @@ export type BreakCategory = (typeof BREAK_CATEGORIES)[number];
 export const isBreakCategory = (c: string): c is BreakCategory => (BREAK_CATEGORIES as readonly string[]).includes(c);
 
 /** CoinJoin probable : au moins 3 entrées et au moins 3 sorties de même montant. */
-export function coinJoinInfo(btc: { inputs: BtcIo[]; outputs: BtcIo[] }): { equalOutputs: number; value: string } | null {
+export function coinJoinInfo(btc: {
+  inputs: BtcIo[];
+  outputs: BtcIo[];
+}): { equalOutputs: number; value: string } | null {
   if (btc.inputs.length < 3) return null;
   const counts = new Map<string, number>();
   for (const o of btc.outputs) if (o.value !== "0") counts.set(o.value, (counts.get(o.value) ?? 0) + 1);
@@ -50,7 +53,8 @@ export function swapInfo(movements: Movement[]): SwapInfo | null {
     const x = by.get(a)!;
     const sent = [...x.sent].filter(([k]) => !x.received.has(k));
     const received = [...x.received].filter(([k]) => !x.sent.has(k));
-    if (sent.length && received.length) return { address: m.from!, sent: sent.map(([, v]) => v), received: received.map(([, v]) => v) };
+    if (sent.length && received.length)
+      return { address: m.from!, sent: sent.map(([, v]) => v), received: received.map(([, v]) => v) };
   }
   return null;
 }

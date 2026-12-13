@@ -13,7 +13,15 @@ function Node({ x, y, color = C.primary, bad }: { x: number; y: number; color?: 
     <g>
       <rect x={x} y={y} width={54} height={38} rx={6} fill={C.card} stroke={bad ? C.danger : color} strokeWidth={1.5} />
       {[0, 1, 2].map((k) => (
-        <rect key={k} x={x + 8} y={y + 8 + k * 8} width={38} height={4} rx={2} fill={bad && k === 1 ? C.danger : C.soft} />
+        <rect
+          key={k}
+          x={x + 8}
+          y={y + 8 + k * 8}
+          width={38}
+          height={4}
+          rx={2}
+          fill={bad && k === 1 ? C.danger : C.soft}
+        />
       ))}
       <rect x={x + 20} y={y + 38} width={14} height={5} fill={bad ? C.danger : color} fillOpacity={0.5} />
     </g>
@@ -27,7 +35,17 @@ function BanqueRegistre() {
       <Label x={86} y={14} size={11} weight={600} color={C.fg}>
         Banque : un seul registre
       </Label>
-      <rect x={46} y={26} width={80} height={56} rx={8} fill={C.primary} fillOpacity={0.08} stroke={C.primary} strokeWidth={1.5} />
+      <rect
+        x={46}
+        y={26}
+        width={80}
+        height={56}
+        rx={8}
+        fill={C.primary}
+        fillOpacity={0.08}
+        stroke={C.primary}
+        strokeWidth={1.5}
+      />
       <Lines x={86} y={46} lines={["Registre", "de la banque"]} size={10} color={C.fg} weight={600} gap={13} />
       {[0, 1, 2].map((k) => {
         const cx = 28 + k * 58;
@@ -57,16 +75,18 @@ function BanqueRegistre() {
       ].map(([x, y], k) => (
         <Node key={k} x={x} y={y} color={C.in} />
       ))}
-      {[
-        "M254,47 L284,47",
-        "M227,70 L215,88",
-        "M313,70 L325,88",
-        "M235,112 L250,118",
-        "M300,112 L290,118",
-      ].map((d, k) => (
-        <path key={k} d={d} stroke={C.in} strokeWidth={1.2} strokeDasharray="3 3" fill="none" />
-      ))}
-      <Lines x={270} y={176} lines={["Chaque ordinateur a la même copie,", "nul ne peut bloquer ni annuler."]} size={9.5} gap={12} />
+      {["M254,47 L284,47", "M227,70 L215,88", "M313,70 L325,88", "M235,112 L250,118", "M300,112 L290,118"].map(
+        (d, k) => (
+          <path key={k} d={d} stroke={C.in} strokeWidth={1.2} strokeDasharray="3 3" fill="none" />
+        ),
+      )}
+      <Lines
+        x={270}
+        y={176}
+        lines={["Chaque ordinateur a la même copie,", "nul ne peut bloquer ni annuler."]}
+        size={9.5}
+        gap={12}
+      />
     </svg>
   );
 }
@@ -83,7 +103,13 @@ function Noeuds() {
   return (
     <svg viewBox="0 0 360 214">
       {pos.map(([x, y], k) => (
-        <path key={k} d={`M${x + 27},${y + 22} L180,${86}`} stroke={k === 4 ? C.danger : C.line} strokeWidth={1.3} strokeDasharray={k === 4 ? "3 3" : undefined} />
+        <path
+          key={k}
+          d={`M${x + 27},${y + 22} L180,${86}`}
+          stroke={k === 4 ? C.danger : C.line}
+          strokeWidth={1.3}
+          strokeDasharray={k === 4 ? "3 3" : undefined}
+        />
       ))}
       {/* Fond opaque : les traits ne doivent pas passer sous le texte. */}
       <circle cx={180} cy={86} r={30} fill={C.card} />
@@ -104,7 +130,12 @@ function Noeuds() {
       <Label x={70} y={177} size={9.5} color={C.in}>
         acceptées
       </Label>
-      <Lines x={180} y={198} lines={["Chaque nœud vérifie lui-même chaque bloc : tricher seul ne sert à rien."]} size={9.5} />
+      <Lines
+        x={180}
+        y={198}
+        lines={["Chaque nœud vérifie lui-même chaque bloc : tricher seul ne sert à rien."]}
+        size={9.5}
+      />
     </svg>
   );
 }
@@ -123,7 +154,17 @@ function VieTx() {
         const x = 4 + i * 89;
         return (
           <g key={st.t}>
-            <rect x={x} y={14} width={82} height={70} rx={8} fill={st.c} fillOpacity={0.08} stroke={st.c} strokeWidth={1.5} />
+            <rect
+              x={x}
+              y={14}
+              width={82}
+              height={70}
+              rx={8}
+              fill={st.c}
+              fillOpacity={0.08}
+              stroke={st.c}
+              strokeWidth={1.5}
+            />
             <Num x={x + 41} y={30} n={i + 1} color={st.c} />
             <Label x={x + 41} y={53} size={10.5} weight={600} color={C.fg}>
               {st.t}
@@ -137,7 +178,17 @@ function VieTx() {
         const x = 30 + k * 52;
         return (
           <g key={k}>
-            <rect x={x} y={112} width={40} height={30} rx={5} fill={k === 0 ? C.in : C.card} fillOpacity={k === 0 ? 0.15 : 1} stroke={C.in} strokeWidth={1.3} />
+            <rect
+              x={x}
+              y={112}
+              width={40}
+              height={30}
+              rx={5}
+              fill={k === 0 ? C.in : C.card}
+              fillOpacity={k === 0 ? 0.15 : 1}
+              stroke={C.in}
+              strokeWidth={1.3}
+            />
             <text x={x + 20} y={131} textAnchor="middle" fontSize={9} fontFamily={MONO} fill={C.fg}>
               {k === 0 ? "tx" : `+${k}`}
             </text>
@@ -151,7 +202,10 @@ function VieTx() {
       <Lines
         x={180}
         y={180}
-        lines={["Plus il y a de blocs au-dessus, plus la transaction est impossible à défaire.", "Avant le bloc : « en attente » (0 confirmation)."]}
+        lines={[
+          "Plus il y a de blocs au-dessus, plus la transaction est impossible à défaire.",
+          "Avant le bloc : « en attente » (0 confirmation).",
+        ]}
         size={9.5}
       />
     </svg>
@@ -175,7 +229,17 @@ function Pseudonyme() {
       {addr.map((a) => (
         <Box key={a.t} x={a.x} y={a.y} w={96} h={34} title={a.t} />
       ))}
-      <rect x={248} y={108} width={104} height={48} rx={8} fill={C.in} fillOpacity={0.1} stroke={C.in} strokeWidth={1.8} />
+      <rect
+        x={248}
+        y={108}
+        width={104}
+        height={48}
+        rx={8}
+        fill={C.in}
+        fillOpacity={0.1}
+        stroke={C.in}
+        strokeWidth={1.8}
+      />
       <Lines x={300} y={126} lines={["Plateforme", "titulaire connu"]} size={10} color={C.in} weight={600} gap={13} />
       <text x={300} y={170} textAnchor="middle" fontSize={9} fill={C.in}>
         réquisition → identité
@@ -183,7 +247,10 @@ function Pseudonyme() {
       <Lines
         x={180}
         y={190}
-        lines={["On voit des adresses, jamais de noms. Mais dès qu'une adresse est", "rattachée à une personne, tout son historique devient parlant."]}
+        lines={[
+          "On voit des adresses, jamais de noms. Mais dès qu'une adresse est",
+          "rattachée à une personne, tout son historique devient parlant.",
+        ]}
         size={9.5}
       />
     </svg>
@@ -199,7 +266,17 @@ function ContratJeton() {
   ];
   return (
     <svg viewBox="0 0 360 214">
-      <rect x={110} y={8} width={140} height={128} rx={10} fill={C.out} fillOpacity={0.06} stroke={C.out} strokeWidth={1.5} />
+      <rect
+        x={110}
+        y={8}
+        width={140}
+        height={128}
+        rx={10}
+        fill={C.out}
+        fillOpacity={0.06}
+        stroke={C.out}
+        strokeWidth={1.5}
+      />
       <Label x={180} y={26} size={11} weight={600} color={C.out}>
         Contrat USDT (Tether)
       </Label>
@@ -224,9 +301,25 @@ function ContratJeton() {
       <text x={180} y={123} fontSize={8.5} fill={C.danger} textAnchor="middle" fontWeight={600}>
         liste noire : adresses gelées
       </text>
-      <Card x={4} y={34} w={96} h={68} color={C.primary} title="Envoyer" lines={["= demander au", "contrat de changer", "deux lignes"]} />
+      <Card
+        x={4}
+        y={34}
+        w={96}
+        h={68}
+        color={C.primary}
+        title="Envoyer"
+        lines={["= demander au", "contrat de changer", "deux lignes"]}
+      />
       <Arrow id="cj-1" d="M100,68 L118,68" color={C.primary} />
-      <Card x={260} y={34} w={96} h={68} color={C.danger} title="Geler" lines={["Tether inscrit", "l'adresse : plus", "rien ne bouge"]} />
+      <Card
+        x={260}
+        y={34}
+        w={96}
+        h={68}
+        color={C.danger}
+        title="Geler"
+        lines={["Tether inscrit", "l'adresse : plus", "rien ne bouge"]}
+      />
       <Arrow id="cj-2" d="M260,68 L242,118" color={C.danger} />
       <Lines
         x={180}
@@ -247,7 +340,17 @@ function ContratJeton() {
 function Garde() {
   return (
     <svg viewBox="0 0 360 214">
-      <rect x={4} y={8} width={170} height={140} rx={10} fill={C.in} fillOpacity={0.06} stroke={C.in} strokeWidth={1.5} />
+      <rect
+        x={4}
+        y={8}
+        width={170}
+        height={140}
+        rx={10}
+        fill={C.in}
+        fillOpacity={0.06}
+        stroke={C.in}
+        strokeWidth={1.5}
+      />
       <Label x={89} y={28} size={11} weight={600} color={C.in}>
         Compte sur une plateforme
       </Label>
@@ -255,7 +358,17 @@ function Garde() {
       <Box x={24} y={84} w={130} h={32} title="Le client" sub="mot de passe" />
       <Lines x={89} y={132} lines={["Identité connue (KYC) · gel possible"]} size={9} color={C.in} />
 
-      <rect x={186} y={8} width={170} height={140} rx={10} fill={C.out} fillOpacity={0.06} stroke={C.out} strokeWidth={1.5} />
+      <rect
+        x={186}
+        y={8}
+        width={170}
+        height={140}
+        rx={10}
+        fill={C.out}
+        fillOpacity={0.06}
+        stroke={C.out}
+        strokeWidth={1.5}
+      />
       <Label x={271} y={28} size={11} weight={600} color={C.out}>
         Portefeuille personnel
       </Label>
@@ -266,7 +379,10 @@ function Garde() {
       <Lines
         x={180}
         y={170}
-        lines={["Qui détient les clés détient les fonds. Sur une plateforme, c'est elle :", "on la requiert. Sinon, il faut trouver la phrase, l'appareil ou le code."]}
+        lines={[
+          "Qui détient les clés détient les fonds. Sur une plateforme, c'est elle :",
+          "on la requiert. Sinon, il faut trouver la phrase, l'appareil ou le code.",
+        ]}
         size={9.5}
         gap={13}
       />
@@ -292,8 +408,25 @@ function Peel() {
                 <text x={x + 40} y={92} fontSize={8.5} fontFamily={MONO} fill={C.in}>
                   {["", "0,8", "0,7", "0,6"][k]}
                 </text>
-                <rect x={x + 6} y={110} width={60} height={30} rx={6} fill={C.in} fillOpacity={0.1} stroke={C.in} strokeWidth={1.3} />
-                <Lines x={x + 36} y={122} lines={["plateforme", ["A", "B", "C"][k - 1]]} size={8.5} color={C.in} gap={10} />
+                <rect
+                  x={x + 6}
+                  y={110}
+                  width={60}
+                  height={30}
+                  rx={6}
+                  fill={C.in}
+                  fillOpacity={0.1}
+                  stroke={C.in}
+                  strokeWidth={1.3}
+                />
+                <Lines
+                  x={x + 36}
+                  y={122}
+                  lines={["plateforme", ["A", "B", "C"][k - 1]]}
+                  size={8.5}
+                  color={C.in}
+                  gap={10}
+                />
               </g>
             )}
           </g>
@@ -305,7 +438,10 @@ function Peel() {
       <Lines
         x={180}
         y={166}
-        lines={["…et à chaque saut une petite part est « épluchée » vers une plateforme.", "Suivre la grosse sortie, et requérir chaque plateforme touchée."]}
+        lines={[
+          "…et à chaque saut une petite part est « épluchée » vers une plateforme.",
+          "Suivre la grosse sortie, et requérir chaque plateforme touchée.",
+        ]}
         size={9.5}
         gap={13}
       />
@@ -317,17 +453,66 @@ function Peel() {
 function Drainer() {
   return (
     <svg viewBox="0 0 360 214">
-      <Card x={4} y={14} w={104} h={74} color={C.primary} title="1. Faux site" lines={["« Réclamez votre", "airdrop » : la victime", "signe un message"]} />
+      <Card
+        x={4}
+        y={14}
+        w={104}
+        h={74}
+        color={C.primary}
+        title="1. Faux site"
+        lines={["« Réclamez votre", "airdrop » : la victime", "signe un message"]}
+      />
       <Arrow id="dr-1" d="M108,51 L126,51" color={C.danger} />
-      <Card x={128} y={14} w={104} h={74} color={C.danger} title="2. approve" lines={["« J'autorise le", "contrat X à dépenser", "mes USDT »"]} tint />
+      <Card
+        x={128}
+        y={14}
+        w={104}
+        h={74}
+        color={C.danger}
+        title="2. approve"
+        lines={["« J'autorise le", "contrat X à dépenser", "mes USDT »"]}
+        tint
+      />
       <Arrow id="dr-2" d="M232,51 L250,51" color={C.danger} />
-      <Card x={252} y={14} w={104} h={74} color={C.danger} title="3. transferFrom" lines={["Plus tard, X vide", "le portefeuille", "sans autre signature"]} tint />
-      <rect x={10} y={108} width={340} height={40} rx={8} fill={C.probable} fillOpacity={0.1} stroke={C.probable} strokeWidth={1.3} />
-      <Lines x={180} y={124} lines={["Sur l'explorateur : chercher la transaction « approve »", "et l'adresse « spender » autorisée : c'est le contrat de l'escroc"]} size={9.5} color={C.fg} gap={12} />
+      <Card
+        x={252}
+        y={14}
+        w={104}
+        h={74}
+        color={C.danger}
+        title="3. transferFrom"
+        lines={["Plus tard, X vide", "le portefeuille", "sans autre signature"]}
+        tint
+      />
+      <rect
+        x={10}
+        y={108}
+        width={340}
+        height={40}
+        rx={8}
+        fill={C.probable}
+        fillOpacity={0.1}
+        stroke={C.probable}
+        strokeWidth={1.3}
+      />
+      <Lines
+        x={180}
+        y={124}
+        lines={[
+          "Sur l'explorateur : chercher la transaction « approve »",
+          "et l'adresse « spender » autorisée : c'est le contrat de l'escroc",
+        ]}
+        size={9.5}
+        color={C.fg}
+        gap={12}
+      />
       <Lines
         x={180}
         y={170}
-        lines={["La victime n'a jamais « envoyé » ses fonds : elle a signé une autorisation.", "Révoquer les autorisations restantes protège ce qui reste."]}
+        lines={[
+          "La victime n'a jamais « envoyé » ses fonds : elle a signé une autorisation.",
+          "Révoquer les autorisations restantes protège ce qui reste.",
+        ]}
         size={9.5}
         gap={13}
       />

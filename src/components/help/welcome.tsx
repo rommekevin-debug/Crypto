@@ -18,8 +18,7 @@ export function welcomeSeen(): boolean {
   try {
     return (
       localStorage.getItem(WELCOME_KEY) === "vue" ||
-      (navigator.webdriver &&
-        localStorage.getItem("kryptoflux-visite-tests") !== "1")
+      (navigator.webdriver && localStorage.getItem("kryptoflux-visite-tests") !== "1")
     );
   } catch {
     return true;
@@ -96,10 +95,8 @@ export function Welcome() {
             Bienvenue sur Kryptoflux
           </h2>
           <p className="mt-2 text-center text-[15px] leading-snug">
-            L&apos;outil des enquêteurs pour{" "}
-            <strong>tracer les crypto-actifs</strong>,{" "}
-            <strong>analyser les flux</strong> et{" "}
-            <strong>préparer les actes de procédure</strong>.
+            L&apos;outil des enquêteurs pour <strong>tracer les crypto-actifs</strong>,{" "}
+            <strong>analyser les flux</strong> et <strong>préparer les actes de procédure</strong>.
           </p>
           <ul className="mt-3.5 space-y-2.5">
             {POINTS.map((p) => (
@@ -113,8 +110,7 @@ export function Welcome() {
             ))}
           </ul>
           <p className="mt-3.5 rounded-lg bg-muted px-3 py-2 text-xs leading-snug text-muted-foreground">
-            Aucune connaissance technique requise. Vos dossiers restent dans cet
-            appareil.
+            Aucune connaissance technique requise. Vos dossiers restent dans cet appareil.
           </p>
           <div className="mt-4 flex flex-col gap-1.5 sm:flex-row-reverse">
             <button

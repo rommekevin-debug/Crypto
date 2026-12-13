@@ -32,7 +32,8 @@ describe("registre des sources", () => {
   });
 
   it("chaque terme du lexique cite des sources connues", () => {
-    for (const g of GLOSSARY) for (const id of g.sources ?? []) expect(SOURCES_BY_ID[id], `${g.id} → ${id}`).toBeDefined();
+    for (const g of GLOSSARY)
+      for (const id of g.sources ?? []) expect(SOURCES_BY_ID[id], `${g.id} → ${id}`).toBeDefined();
   });
 
   it("chaque source du registre est citée quelque part", () => {

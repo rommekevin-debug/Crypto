@@ -17,14 +17,26 @@ export type TemplateId = "requisition" | "investigations" | "motivation" | "tran
 export type Mode = "prerempli" | "vierge";
 
 export const TEMPLATES: Record<TemplateId, { label: string; title: string; when: string }> = {
-  requisition: { label: "Réquisition", title: "PROCÈS-VERBAL DE RÉQUISITION", when: "Demander à une plateforme le titulaire d'un compte et ses opérations." },
-  investigations: { label: "Investigations", title: "PROCÈS-VERBAL D'INVESTIGATIONS", when: "Exploiter le retour d'une plateforme et les flux relevés." },
+  requisition: {
+    label: "Réquisition",
+    title: "PROCÈS-VERBAL DE RÉQUISITION",
+    when: "Demander à une plateforme le titulaire d'un compte et ses opérations.",
+  },
+  investigations: {
+    label: "Investigations",
+    title: "PROCÈS-VERBAL D'INVESTIGATIONS",
+    when: "Exploiter le retour d'une plateforme et les flux relevés.",
+  },
   motivation: {
     label: "Motivation de saisie",
     title: "PROCÈS-VERBAL D'INVESTIGATIONS / MOTIVATION D'ORDONNANCE DE SAISIE",
     when: "Exposer au magistrat pourquoi saisir les crypto-actifs (art. 706-153 CPP).",
   },
-  transfert: { label: "Transfert Agrasc", title: "PROCÈS-VERBAL DE TRANSFERT D'ACTIFS NUMÉRIQUES", when: "Transférer les actifs saisis vers les adresses de l'Agrasc." },
+  transfert: {
+    label: "Transfert Agrasc",
+    title: "PROCÈS-VERBAL DE TRANSFERT D'ACTIFS NUMÉRIQUES",
+    when: "Transférer les actifs saisis vers les adresses de l'Agrasc.",
+  },
 };
 
 /** Informations de l'enquêteur (mémorisées dans cet appareil). */
@@ -103,8 +115,28 @@ export interface PvInput {
 }
 
 export const EMPTY_IDENTITY: Identity = { compagnie: "", codeUnite: "", opj: "", residence: "", courriel: "" };
-export const EMPTY_AFFAIRE: Affaire = { delegation: "", delegationDate: "", magistrat: "Juge d'instruction", tribunal: "", contre: "", pour: "", dossierJustice: "", parquet: "" };
-export const EMPTY_SPECIFIC: Specific = { numPv: "", requerons: "", envoi: "", personne: "", plateforme: "", fichier: "", ordonnanceDate: "", presente: "", depuis: "", montants: {} };
+export const EMPTY_AFFAIRE: Affaire = {
+  delegation: "",
+  delegationDate: "",
+  magistrat: "Juge d'instruction",
+  tribunal: "",
+  contre: "",
+  pour: "",
+  dossierJustice: "",
+  parquet: "",
+};
+export const EMPTY_SPECIFIC: Specific = {
+  numPv: "",
+  requerons: "",
+  envoi: "",
+  personne: "",
+  plateforme: "",
+  fichier: "",
+  ordonnanceDate: "",
+  presente: "",
+  depuis: "",
+  montants: {},
+};
 
 /** Éléments qu'une plateforme peut fournir (d'après la fiche Binance de l'unité, mise à jour 12/07/2023). */
 export const MISSION_ITEMS = [
@@ -124,7 +156,8 @@ export const RECIPIENTS: { name: string; requerons: string; envoi: string; note:
   {
     name: "Binance",
     requerons: "Société BINANCE FRANCE SAS (905 060 109 R.C.S. Nanterre), 17 rue de la Vanne, 92120 MONTROUGE",
-    envoi: "Envoi sur la plateforme : https://app.kodex.us/binance (compte à créer au préalable : https://app.kodex.us/binance/signup)",
+    envoi:
+      "Envoi sur la plateforme : https://app.kodex.us/binance (compte à créer au préalable : https://app.kodex.us/binance/signup)",
     note: "Écrire « société BINANCE FRANCE SAS (905 060 109 R.C.S. Nanterre) ». Demandes complexes ou urgentes (saisie pénale, garde à vue) : investigationsfr@binance.com. Réquisition gratuite. Fiche du 12/07/2023, à revérifier.",
   },
   {
@@ -168,13 +201,28 @@ export const TIPS: Record<TemplateId, string[]> = {
   ],
 };
 
-const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const MONTHS = [
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre",
+];
 const longDate = (d: Date) => `${d.getDate() === 1 ? "1er" : d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-const shortDate = (d: Date) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+const shortDate = (d: Date) =>
+  `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
 const utcDay = (iso: string | null) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : dots(10));
 const utcTime = (iso: string | null) => (iso ? `${iso.slice(11, 13)}h${iso.slice(14, 16)} UTC` : dots(6));
 const refOf = (t: { chain: Chain; address: string }) => `${t.chain}:${t.address}`;
-const amount = (f: FlowLite) => (f.raw !== null && f.decimals !== null ? `${formatFr(f.raw, f.decimals)} ${f.asset ?? ""}`.trim() : dots(10));
+const amount = (f: FlowLite) =>
+  f.raw !== null && f.decimals !== null ? `${formatFr(f.raw, f.decimals)} ${f.asset ?? ""}`.trim() : dots(10);
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** Construit le PV demandé. */
@@ -190,7 +238,10 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
 
   const opening: Block[] = [
     { t: "p", text: `Le ${date} à ${time}.` },
-    { t: "p", text: `Nous soussigné ${v(i.opj, 30)}, Officier de Police Judiciaire en résidence à ${v(i.residence, 20)}.` },
+    {
+      t: "p",
+      text: `Nous soussigné ${v(i.opj, 30)}, Officier de Police Judiciaire en résidence à ${v(i.residence, 20)}.`,
+    },
     { t: "p", text: "Vu les articles 16 à 19 et 151 à 154-2 du Code de Procédure Pénale." },
     ...(id === "transfert"
       ? ([
@@ -198,12 +249,18 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
           { t: "p", text: "Vu l'article 131-21 du Code Pénal," },
         ] as Block[])
       : []),
-    { t: "p", text: "Nous trouvant au bureau de notre unité, rapportons les opérations suivantes, que nous avons effectuées en exécution de la commission rogatoire jointe." },
+    {
+      t: "p",
+      text: "Nous trouvant au bureau de notre unité, rapportons les opérations suivantes, que nous avons effectuées en exécution de la commission rogatoire jointe.",
+    },
     ...(id === "transfert" ? ([{ t: "p", text: `N° de parquet : ${v(a.parquet, 20)}` }] as Block[]) : []),
     {
       t: "kv",
       rows: [
-        ["Délégation", `n° ${v(a.delegation, 14)} du ${v(a.delegationDate, 12)}\n${v(a.magistrat, 20)} à ${v(a.tribunal, 20)}`],
+        [
+          "Délégation",
+          `n° ${v(a.delegation, 14)} du ${v(a.delegationDate, 12)}\n${v(a.magistrat, 20)} à ${v(a.tribunal, 20)}`,
+        ],
         ["Information ouverte contre", v(a.contre, 30)],
         ["Pour", v(a.pour, 40)],
         ["Mission", "Voir commission rogatoire jointe."],
@@ -262,14 +319,22 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
           .map((f) => `   transaction ${f.txid}, le ${utcDay(f.time)} à ${utcTime(f.time)}, ${amount(f)}`);
       mission = [
         { t: "p", text: intro },
-        ...(!who && targets.length ? ([{ t: "list", items: targets.map((t) => [addressLine(t), ...txs(t)].join("\n")) }] as Block[]) : []),
-        { t: "p", text: "Si réponse positive, bien vouloir nous fournir toutes les informations en votre possession sur ce(s) compte(s) et notamment :" },
+        ...(!who && targets.length
+          ? ([{ t: "list", items: targets.map((t) => [addressLine(t), ...txs(t)].join("\n")) }] as Block[])
+          : []),
+        {
+          t: "p",
+          text: "Si réponse positive, bien vouloir nous fournir toutes les informations en votre possession sur ce(s) compte(s) et notamment :",
+        },
         { t: "list", items: items.length ? items : [dots(30)] },
       ];
     }
     return [
       { t: "gap", lines: 1 },
-      { t: "p", text: `Article prévoyant la réquisition : ${blank ? dots(40) : "article 99-3 du code de procédure pénale"}` },
+      {
+        t: "p",
+        text: `Article prévoyant la réquisition : ${blank ? dots(40) : "article 99-3 du code de procédure pénale"}`,
+      },
       { t: "gap", lines: 1 },
       { t: "p", text: "REQUÉRONS :", bold: true },
       { t: "p", text: blank ? `${dots(60)}\n${dots(60)}` : v(s.requerons, 60), indent: true },
@@ -301,8 +366,14 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
         ].join("\n"),
       },
       { t: "sign", left: "La personne requise", right: "L'Officier de Police Judiciaire" },
-      { t: "p", text: "Pour un règlement plus rapide de vos mémoires de frais et un suivi en temps réel, saisissez en ligne sur https://chorus-pro.gouv.fr" },
-      { t: "p", text: `Coordonnées de l'OPJ requérant : ${blank ? dots(40) : [i.opj.trim(), i.courriel.trim()].filter(Boolean).join(" – ") || dots(40)}` },
+      {
+        t: "p",
+        text: "Pour un règlement plus rapide de vos mémoires de frais et un suivi en temps réel, saisissez en ligne sur https://chorus-pro.gouv.fr",
+      },
+      {
+        t: "p",
+        text: `Coordonnées de l'OPJ requérant : ${blank ? dots(40) : [i.opj.trim(), i.courriel.trim()].filter(Boolean).join(" – ") || dots(40)}`,
+      },
       ...closing(),
     ];
   }
@@ -313,11 +384,19 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
     const inc = subject ? input.flows.filter((f) => f.chain === subject.chain && f.to === subject.address) : [];
     const out = subject ? input.flows.filter((f) => f.chain === subject.chain && f.from === subject.address) : [];
     const span = (list: FlowLite[]) => {
-      const t = list.map((f) => f.time).filter((x): x is string => !!x).sort();
+      const t = list
+        .map((f) => f.time)
+        .filter((x): x is string => !!x)
+        .sort();
       return t.length ? ` Ces opérations s'échelonnent du ${utcDay(t[0])} au ${utcDay(t[t.length - 1])}.` : "";
     };
     const rows = (list: FlowLite[], dir: "in" | "out") =>
-      list.slice(0, 30).map((f) => `${utcDay(f.time)} à ${utcTime(f.time)} : ${amount(f)} ${dir === "in" ? "depuis" : "vers"} ${dir === "in" ? f.from : f.to}${f.txid ? `\n   transaction ${f.txid}` : ""}`);
+      list
+        .slice(0, 30)
+        .map(
+          (f) =>
+            `${utcDay(f.time)} à ${utcTime(f.time)} : ${amount(f)} ${dir === "in" ? "depuis" : "vers"} ${dir === "in" ? f.from : f.to}${f.txid ? `\n   transaction ${f.txid}` : ""}`,
+        );
     const plat = v(s.plateforme, 16);
     const destinations = [...new Set(out.map((f) => f.to))];
     return [
@@ -351,7 +430,10 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
       { t: "h", text: "III – ANALYSE DES FLUX ENTRANTS" },
       ...(subject && inc.length
         ? ([
-            { t: "p", text: `Le compte présente ${inc.length} dépôt(s) reçu(s) sur l'adresse de dépôt ${subject.address} (${CHAIN_LABELS[subject.chain]}).${span(inc)}` },
+            {
+              t: "p",
+              text: `Le compte présente ${inc.length} dépôt(s) reçu(s) sur l'adresse de dépôt ${subject.address} (${CHAIN_LABELS[subject.chain]}).${span(inc)}`,
+            },
             { t: "list", items: rows(inc, "in") },
           ] as Block[])
         : ([{ t: "gap", lines: 4 }] as Block[])),
@@ -380,7 +462,10 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
         t: "p",
         text: blank
           ? `${dots(80)}\n${dots(80)}`
-          : `Dans le cadre de la présente commission rogatoire, au vu de l'analyse ${s.plateforme.trim() ? `du compte ${s.plateforme.trim()}` : "des flux"} ${a.contre.trim() ? `de ${a.contre.trim()}` : ""}, il appert que plusieurs éléments sont susceptibles de caractériser, à son encontre, des faits de ${a.pour.trim() ? lower(a.pour.trim()) : dots(30)}.`.replace(/ {2,}/g, " "),
+          : `Dans le cadre de la présente commission rogatoire, au vu de l'analyse ${s.plateforme.trim() ? `du compte ${s.plateforme.trim()}` : "des flux"} ${a.contre.trim() ? `de ${a.contre.trim()}` : ""}, il appert que plusieurs éléments sont susceptibles de caractériser, à son encontre, des faits de ${a.pour.trim() ? lower(a.pour.trim()) : dots(30)}.`.replace(
+              / {2,}/g,
+              " ",
+            ),
       },
       { t: "h", text: "Rappel des faits" },
       ...(flows.length
@@ -389,16 +474,24 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
             { t: "p", text: "Les investigations sur la blockchain mettent en évidence les flux suivants :" },
             {
               t: "list",
-              items: flows.map((f) => `${utcDay(f.time)} : ${amount(f)} de ${f.from} vers ${f.to} (${CHAIN_LABELS[f.chain]})${f.txid ? `\n   transaction ${f.txid}` : ""}`),
+              items: flows.map(
+                (f) =>
+                  `${utcDay(f.time)} : ${amount(f)} de ${f.from} vers ${f.to} (${CHAIN_LABELS[f.chain]})${f.txid ? `\n   transaction ${f.txid}` : ""}`,
+              ),
             },
           ] as Block[])
         : ([{ t: "gap", lines: 6 }] as Block[])),
       { t: "h", text: "Mesures à venir" },
       { t: "gap", lines: 3 },
       { t: "h", text: "PORTEFEUILLE DU MIS EN CAUSE :" },
-      targets.length ? { t: "list", items: targets.map((t) => addressLine(t)) } : { t: "list", items: [dots(50), dots(50)] },
+      targets.length
+        ? { t: "list", items: targets.map((t) => addressLine(t)) }
+        : { t: "list", items: [dots(50), dots(50)] },
       { t: "gap", lines: 1 },
-      { t: "p", text: "Nous sollicitons, dans le cadre des prérogatives de l'article 706-153 du code de procédure pénale, l'autorisation de procéder à la saisie de ces biens meubles incorporels." },
+      {
+        t: "p",
+        text: "Nous sollicitons, dans le cadre des prérogatives de l'article 706-153 du code de procédure pénale, l'autorisation de procéder à la saisie de ces biens meubles incorporels.",
+      },
       ...closing(),
     ];
   }
@@ -418,7 +511,10 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
         t: "p",
         text: `Nous informons l'intéressé qu'il dispose d'un délai de 10 jours pour faire appel de cette décision auprès du greffe du TJ ${v(a.tribunal, 16)}. Il signe une copie de l'ordonnance de saisie que nous annexons au présent procès-verbal.`,
       },
-      { t: "p", text: "Disons avoir identifié, via des coffres forts numériques, les actifs désignés ci-après sous les adresse(s) :" },
+      {
+        t: "p",
+        text: "Disons avoir identifié, via des coffres forts numériques, les actifs désignés ci-après sous les adresse(s) :",
+      },
       { t: "list", items: list },
       { t: "p", text: `dont ${who} est le propriétaire ou le détenteur.` },
       {
@@ -439,13 +535,22 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
         t: "p",
         text: "En conséquence, le nombre d'actifs numériques effectivement reçu sur le wallet de l'Agrasc sera moindre par rapport à celui transféré depuis le portefeuille de l'intéressé et mentionné dans l'ordonnance du juge (exemple : ordonnance qui saisit 2 BTC, transfert de 2 BTC depuis le portefeuille de l'intéressé, réception sur les adresses du wallet de l'Agrasc de 2 BTC moins les frais).",
       },
-      { t: "p", text: "Dans le tableau joint, pour chaque cryptomonnaie, il est fait mention des frais (fees) et du montant réellement transmis sur les adresses du wallet de l'Agrasc." },
+      {
+        t: "p",
+        text: "Dans le tableau joint, pour chaque cryptomonnaie, il est fait mention des frais (fees) et du montant réellement transmis sur les adresses du wallet de l'Agrasc.",
+      },
       { t: "p", text: "Disons documenter nos opérations, les copies écran figurent en annexe à la présente pièce." },
       { t: "p", text: "Le tableau situé ci-dessous récapitule l'ensemble des transactions effectuées." },
       { t: "p", text: "Nous transmettons à l'Agrasc copie du présent procès-verbal (crypto.agrasc@agrasc.gouv.fr)." },
-      { t: "p", text: `Nous informons le juge d'instruction près le tribunal judiciaire de ${v(a.tribunal, 16)} du résultat de nos opérations.` },
+      {
+        t: "p",
+        text: `Nous informons le juge d'instruction près le tribunal judiciaire de ${v(a.tribunal, 16)} du résultat de nos opérations.`,
+      },
       { t: "p", text: `Les opérations se terminent le ${dots(10)} à ${dots(6)}.` },
-      { t: "p", text: "Après lecture faite par elle-même, la personne présente signe avec nous le présent procès-verbal." },
+      {
+        t: "p",
+        text: "Après lecture faite par elle-même, la personne présente signe avec nous le présent procès-verbal.",
+      },
       { t: "p", text: `Dont procès-verbal fait et clos à ${place} le ${dots(10)} à ${dots(6)}.`, align: "right" },
       { t: "sign", left: "La personne présente", right: "L'Officier de police judiciaire" },
       ...seizures.map(

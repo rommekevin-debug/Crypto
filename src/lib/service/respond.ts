@@ -59,7 +59,8 @@ export async function readJson(req: Request, maxBytes = 10_000): Promise<unknown
     throw new z.ZodError([{ code: "custom", message: "Requête JSON attendue.", path: [], input: null }]);
   }
   const len = Number(req.headers.get("content-length") ?? "0");
-  if (len > maxBytes) throw new z.ZodError([{ code: "custom", message: "Requête trop volumineuse.", path: [], input: null }]);
+  if (len > maxBytes)
+    throw new z.ZodError([{ code: "custom", message: "Requête trop volumineuse.", path: [], input: null }]);
   try {
     return await req.json();
   } catch {

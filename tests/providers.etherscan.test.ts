@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { decodeAbiString, EtherscanProvider, parseEsTokenTx, parseEsTxList, unwrapList } from "@/lib/providers/ethereum/etherscan";
+import {
+  decodeAbiString,
+  EtherscanProvider,
+  parseEsTokenTx,
+  parseEsTxList,
+  unwrapList,
+} from "@/lib/providers/ethereum/etherscan";
 import { decodeCursor } from "@/lib/providers/ethereum/blockscout";
 import type { HttpGetter } from "@/lib/providers/types";
 
@@ -40,12 +46,26 @@ describe("Etherscan : listes", () => {
   });
 
   it("sortante échouée", () => {
-    const p = parseEsTxList({ status: "1", message: "OK", result: [tx({ from: V, to: X, isError: "1" })] }, V, 1, EXP, SRC, "polygon");
+    const p = parseEsTxList(
+      { status: "1", message: "OK", result: [tx({ from: V, to: X, isError: "1" })] },
+      V,
+      1,
+      EXP,
+      SRC,
+      "polygon",
+    );
     expect(p.items[0]).toMatchObject({ direction: "out", status: "failed", counterparties: [X] });
   });
 
   it("page complète : curseur vers la page suivante", () => {
-    const p = parseEsTxList({ status: "1", message: "OK", result: Array.from({ length: 50 }, () => tx()) }, V, 3, EXP, SRC, "polygon");
+    const p = parseEsTxList(
+      { status: "1", message: "OK", result: Array.from({ length: 50 }, () => tx()) },
+      V,
+      3,
+      EXP,
+      SRC,
+      "polygon",
+    );
     expect(decodeCursor(p.nextCursor!)).toEqual({ page: "4" });
   });
 
@@ -55,7 +75,9 @@ describe("Etherscan : listes", () => {
   });
 
   it("clé invalide : erreur explicite", () => {
-    expect(() => unwrapList({ status: "0", message: "NOTOK", result: "Invalid API Key (#err2)|1" }, SRC)).toThrow(/clé d.accès absente, invalide ou refusée/);
+    expect(() => unwrapList({ status: "0", message: "NOTOK", result: "Invalid API Key (#err2)|1" }, SRC)).toThrow(
+      /clé d.accès absente, invalide ou refusée/,
+    );
   });
 
   it("transfert de jeton USDC", () => {
@@ -63,7 +85,14 @@ describe("Etherscan : listes", () => {
       {
         status: "1",
         message: "OK",
-        result: [{ ...tx({ from: V, to: X, value: "2500000" }), contractAddress: USDC.toLowerCase(), tokenSymbol: "USDC", tokenDecimal: "6" }],
+        result: [
+          {
+            ...tx({ from: V, to: X, value: "2500000" }),
+            contractAddress: USDC.toLowerCase(),
+            tokenSymbol: "USDC",
+            tokenDecimal: "6",
+          },
+        ],
       },
       V,
       1,
@@ -71,7 +100,13 @@ describe("Etherscan : listes", () => {
       SRC,
       "polygon",
     );
-    expect(p.items[0]).toMatchObject({ direction: "out", asset: "USDC", raw: "2500000", decimals: 6, contract: USDC.toLowerCase() });
+    expect(p.items[0]).toMatchObject({
+      direction: "out",
+      asset: "USDC",
+      raw: "2500000",
+      decimals: 6,
+      contract: USDC.toLowerCase(),
+    });
   });
 });
 
@@ -92,7 +127,12 @@ describe("Etherscan : fournisseur", () => {
       async getJson(url) {
         urls.push(url);
         const a = new URL(url).searchParams.get("action");
-        if (a === "eth_getTransactionByHash") return { jsonrpc: "2.0", id: 1, result: { hash: "0xabc", from: X, to: USDC, value: "0x0", blockNumber: "0x10" } };
+        if (a === "eth_getTransactionByHash")
+          return {
+            jsonrpc: "2.0",
+            id: 1,
+            result: { hash: "0xabc", from: X, to: USDC, value: "0x0", blockNumber: "0x10" },
+          };
         if (a === "eth_getTransactionReceipt")
           return {
             jsonrpc: "2.0",

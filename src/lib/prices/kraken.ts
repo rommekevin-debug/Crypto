@@ -31,7 +31,8 @@ const row = z.tuple([z.number(), z.string(), z.string(), z.string(), z.string(),
 
 export function parseOhlc(data: unknown): Candle[] {
   const r = ohlcSchema.safeParse(data);
-  if (!r.success || r.data.error.length || !r.data.result) throw new UpstreamError("Kraken", null, "réponse dans un format inattendu");
+  if (!r.success || r.data.error.length || !r.data.result)
+    throw new UpstreamError("Kraken", null, "réponse dans un format inattendu");
   const key = Object.keys(r.data.result).find((k) => k !== "last");
   const rows = z.array(row).safeParse(key ? r.data.result[key] : null);
   if (!rows.success) throw new UpstreamError("Kraken", null, "réponse dans un format inattendu");
@@ -44,7 +45,11 @@ async function series(pair: PricePair, interval: 1440 | 10080, fetchImpl: typeof
   if (hit && Date.now() - hit.at < TTL_MS) return hit.candles;
   const res = await queue.run(() =>
     fetchWithBackoff(
-      () => fetchImpl(`${BASE}?pair=${pair}&interval=${interval}`, { signal: AbortSignal.timeout(15000), cache: "no-store" }),
+      () =>
+        fetchImpl(`${BASE}?pair=${pair}&interval=${interval}`, {
+          signal: AbortSignal.timeout(15000),
+          cache: "no-store",
+        }),
       { source: "Kraken" },
     ),
   );
@@ -67,7 +72,11 @@ export function findPrice(day: string, daily: Candle[], weekly: Candle[]): EurPr
   return w ? { eur: pick(w), basis: "semaine", from: iso(w.t) } : null;
 }
 
-export async function eurPrices(pair: PricePair, days: string[], fetchImpl?: typeof fetch): Promise<Record<string, EurPrice | null>> {
+export async function eurPrices(
+  pair: PricePair,
+  days: string[],
+  fetchImpl?: typeof fetch,
+): Promise<Record<string, EurPrice | null>> {
   const daily = await series(pair, 1440, fetchImpl);
   const oldest = daily[0]?.t ?? Infinity;
   const needWeekly = days.some((d) => Date.parse(`${d}T00:00:00Z`) / 1000 < oldest);

@@ -51,44 +51,65 @@ export function Timeline({ flows }: { flows: Flow[] }) {
     <ol ref={root} className="space-y-5" aria-label="Frise chronologique des flux">
       {[...days.entries()].map(([day, list]) => (
         <li key={day}>
-          <p className="eyebrow mb-2">{day === "Sans date" ? day : new Date(`${day}T00:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</p>
+          <p className="eyebrow mb-2">
+            {day === "Sans date"
+              ? day
+              : new Date(`${day}T00:00:00Z`).toLocaleDateString("fr-FR", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                  timeZone: "UTC",
+                })}
+          </p>
           <div data-reveal className="relative pl-4">
             <span className="tl-line absolute top-0 bottom-0 left-0 w-0.5 rounded-full bg-border" aria-hidden />
             <ol className="space-y-2">
-            {list.map((f, i) => (
-              <li key={f.id} className="tl-item relative rounded-lg border border-border bg-card p-3 text-sm" style={{ "--i": Math.min(i, 8) } as CSSProperties}>
-                <span
-                  className="tl-dot absolute top-4 -left-5 size-2.5 rounded-full ring-4 ring-background"
-                  style={{ background: `var(--color-${f.certainty})` }}
-                  aria-hidden
-                />
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="mono text-xs text-muted-foreground">{f.time ? timeUtcParis(f.time) : "—"}</span>
-                  <Badge variant={f.certainty}>{CERTAINTY_LABELS[f.certainty]}</Badge>
-                  <ChainName chain={f.chain} size={14} className="text-xs text-muted-foreground" />
-                </div>
-                <p className="mt-1">
-                  <a className="mono text-primary" href={`/adresse#${addressRef(f.chain, f.from)}`} title={f.from}>
-                    {short(f.from)}
-                  </a>{" "}
-                  →{" "}
-                  <a className="mono text-primary" href={`/adresse#${addressRef(f.chain, f.to)}`} title={f.to}>
-                    {short(f.to)}
-                  </a>
-                </p>
-                {f.kind === "transaction" && f.raw !== null && f.decimals !== null ? (
-                  <p className="mono mt-0.5 font-semibold">
-                    {formatFr(f.raw, f.decimals)} {f.asset}
-                    {f.time && (
-                      <EurValue chain={f.chain} contract={f.contract} raw={f.raw} decimals={f.decimals} date={f.time.slice(0, 10)} className="ml-2 text-xs font-normal" />
-                    )}
+              {list.map((f, i) => (
+                <li
+                  key={f.id}
+                  className="tl-item relative rounded-lg border border-border bg-card p-3 text-sm"
+                  style={{ "--i": Math.min(i, 8) } as CSSProperties}
+                >
+                  <span
+                    className="tl-dot absolute top-4 -left-5 size-2.5 rounded-full ring-4 ring-background"
+                    style={{ background: `var(--color-${f.certainty})` }}
+                    aria-hidden
+                  />
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="mono text-xs text-muted-foreground">{f.time ? timeUtcParis(f.time) : "—"}</span>
+                    <Badge variant={f.certainty}>{CERTAINTY_LABELS[f.certainty]}</Badge>
+                    <ChainName chain={f.chain} size={14} className="text-xs text-muted-foreground" />
+                  </div>
+                  <p className="mt-1">
+                    <a className="mono text-primary" href={`/adresse#${addressRef(f.chain, f.from)}`} title={f.from}>
+                      {short(f.from)}
+                    </a>{" "}
+                    →{" "}
+                    <a className="mono text-primary" href={`/adresse#${addressRef(f.chain, f.to)}`} title={f.to}>
+                      {short(f.to)}
+                    </a>
                   </p>
-                ) : (
-                  <p className="mt-0.5 text-xs text-muted-foreground">Lien posé par l&apos;enquêteur</p>
-                )}
-                {f.note && <p className="mt-1 text-xs whitespace-pre-wrap">{f.note}</p>}
-              </li>
-            ))}
+                  {f.kind === "transaction" && f.raw !== null && f.decimals !== null ? (
+                    <p className="mono mt-0.5 font-semibold">
+                      {formatFr(f.raw, f.decimals)} {f.asset}
+                      {f.time && (
+                        <EurValue
+                          chain={f.chain}
+                          contract={f.contract}
+                          raw={f.raw}
+                          decimals={f.decimals}
+                          date={f.time.slice(0, 10)}
+                          className="ml-2 text-xs font-normal"
+                        />
+                      )}
+                    </p>
+                  ) : (
+                    <p className="mt-0.5 text-xs text-muted-foreground">Lien posé par l&apos;enquêteur</p>
+                  )}
+                  {f.note && <p className="mt-1 text-xs whitespace-pre-wrap">{f.note}</p>}
+                </li>
+              ))}
             </ol>
           </div>
         </li>

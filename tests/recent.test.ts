@@ -29,13 +29,17 @@ describe("dernières recherches", () => {
   });
 
   it(`se limite à ${RECENT_MAX} fiches`, () => {
-    for (let i = 0; i < RECENT_MAX + 3; i++) rememberSheet({ kind: "adresse", chain: "tron", id: `T${i}`, ref: `T${i}` });
+    for (let i = 0; i < RECENT_MAX + 3; i++)
+      rememberSheet({ kind: "adresse", chain: "tron", id: `T${i}`, ref: `T${i}` });
     expect(recentSheets()).toHaveLength(RECENT_MAX);
     expect(recentSheets()[0].ref).toBe(`T${RECENT_MAX + 2}`);
   });
 
   it("reprend l'ancienne dernière fiche, ignore les données abîmées et s'efface", () => {
-    localStorage.setItem("kryptoflux:derniere-fiche", JSON.stringify({ kind: "adresse", chain: "bitcoin", id: "x", ref: "x", at: "2026-12-01T10:00:00Z" }));
+    localStorage.setItem(
+      "kryptoflux:derniere-fiche",
+      JSON.stringify({ kind: "adresse", chain: "bitcoin", id: "x", ref: "x", at: "2026-12-01T10:00:00Z" }),
+    );
     expect(recentSheets().map((r) => r.ref)).toEqual(["x"]);
     localStorage.setItem("kryptoflux:recherches", "pas du json");
     expect(recentSheets()).toEqual([]);

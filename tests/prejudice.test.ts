@@ -8,18 +8,47 @@ const USDT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
 let n = 0;
 const id = () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`;
 const flow = (from: string, to: string, usdt: number, day: number, over: Record<string, unknown> = {}) => ({
-  id: id(), kind: "transaction", chain: "tron", from, to, txid: `t${n}`, asset: "USDT", contract: USDT,
-  raw: String(usdt * 1e6), decimals: 6, time: T(day), explorerUrl: null, certainty: "etabli", addedAt: T(1), ...over,
+  id: id(),
+  kind: "transaction",
+  chain: "tron",
+  from,
+  to,
+  txid: `t${n}`,
+  asset: "USDT",
+  contract: USDT,
+  raw: String(usdt * 1e6),
+  decimals: 6,
+  time: T(day),
+  explorerUrl: null,
+  certainty: "etabli",
+  addedAt: T(1),
+  ...over,
 });
 const addr = (address: string, labels: { label: string; category: string }[] = []) => ({
-  chain: "tron", address, firstConsultedAt: T(1), lastConsultedAt: T(1), consultations: 1,
+  chain: "tron",
+  address,
+  firstConsultedAt: T(1),
+  lastConsultedAt: T(1),
+  consultations: 1,
   labels: labels.map((l) => ({ id: id(), ...l, certainty: "etabli", basis: "PV", fromSource: null, at: T(1) })),
 });
 // 1 USDT = 0,90 € tous les jours.
-const prices: PriceTable = Object.fromEntries([1, 2, 3, 4, 5].map((d) => [`USDTEUR|2026-11-0${d}`, { eur: "0.9", basis: "jour" } as never]));
+const prices: PriceTable = Object.fromEntries(
+  [1, 2, 3, 4, 5].map((d) => [`USDTEUR|2026-11-0${d}`, { eur: "0.9", basis: "jour" } as never]),
+);
 
 function project(flows: unknown[], addresses: unknown[]): Project {
-  return projectSchema.parse({ id: id(), kind: "dossier", procedureNumber: "P", title: "t", createdAt: T(1), updatedAt: T(1), addresses, journal: [], flows });
+  return projectSchema.parse({
+    id: id(),
+    kind: "dossier",
+    procedureNumber: "P",
+    title: "t",
+    createdAt: T(1),
+    updatedAt: T(1),
+    addresses,
+    journal: [],
+    flows,
+  });
 }
 
 describe("préjudice suivi", () => {
@@ -32,7 +61,11 @@ describe("préjudice suivi", () => {
         flow("S", "MIX", 4000, 3), // 2 000 USDT de la victime
         flow("S", "V", 2000, 4), // « gains » rendus : 1 000 USDT de la victime
       ],
-      [addr("V", [{ label: "Victime", category: "victime" }]), addr("BIN", [{ label: "Binance", category: "plateforme" }]), addr("MIX", [{ label: "Tornado", category: "melangeur" }])],
+      [
+        addr("V", [{ label: "Victime", category: "victime" }]),
+        addr("BIN", [{ label: "Binance", category: "plateforme" }]),
+        addr("MIX", [{ label: "Tornado", category: "melangeur" }]),
+      ],
     );
     const r = computePrejudice(p, prices);
     expect(r.victims.map((v) => v.address)).toEqual(["V"]);
@@ -46,8 +79,15 @@ describe("préjudice suivi", () => {
 
   it("ne compte ni les hypothèses ni les montants sans cours, et le signale", () => {
     const p = project(
-      [flow("V", "S", 100, 1), flow("V", "S", 100, 1, { contract: "Tautrejeton", asset: "FAUX" }), flow("S", "BIN", 100, 2, { certainty: "hypothese" })],
-      [addr("V", [{ label: "Victime", category: "victime" }]), addr("BIN", [{ label: "Binance", category: "plateforme" }])],
+      [
+        flow("V", "S", 100, 1),
+        flow("V", "S", 100, 1, { contract: "Tautrejeton", asset: "FAUX" }),
+        flow("S", "BIN", 100, 2, { certainty: "hypothese" }),
+      ],
+      [
+        addr("V", [{ label: "Victime", category: "victime" }]),
+        addr("BIN", [{ label: "Binance", category: "plateforme" }]),
+      ],
     );
     const r = computePrejudice(p, prices);
     expect(r.total).toBe(BigInt(9000));

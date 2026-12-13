@@ -24,7 +24,14 @@ export const platformsManifestSchema = z.object({
   generatedAt: z.string(),
   shardBits: z.literal(SHARD_BITS),
   recordBytes: z.literal(RECORD_BYTES),
-  codes: z.array(z.object({ code: z.number().int().min(1).max(255), platform: z.string(), kind: z.enum(PLATFORM_KINDS), source: z.string() })),
+  codes: z.array(
+    z.object({
+      code: z.number().int().min(1).max(255),
+      platform: z.string(),
+      kind: z.enum(PLATFORM_KINDS),
+      source: z.string(),
+    }),
+  ),
   sources: z.array(
     z.object({
       id: z.string(),
@@ -83,7 +90,8 @@ export function findCodes(shard: Uint8Array, key: Uint8Array): number[] {
     else hi = mid;
   }
   const out: number[] = [];
-  for (let i = lo; i < n && compare(shard, i * RECORD_BYTES, key) === 0; i++) out.push(shard[i * RECORD_BYTES + KEY_BYTES]);
+  for (let i = lo; i < n && compare(shard, i * RECORD_BYTES, key) === 0; i++)
+    out.push(shard[i * RECORD_BYTES + KEY_BYTES]);
   return out;
 }
 

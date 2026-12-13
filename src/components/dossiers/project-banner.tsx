@@ -25,14 +25,21 @@ export function ProjectPill() {
       title={label}
       className={cn(
         "flex h-8 max-w-[11rem] min-w-0 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors",
-        error ? "border-destructive/50 text-destructive" : "border-border bg-card text-foreground hover:border-foreground/40",
+        error
+          ? "border-destructive/50 text-destructive"
+          : "border-border bg-card text-foreground hover:border-foreground/40",
       )}
     >
       <span
-        className={cn("size-2 shrink-0 rounded-full", error ? "bg-destructive" : active ? "bg-in shadow-[0_0_0_3px] shadow-in/20" : "bg-muted-foreground/40")}
+        className={cn(
+          "size-2 shrink-0 rounded-full",
+          error ? "bg-destructive" : active ? "bg-in shadow-[0_0_0_3px] shadow-in/20" : "bg-muted-foreground/40",
+        )}
         aria-hidden="true"
       />
-      <span className={cn("truncate", active && !error && "mono")}>{error ? "Stockage indisponible" : active ? active.procedureNumber : "Sans dossier"}</span>
+      <span className={cn("truncate", active && !error && "mono")}>
+        {error ? "Stockage indisponible" : active ? active.procedureNumber : "Sans dossier"}
+      </span>
     </Link>
   );
 }

@@ -7,7 +7,8 @@ import { constantTimeEqual } from "@/lib/audit/record";
 export const SESSION_COOKIE = "traceur_session";
 export const SESSION_TTL_SECONDS = 7 * 24 * 3600;
 
-const mac = (secret: string, payload: string) => bytesToHex(hmac(sha256, utf8ToBytes(`session:${secret}`), utf8ToBytes(payload)));
+const mac = (secret: string, payload: string) =>
+  bytesToHex(hmac(sha256, utf8ToBytes(`session:${secret}`), utf8ToBytes(payload)));
 
 export function createSessionToken(secret: string, nowMs = Date.now(), ttlSeconds = SESSION_TTL_SECONDS): string {
   const exp = Math.floor(nowMs / 1000) + ttlSeconds;

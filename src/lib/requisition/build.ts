@@ -7,13 +7,21 @@ import { CHAIN_LABELS, type Chain } from "@/lib/chains/types";
  */
 export type Frame = "flagrance" | "preliminaire" | "instruction";
 export const FRAMES: Record<Frame, { label: string; article: string; en: string }> = {
-  flagrance: { label: "Enquête de flagrance", article: "article 60-1 du code de procédure pénale", en: "a flagrante delicto investigation (article 60-1 of the French Code of Criminal Procedure)" },
+  flagrance: {
+    label: "Enquête de flagrance",
+    article: "article 60-1 du code de procédure pénale",
+    en: "a flagrante delicto investigation (article 60-1 of the French Code of Criminal Procedure)",
+  },
   preliminaire: {
     label: "Enquête préliminaire",
     article: "article 77-1-1 du code de procédure pénale (sur autorisation du procureur de la République)",
     en: "a preliminary investigation (article 77-1-1 of the French Code of Criminal Procedure, authorised by the Public Prosecutor)",
   },
-  instruction: { label: "Commission rogatoire", article: "article 99-3 du code de procédure pénale", en: "a letter rogatory issued by an investigating judge (article 99-3 of the French Code of Criminal Procedure)" },
+  instruction: {
+    label: "Commission rogatoire",
+    article: "article 99-3 du code de procédure pénale",
+    en: "a letter rogatory issued by an investigating judge (article 99-3 of the French Code of Criminal Procedure)",
+  },
 };
 
 export interface RequestItem {
@@ -46,7 +54,11 @@ function itemLines(items: RequestItem[], lang: "fr" | "en"): string[] {
   items.forEach((it, i) => {
     out.push(`${i + 1}. ${CHAIN_LABELS[it.chain]} — ${it.address}`);
     for (const m of it.movements) {
-      out.push(lang === "fr" ? `   - transaction ${m.txid}, ${when(m.time)}, ${amountTxt(m)}` : `   - transaction ${m.txid}, ${when(m.time)}, ${amountTxt(m)}`);
+      out.push(
+        lang === "fr"
+          ? `   - transaction ${m.txid}, ${when(m.time)}, ${amountTxt(m)}`
+          : `   - transaction ${m.txid}, ${when(m.time)}, ${amountTxt(m)}`,
+      );
     }
   });
   return out;
@@ -93,7 +105,14 @@ export function buildRequest(r: RequestInput): string {
             ``,
             `et de nous confirmer l'exécution du gel, le montant immobilisé et les conditions de restitution des fonds aux victimes.`,
           ];
-    return [...head, ...body, ``, `Réponse à adresser à : ${blank(r.unit, "[unité, adresse, courriel]")}.`, ``, `L'officier de police judiciaire`].join("\n");
+    return [
+      ...head,
+      ...body,
+      ``,
+      `Réponse à adresser à : ${blank(r.unit, "[unité, adresse, courriel]")}.`,
+      ``,
+      `L'officier de police judiciaire`,
+    ].join("\n");
   }
   const head = [
     `DRAFT — to be adapted to the unit's templates`,
@@ -132,7 +151,14 @@ export function buildRequest(r: RequestInput): string {
           ``,
           `and confirm the freeze, the amount immobilised and the conditions for returning the funds to the victims.`,
         ];
-  return [...head, ...body, ``, `Please reply to: ${blank(r.unit, "[unit, address, e-mail]")}.`, ``, `Judicial police officer`].join("\n");
+  return [
+    ...head,
+    ...body,
+    ``,
+    `Please reply to: ${blank(r.unit, "[unit, address, e-mail]")}.`,
+    ``,
+    `Judicial police officer`,
+  ].join("\n");
 }
 
 /** Adresse proposée dans le générateur, avec les flux du graphe qui y arrivent. */
@@ -145,7 +171,15 @@ export interface Candidate {
 
 interface ProjectLike {
   addresses: { chain: Chain; address: string; labels: { label: string; category: string }[] }[];
-  flows: { chain: Chain; to: string; txid: string | null; time: string | null; raw: string | null; decimals: number | null; asset: string | null }[];
+  flows: {
+    chain: Chain;
+    to: string;
+    txid: string | null;
+    time: string | null;
+    raw: string | null;
+    decimals: number | null;
+    asset: string | null;
+  }[];
 }
 
 const refOf = (chain: Chain, address: string) => `${chain}:${address}`;

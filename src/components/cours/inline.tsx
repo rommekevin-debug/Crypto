@@ -32,13 +32,18 @@ const NAMES: Record<string, Icon> = {
   TON: { chain: "ton" },
   "Pirate Chain": { coin: "arrr" },
 };
-const NAME_RE = /\b(Bitcoin Cash|Bitcoin|Litecoin|Dogecoin|Zcash|Ethereum|Base(?=,| \(créé| ou Arbitrum)|Arbitrum|Optimism|Avalanche|Polygon|BNB Chain|Tron|Solana|Monero|XRP|TON|Pirate Chain)\b/;
+const NAME_RE =
+  /\b(Bitcoin Cash|Bitcoin|Litecoin|Dogecoin|Zcash|Ethereum|Base(?=,| \(créé| ou Arbitrum)|Arbitrum|Optimism|Avalanche|Polygon|BNB Chain|Tron|Solana|Monero|XRP|TON|Pirate Chain)\b/;
 
 const keyOf = (i: Icon) => ("chain" in i ? i.chain : i.coin);
 
 function NameIcon({ icon }: { icon: Icon }) {
   const cls = "mr-1 inline-block align-[-3px]";
-  return "chain" in icon ? <ChainIcon chain={icon.chain} className={cls} /> : <CoinIcon coin={icon.coin} className={cls} />;
+  return "chain" in icon ? (
+    <ChainIcon chain={icon.chain} className={cls} />
+  ) : (
+    <CoinIcon coin={icon.coin} className={cls} />
+  );
 }
 
 /** Icône devant la première mention de chaque réseau ou monnaie dans le paragraphe. */

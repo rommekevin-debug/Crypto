@@ -60,7 +60,10 @@ const addrRef = z
   .object({
     hash: z.string(),
     name: z.string().nullable().optional(),
-    public_tags: z.array(z.object({ display_name: z.string() }).passthrough()).nullable().optional(),
+    public_tags: z
+      .array(z.object({ display_name: z.string() }).passthrough())
+      .nullable()
+      .optional(),
     metadata: z
       .object({ tags: z.array(z.object({ name: z.string(), tagType: z.string().optional() }).passthrough()) })
       .passthrough()
@@ -87,7 +90,10 @@ function tagCategory(generic: string): CpTags[string][number]["category"] | null
 function refTags(ref: z.infer<typeof addrRef>): CpTags[string] {
   if (!ref) return [];
   const tags = ref.metadata?.tags ?? [];
-  const generics = [...tags.filter((t) => t.tagType === "generic").map((t) => t.name), ...(ref.public_tags ?? []).map((t) => t.display_name)];
+  const generics = [
+    ...tags.filter((t) => t.tagType === "generic").map((t) => t.name),
+    ...(ref.public_tags ?? []).map((t) => t.display_name),
+  ];
   const category = generics.map(tagCategory).find((c) => c !== null) ?? null;
   if (!category) return [];
   const name = tags.find((t) => t.tagType === "name")?.name ?? ref.name ?? generics[0];
@@ -108,7 +114,10 @@ export const bsAddressSchema = z
     has_token_transfers: z.boolean().nullable().optional(),
     name: z.string().nullable().optional(),
     ens_domain_name: z.string().nullable().optional(),
-    public_tags: z.array(z.object({ display_name: z.string() }).passthrough()).nullable().optional(),
+    public_tags: z
+      .array(z.object({ display_name: z.string() }).passthrough())
+      .nullable()
+      .optional(),
     metadata: z
       .object({ tags: z.array(z.object({ name: z.string(), tagType: z.string().optional() }).passthrough()) })
       .passthrough()
@@ -166,7 +175,10 @@ const tokenTransferItem = bsTokenTransferPageSchema.shape.items.element;
 
 export const bsTxSchema = bsTxPageSchema.shape.items.element.extend({
   fee: z.object({ value: z.string().nullable() }).passthrough().nullable().optional(),
-  token_transfers: z.array(tokenTransferItem.omit({ transaction_hash: true, timestamp: true, block_number: true }).passthrough()).nullable().optional(),
+  token_transfers: z
+    .array(tokenTransferItem.omit({ transaction_hash: true, timestamp: true, block_number: true }).passthrough())
+    .nullable()
+    .optional(),
   token_transfers_overflow: z.boolean().nullable().optional(),
 });
 
@@ -198,7 +210,9 @@ export function decodeCursor(cursor: string): Record<string, string> {
   } catch {
     throw new UpstreamError("blockscout", null, "curseur de pagination invalide");
   }
-  const r = z.record(z.string().regex(/^[a-z_]{1,40}$/), z.union([z.string().max(1000), z.number(), z.null()])).safeParse(obj);
+  const r = z
+    .record(z.string().regex(/^[a-z_]{1,40}$/), z.union([z.string().max(1000), z.number(), z.null()]))
+    .safeParse(obj);
   if (!r.success) throw new UpstreamError("blockscout", null, "curseur de pagination invalide");
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(r.data)) if (v !== null) out[k] = String(v);
@@ -222,7 +236,13 @@ function toIso(ts: string | null): string | null {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
-export function parseBsTxPage(data: unknown, address: string, explorerBase: string, source: string, chain: EvmChain = "ethereum"): TransferPage {
+export function parseBsTxPage(
+  data: unknown,
+  address: string,
+  explorerBase: string,
+  source: string,
+  chain: EvmChain = "ethereum",
+): TransferPage {
   const p = parse(bsTxPageSchema, data, source);
   const counterpartyTags: CpTags = {};
   const items: Transfer[] = p.items.map((t) => {
@@ -231,7 +251,9 @@ export function parseBsTxPage(data: unknown, address: string, explorerBase: stri
     const dir = direction(from, to, address);
     if (dir === "out") collectTags(counterpartyTags, t.to, to);
     else if (dir === "in") collectTags(counterpartyTags, t.from, from);
-    const failed = t.status === "error" || (t.result !== undefined && t.result !== null && t.result !== "success" && t.result !== "pending");
+    const failed =
+      t.status === "error" ||
+      (t.result !== undefined && t.result !== null && t.result !== "success" && t.result !== "pending");
     return {
       chain,
       txid: t.hash,
@@ -250,7 +272,13 @@ export function parseBsTxPage(data: unknown, address: string, explorerBase: stri
   return { items, nextCursor: encodeCursor(p.next_page_params), counterpartyTags };
 }
 
-export function parseBsTokenTransferPage(data: unknown, address: string, explorerBase: string, source: string, chain: EvmChain = "ethereum"): TransferPage {
+export function parseBsTokenTransferPage(
+  data: unknown,
+  address: string,
+  explorerBase: string,
+  source: string,
+  chain: EvmChain = "ethereum",
+): TransferPage {
   const p = parse(bsTokenTransferPageSchema, data, source);
   const counterpartyTags: CpTags = {};
   const items: Transfer[] = p.items.map((t) => {
@@ -278,7 +306,10 @@ export function parseBsTokenTransferPage(data: unknown, address: string, explore
   return { items, nextCursor: encodeCursor(p.next_page_params), counterpartyTags };
 }
 
-export function parseBsTags(data: unknown, source: string): { tags: ProviderTag[]; isContract: boolean | null; balance: string; hasTokenTransfers: boolean } {
+export function parseBsTags(
+  data: unknown,
+  source: string,
+): { tags: ProviderTag[]; isContract: boolean | null; balance: string; hasTokenTransfers: boolean } {
   const a = parse(bsAddressSchema, data, source);
   const labels = new Set<string>();
   if (a.name) labels.add(a.name);
@@ -340,7 +371,10 @@ export class BlockscoutProvider implements ChainProvider {
     const out: AssetAmount[] = [];
     for (const [symbol, t] of Object.entries(this.tokens)) {
       const raw = parseLegacyBalance(
-        await http.getJson(this.url("/api", { module: "account", action: "tokenbalance", contractaddress: t.contract, address }), { ttlSeconds: 120, address }),
+        await http.getJson(
+          this.url("/api", { module: "account", action: "tokenbalance", contractaddress: t.contract, address }),
+          { ttlSeconds: 120, address },
+        ),
         this.sourceName,
       );
       out.push({ asset: symbol, contract: t.contract, raw, decimals: t.decimals });
@@ -353,10 +387,17 @@ export class BlockscoutProvider implements ChainProvider {
     let txCount: number | null = 0;
     let hasTokenTransfers = false;
     try {
-      const info = parseBsTags(await http.getJson(this.url(`/api/v2/addresses/${address}`), { ttlSeconds: 120, address }), this.sourceName);
+      const info = parseBsTags(
+        await http.getJson(this.url(`/api/v2/addresses/${address}`), { ttlSeconds: 120, address }),
+        this.sourceName,
+      );
       balance = info.balance;
       hasTokenTransfers = info.hasTokenTransfers;
-      const c = parse(bsCountersSchema, await http.getJson(this.url(`/api/v2/addresses/${address}/counters`), { ttlSeconds: 120, address }), this.sourceName);
+      const c = parse(
+        bsCountersSchema,
+        await http.getJson(this.url(`/api/v2/addresses/${address}/counters`), { ttlSeconds: 120, address }),
+        this.sourceName,
+      );
       txCount = Number(c.transactions_count) + Number(c.token_transfers_count);
     } catch (e) {
       // Adresse jamais utilisée sur ce réseau : Blockscout répond 404.
@@ -364,7 +405,10 @@ export class BlockscoutProvider implements ChainProvider {
     }
     // Compteurs parfois en retard (0) alors que l'adresse a déjà reçu des jetons : nombre « non communiqué ».
     if (txCount === 0 && hasTokenTransfers) txCount = null;
-    const balances = [{ asset: NATIVE_ASSET[this.chain].symbol, contract: null, raw: balance, decimals: 18 }, ...(await this.tokenBalances(address, http))];
+    const balances = [
+      { asset: NATIVE_ASSET[this.chain].symbol, contract: null, raw: balance, decimals: 18 },
+      ...(await this.tokenBalances(address, http)),
+    ];
     return { active: txCount !== 0 || balances.some((b) => b.raw !== "0"), balances, txCount };
   }
 
@@ -374,8 +418,15 @@ export class BlockscoutProvider implements ChainProvider {
     let txCount: number | null = 0;
     let tokenTransferCount: number | null = 0;
     try {
-      info = parseBsTags(await http.getJson(this.url(`/api/v2/addresses/${address}`), { ttlSeconds: 120, ...o }), this.sourceName);
-      const c = parse(bsCountersSchema, await http.getJson(this.url(`/api/v2/addresses/${address}/counters`), { ttlSeconds: 120, ...o }), this.sourceName);
+      info = parseBsTags(
+        await http.getJson(this.url(`/api/v2/addresses/${address}`), { ttlSeconds: 120, ...o }),
+        this.sourceName,
+      );
+      const c = parse(
+        bsCountersSchema,
+        await http.getJson(this.url(`/api/v2/addresses/${address}/counters`), { ttlSeconds: 120, ...o }),
+        this.sourceName,
+      );
       txCount = Number(c.transactions_count);
       tokenTransferCount = Number(c.token_transfers_count);
     } catch (e) {
@@ -409,7 +460,11 @@ export class BlockscoutProvider implements ChainProvider {
         this.getTransfers(address, { asset: "native", cursor: null }, http),
         this.getTransfers(address, { asset: "ERC20", cursor: null }, http),
       ]);
-      lastSeen = [txs.items[0]?.time, tts.items[0]?.time].filter((x): x is string => !!x).sort().at(-1) ?? null;
+      lastSeen =
+        [txs.items[0]?.time, tts.items[0]?.time]
+          .filter((x): x is string => !!x)
+          .sort()
+          .at(-1) ?? null;
       if (countersSilent && (firstSeen || lastSeen)) {
         txCount = null;
         tokenTransferCount = null;
@@ -442,7 +497,15 @@ export class BlockscoutProvider implements ChainProvider {
     const t = parse(bsTxSchema, data, this.sourceName);
     const native = NATIVE_ASSET[this.chain];
     const movements: Movement[] = [];
-    if (t.value !== "0") movements.push({ from: t.from?.hash ?? null, to: t.to?.hash ?? t.created_contract?.hash ?? null, asset: native.symbol, contract: null, raw: t.value, decimals: 18 });
+    if (t.value !== "0")
+      movements.push({
+        from: t.from?.hash ?? null,
+        to: t.to?.hash ?? t.created_contract?.hash ?? null,
+        asset: native.symbol,
+        contract: null,
+        raw: t.value,
+        decimals: 18,
+      });
     for (const tt of t.token_transfers ?? []) {
       if (tt.total?.value === null || tt.total?.value === undefined) continue; // NFT ou montant absent
       const decimals = Number(tt.total.decimals ?? tt.token.decimals ?? "0");
@@ -455,7 +518,9 @@ export class BlockscoutProvider implements ChainProvider {
         decimals: Number.isInteger(decimals) ? decimals : 0,
       });
     }
-    const failed = t.status === "error" || (t.result !== undefined && t.result !== null && t.result !== "success" && t.result !== "pending");
+    const failed =
+      t.status === "error" ||
+      (t.result !== undefined && t.result !== null && t.result !== "success" && t.result !== "pending");
     return {
       chain: this.chain,
       txid: t.hash,
@@ -480,12 +545,18 @@ export class BlockscoutProvider implements ChainProvider {
     const ttlSeconds = opts.cursor ? 86400 : 120;
     try {
       if (asset.id === "native") {
-        const data = await http.getJson(this.url(`/api/v2/addresses/${address}/transactions`, params), { ttlSeconds, address });
+        const data = await http.getJson(this.url(`/api/v2/addresses/${address}/transactions`, params), {
+          ttlSeconds,
+          address,
+        });
         return parseBsTxPage(data, address, this.explorerBase, this.sourceName, this.chain);
       }
       const q: Record<string, string> = { ...params, type: "ERC-20" };
       if (asset.contract) q.token = asset.contract;
-      const data = await http.getJson(this.url(`/api/v2/addresses/${address}/token-transfers`, q), { ttlSeconds, address });
+      const data = await http.getJson(this.url(`/api/v2/addresses/${address}/token-transfers`, q), {
+        ttlSeconds,
+        address,
+      });
       return parseBsTokenTransferPage(data, address, this.explorerBase, this.sourceName, this.chain);
     } catch (e) {
       if (e instanceof UpstreamNotFoundError) return { items: [], nextCursor: null };

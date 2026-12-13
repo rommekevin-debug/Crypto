@@ -5,8 +5,7 @@ import type { HttpGetter } from "@/lib/providers/types";
 import { UpstreamError, UpstreamNotFoundError } from "./errors";
 import { fetchWithBackoff, type ProviderQueue, type Sleep } from "./ratelimit";
 
-export const sha256Hex = (s: string | Uint8Array) =>
-  bytesToHex(sha256(typeof s === "string" ? utf8ToBytes(s) : s));
+export const sha256Hex = (s: string | Uint8Array) => bytesToHex(sha256(typeof s === "string" ? utf8ToBytes(s) : s));
 
 /** Retire les paramètres secrets d'une URL avant de la stocker ou de la journaliser. */
 export function redactUrl(url: string): string {
@@ -108,7 +107,11 @@ export function createHttpGetter(deps: FetcherDeps): HttpGetter {
           () =>
             fetchImpl(url, {
               ...(payload === null ? {} : { method: "POST", body: payload }),
-              headers: { accept: "application/json", ...(payload === null ? {} : { "content-type": "application/json" }), ...deps.headers },
+              headers: {
+                accept: "application/json",
+                ...(payload === null ? {} : { "content-type": "application/json" }),
+                ...deps.headers,
+              },
               signal: AbortSignal.timeout(deps.timeoutMs ?? 20000),
               cache: "no-store",
               referrerPolicy: "no-referrer",

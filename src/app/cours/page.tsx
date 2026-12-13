@@ -32,7 +32,8 @@ export default function CoursePage() {
           <CoursePdfButton label="Tout le cours en PDF" className="min-h-11 rounded-lg px-4 text-sm" />
         </div>
         <p className="text-sm text-muted-foreground desk:col-start-1">
-          Voir aussi le <Link href="/aide#lexique">lexique</Link> et le pas-à-pas de l&apos;<Link href="/aide">aide</Link>.
+          Voir aussi le <Link href="/aide#lexique">lexique</Link> et le pas-à-pas de l&apos;
+          <Link href="/aide">aide</Link>.
         </p>
         <div className="desk:col-start-1">
           <ResetProgress />

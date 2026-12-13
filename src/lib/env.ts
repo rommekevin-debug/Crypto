@@ -1,7 +1,10 @@
 import "server-only";
 import { z } from "zod";
 
-const url = z.string().url().transform((s) => s.replace(/\/+$/, ""));
+const url = z
+  .string()
+  .url()
+  .transform((s) => s.replace(/\/+$/, ""));
 const optionalSecret = z
   .string()
   .optional()
@@ -96,7 +99,9 @@ export function getEnv(): Env {
   const r = schema.safeParse(process.env);
   if (!r.success) {
     const missing = r.error.issues.map((i) => i.path.join(".")).join(", ");
-    throw new Error(`Configuration incomplète : variables d'environnement invalides ou manquantes (${missing}). Voir .env.example.`);
+    throw new Error(
+      `Configuration incomplète : variables d'environnement invalides ou manquantes (${missing}). Voir .env.example.`,
+    );
   }
   cached = r.data;
   return cached;

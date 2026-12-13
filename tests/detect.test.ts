@@ -88,7 +88,11 @@ describe("Litecoin et préfixe de réseau", () => {
     expect(b.ok && b.chain).toBe("base");
     expect(detectAddress(`polygon:${a.toLowerCase()}`)).toMatchObject({ ok: true, chain: "polygon", address: a });
     expect(detectAddress(`tron:${a}`).ok).toBe(false);
-    expect(detectAddress("litecoin:3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy")).toMatchObject({ ok: true, chain: "litecoin", kind: "ltc-p2sh" });
+    expect(detectAddress("litecoin:3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy")).toMatchObject({
+      ok: true,
+      chain: "litecoin",
+      kind: "ltc-p2sh",
+    });
     expect(addressRef("base", a)).toBe(`base:${a}`);
     expect(addressRef("ethereum", a)).toBe(a);
   });

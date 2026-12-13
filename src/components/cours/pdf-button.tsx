@@ -16,16 +16,24 @@ export function CoursePdfButton({ slug, label, className }: { slug?: string; lab
     if (busy) return;
     setBusy(true);
     try {
-      const [{ buildCoursePdf, coursePdfName }, { COURSE, COURSE_BY_SLUG }, { download }, { diagramImages }] = await Promise.all([
-        import("@/lib/export/course-pdf"),
-        import("@/lib/help/course"),
-        import("@/lib/export/deliver"),
-        import("./diagram-images"),
-      ]);
+      const [{ buildCoursePdf, coursePdfName }, { COURSE, COURSE_BY_SLUG }, { download }, { diagramImages }] =
+        await Promise.all([
+          import("@/lib/export/course-pdf"),
+          import("@/lib/help/course"),
+          import("@/lib/export/deliver"),
+          import("./diagram-images"),
+        ]);
       const chapters = slug ? [COURSE_BY_SLUG[slug]].filter(Boolean) : COURSE;
       if (!chapters.length) throw new Error("chapitre inconnu");
-      const diagrams = await diagramImages(chapters.flatMap((c) => c.blocks.flatMap((b) => (b.type === "diagram" ? [b.id] : []))));
-      const content = buildCoursePdf({ chapters, generatedAt: new Date(), origin: window.location.origin, diagrams }) as Uint8Array<ArrayBuffer>;
+      const diagrams = await diagramImages(
+        chapters.flatMap((c) => c.blocks.flatMap((b) => (b.type === "diagram" ? [b.id] : []))),
+      );
+      const content = buildCoursePdf({
+        chapters,
+        generatedAt: new Date(),
+        origin: window.location.origin,
+        diagrams,
+      }) as Uint8Array<ArrayBuffer>;
       const filename = coursePdfName(chapters);
       download({ filename, content, mime: "application/pdf" });
       toast({ message: `PDF prêt : ${filename}`, tone: "success" });

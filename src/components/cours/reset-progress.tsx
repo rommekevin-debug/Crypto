@@ -31,8 +31,8 @@ export function ResetProgress() {
   return (
     <div className="space-y-2 rounded-xl border border-border bg-card p-4 text-sm">
       <p>
-        Effacer la progression ({done.size} chapitre{done.size > 1 ? "s" : ""} terminé{done.size > 1 ? "s" : ""}) ? Les chapitres
-        restent accessibles.
+        Effacer la progression ({done.size} chapitre{done.size > 1 ? "s" : ""} terminé{done.size > 1 ? "s" : ""}) ? Les
+        chapitres restent accessibles.
       </p>
       <div className="flex flex-wrap gap-2">
         <button
@@ -46,7 +46,11 @@ export function ResetProgress() {
         >
           Oui, réinitialiser
         </button>
-        <button type="button" onClick={() => setConfirm(false)} className="min-h-11 rounded-lg px-4 font-medium text-muted-foreground hover:bg-muted">
+        <button
+          type="button"
+          onClick={() => setConfirm(false)}
+          className="min-h-11 rounded-lg px-4 font-medium text-muted-foreground hover:bg-muted"
+        >
           Annuler
         </button>
       </div>

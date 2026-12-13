@@ -46,15 +46,28 @@ export function DeviceData() {
 
   return (
     <Card>
-      <CardHead icon={IconWallet} tone="var(--etabli)" eyebrow="Rien n'est envoyé au serveur" title="Données de cet appareil" />
+      <CardHead
+        icon={IconWallet}
+        tone="var(--etabli)"
+        eyebrow="Rien n'est envoyé au serveur"
+        title="Données de cet appareil"
+      />
       <ul className="divide-y divide-border rounded-lg border border-border text-sm">
         <Row
           term="Espace utilisé"
-          desc={usage ? `${usage}${persisted ? " · stockage persistant accordé" : persisted === false ? " · effaçable par le navigateur : exportez vos dossiers" : ""}` : "inconnu"}
+          desc={
+            usage
+              ? `${usage}${persisted ? " · stockage persistant accordé" : persisted === false ? " · effaçable par le navigateur : exportez vos dossiers" : ""}`
+              : "inconnu"
+          }
         />
         <Row
           term="Dernières recherches"
-          desc={recent ? `${recent} ${pl(recent, "fiche proposée", "fiches proposées")} sous le champ de recherche` : "aucune"}
+          desc={
+            recent
+              ? `${recent} ${pl(recent, "fiche proposée", "fiches proposées")} sous le champ de recherche`
+              : "aucune"
+          }
           action={
             recent > 0 && (
               <Button

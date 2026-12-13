@@ -5,7 +5,23 @@ import type { Chain } from "@/lib/chains/types";
  * Seuls les actifs natifs et les jetons stables officiels (contrats vérifiés) sont valorisés :
  * un jeton qui se fait appeler « USDT » sur un autre contrat n'a aucune valeur garantie.
  */
-export const PRICE_PAIRS = ["XBTEUR", "ETHEUR", "TRXEUR", "LTCEUR", "POLEUR", "BNBEUR", "SOLEUR", "AVAXEUR", "XDGEUR", "BCHEUR", "ZECEUR", "XRPEUR", "TONEUR", "USDTEUR", "USDCEUR"] as const;
+export const PRICE_PAIRS = [
+  "XBTEUR",
+  "ETHEUR",
+  "TRXEUR",
+  "LTCEUR",
+  "POLEUR",
+  "BNBEUR",
+  "SOLEUR",
+  "AVAXEUR",
+  "XDGEUR",
+  "BCHEUR",
+  "ZECEUR",
+  "XRPEUR",
+  "TONEUR",
+  "USDTEUR",
+  "USDCEUR",
+] as const;
 export type PricePair = (typeof PRICE_PAIRS)[number];
 
 export const PRICE_SOURCE = "Kraken (API publique, moyenne pondérée des échanges en EUR)";
@@ -100,7 +116,9 @@ export function formatEurCents(c: bigint): string {
 export type PriceTable = Record<string, EurPrice | null>;
 
 /** Demandes de cours nécessaires pour une liste de montants datés. */
-export function priceRequests(items: { chain: Chain; contract: string | null; time: string | null }[]): { pair: PricePair; date: string }[] {
+export function priceRequests(
+  items: { chain: Chain; contract: string | null; time: string | null }[],
+): { pair: PricePair; date: string }[] {
   const out = new Map<string, { pair: PricePair; date: string }>();
   for (const it of items) {
     const pair = pricePair(it.chain, it.contract);
@@ -109,7 +127,13 @@ export function priceRequests(items: { chain: Chain; contract: string | null; ti
   return [...out.values()];
 }
 
-type Valued = { chain: Chain; contract: string | null; raw: string | null; decimals: number | null; time: string | null };
+type Valued = {
+  chain: Chain;
+  contract: string | null;
+  raw: string | null;
+  decimals: number | null;
+  time: string | null;
+};
 
 /** Valeur en centimes d'un montant daté, d'après une table de cours ; null si non valorisable. */
 export function eurCents(prices: PriceTable | undefined, it: Valued): { cents: bigint; weekly: boolean } | null {

@@ -14,12 +14,20 @@ import type { KnownLabel } from "@/lib/labels/lookup";
 import type { DossierLabel } from "@/lib/local/model";
 import { addAddressLabel, removeAddressLabel } from "@/lib/local/store";
 import type { ProviderTag } from "@/lib/providers/types";
-import { CATEGORY_LABELS, CERTAINTY_HELP, CERTAINTY_LABELS, type CertaintyKey, platformName, utcParis } from "@/lib/ui/format";
+import {
+  CATEGORY_LABELS,
+  CERTAINTY_HELP,
+  CERTAINTY_LABELS,
+  type CertaintyKey,
+  platformName,
+  utcParis,
+} from "@/lib/ui/format";
 import { addressRef } from "@/lib/chains/detect";
 import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 
-const frDate = (d: string | null) => (d && /^\d{4}-\d{2}-\d{2}/.test(d) ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : d);
+const frDate = (d: string | null) =>
+  d && /^\d{4}-\d{2}-\d{2}/.test(d) ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : d;
 
 /** Ce que la plateforme peut dire, selon la nature de l'adresse (une phrase). */
 function platformHint(l: KnownLabel): string {
@@ -59,12 +67,17 @@ function publicItem(l: KnownLabel): LabelItem {
           {l.source}
         </a>
         {l.sourceRef ? ` (${l.sourceRef})` : ""}
-        {official ? ` — liste du ${frDate(l.publishedAt) ?? "—"}` : ` — licence ${l.licence} — importée le ${utcParis(l.importedAt)}${l.publishedAt ? ` — données de ${l.publishedAt}` : ""}`}
+        {official
+          ? ` — liste du ${frDate(l.publishedAt) ?? "—"}`
+          : ` — licence ${l.licence} — importée le ${utcParis(l.importedAt)}${l.publishedAt ? ` — données de ${l.publishedAt}` : ""}`}
       </>
     ),
     note: l.provenanceVerified ? null : `Provenance non vérifiée : ${l.note}`,
     official,
-    take: l.category === "sanction" ? null : { label: l.label, category: l.category, fromSource: `${l.source}${l.sourceRef ? ` (${l.sourceRef})` : ""}` },
+    take:
+      l.category === "sanction"
+        ? null
+        : { label: l.label, category: l.category, fromSource: `${l.source}${l.sourceRef ? ` (${l.sourceRef})` : ""}` },
     dossier: null,
   };
 }
@@ -87,7 +100,8 @@ export function useAddressLabels(chain: Chain, address: string, labels: KnownLab
       certainty: l.certainty,
       source: (
         <>
-          {working?.kind === "dossier" ? `Dossier ${working.procedureNumber}` : "Consultation libre"}, posée le {utcParis(l.at)}
+          {working?.kind === "dossier" ? `Dossier ${working.procedureNumber}` : "Consultation libre"}, posée le{" "}
+          {utcParis(l.at)}
           {l.basis ? ` — fondement : ${l.basis}` : ""}
           {l.fromSource ? ` — reprise de : ${l.fromSource}` : ""}
         </>
@@ -119,9 +133,22 @@ export function useAddressLabels(chain: Chain, address: string, labels: KnownLab
  * Bandeau en tête de la carte de l'adresse : sanction (rouge) ou plateforme (vert, avec la réquisition).
  * Une phrase et la source, rien de plus ; la source ouvre le détail.
  */
-export function LabelBand({ chain, address, main, onDetail }: { chain: Chain; address: string; main: KnownLabel | null; onDetail: () => void }) {
+export function LabelBand({
+  chain,
+  address,
+  main,
+  onDetail,
+}: {
+  chain: Chain;
+  address: string;
+  main: KnownLabel | null;
+  onDetail: () => void;
+}) {
   if (!main) return null;
-  const src = main.provenanceVerified && main.licence.startsWith("Publication officielle") ? `liste du ${frDate(main.publishedAt)}` : main.source;
+  const src =
+    main.provenanceVerified && main.licence.startsWith("Publication officielle")
+      ? `liste du ${frDate(main.publishedAt)}`
+      : main.source;
   if (main.category === "sanction")
     return (
       <div role="alert" className="border-b border-destructive/40 bg-destructive/10 px-4 py-3 text-destructive sm:px-5">
@@ -139,7 +166,10 @@ export function LabelBand({ chain, address, main, onDetail }: { chain: Chain; ad
     );
   const name = platformName(main.label);
   return (
-    <div role="status" className="flex items-center justify-between gap-3 border-b border-in/40 bg-in/10 px-4 py-3 sm:px-5">
+    <div
+      role="status"
+      className="flex items-center justify-between gap-3 border-b border-in/40 bg-in/10 px-4 py-3 sm:px-5"
+    >
       <div className="min-w-0">
         <p className="text-sm font-bold text-in">
           {main.provenanceVerified && "✓ "}
@@ -152,14 +182,21 @@ export function LabelBand({ chain, address, main, onDetail }: { chain: Chain; ad
           </button>
         </p>
       </div>
-      <Link href={`/requisition#plateforme:${name}:${addressRef(chain, address)}`} className={cn(buttonVariants({ size: "sm" }), "shrink-0")}>
+      <Link
+        href={`/requisition#plateforme:${name}:${addressRef(chain, address)}`}
+        className={cn(buttonVariants({ size: "sm" }), "shrink-0")}
+      >
         Réquisition →
       </Link>
     </div>
   );
 }
 
-const CERT_TONE: Record<CertaintyKey, string> = { etabli: "text-etabli", probable: "text-probable", hypothese: "text-hypothese" };
+const CERT_TONE: Record<CertaintyKey, string> = {
+  etabli: "text-etabli",
+  probable: "text-probable",
+  hypothese: "text-hypothese",
+};
 
 const CHIP_TONE: Record<string, string> = {
   sanction: "border-destructive/50 bg-destructive/10 text-destructive",
@@ -182,7 +219,12 @@ export function LabelChips({
   platformsUnavailable: boolean;
   communityUnavailable: boolean;
 }) {
-  const down = [platformsUnavailable && "listes officielles des plateformes", communityUnavailable && "listes communautaires"].filter(Boolean).join(" et ");
+  const down = [
+    platformsUnavailable && "listes officielles des plateformes",
+    communityUnavailable && "listes communautaires",
+  ]
+    .filter(Boolean)
+    .join(" et ");
   return (
     <>
       {items.length > 0 && (
@@ -199,7 +241,9 @@ export function LabelChips({
               >
                 {i.origin === "dossier" && <span className="text-muted-foreground">Dossier :</span>}
                 <span className="truncate">{i.label}</span>
-                <span className={cn("shrink-0 text-[11px]", CERT_TONE[i.certainty])}>· {CERTAINTY_LABELS[i.certainty]}</span>
+                <span className={cn("shrink-0 text-[11px]", CERT_TONE[i.certainty])}>
+                  · {CERTAINTY_LABELS[i.certainty]}
+                </span>
               </button>
             </li>
           ))}
@@ -207,10 +251,17 @@ export function LabelChips({
       )}
       {empty && (
         <p className="text-xs text-muted-foreground">
-          Aucune étiquette connue{down ? "." : " (sanctions OFAC, listes officielles Binance, OKX, KuCoin et listes communautaires consultées)."}
+          Aucune étiquette connue
+          {down
+            ? "."
+            : " (sanctions OFAC, listes officielles Binance, OKX, KuCoin et listes communautaires consultées)."}
         </p>
       )}
-      {down && <p className="text-xs text-probable">{down[0].toUpperCase() + down.slice(1)} injoignables : réessayez plus tard.</p>}
+      {down && (
+        <p className="text-xs text-probable">
+          {down[0].toUpperCase() + down.slice(1)} injoignables : réessayez plus tard.
+        </p>
+      )}
     </>
   );
 }
@@ -219,7 +270,11 @@ function Panel({ label, onClose, children }: { label: string; onClose: () => voi
   return (
     <>
       <div aria-hidden onClick={onClose} className="fixed inset-0 z-40 hidden bg-black/35 sm:block" />
-      <Sheet onClose={onClose} label={label} className="sm:fixed sm:inset-y-0 sm:right-0 sm:z-50 sm:w-[25rem] sm:overflow-y-auto sm:rounded-none sm:border-y-0 sm:border-r-0">
+      <Sheet
+        onClose={onClose}
+        label={label}
+        className="sm:fixed sm:inset-y-0 sm:right-0 sm:z-50 sm:w-[25rem] sm:overflow-y-auto sm:rounded-none sm:border-y-0 sm:border-r-0"
+      >
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold">{label}</h2>
           <SheetClose />
@@ -231,7 +286,19 @@ function Panel({ label, onClose, children }: { label: string; onClose: () => voi
 }
 
 /** Détail d'une étiquette : source, certitude, et ce qu'on peut en faire. */
-export function LabelDetail({ chain, address, item, onClose, onTake }: { chain: Chain; address: string; item: LabelItem; onClose: () => void; onTake: (p: NonNullable<Prefill>) => void }) {
+export function LabelDetail({
+  chain,
+  address,
+  item,
+  onClose,
+  onTake,
+}: {
+  chain: Chain;
+  address: string;
+  item: LabelItem;
+  onClose: () => void;
+  onTake: (p: NonNullable<Prefill>) => void;
+}) {
   const name = platformName(item.label);
   return (
     <Panel label="Étiquette" onClose={onClose}>
@@ -246,7 +313,10 @@ export function LabelDetail({ chain, address, item, onClose, onTake }: { chain: 
       {item.note && <p className="text-xs text-probable">{item.note}</p>}
       <div className="flex flex-wrap gap-2 pt-1">
         {item.category === "plateforme" && item.origin !== "dossier" && (
-          <Link href={`/requisition#plateforme:${name}:${addressRef(chain, address)}`} className={buttonVariants({ size: "sm" })}>
+          <Link
+            href={`/requisition#plateforme:${name}:${addressRef(chain, address)}`}
+            className={buttonVariants({ size: "sm" })}
+          >
             Préparer la réquisition →
           </Link>
         )}
@@ -274,7 +344,17 @@ export function LabelDetail({ chain, address, item, onClose, onTake }: { chain: 
 }
 
 /** Ajout d'une étiquette au dossier ouvert (vide, ou reprise d'une étiquette publique). */
-export function AddLabelPanel({ chain, address, prefill, onClose }: { chain: Chain; address: string; prefill: Prefill; onClose: () => void }) {
+export function AddLabelPanel({
+  chain,
+  address,
+  prefill,
+  onClose,
+}: {
+  chain: Chain;
+  address: string;
+  prefill: Prefill;
+  onClose: () => void;
+}) {
   return (
     <Panel label="Ajouter une étiquette au dossier" onClose={onClose}>
       <AddLabelForm chain={chain} address={address} prefill={prefill} />
@@ -284,60 +364,93 @@ export function AddLabelPanel({ chain, address, prefill, onClose }: { chain: Cha
 
 export type Prefill = { label: string; category: DossierLabel["category"]; fromSource: string | null } | null;
 
-const CATEGORY_CHOICES: DossierLabel["category"][] = ["plateforme", "suspect", "victime", "arnaque", "melangeur", "pont", "echange", "jeux", "sanction", "autre"];
+const CATEGORY_CHOICES: DossierLabel["category"][] = [
+  "plateforme",
+  "suspect",
+  "victime",
+  "arnaque",
+  "melangeur",
+  "pont",
+  "echange",
+  "jeux",
+  "sanction",
+  "autre",
+];
 
 function AddLabelForm({ chain, address, prefill }: { chain: Chain; address: string; prefill: Prefill }) {
   const [msg, setMsg] = useState<string | null>(null);
   return (
     <form
-        className="space-y-2"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const form = e.currentTarget;
-          const f = new FormData(form);
-          const label = String(f.get("label") ?? "").trim();
-          if (!label) return setMsg("Saisissez un libellé.");
-          try {
-            await addAddressLabel(chain, address, {
-              label,
-              category: String(f.get("category")) as DossierLabel["category"],
-              certainty: String(f.get("certainty")) as CertaintyKey,
-              basis: String(f.get("basis") ?? ""),
-              fromSource: prefill?.fromSource ?? null,
-            });
-            setMsg("Étiquette ajoutée et inscrite au journal du dossier.");
-            form.reset();
-          } catch (err) {
-            setMsg(err instanceof Error ? err.message : "Enregistrement impossible.");
-          }
-        }}
-      >
-        <Input name="label" placeholder="Libellé (ex. Binance — compte de M. X)" defaultValue={prefill?.label ?? ""} maxLength={300} aria-label="Libellé" />
-        <div className="grid grid-cols-2 gap-2">
-          <select name="category" defaultValue={prefill?.category ?? "autre"} aria-label="Catégorie" className={cn(fieldClass, "w-auto px-2 text-sm")}>
-            {CATEGORY_CHOICES.map((c) => (
-              <option key={c} value={c}>
-                {CATEGORY_LABELS[c]}
-              </option>
-            ))}
-          </select>
-          <select name="certainty" defaultValue={prefill ? "etabli" : "hypothese"} aria-label="Niveau de certitude" className={cn(fieldClass, "w-auto px-2 text-sm")}>
-            {(Object.keys(CERTAINTY_LABELS) as CertaintyKey[]).map((c) => (
-              <option key={c} value={c}>
-                {CERTAINTY_LABELS[c]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <Input name="basis" placeholder="Fondement (ex. réquisition Binance du 02/12/2026)" maxLength={2000} aria-label="Fondement" />
-        {prefill?.fromSource && <p className="text-xs text-muted-foreground">Reprise de : {prefill.fromSource}</p>}
-        <p className="text-xs text-muted-foreground">
-          « Établi » : confirmé (réquisition, PV…). « Probable » : indice sérieux non confirmé. « Hypothèse » : piste de travail.
-        </p>
-        <Button type="submit" size="sm">
-          Enregistrer l&apos;étiquette
-        </Button>
-        {msg && <p className="text-xs">{msg}</p>}
-      </form>
+      className="space-y-2"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const f = new FormData(form);
+        const label = String(f.get("label") ?? "").trim();
+        if (!label) return setMsg("Saisissez un libellé.");
+        try {
+          await addAddressLabel(chain, address, {
+            label,
+            category: String(f.get("category")) as DossierLabel["category"],
+            certainty: String(f.get("certainty")) as CertaintyKey,
+            basis: String(f.get("basis") ?? ""),
+            fromSource: prefill?.fromSource ?? null,
+          });
+          setMsg("Étiquette ajoutée et inscrite au journal du dossier.");
+          form.reset();
+        } catch (err) {
+          setMsg(err instanceof Error ? err.message : "Enregistrement impossible.");
+        }
+      }}
+    >
+      <Input
+        name="label"
+        placeholder="Libellé (ex. Binance — compte de M. X)"
+        defaultValue={prefill?.label ?? ""}
+        maxLength={300}
+        aria-label="Libellé"
+      />
+      <div className="grid grid-cols-2 gap-2">
+        <select
+          name="category"
+          defaultValue={prefill?.category ?? "autre"}
+          aria-label="Catégorie"
+          className={cn(fieldClass, "w-auto px-2 text-sm")}
+        >
+          {CATEGORY_CHOICES.map((c) => (
+            <option key={c} value={c}>
+              {CATEGORY_LABELS[c]}
+            </option>
+          ))}
+        </select>
+        <select
+          name="certainty"
+          defaultValue={prefill ? "etabli" : "hypothese"}
+          aria-label="Niveau de certitude"
+          className={cn(fieldClass, "w-auto px-2 text-sm")}
+        >
+          {(Object.keys(CERTAINTY_LABELS) as CertaintyKey[]).map((c) => (
+            <option key={c} value={c}>
+              {CERTAINTY_LABELS[c]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <Input
+        name="basis"
+        placeholder="Fondement (ex. réquisition Binance du 02/12/2026)"
+        maxLength={2000}
+        aria-label="Fondement"
+      />
+      {prefill?.fromSource && <p className="text-xs text-muted-foreground">Reprise de : {prefill.fromSource}</p>}
+      <p className="text-xs text-muted-foreground">
+        « Établi » : confirmé (réquisition, PV…). « Probable » : indice sérieux non confirmé. « Hypothèse » : piste de
+        travail.
+      </p>
+      <Button type="submit" size="sm">
+        Enregistrer l&apos;étiquette
+      </Button>
+      {msg && <p className="text-xs">{msg}</p>}
+    </form>
   );
 }

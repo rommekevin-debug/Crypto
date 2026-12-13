@@ -4,7 +4,17 @@ import { createBase58check } from "@scure/base";
 import { z } from "zod";
 import { DECIMALS } from "@/lib/amounts";
 import { UpstreamError } from "@/lib/http/errors";
-import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, HttpGetter, Movement, Transfer, TransferPage, TxDetail } from "../types";
+import type {
+  AddressSummary,
+  AssetAmount,
+  AssetOption,
+  ChainProvider,
+  HttpGetter,
+  Movement,
+  Transfer,
+  TransferPage,
+  TxDetail,
+} from "../types";
 
 /**
  * Tron via l'API publique TronGrid (v1). Clé gratuite facultative, envoyée dans l'en-tête
@@ -23,8 +33,10 @@ export function decodeTrc20Call(data: string, owner: string): { from: string; to
   const d = data.toLowerCase().replace(/^0x/, "");
   const word = (i: number) => d.slice(8 + i * 64, 8 + (i + 1) * 64);
   const addr = (w: string) => tronHexToBase58(`41${w.slice(24)}`);
-  if (d.startsWith("a9059cbb") && d.length >= 8 + 128) return { from: owner, to: addr(word(0)), raw: BigInt(`0x${word(1)}`).toString() };
-  if (d.startsWith("23b872dd") && d.length >= 8 + 192) return { from: addr(word(0)), to: addr(word(1)), raw: BigInt(`0x${word(2)}`).toString() };
+  if (d.startsWith("a9059cbb") && d.length >= 8 + 128)
+    return { from: owner, to: addr(word(0)), raw: BigInt(`0x${word(1)}`).toString() };
+  if (d.startsWith("23b872dd") && d.length >= 8 + 192)
+    return { from: addr(word(0)), to: addr(word(1)), raw: BigInt(`0x${word(2)}`).toString() };
   return null;
 }
 
@@ -80,7 +92,10 @@ export const tgTxPageSchema = z.object({
         blockNumber: z.number().optional(),
         block_timestamp: z.number().optional(),
         ret: z.array(z.object({ contractRet: z.string().optional() }).passthrough()).optional(),
-        raw_data: z.object({ contract: z.array(contractSchema) }).passthrough().optional(),
+        raw_data: z
+          .object({ contract: z.array(contractSchema) })
+          .passthrough()
+          .optional(),
       })
       .passthrough(),
   ),
@@ -98,7 +113,9 @@ export const tgTrc20PageSchema = z.object({
         to: z.string(),
         type: z.string().optional(),
         value: z.string(),
-        token_info: z.object({ symbol: z.string().optional(), address: z.string(), decimals: z.number().optional() }).passthrough(),
+        token_info: z
+          .object({ symbol: z.string().optional(), address: z.string(), decimals: z.number().optional() })
+          .passthrough(),
       })
       .passthrough(),
   ),
@@ -108,7 +125,8 @@ export const tgTrc20PageSchema = z.object({
 function parse<T>(schema: z.ZodType<T>, data: unknown, source: string): T {
   const r = schema.safeParse(data);
   if (!r.success) throw new UpstreamError(source, null, "réponse dans un format inattendu");
-  if ((r.data as { success?: boolean }).success === false) throw new UpstreamError(source, null, "requête refusée par la source");
+  if ((r.data as { success?: boolean }).success === false)
+    throw new UpstreamError(source, null, "requête refusée par la source");
   return r.data;
 }
 
@@ -188,23 +206,25 @@ export function parseTgTxPage(data: unknown, address: string, explorerBase: stri
 export function parseTgTrc20Page(data: unknown, address: string, explorerBase: string, source: string): TransferPage {
   const p = parse(tgTrc20PageSchema, data, source);
   // Seuls les événements « Transfer » déplacent des jetons (les « Approval » sont ignorés).
-  const items: Transfer[] = p.data.filter((t) => !t.type || t.type === "Transfer").map((t) => {
-    const d = dir(t.from, t.to, address);
-    return {
-      chain: "tron",
-      txid: t.transaction_id,
-      time: iso(t.block_timestamp),
-      blockHeight: null,
-      status: "confirmed",
-      direction: d,
-      asset: t.token_info.symbol || "jeton inconnu",
-      contract: t.token_info.address,
-      raw: /^\d+$/.test(t.value) ? t.value : "0",
-      decimals: t.token_info.decimals ?? 0,
-      counterparties: [d === "out" ? t.to : t.from].filter(Boolean),
-      explorerUrl: `${explorerBase}/transaction/${t.transaction_id}`,
-    };
-  });
+  const items: Transfer[] = p.data
+    .filter((t) => !t.type || t.type === "Transfer")
+    .map((t) => {
+      const d = dir(t.from, t.to, address);
+      return {
+        chain: "tron",
+        txid: t.transaction_id,
+        time: iso(t.block_timestamp),
+        blockHeight: null,
+        status: "confirmed",
+        direction: d,
+        asset: t.token_info.symbol || "jeton inconnu",
+        contract: t.token_info.address,
+        raw: /^\d+$/.test(t.value) ? t.value : "0",
+        decimals: t.token_info.decimals ?? 0,
+        counterparties: [d === "out" ? t.to : t.from].filter(Boolean),
+        explorerUrl: `${explorerBase}/transaction/${t.transaction_id}`,
+      };
+    });
   return { items, nextCursor: p.data.length > 0 ? (p.meta?.fingerprint ?? null) : null };
 }
 
@@ -230,32 +250,68 @@ export class TronGridProvider implements ChainProvider {
     const tx = z
       .object({
         txID: z.string(),
-        raw_data: z.object({
-          contract: z.array(z.object({ type: z.string(), parameter: z.object({ value: z.record(z.string(), z.unknown()) }).passthrough() }).passthrough()),
-          timestamp: z.number().optional(),
-        }).passthrough(),
+        raw_data: z
+          .object({
+            contract: z.array(
+              z
+                .object({
+                  type: z.string(),
+                  parameter: z.object({ value: z.record(z.string(), z.unknown()) }).passthrough(),
+                })
+                .passthrough(),
+            ),
+            timestamp: z.number().optional(),
+          })
+          .passthrough(),
         ret: z.array(z.object({ contractRet: z.string().optional() }).passthrough()).optional(),
       })
       .passthrough()
-      .safeParse(await http.getJson(this.url("/wallet/gettransactionbyid", {}), { ttlSeconds: 300, address: `tx:${hash}`, body: { value: hash } }));
+      .safeParse(
+        await http.getJson(this.url("/wallet/gettransactionbyid", {}), {
+          ttlSeconds: 300,
+          address: `tx:${hash}`,
+          body: { value: hash },
+        }),
+      );
     if (!tx.success) return null; // TronGrid répond {} pour une transaction inconnue
     const info = z
-      .object({ blockNumber: z.number().optional(), blockTimeStamp: z.number().optional(), fee: z.number().optional(), receipt: z.object({ result: z.string().optional() }).passthrough().optional() })
+      .object({
+        blockNumber: z.number().optional(),
+        blockTimeStamp: z.number().optional(),
+        fee: z.number().optional(),
+        receipt: z.object({ result: z.string().optional() }).passthrough().optional(),
+      })
       .passthrough()
-      .parse(await http.getJson(this.url("/wallet/gettransactioninfobyid", {}), { ttlSeconds: 300, address: `tx:${hash}`, body: { value: hash } }));
+      .parse(
+        await http.getJson(this.url("/wallet/gettransactioninfobyid", {}), {
+          ttlSeconds: 300,
+          address: `tx:${hash}`,
+          body: { value: hash },
+        }),
+      );
 
     const movements: Movement[] = [];
     for (const c of tx.data.raw_data.contract) {
       const v = c.parameter.value;
       const str = (k: string) => (typeof v[k] === "string" ? (v[k] as string) : null);
       if (c.type === "TransferContract" && typeof v.amount === "number") {
-        movements.push({ from: tronHexToBase58(str("owner_address") ?? ""), to: tronHexToBase58(str("to_address") ?? ""), asset: "TRX", contract: null, raw: String(v.amount), decimals: DECIMALS.TRX });
+        movements.push({
+          from: tronHexToBase58(str("owner_address") ?? ""),
+          to: tronHexToBase58(str("to_address") ?? ""),
+          asset: "TRX",
+          contract: null,
+          raw: String(v.amount),
+          decimals: DECIMALS.TRX,
+        });
       }
       if (c.type === "TriggerSmartContract") {
         const contract = tronHexToBase58(str("contract_address") ?? "");
         const t = decodeTrc20Call(str("data") ?? "", tronHexToBase58(str("owner_address") ?? ""));
         if (t) {
-          const known = contract === TRON_USDT.contract ? { asset: "USDT", decimals: TRON_USDT.decimals } : { asset: "jeton TRC-20", decimals: 0 };
+          const known =
+            contract === TRON_USDT.contract
+              ? { asset: "USDT", decimals: TRON_USDT.decimals }
+              : { asset: "jeton TRC-20", decimals: 0 };
           movements.push({ ...t, ...known, contract });
         }
       }
@@ -268,7 +324,8 @@ export class TronGridProvider implements ChainProvider {
       time: time ? new Date(time).toISOString() : null,
       blockHeight: info.blockNumber ?? null,
       status: info.blockNumber === undefined ? "pending" : ret && ret !== "SUCCESS" ? "failed" : "confirmed",
-      fee: info.fee !== undefined ? { asset: "TRX", contract: null, raw: String(info.fee), decimals: DECIMALS.TRX } : null,
+      fee:
+        info.fee !== undefined ? { asset: "TRX", contract: null, raw: String(info.fee), decimals: DECIMALS.TRX } : null,
       explorerUrl: `${this.explorerBase}/transaction/${tx.data.txID}`,
       movements,
       truncated: false,
@@ -282,14 +339,21 @@ export class TronGridProvider implements ChainProvider {
   }
 
   async getAddressSummary(address: string, http: HttpGetter): Promise<AddressSummary> {
-    const info = parseTgAccount(await http.getJson(this.url(`/v1/accounts/${address}`, {}), { ttlSeconds: 120, address }), this.sourceName);
+    const info = parseTgAccount(
+      await http.getJson(this.url(`/v1/accounts/${address}`, {}), { ttlSeconds: 120, address }),
+      this.sourceName,
+    );
     let lastSeen: string | null = null;
     if (info.exists) {
       const [txs, tts] = await Promise.all([
         this.getTransfers(address, { asset: "native", cursor: null }, http),
         this.getTransfers(address, { asset: "TRC20", cursor: null }, http),
       ]);
-      lastSeen = [txs.items[0]?.time, tts.items[0]?.time].filter((x): x is string => !!x).sort().at(-1) ?? null;
+      lastSeen =
+        [txs.items[0]?.time, tts.items[0]?.time]
+          .filter((x): x is string => !!x)
+          .sort()
+          .at(-1) ?? null;
     }
     const balances: AssetAmount[] = [
       { asset: "TRX", contract: null, raw: info.balanceSun, decimals: DECIMALS.TRX },
@@ -312,7 +376,11 @@ export class TronGridProvider implements ChainProvider {
     };
   }
 
-  async getTransfers(address: string, opts: { asset: string; cursor: string | null }, http: HttpGetter): Promise<TransferPage> {
+  async getTransfers(
+    address: string,
+    opts: { asset: string; cursor: string | null },
+    http: HttpGetter,
+  ): Promise<TransferPage> {
     const asset = this.assets.find((a) => a.id === opts.asset);
     if (!asset) throw new UpstreamError(this.sourceName, null, `actif inconnu « ${opts.asset} »`);
     if (opts.cursor !== null && !/^[A-Za-z0-9]{1,1000}$/.test(opts.cursor)) {

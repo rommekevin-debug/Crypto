@@ -13,7 +13,15 @@ describe("transaction → flux du graphe", () => {
   it("Tron USDT entrant : un flux exact, Établi", () => {
     const t = parseTgTrc20Page(trc20, TRX, "https://tronscan.org/#", "TronGrid").items[0];
     expect(transferToFlows(t, TRX)).toEqual([
-      expect.objectContaining({ kind: "transaction", from: "TJCVx7CpWQmahttvdbQAHpToEHMJhZcdk9", to: TRX, raw: "10000", asset: "USDT", decimals: 6, certainty: "etabli" }),
+      expect.objectContaining({
+        kind: "transaction",
+        from: "TJCVx7CpWQmahttvdbQAHpToEHMJhZcdk9",
+        to: TRX,
+        raw: "10000",
+        asset: "USDT",
+        decimals: 6,
+        certainty: "etabli",
+      }),
     ]);
   });
 
@@ -63,7 +71,12 @@ describe("disposition du graphe", () => {
     addedAt: time,
   });
   it("colonnes dans le sens des fonds, cycles tolérés, positions manuelles conservées", () => {
-    const flows = [f("A", "B", "2026-01-01T00:00:00Z"), f("B", "C", "2026-01-02T00:00:00Z"), f("A", "C", "2026-01-03T00:00:00Z"), f("C", "A", "2026-01-04T00:00:00Z")];
+    const flows = [
+      f("A", "B", "2026-01-01T00:00:00Z"),
+      f("B", "C", "2026-01-02T00:00:00Z"),
+      f("A", "C", "2026-01-03T00:00:00Z"),
+      f("C", "A", "2026-01-04T00:00:00Z"),
+    ];
     const n = layout(flows, { "tron:B": { x: 5, y: 6 } });
     const pos = Object.fromEntries(n.map((x) => [x.address, [x.x, x.y]]));
     expect(pos.A[0]).toBe(0);
@@ -110,7 +123,12 @@ describe("bouts de piste (suivi automatique)", () => {
     addedAt: time,
   });
   it("ne garde que les adresses sans sortie, la plus récente d'abord", () => {
-    const ends = looseEnds([g("A", "B", "2026-01-01T00:00:00Z"), g("B", "C", "2026-01-02T00:00:00Z"), g("B", "D", "2026-01-03T00:00:00Z"), g("A", "C", "2026-01-04T00:00:00Z")]);
+    const ends = looseEnds([
+      g("A", "B", "2026-01-01T00:00:00Z"),
+      g("B", "C", "2026-01-02T00:00:00Z"),
+      g("B", "D", "2026-01-03T00:00:00Z"),
+      g("A", "C", "2026-01-04T00:00:00Z"),
+    ]);
     expect(ends.map((f) => f.to)).toEqual(["C", "D"]);
   });
 });

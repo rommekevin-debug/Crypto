@@ -10,7 +10,17 @@ import { cn } from "@/lib/utils";
  * avant de voir la réponse ; rien n'est enregistré), puis la réponse. Passage d'une étape à l'autre en
  * glissement ; on peut revenir en arrière.
  */
-export function CaseStepper({ title, situation, question, answer }: { title: string; situation: ReactNode; question: ReactNode; answer: ReactNode }) {
+export function CaseStepper({
+  title,
+  situation,
+  question,
+  answer,
+}: {
+  title: string;
+  situation: ReactNode;
+  question: ReactNode;
+  answer: ReactNode;
+}) {
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
   const id = useId();
@@ -35,7 +45,12 @@ export function CaseStepper({ title, situation, question, answer }: { title: str
                 aria-current={k === step ? "step" : undefined}
                 className="flex size-7 items-center justify-center"
               >
-                <span className={cn("block h-1.5 rounded-full transition-[width,background-color] duration-300", k === step ? "w-5 bg-out" : k < step ? "w-1.5 bg-out/60" : "w-1.5 bg-foreground/20")} />
+                <span
+                  className={cn(
+                    "block h-1.5 rounded-full transition-[width,background-color] duration-300",
+                    k === step ? "w-5 bg-out" : k < step ? "w-1.5 bg-out/60" : "w-1.5 bg-foreground/20",
+                  )}
+                />
               </button>
             </li>
           ))}
@@ -51,10 +66,7 @@ export function CaseStepper({ title, situation, question, answer }: { title: str
             <p className="font-medium">{question}</p>
             <label className="block text-xs text-muted-foreground">
               Votre réponse (facultatif, pour réfléchir ; rien n&apos;est enregistré)
-              <textarea
-                rows={2}
-                className={cn(fieldClass, "min-h-0 mt-1 rounded-md p-2 text-sm text-foreground")}
-              />
+              <textarea rows={2} className={cn(fieldClass, "min-h-0 mt-1 rounded-md p-2 text-sm text-foreground")} />
             </label>
           </>
         )}
@@ -65,7 +77,11 @@ export function CaseStepper({ title, situation, question, answer }: { title: str
         )}
         <div className="flex flex-wrap items-center gap-2 pt-1">
           {step > 0 && (
-            <button type="button" onClick={() => to(step - 1)} className="min-h-10 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-muted">
+            <button
+              type="button"
+              onClick={() => to(step - 1)}
+              className="min-h-10 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-muted"
+            >
               ← Retour
             </button>
           )}
@@ -99,7 +115,13 @@ export function KeyFigure({ value }: { value: string }) {
     const [, pre, int, dec = "", post] = m;
     const target = Number(int.replace(/\D/g, "")) + (dec ? Number(`0.${dec}`) : 0);
     const isYear = /^(19|20)\d\d$/.test(int) && !dec && !pre.trim();
-    if (isYear || target === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof IntersectionObserver === "undefined") return;
+    if (
+      isYear ||
+      target === 0 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      typeof IntersectionObserver === "undefined"
+    )
+      return;
     const group = /[  ]/.test(int);
     const fmt = (v: number) => {
       const [a, b] = v.toFixed(dec.length).split(".");
@@ -169,28 +191,60 @@ export function ZoomableFigure({ caption, children }: { caption: string; childre
         className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-medium text-foreground shadow-sm active:scale-95"
         aria-label={`Agrandir le schéma : ${caption}`}
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          aria-hidden
+        >
           <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
         </svg>
         Agrandir
       </button>
       {open && (
-        <div role="dialog" aria-modal="true" aria-label={caption} className="palette-in fixed inset-0 z-[60] flex flex-col bg-card">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={caption}
+          className="palette-in fixed inset-0 z-[60] flex flex-col bg-card"
+        >
           <div className="flex items-center gap-2 border-b border-border px-3 py-2">
             <p className="min-w-0 flex-1 truncate text-sm font-medium">Schéma</p>
-            <button type="button" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} aria-label="Dézoomer" className="flex size-10 items-center justify-center rounded-lg border border-border text-lg">
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.max(1, z - 0.5))}
+              aria-label="Dézoomer"
+              className="flex size-10 items-center justify-center rounded-lg border border-border text-lg"
+            >
               −
             </button>
             <span className="mono w-10 text-center text-xs text-muted-foreground">{Math.round(zoom * 100)} %</span>
-            <button type="button" onClick={() => setZoom((z) => Math.min(4, z + 0.5))} aria-label="Zoomer" className="flex size-10 items-center justify-center rounded-lg border border-border text-lg">
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.min(4, z + 0.5))}
+              aria-label="Zoomer"
+              className="flex size-10 items-center justify-center rounded-lg border border-border text-lg"
+            >
               +
             </button>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Fermer" className="flex size-10 items-center justify-center rounded-lg text-lg text-muted-foreground">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Fermer"
+              className="flex size-10 items-center justify-center rounded-lg text-lg text-muted-foreground"
+            >
               ✕
             </button>
           </div>
           <div className="dot-grid min-h-0 flex-1 overflow-auto [touch-action:pan-x_pan-y_pinch-zoom]">
-            <div className="p-4 transition-[width] duration-200 [&_svg]:h-auto [&_svg]:w-full" style={{ width: `${zoom * 100}%`, minWidth: "100%" }}>
+            <div
+              className="p-4 transition-[width] duration-200 [&_svg]:h-auto [&_svg]:w-full"
+              style={{ width: `${zoom * 100}%`, minWidth: "100%" }}
+            >
               {children}
             </div>
           </div>

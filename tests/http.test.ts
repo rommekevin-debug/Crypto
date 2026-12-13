@@ -27,10 +27,10 @@ describe("temporisation progressive", () => {
   it("réessaie après un 429 en doublant le délai, puis réussit", async () => {
     const delays: number[] = [];
     let n = 0;
-    const res = await fetchWithBackoff(
-      async () => (++n < 3 ? new Response("", { status: 429 }) : new Response("ok")),
-      { source: "test", sleep: async (ms) => void delays.push(ms) },
-    );
+    const res = await fetchWithBackoff(async () => (++n < 3 ? new Response("", { status: 429 }) : new Response("ok")), {
+      source: "test",
+      sleep: async (ms) => void delays.push(ms),
+    });
     expect(await res.text()).toBe("ok");
     expect(delays).toEqual([1000, 2000]);
   });
@@ -46,41 +46,63 @@ describe("temporisation progressive", () => {
   });
 
   it("abandonne avec un message clair après plusieurs refus", async () => {
-    const p = fetchWithBackoff(async () => new Response("", { status: 429 }), { source: "mempool.space", sleep: noSleep });
+    const p = fetchWithBackoff(async () => new Response("", { status: 429 }), {
+      source: "mempool.space",
+      sleep: noSleep,
+    });
     await expect(p).rejects.toBeInstanceOf(RateLimitedError);
     await expect(p).rejects.toThrow(/mempool\.space.*limite.*Patientez/);
   });
 
   it("détection de limite non standard (ex. 403 TronGrid)", async () => {
     let n = 0;
-    const res = await fetchWithBackoff(async () => (++n < 2 ? new Response("frequency limit", { status: 403 }) : new Response("ok")), {
-      source: "t",
-      sleep: noSleep,
-      isRateLimited: (r) => r.status === 403,
-    });
+    const res = await fetchWithBackoff(
+      async () => (++n < 2 ? new Response("frequency limit", { status: 403 }) : new Response("ok")),
+      {
+        source: "t",
+        sleep: noSleep,
+        isRateLimited: (r) => r.status === 403,
+      },
+    );
     expect(res.status).toBe(200);
   });
 
   it("erreur 500 passagère (constatée sur Blockscout) : nouvel essai", async () => {
     let n = 0;
-    const res = await fetchWithBackoff(async () => (++n < 2 ? new Response("Internal server error", { status: 500 }) : new Response("ok")), {
-      source: "t",
-      sleep: noSleep,
-    });
+    const res = await fetchWithBackoff(
+      async () => (++n < 2 ? new Response("Internal server error", { status: 500 }) : new Response("ok")),
+      {
+        source: "t",
+        sleep: noSleep,
+      },
+    );
     expect(res.status).toBe(200);
   });
 
   it("erreur 500 persistante : la réponse d'erreur est rendue après les essais", async () => {
     let n = 0;
-    const res = await fetchWithBackoff(async () => (n++, new Response("", { status: 500 })), { source: "t", sleep: noSleep });
+    const res = await fetchWithBackoff(async () => (n++, new Response("", { status: 500 })), {
+      source: "t",
+      sleep: noSleep,
+    });
     expect(res.status).toBe(500);
     expect(n).toBe(4);
   });
 
   it("filtre TronGrid : 403 « frequency limit » = limite, autre 403 = refus", async () => {
     const isLimited = async (res: Response) => res.status === 403 && /frequency|limit/i.test(await res.clone().text());
-    await expect(fetchWithBackoff(async () => new Response("frequency limit exceeded", { status: 403 }), { source: "TronGrid", sleep: noSleep, isRateLimited: isLimited })).rejects.toBeInstanceOf(RateLimitedError);
-    const r = await fetchWithBackoff(async () => new Response("forbidden", { status: 403 }), { source: "TronGrid", sleep: noSleep, isRateLimited: isLimited });
+    await expect(
+      fetchWithBackoff(async () => new Response("frequency limit exceeded", { status: 403 }), {
+        source: "TronGrid",
+        sleep: noSleep,
+        isRateLimited: isLimited,
+      }),
+    ).rejects.toBeInstanceOf(RateLimitedError);
+    const r = await fetchWithBackoff(async () => new Response("forbidden", { status: 403 }), {
+      source: "TronGrid",
+      sleep: noSleep,
+      isRateLimited: isLimited,
+    });
     expect(r.status).toBe(403);
     expect(await r.text()).toBe("forbidden");
   });
@@ -95,17 +117,25 @@ describe("file d'attente par source", () => {
   it("espace les requêtes d'au moins l'intervalle minimal", async () => {
     let clock = 0;
     const waits: number[] = [];
-    const q = new ProviderQueue(250, async (ms) => {
-      waits.push(ms);
-      clock += ms;
-    }, () => clock);
+    const q = new ProviderQueue(
+      250,
+      async (ms) => {
+        waits.push(ms);
+        clock += ms;
+      },
+      () => clock,
+    );
     await Promise.all([q.run(async () => 1), q.run(async () => 2), q.run(async () => 3)]);
     expect(waits).toEqual([250, 250]);
   });
 
   it("une erreur ne bloque pas la file", async () => {
     const q = new ProviderQueue(0, noSleep);
-    await expect(q.run(async () => { throw new Error("x"); })).rejects.toThrow("x");
+    await expect(
+      q.run(async () => {
+        throw new Error("x");
+      }),
+    ).rejects.toThrow("x");
     await expect(q.run(async () => "suite")).resolves.toBe("suite");
   });
 });
@@ -135,7 +165,12 @@ describe("client HTTP : cache, archive et journal d'audit", () => {
     expect(netCalls).toBe(1);
     expect(archive.get(sha256Hex(body))).toBe(body);
     expect(audit).toHaveLength(2);
-    expect(audit[0]).toMatchObject({ fromCache: false, httpStatus: 200, responseSha256: sha256Hex(body), address: "addr" });
+    expect(audit[0]).toMatchObject({
+      fromCache: false,
+      httpStatus: 200,
+      responseSha256: sha256Hex(body),
+      address: "addr",
+    });
     expect(audit[1]).toMatchObject({ fromCache: true, responseSha256: sha256Hex(body) });
     // La clé d'API n'apparaît jamais dans ce qui est stocké.
     expect(JSON.stringify(audit)).not.toContain("SECRET");
@@ -153,7 +188,9 @@ describe("client HTTP : cache, archive et journal d'audit", () => {
       sleep: noSleep,
       fetchImpl: (async () => new Response('{"message":"Not found"}', { status: 404 })) as typeof fetch,
     });
-    await expect(http.getJson("https://api.test/y", { ttlSeconds: 1, address: "a" })).rejects.toBeInstanceOf(UpstreamNotFoundError);
+    await expect(http.getJson("https://api.test/y", { ttlSeconds: 1, address: "a" })).rejects.toBeInstanceOf(
+      UpstreamNotFoundError,
+    );
     expect(audit[0].httpStatus).toBe(404);
   });
 
@@ -169,9 +206,11 @@ describe("client HTTP : cache, archive et journal d'audit", () => {
 describe("Messages d'erreur des sources : toujours en français", () => {
   it("traduit les cas connus et masque l'anglais inconnu", async () => {
     const { frenchDetail, UpstreamError } = await import("@/lib/http/errors");
-    expect(frenchDetail('Transaction version (1) is not supported by the requesting client. Please try the request again with the following configuration parameter: "maxSupportedTransactionVersion": 1')).toBe(
-      "format de donnée non pris en charge par la source",
-    );
+    expect(
+      frenchDetail(
+        'Transaction version (1) is not supported by the requesting client. Please try the request again with the following configuration parameter: "maxSupportedTransactionVersion": 1',
+      ),
+    ).toBe("format de donnée non pris en charge par la source");
     expect(frenchDetail("Max rate limit reached")).toBe("limite de requêtes de la source atteinte");
     expect(frenchDetail("Invalid API Key")).toBe("clé d'accès absente, invalide ou refusée");
     expect(frenchDetail("Something odd happened to the node")).toBe("erreur technique signalée par la source");

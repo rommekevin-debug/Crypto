@@ -9,6 +9,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "verify:live": "tsx scripts/verify-live.mts"
@@ -37,6 +39,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "fake-indexeddb": "^6.2.8",
+    "prettier": "3.10.2",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",

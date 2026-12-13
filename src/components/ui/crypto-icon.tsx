@@ -12,14 +12,35 @@ import { cn } from "@/lib/utils";
  * - jamais dans les PV, réquisitions ou PDF.
  */
 
-const NATIVE_TOKEN: Record<string, string> = { BTC: "btc", LTC: "ltc", ETH: "eth", POL: "pol", BNB: "bnb", TRX: "trx", SOL: "sol", AVAX: "avax", DOGE: "doge", BCH: "bch", ZEC: "zec", XRP: "xrp", TON: "ton" };
+const NATIVE_TOKEN: Record<string, string> = {
+  BTC: "btc",
+  LTC: "ltc",
+  ETH: "eth",
+  POL: "pol",
+  BNB: "bnb",
+  TRX: "trx",
+  SOL: "sol",
+  AVAX: "avax",
+  DOGE: "doge",
+  BCH: "bch",
+  ZEC: "zec",
+  XRP: "xrp",
+  TON: "ton",
+};
 
 const ring = "shrink-0 rounded-full ring-1 ring-border";
 
 export function ChainIcon({ chain, size = 16, className }: { chain: Chain; size?: number; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- petite icône SVG locale, mise en cache par le service worker
-    <img src={cryptoSrc(`chain-${chain}`)} alt="" width={size} height={size} className={cn(ring, className)} aria-hidden />
+    <img
+      src={cryptoSrc(`chain-${chain}`)}
+      alt=""
+      width={size}
+      height={size}
+      className={cn(ring, className)}
+      aria-hidden
+    />
   );
 }
 
@@ -29,7 +50,14 @@ export type OtherCoin = "xmr" | "arrr";
 export function CoinIcon({ coin, size = 16, className }: { coin: OtherCoin; size?: number; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- petite icône SVG locale
-    <img src={cryptoSrc(`token-${coin}`)} alt="" width={size} height={size} className={cn(ring, className)} aria-hidden />
+    <img
+      src={cryptoSrc(`token-${coin}`)}
+      alt=""
+      width={size}
+      height={size}
+      className={cn(ring, className)}
+      aria-hidden
+    />
   );
 }
 
@@ -66,8 +94,17 @@ export function AssetIcon({
     token = s ? s.toLowerCase() : null;
   }
   if (token) {
-    // eslint-disable-next-line @next/next/no-img-element -- petite icône SVG locale
-    return <img src={cryptoSrc(`token-${token}`)} alt="" width={size} height={size} className={cn(ring, className)} aria-hidden />;
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- petite icône SVG locale
+      <img
+        src={cryptoSrc(`token-${token}`)}
+        alt=""
+        width={size}
+        height={size}
+        className={cn(ring, className)}
+        aria-hidden
+      />
+    );
   }
   const letter = (asset.trim()[0] ?? "?").toUpperCase();
   return (

@@ -55,9 +55,12 @@ async function get(url: string): Promise<string> {
 /** Date du dernier changement d'un fichier dans un dépôt GitHub public (null si l'API ne répond pas). */
 async function lastCommit(repo: string, branch: string, path: string): Promise<string | null> {
   try {
-    const res = await fetch(`https://api.github.com/repos/${repo}/commits?sha=${branch}&path=${encodeURIComponent(path)}&per_page=1`, {
-      headers: { "user-agent": "kryptoflux-import-labels", accept: "application/vnd.github+json" },
-    });
+    const res = await fetch(
+      `https://api.github.com/repos/${repo}/commits?sha=${branch}&path=${encodeURIComponent(path)}&per_page=1`,
+      {
+        headers: { "user-agent": "kryptoflux-import-labels", accept: "application/vnd.github+json" },
+      },
+    );
     if (!res.ok) return null;
     const [c] = (await res.json()) as { commit?: { committer?: { date?: string } } }[];
     return c?.commit?.committer?.date?.slice(0, 10) ?? null;
@@ -71,7 +74,11 @@ const rows: CommunityRow[] = [];
 const COMMON = { fetchedAt: now, certainty: "probable" as const, provenanceVerified: false };
 
 /** Une source injoignable n'empêche pas les autres d'être publiées ; dawsbot (la plus riche) est obligatoire. */
-async function source(meta: Omit<LabelSource, "count" | "sha256" | "fetchedAt" | "certainty" | "provenanceVerified">, parse: (text: string) => CommunityRow[], required = false) {
+async function source(
+  meta: Omit<LabelSource, "count" | "sha256" | "fetchedAt" | "certainty" | "provenanceVerified">,
+  parse: (text: string) => CommunityRow[],
+  required = false,
+) {
   try {
     const text = await get(meta.url);
     const r = parse(text);
@@ -126,21 +133,50 @@ for (const [dir, explorer, net] of EXPLORERS) {
 
 // 3. Forta labelled-datasets
 const FORTA = `${RAW}/forta-network/labelled-datasets/main/labels`;
-const FORTA_NOTE = "Jeu de données de la fondation Forta (2023), repris en partie d'Etherscan. Provenance non vérifiée : à confirmer par réquisition.";
+const FORTA_NOTE =
+  "Jeu de données de la fondation Forta (2023), repris en partie d'Etherscan. Provenance non vérifiée : à confirmer par réquisition.";
 await source(
-  { id: "forta-phishing", name: "Forta — adresses d'hameçonnage", url: `${FORTA}/1/phishing_scams.csv`, licence: "MIT", publishedAt: "2023", note: FORTA_NOTE },
+  {
+    id: "forta-phishing",
+    name: "Forta — adresses d'hameçonnage",
+    url: `${FORTA}/1/phishing_scams.csv`,
+    licence: "MIT",
+    publishedAt: "2023",
+    note: FORTA_NOTE,
+  },
   (t) => parseFortaPhishing(t, "forta-phishing"),
 );
 await source(
-  { id: "forta-malicious", name: "Forta — étiquettes malveillantes", url: `${FORTA}/1/etherscan_malicious_labels.csv`, licence: "MIT", publishedAt: "2023", note: FORTA_NOTE },
+  {
+    id: "forta-malicious",
+    name: "Forta — étiquettes malveillantes",
+    url: `${FORTA}/1/etherscan_malicious_labels.csv`,
+    licence: "MIT",
+    publishedAt: "2023",
+    note: FORTA_NOTE,
+  },
   (t) => parseFortaPhishing(t, "forta-malicious"),
 );
 await source(
-  { id: "forta-contracts", name: "Forta — contrats malveillants et leurs créateurs (Ethereum)", url: `${FORTA}/1/malicious_smart_contracts.csv`, licence: "MIT", publishedAt: "2023", note: FORTA_NOTE },
+  {
+    id: "forta-contracts",
+    name: "Forta — contrats malveillants et leurs créateurs (Ethereum)",
+    url: `${FORTA}/1/malicious_smart_contracts.csv`,
+    licence: "MIT",
+    publishedAt: "2023",
+    note: FORTA_NOTE,
+  },
   (t) => parseFortaContracts(t, "ethereum", "forta-contracts"),
 );
 await source(
-  { id: "forta-contracts-optimism", name: "Forta — contrats malveillants et leurs créateurs (Optimism)", url: `${FORTA}/10/malicious_smart_contracts.csv`, licence: "MIT", publishedAt: "2023", note: FORTA_NOTE },
+  {
+    id: "forta-contracts-optimism",
+    name: "Forta — contrats malveillants et leurs créateurs (Optimism)",
+    url: `${FORTA}/10/malicious_smart_contracts.csv`,
+    licence: "MIT",
+    publishedAt: "2023",
+    note: FORTA_NOTE,
+  },
   (t) => parseFortaContracts(t, "optimism", "forta-contracts-optimism"),
 );
 
@@ -199,5 +235,7 @@ const manifest: CommunityManifest = communityManifestSchema.parse({
 writeFileSync(join(out, "etiquettes.json"), JSON.stringify(manifest, null, 1));
 const perNet = new Map<string, number>();
 for (const r of unique) perNet.set(r[0], (perNet.get(r[0]) ?? 0) + 1);
-console.log(`Total : ${unique.length} étiquettes (${rows.length - unique.length} doublons écartés), plus grosse tranche ${(biggest / 1024).toFixed(1)} ko`);
+console.log(
+  `Total : ${unique.length} étiquettes (${rows.length - unique.length} doublons écartés), plus grosse tranche ${(biggest / 1024).toFixed(1)} ko`,
+);
 console.log([...perNet].map(([n, c]) => `${n} ${c}`).join(", "));

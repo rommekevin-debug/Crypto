@@ -24,11 +24,31 @@ function chainChips(half: 0 | 1) {
 }
 
 const VISITE: TourStep[] = [
-  { target: '[data-tour="recherche"]', title: "Rechercher une adresse", text: "Collez ici l'adresse ou le numéro de transaction (txid) donné par la victime. Le réseau est reconnu automatiquement." },
-  { target: '[data-tour="qr"]', title: "Photo, capture ou QR code", text: "Touchez cette icône pour lire un QR code ou une adresse écrite sur une photo. La lecture se fait dans le téléphone." },
-  { target: '[data-tour="tableau"]', title: "Votre tableau de bord", text: "Dernières recherches, adresses surveillées, dossiers et progression du cours, d'un coup d'œil." },
-  { target: '[data-tour="procedure"]', title: "Aide à la procédure", text: "Trames de PV pré-remplies avec les adresses du dossier, ou vierges." },
-  { target: '[data-tour="menu"]', title: "Toutes les rubriques", text: "Ce menu mène aux dossiers, au graphe, à la surveillance, à la procédure, au cours et à l'aide." },
+  {
+    target: '[data-tour="recherche"]',
+    title: "Rechercher une adresse",
+    text: "Collez ici l'adresse ou le numéro de transaction (txid) donné par la victime. Le réseau est reconnu automatiquement.",
+  },
+  {
+    target: '[data-tour="qr"]',
+    title: "Photo, capture ou QR code",
+    text: "Touchez cette icône pour lire un QR code ou une adresse écrite sur une photo. La lecture se fait dans le téléphone.",
+  },
+  {
+    target: '[data-tour="tableau"]',
+    title: "Votre tableau de bord",
+    text: "Dernières recherches, adresses surveillées, dossiers et progression du cours, d'un coup d'œil.",
+  },
+  {
+    target: '[data-tour="procedure"]',
+    title: "Aide à la procédure",
+    text: "Trames de PV pré-remplies avec les adresses du dossier, ou vierges.",
+  },
+  {
+    target: '[data-tour="menu"]',
+    title: "Toutes les rubriques",
+    text: "Ce menu mène aux dossiers, au graphe, à la surveillance, à la procédure, au cours et à l'aide.",
+  },
 ];
 
 export default function Home() {
@@ -50,7 +70,9 @@ export default function Home() {
           <SearchForm />
         </div>
         <div className="desk:w-full">
-          <p className="eyebrow mb-2" data-net-end>Blockchains prises en charge</p>
+          <p className="eyebrow mb-2" data-net-end>
+            Blockchains prises en charge
+          </p>
           <div className="-mx-4 space-y-2 sm:mx-0">
             <LogoMarquee label="Blockchains prises en charge (1 sur 2)" items={chainChips(0)} />
             <LogoMarquee label="Blockchains prises en charge (2 sur 2)" items={chainChips(1)} reverse />
@@ -80,7 +102,14 @@ export default function Home() {
         <div className="space-y-5">
           <Dashboard />
 
-          <LinkCard href="/procedure" data-tour="procedure" icon={IconDoc} tone="var(--out)" title="Aide à la procédure" className="-mt-3">
+          <LinkCard
+            href="/procedure"
+            data-tour="procedure"
+            icon={IconDoc}
+            tone="var(--out)"
+            title="Aide à la procédure"
+            className="-mt-3"
+          >
             Trames de PV pré-remplies ou vierges.
           </LinkCard>
         </div>

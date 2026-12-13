@@ -8,7 +8,16 @@ import { CHAINS, type Chain } from "@/lib/chains/types";
  * Chaque source garde sa provenance : URL, licence, date de récupération, empreinte SHA-256.
  */
 
-export const LABEL_CATEGORIES = ["sanction", "plateforme", "arnaque", "melangeur", "pont", "echange", "jeux", "autre"] as const;
+export const LABEL_CATEGORIES = [
+  "sanction",
+  "plateforme",
+  "arnaque",
+  "melangeur",
+  "pont",
+  "echange",
+  "jeux",
+  "autre",
+] as const;
 export type LabelCategory = (typeof LABEL_CATEGORIES)[number];
 export const CERTAINTIES = ["etabli", "probable", "hypothese"] as const;
 
@@ -30,7 +39,14 @@ export const labelSourceSchema = z.object({
 export type LabelSource = z.infer<typeof labelSourceSchema>;
 
 /** [blockchain, adresse normalisée, libellé, catégorie, id de la source, référence dans la source] */
-export const labelRowSchema = z.tuple([z.enum(CHAINS), z.string(), z.string(), z.enum(LABEL_CATEGORIES), z.string(), z.string().nullable()]);
+export const labelRowSchema = z.tuple([
+  z.enum(CHAINS),
+  z.string(),
+  z.string(),
+  z.enum(LABEL_CATEGORIES),
+  z.string(),
+  z.string().nullable(),
+]);
 export type LabelRow = z.infer<typeof labelRowSchema>;
 
 export const labelsFileSchema = z.object({
@@ -66,7 +82,18 @@ const tag = (xml: string, name: string) => {
 };
 
 /** Monnaie déclarée par l'OFAC → blockchain attendue (null : déduite du format de l'adresse). */
-const OFAC_CURRENCY: Record<string, Chain | null> = { XBT: "bitcoin", LTC: "litecoin", ETH: "ethereum", TRX: "tron", SOL: "solana", USDT: null, USDC: null, ARB: null, BSC: null, ETC: null };
+const OFAC_CURRENCY: Record<string, Chain | null> = {
+  XBT: "bitcoin",
+  LTC: "litecoin",
+  ETH: "ethereum",
+  TRX: "tron",
+  SOL: "solana",
+  USDT: null,
+  USDC: null,
+  ARB: null,
+  BSC: null,
+  ETC: null,
+};
 
 export interface OfacResult {
   publishedAt: string | null;
@@ -99,7 +126,8 @@ export function parseOfacSdn(xml: string): OfacResult {
       const value = tag(id, "idNumber") ?? "";
       if (!(currency in OFAC_CURRENCY)) continue; // autres blockchains (XMR, ZEC…) : non prises en charge
       const expected = OFAC_CURRENCY[currency] ?? undefined;
-      const n = (expected === "litecoin" ? normalize(`litecoin:${value}`) : normalize(value, expected)) ?? normalize(value);
+      const n =
+        (expected === "litecoin" ? normalize(`litecoin:${value}`) : normalize(value, expected)) ?? normalize(value);
       if (!n) {
         rejected.push({ currency, value, uid });
         continue;
@@ -114,7 +142,14 @@ export function parseOfacSdn(xml: string): OfacResult {
           : OFAC_CURRENCY[currency] === null
             ? ` — adresse déclarée en ${currency}`
             : "";
-      rows.push([n.chain, n.address, `${name} (programme ${programs.join(", ") || "?"})${declared}`, "sanction", "ofac-sdn", `SDN uid ${uid}`]);
+      rows.push([
+        n.chain,
+        n.address,
+        `${name} (programme ${programs.join(", ") || "?"})${declared}`,
+        "sanction",
+        "ofac-sdn",
+        `SDN uid ${uid}`,
+      ]);
     }
   }
   return { publishedAt, rows, rejected };

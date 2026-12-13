@@ -5,7 +5,11 @@ import { buttonVariants } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
-const COPIED = { Adresse: "Adresse copiée", Txid: "Identifiant de transaction (txid) copié", Texte: "Texte copié" } as const;
+const COPIED = {
+  Adresse: "Adresse copiée",
+  Txid: "Identifiant de transaction (txid) copié",
+  Texte: "Texte copié",
+} as const;
 type What = keyof typeof COPIED;
 
 export async function copy(text: string, what: What): Promise<boolean> {

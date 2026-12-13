@@ -24,7 +24,13 @@ const SELECT = fieldClass;
  * Lecture du fragment posé par une fiche d'adresse :
  * « #gel:USDT:réseau:adresse » (demande de gel) ou « #plateforme:Nom:réseau:adresse » (transaction avec une plateforme repérée).
  */
-function readHash(): { kind: "gel" | "plateforme"; asset?: "USDT" | "USDC"; recipient?: string; chain: Chain; address: string } | null {
+function readHash(): {
+  kind: "gel" | "plateforme";
+  asset?: "USDT" | "USDC";
+  recipient?: string;
+  chain: Chain;
+  address: string;
+} | null {
   const h = decodeURIComponent(window.location.hash);
   const g = /^#gel:(USDT|USDC):(.+)$/.exec(h);
   const p = /^#plateforme:([^:]{1,60}):(.+)$/.exec(h);
@@ -32,7 +38,9 @@ function readHash(): { kind: "gel" | "plateforme"; asset?: "USDT" | "USDC"; reci
   if (!m) return null;
   const d = detectAddress(m[2]);
   if (!d.ok) return null;
-  return g ? { kind: "gel", asset: m[1] as "USDT" | "USDC", chain: d.chain, address: d.address } : { kind: "plateforme", recipient: m[1].trim(), chain: d.chain, address: d.address };
+  return g
+    ? { kind: "gel", asset: m[1] as "USDT" | "USDC", chain: d.chain, address: d.address }
+    : { kind: "plateforme", recipient: m[1].trim(), chain: d.chain, address: d.address };
 }
 
 export function RequisitionView() {
@@ -50,7 +58,10 @@ export function RequisitionView() {
     return () => clearTimeout(t);
   }, []);
 
-  const list = useMemo(() => candidates(project, fromHash && { chain: fromHash.chain, address: fromHash.address }), [project, fromHash]);
+  const list = useMemo(
+    () => candidates(project, fromHash && { chain: fromHash.chain, address: fromHash.address }),
+    [project, fromHash],
+  );
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const selected = picked ?? new Set(list.filter((c) => c.suggested).map((c) => c.ref));
 
@@ -95,76 +106,95 @@ export function RequisitionView() {
   return (
     <div className="space-y-5 desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] desk:items-start desk:gap-6 desk:space-y-0">
       <div className="space-y-5">
-      <Card>
-        <CardTitle icon={IconDoc}>Quelle demande ?</CardTitle>
-        <div role="radiogroup" aria-label="Type de demande" className="grid gap-2 sm:grid-cols-2">
-          {(
-            [
-              ["plateforme", "Identifier le client d'une plateforme", "Les fonds sont arrivés sur une adresse de dépôt (Binance, OKX…) : la plateforme connaît son titulaire."],
-              ["gel", "Faire geler des USDT / USDC", "Les jetons sont encore sur l'adresse : Tether ou Circle peuvent les bloquer."],
-            ] as const
-          ).map(([k, title, hint]) => (
-            <button
-              key={k}
-              type="button"
-              role="radio"
-              aria-checked={effectiveKind === k}
-              onClick={() => setKind(k)}
-              className={choiceClass(effectiveKind === k, "p-3")}
-            >
-              <span className="block text-sm font-medium">{title}</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>
-            </button>
-          ))}
-        </div>
-        {effectiveKind === "gel" && (
-          <label className={`${FIELD} mt-3`}>
-            <span>Jeton à geler</span>
-            <select className={SELECT} value={effectiveAsset} onChange={(e) => setAsset(e.target.value as "USDT" | "USDC")}>
-              <option value="USDT">USDT (Tether)</option>
-              <option value="USDC">USDC (Circle)</option>
-            </select>
-          </label>
-        )}
-      </Card>
+        <Card>
+          <CardTitle icon={IconDoc}>Quelle demande ?</CardTitle>
+          <div role="radiogroup" aria-label="Type de demande" className="grid gap-2 sm:grid-cols-2">
+            {(
+              [
+                [
+                  "plateforme",
+                  "Identifier le client d'une plateforme",
+                  "Les fonds sont arrivés sur une adresse de dépôt (Binance, OKX…) : la plateforme connaît son titulaire.",
+                ],
+                [
+                  "gel",
+                  "Faire geler des USDT / USDC",
+                  "Les jetons sont encore sur l'adresse : Tether ou Circle peuvent les bloquer.",
+                ],
+              ] as const
+            ).map(([k, title, hint]) => (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={effectiveKind === k}
+                onClick={() => setKind(k)}
+                className={choiceClass(effectiveKind === k, "p-3")}
+              >
+                <span className="block text-sm font-medium">{title}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>
+              </button>
+            ))}
+          </div>
+          {effectiveKind === "gel" && (
+            <label className={`${FIELD} mt-3`}>
+              <span>Jeton à geler</span>
+              <select
+                className={SELECT}
+                value={effectiveAsset}
+                onChange={(e) => setAsset(e.target.value as "USDT" | "USDC")}
+              >
+                <option value="USDT">USDT (Tether)</option>
+                <option value="USDC">USDC (Circle)</option>
+              </select>
+            </label>
+          )}
+        </Card>
 
-      <Card>
-        <CardTitle icon={IconWallet}>Adresses visées</CardTitle>
-        {!ready ? (
-          <p className="text-sm text-muted-foreground">Chargement du dossier…</p>
-        ) : list.length === 0 && !fromHash ? (
-          <p className="text-sm text-muted-foreground">
-            Aucune adresse dans le dossier ouvert. Consultez les adresses depuis la <Link href="/">recherche</Link> : elles
-            apparaîtront ici, avec les transactions ajoutées au graphe.
-          </p>
-        ) : (
-          <>
-            <p className="mb-2 text-xs text-muted-foreground">
-              Cochées d&apos;office : adresses étiquetées « plateforme » dans le dossier{fromHash ? " et l'adresse d'où vous venez" : ""}. Les
-              transactions listées sous chaque adresse sont celles du graphe qui y arrivent.
+        <Card>
+          <CardTitle icon={IconWallet}>Adresses visées</CardTitle>
+          {!ready ? (
+            <p className="text-sm text-muted-foreground">Chargement du dossier…</p>
+          ) : list.length === 0 && !fromHash ? (
+            <p className="text-sm text-muted-foreground">
+              Aucune adresse dans le dossier ouvert. Consultez les adresses depuis la <Link href="/">recherche</Link> :
+              elles apparaîtront ici, avec les transactions ajoutées au graphe.
             </p>
-            <ul className="divide-y divide-border rounded-lg border border-border">
-              {list.map((c) => (
-                <li key={c.ref}>
-                  <label className="flex cursor-pointer items-start gap-3 px-3 py-2.5 text-sm">
-                    <input type="checkbox" className={cn(checkClass, "mt-0.5")} checked={selected.has(c.ref)} onChange={() => toggle(c.ref)} />
-                    <span className="min-w-0 flex-1">
-                      <span className="mono block truncate" title={c.item.address}>
-                        {short(c.item.address, 10)}
+          ) : (
+            <>
+              <p className="mb-2 text-xs text-muted-foreground">
+                Cochées d&apos;office : adresses étiquetées « plateforme » dans le dossier
+                {fromHash ? " et l'adresse d'où vous venez" : ""}. Les transactions listées sous chaque adresse sont
+                celles du graphe qui y arrivent.
+              </p>
+              <ul className="divide-y divide-border rounded-lg border border-border">
+                {list.map((c) => (
+                  <li key={c.ref}>
+                    <label className="flex cursor-pointer items-start gap-3 px-3 py-2.5 text-sm">
+                      <input
+                        type="checkbox"
+                        className={cn(checkClass, "mt-0.5")}
+                        checked={selected.has(c.ref)}
+                        onChange={() => toggle(c.ref)}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="mono block truncate" title={c.item.address}>
+                          {short(c.item.address, 10)}
+                        </span>
+                        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <ChainIcon chain={c.item.chain} size={14} />
+                          {CHAIN_LABELS[c.item.chain]}
+                          {c.label ? ` · ${c.label}` : ""} · {c.item.movements.length} transaction
+                          {c.item.movements.length > 1 ? "s" : ""}
+                        </span>
                       </span>
-                      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <ChainIcon chain={c.item.chain} size={14} />
-                        {CHAIN_LABELS[c.item.chain]}
-                        {c.label ? ` · ${c.label}` : ""} · {c.item.movements.length} transaction{c.item.movements.length > 1 ? "s" : ""}
-                      </span>
-                    </span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </Card>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </Card>
       </div>
 
       <Card>
@@ -196,20 +226,32 @@ export function RequisitionView() {
           </label>
           <label className={FIELD}>
             <span>Unité</span>
-            <Input value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })} placeholder="Brigade, adresse, courriel" />
+            <Input
+              value={f.unit}
+              onChange={(e) => setF({ ...f, unit: e.target.value })}
+              placeholder="Brigade, adresse, courriel"
+            />
           </label>
           <label className={FIELD}>
             <span>Officier de police judiciaire</span>
-            <Input value={f.officer} onChange={(e) => setF({ ...f, officer: e.target.value })} placeholder="Grade, nom" />
+            <Input
+              value={f.officer}
+              onChange={(e) => setF({ ...f, officer: e.target.value })}
+              placeholder="Grade, nom"
+            />
           </label>
           <label className={`${FIELD} sm:col-span-2`}>
             <span>Infraction</span>
-            <Input value={f.offence} onChange={(e) => setF({ ...f, offence: e.target.value })} placeholder="ex. escroquerie en bande organisée" />
+            <Input
+              value={f.offence}
+              onChange={(e) => setF({ ...f, offence: e.target.value })}
+              placeholder="ex. escroquerie en bande organisée"
+            />
           </label>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          Les articles cités sont indicatifs : vérifiez-les avec vos modèles et votre magistrat. Rien de ce que vous saisissez ici n&apos;est
-          envoyé ni enregistré.
+          Les articles cités sont indicatifs : vérifiez-les avec vos modèles et votre magistrat. Rien de ce que vous
+          saisissez ici n&apos;est envoyé ni enregistré.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <div role="radiogroup" aria-label="Langue" className="inline-flex rounded-lg border border-border p-0.5">
@@ -241,7 +283,11 @@ export function RequisitionView() {
             Télécharger (.txt)
           </Button>
         </div>
-        <pre tabIndex={0} aria-label="Projet de réquisition" className="mono mt-3 max-h-[28rem] overflow-auto desk:max-h-[40rem] rounded-lg border border-border bg-muted/40 p-3 text-xs whitespace-pre-wrap">
+        <pre
+          tabIndex={0}
+          aria-label="Projet de réquisition"
+          className="mono mt-3 max-h-[28rem] overflow-auto desk:max-h-[40rem] rounded-lg border border-border bg-muted/40 p-3 text-xs whitespace-pre-wrap"
+        >
           {text}
         </pre>
       </Card>
@@ -249,19 +295,29 @@ export function RequisitionView() {
       <Card id="annuaire" className="desk:col-span-2">
         <CardTitle icon={IconGlobe}>Où envoyer ?</CardTitle>
         <p className="mb-3 text-xs text-muted-foreground desk:max-w-[70ch]">
-          Canaux publiés par les plateformes elles-mêmes, vérifiés le {PLATFORMS_CHECKED_AT}. Ces pages changent : contrôlez-les avant envoi.
+          Canaux publiés par les plateformes elles-mêmes, vérifiés le {PLATFORMS_CHECKED_AT}. Ces pages changent :
+          contrôlez-les avant envoi.
         </p>
         <ul className="divide-y divide-border desk:grid desk:grid-cols-3 desk:gap-x-8 desk:divide-y-0">
           {PLATFORMS.map((p) => (
             <li key={p.name} className="py-2.5 text-sm desk:border-t desk:border-border">
               <p className="font-medium">
                 {p.name}
-                {!p.url && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[11px] font-normal text-muted-foreground">canal non vérifié</span>}
+                {!p.url && (
+                  <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[11px] font-normal text-muted-foreground">
+                    canal non vérifié
+                  </span>
+                )}
               </p>
               <p className="text-muted-foreground">{p.channel}</p>
               {p.freeze && <p className="text-xs text-muted-foreground">Gel : {p.freeze}</p>}
               {p.url && (
-                <a href={p.url} target="_blank" rel="noopener noreferrer" className="text-[13px] font-medium text-primary break-all">
+                <a
+                  href={p.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[13px] font-medium text-primary break-all"
+                >
                   Page officielle ↗
                 </a>
               )}

@@ -41,7 +41,10 @@ const txSchema = z.object({
     tx_fee: z.number().int().nonnegative(),
     coinbase: z.boolean(),
     mixin: z.number().int().nonnegative().optional(),
-    inputs: z.array(z.object({ mixins: z.array(z.unknown()).optional() })).nullable().optional(),
+    inputs: z
+      .array(z.object({ mixins: z.array(z.unknown()).optional() }))
+      .nullable()
+      .optional(),
     outputs: z.array(z.unknown()).nullable().optional(),
   }),
 });

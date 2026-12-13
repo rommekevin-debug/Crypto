@@ -14,7 +14,25 @@ type Icon = ToneIcon;
 const Logo = ToneLogo;
 
 /** Carte du tableau de bord (2 × 2) : toute la carte est cliquable. */
-function Tile({ title, icon, tone, href, n, label, alert, children }: { title: string; icon: Icon; tone: string; href: string; n: ReactNode; label: string; alert?: boolean; children?: ReactNode }) {
+function Tile({
+  title,
+  icon,
+  tone,
+  href,
+  n,
+  label,
+  alert,
+  children,
+}: {
+  title: string;
+  icon: Icon;
+  tone: string;
+  href: string;
+  n: ReactNode;
+  label: string;
+  alert?: boolean;
+  children?: ReactNode;
+}) {
   return (
     <Link href={href} className="tap-card flex flex-col gap-3 rounded-xl border border-border bg-card p-3.5 sm:p-4">
       <span className="flex items-start justify-between gap-2">
@@ -40,7 +58,9 @@ export function Dashboard() {
   const { ready, projects, activeId, scratch } = useProjects();
   const done = useDone();
   const project = projects.find((p) => p.id === activeId) ?? scratch;
-  const consulted = (project?.addresses ?? []).filter((a) => a.consultations > 0).sort((a, b) => b.lastConsultedAt.localeCompare(a.lastConsultedAt));
+  const consulted = (project?.addresses ?? [])
+    .filter((a) => a.consultations > 0)
+    .sort((a, b) => b.lastConsultedAt.localeCompare(a.lastConsultedAt));
   const watched = project?.addresses.filter((a) => a.watch) ?? [];
   const alerts = watched.filter((a) => a.watch?.alert);
   const ends = looseEnds(project?.flows ?? []);
@@ -50,8 +70,19 @@ export function Dashboard() {
 
   return (
     <div className="grid grid-cols-2 gap-3 desk:grid-cols-4 desk:gap-4" data-tour="tableau">
-      <Tile title="Recherche" icon={IconSearch} tone="var(--etabli)" href="/#recherche" n={dash ?? consulted.length} label={pl(consulted.length, "adresse consultée", "adresses consultées")}>
-        {consulted[0] ? <span className="mono block truncate">{short(consulted[0].address, 6)}</span> : "Collez une adresse"}
+      <Tile
+        title="Recherche"
+        icon={IconSearch}
+        tone="var(--etabli)"
+        href="/#recherche"
+        n={dash ?? consulted.length}
+        label={pl(consulted.length, "adresse consultée", "adresses consultées")}
+      >
+        {consulted[0] ? (
+          <span className="mono block truncate">{short(consulted[0].address, 6)}</span>
+        ) : (
+          "Collez une adresse"
+        )}
       </Tile>
       <Tile
         title="Surveillance"
@@ -62,12 +93,36 @@ export function Dashboard() {
         label={pl(watched.length, "surveillée", "surveillées")}
         alert={alerts.length > 0}
       >
-        {alerts.length ? <span className="font-medium text-destructive">{alerts.length} {pl(alerts.length, "mouvement", "mouvements")} à lire</span> : watched.length ? "Rien n'a bougé" : "Aucune adresse"}
+        {alerts.length ? (
+          <span className="font-medium text-destructive">
+            {alerts.length} {pl(alerts.length, "mouvement", "mouvements")} à lire
+          </span>
+        ) : watched.length ? (
+          "Rien n'a bougé"
+        ) : (
+          "Aucune adresse"
+        )}
       </Tile>
-      <Tile title="Dossiers" icon={IconFolder} tone="var(--in)" href={activeId ? "/graphe" : "/dossiers"} n={dash ?? projects.length} label={pl(projects.length, "dossier", "dossiers")}>
-        {ends.length ? `${ends.length} ${pl(ends.length, "piste", "pistes")} à suivre` : `${project?.flows.length ?? 0} flux au graphe`}
+      <Tile
+        title="Dossiers"
+        icon={IconFolder}
+        tone="var(--in)"
+        href={activeId ? "/graphe" : "/dossiers"}
+        n={dash ?? projects.length}
+        label={pl(projects.length, "dossier", "dossiers")}
+      >
+        {ends.length
+          ? `${ends.length} ${pl(ends.length, "piste", "pistes")} à suivre`
+          : `${project?.flows.length ?? 0} flux au graphe`}
       </Tile>
-      <Tile title="Cours" icon={IconBook} tone="var(--hypothese)" href={next ? `/cours/${next.slug}` : "/cours"} n={`${done.size}/${COURSE.length}`} label="chapitres">
+      <Tile
+        title="Cours"
+        icon={IconBook}
+        tone="var(--hypothese)"
+        href={next ? `/cours/${next.slug}` : "/cours"}
+        n={`${done.size}/${COURSE.length}`}
+        label="chapitres"
+      >
         <span className="block h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
           <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: "var(--hypothese)" }} />
         </span>

@@ -38,11 +38,25 @@ export const CHAIN_LABELS: Record<Chain, string> = {
 };
 
 /** Réseaux compatibles Ethereum : une même adresse 0x existe sur chacun d'eux. */
-export const EVM_CHAINS = ["ethereum", "base", "arbitrum", "optimism", "polygon", "avalanche", "bsc"] as const satisfies readonly Chain[];
+export const EVM_CHAINS = [
+  "ethereum",
+  "base",
+  "arbitrum",
+  "optimism",
+  "polygon",
+  "avalanche",
+  "bsc",
+] as const satisfies readonly Chain[];
 export type EvmChain = (typeof EVM_CHAINS)[number];
 export const isEvm = (c: Chain): c is EvmChain => (EVM_CHAINS as readonly Chain[]).includes(c);
 /** Réseaux à « pièces » (entrées et sorties), suivis comme Bitcoin. */
-export const UTXO_CHAINS = ["bitcoin", "litecoin", "dogecoin", "bitcoincash", "zcash"] as const satisfies readonly Chain[];
+export const UTXO_CHAINS = [
+  "bitcoin",
+  "litecoin",
+  "dogecoin",
+  "bitcoincash",
+  "zcash",
+] as const satisfies readonly Chain[];
 export const isUtxo = (c: Chain) => (UTXO_CHAINS as readonly Chain[]).includes(c);
 
 /** Symbole et décimales de l'actif natif de chaque réseau. */

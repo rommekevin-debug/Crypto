@@ -19,10 +19,15 @@ describe("cours débutant", () => {
           if (x.t === "link") {
             const path = x.href.split("#")[0];
             const sub = path.match(/^\/cours\/(.+)$/);
-            if (sub) expect(COURSE.map((k) => k.slug), `${c.slug} : chapitre ${sub[1]}`).toContain(sub[1]);
+            if (sub)
+              expect(
+                COURSE.map((k) => k.slug),
+                `${c.slug} : chapitre ${sub[1]}`,
+              ).toContain(sub[1]);
             else expect(ROUTES, `${c.slug} : lien ${x.href}`).toContain(path);
           }
-          if (x.t === "text" || x.t === "bold") expect(x.v, `${c.slug} : balise mal fermée`).not.toMatch(/\[\[|<<|\*\*/);
+          if (x.t === "text" || x.t === "bold")
+            expect(x.v, `${c.slug} : balise mal fermée`).not.toMatch(/\[\[|<<|\*\*/);
         }
   });
 
@@ -49,7 +54,8 @@ describe("cours débutant", () => {
   it("chaque schéma est utilisé, listes à cocher non vides", () => {
     const used = new Set(COURSE.flatMap((c) => c.blocks.flatMap((b) => (b.type === "diagram" ? [b.id] : []))));
     for (const id of DIAGRAM_IDS) expect(used.has(id), id).toBe(true);
-    for (const c of COURSE) for (const b of c.blocks) if (b.type === "checklist") expect(b.items.length).toBeGreaterThan(1);
+    for (const c of COURSE)
+      for (const b of c.blocks) if (b.type === "checklist") expect(b.items.length).toBeGreaterThan(1);
   });
 
   it("slugs uniques", () => {
@@ -57,11 +63,13 @@ describe("cours débutant", () => {
   });
 
   it("tableaux réguliers", () => {
-    for (const c of COURSE) for (const b of c.blocks) if (b.type === "table") for (const r of b.rows) expect(r.length).toBe(b.head.length);
+    for (const c of COURSE)
+      for (const b of c.blocks) if (b.type === "table") for (const r of b.rows) expect(r.length).toBe(b.head.length);
   });
 
   it("sources des chapitres connues", () => {
-    for (const c of COURSE) for (const r of c.sources ?? []) expect(SOURCES_BY_ID[r.id], `${c.slug} : ${r.id}`).toBeDefined();
+    for (const c of COURSE)
+      for (const r of c.sources ?? []) expect(SOURCES_BY_ID[r.id], `${c.slug} : ${r.id}`).toBeDefined();
   });
 
   it("analyse du balisage : source officielle", () => {

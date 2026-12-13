@@ -19,9 +19,22 @@ import { LABEL_CATEGORIES, type LabelCategory, labelSourceSchema } from "./forma
 export const EXTRA_NETWORKS = { worldchain: "World Chain", celo: "Celo", gnosis: "Gnosis", fantom: "Fantom" } as const;
 export type Network = Chain | keyof typeof EXTRA_NETWORKS;
 export const NETWORKS = [...CHAINS, ...(Object.keys(EXTRA_NETWORKS) as (keyof typeof EXTRA_NETWORKS)[])] as const;
-export const networkLabel = (n: Network) => (n in EXTRA_NETWORKS ? EXTRA_NETWORKS[n as keyof typeof EXTRA_NETWORKS] : CHAIN_LABELS[n as Chain]);
+export const networkLabel = (n: Network) =>
+  n in EXTRA_NETWORKS ? EXTRA_NETWORKS[n as keyof typeof EXTRA_NETWORKS] : CHAIN_LABELS[n as Chain];
 /** Réseaux où une même adresse 0x peut exister. */
-export const EVM_NETWORKS: readonly Network[] = ["ethereum", "base", "arbitrum", "optimism", "polygon", "avalanche", "bsc", "worldchain", "celo", "gnosis", "fantom"];
+export const EVM_NETWORKS: readonly Network[] = [
+  "ethereum",
+  "base",
+  "arbitrum",
+  "optimism",
+  "polygon",
+  "avalanche",
+  "bsc",
+  "worldchain",
+  "celo",
+  "gnosis",
+  "fantom",
+];
 
 /** Identifiants de réseau (chainId) utilisés par dawsbot/eth-labels. */
 export const CHAIN_IDS: Record<string, Network> = {
@@ -52,7 +65,14 @@ export const communityManifestSchema = z.object({
 export type CommunityManifest = z.infer<typeof communityManifestSchema>;
 
 /** Enregistrement d'une tranche : [clé (10 caractères hexadécimaux), réseau, libellé, n° de catégorie, n° de source, référence]. */
-export const shardRecordSchema = z.tuple([z.string().regex(/^[0-9a-f]{10}$/), z.enum(NETWORKS), z.string(), z.number().int().min(0), z.number().int().min(0), z.string().nullable()]);
+export const shardRecordSchema = z.tuple([
+  z.string().regex(/^[0-9a-f]{10}$/),
+  z.enum(NETWORKS),
+  z.string(),
+  z.number().int().min(0),
+  z.number().int().min(0),
+  z.string().nullable(),
+]);
 export const shardSchema = z.array(shardRecordSchema);
 export type ShardRecord = z.infer<typeof shardRecordSchema>;
 
@@ -357,7 +377,16 @@ const SLUG_FR: Record<string, string> = {
   deprecated: "Contrat abandonné",
 };
 
-const PRIORITY: LabelCategory[] = ["sanction", "melangeur", "arnaque", "plateforme", "pont", "echange", "jeux", "autre"];
+const PRIORITY: LabelCategory[] = [
+  "sanction",
+  "melangeur",
+  "arnaque",
+  "plateforme",
+  "pont",
+  "echange",
+  "jeux",
+  "autre",
+];
 
 /**
  * Les étiquettes « sanction » des explorateurs ne font pas foi (Tornado Cash, par exemple, a été retiré de la
@@ -383,23 +412,35 @@ const cleanTag = (t: string | null | undefined) => {
  * Catégorie et libellé d'une adresse à partir de ses étiquettes d'explorateur (« exchange », « phish-hack »…)
  * et de son nom (« Coinbase 181 », « Bitget Dep: 0x… »). La catégorie la plus utile à l'enquête l'emporte.
  */
-export function classify(slugs: string[], nameTag: string | null | undefined): { category: LabelCategory; label: string } {
+export function classify(
+  slugs: string[],
+  nameTag: string | null | undefined,
+): { category: LabelCategory; label: string } {
   const name = cleanTag(nameTag);
   // « Binance Dep: 0x… » : adresse de dépôt d'un client (le nom compte plus que l'étiquette, parfois erronée).
   const dep = /^(.+?)\s+Dep(?:osit)?\s*:/i.exec(name);
   const cats = slugs.map(slugCategory);
   if (dep && !cats.some((c) => c === "sanction" || c === "melangeur" || c === "arnaque"))
     return { category: "plateforme", label: `${dep[1].trim()} — adresse de dépôt d'un client` };
-  if (name && EXCHANGE_NAME.test(name) && !cats.some((c) => c !== "plateforme" && c !== "autre")) cats.push("plateforme");
+  if (name && EXCHANGE_NAME.test(name) && !cats.some((c) => c !== "plateforme" && c !== "autre"))
+    cats.push("plateforme");
   const category = cats.length ? [...cats].sort((a, b) => PRIORITY.indexOf(a) - PRIORITY.indexOf(b))[0] : "autre";
   const sanctioned = slugs.some((s) => SANCTIONS.has(s));
   if (sanctioned && category === "autre")
-    return { category, label: `${name ? `${name} — ` : ""}sanction OFAC signalée par l'explorateur, à vérifier sur la liste officielle` };
+    return {
+      category,
+      label: `${name ? `${name} — ` : ""}sanction OFAC signalée par l'explorateur, à vérifier sur la liste officielle`,
+    };
   if (name) return { category, label: name };
   const exchange = slugs.find((s) => s in EXCHANGES);
-  if (category === "plateforme") return { category, label: exchange ? EXCHANGES[exchange] : "Plateforme d'échange (nom inconnu)" };
-  const meaningful = slugs.find((s) => slugCategory(s) === category && s in SLUG_FR) ?? slugs.find((s) => slugCategory(s) === category) ?? slugs[0];
-  if (category === "arnaque" && !(meaningful in SLUG_FR)) return { category, label: `Fraude ou piratage signalé (« ${meaningful} »)` };
+  if (category === "plateforme")
+    return { category, label: exchange ? EXCHANGES[exchange] : "Plateforme d'échange (nom inconnu)" };
+  const meaningful =
+    slugs.find((s) => slugCategory(s) === category && s in SLUG_FR) ??
+    slugs.find((s) => slugCategory(s) === category) ??
+    slugs[0];
+  if (category === "arnaque" && !(meaningful in SLUG_FR))
+    return { category, label: `Fraude ou piratage signalé (« ${meaningful} »)` };
   return { category, label: meaningful ? humanize(meaningful) : "Adresse étiquetée" };
 }
 
@@ -446,7 +487,10 @@ export function parseCsv(text: string): Record<string, string>[] {
 }
 
 /** Regroupe les étiquettes d'une même adresse (une ligne par étiquette dans les sources) puis les classe. */
-function grouped(items: { net: Network; address: string; slug: string; name: string }[], sourceId: string): CommunityRow[] {
+function grouped(
+  items: { net: Network; address: string; slug: string; name: string }[],
+  sourceId: string,
+): CommunityRow[] {
   const by = new Map<string, { net: Network; address: string; slugs: Set<string>; names: string[] }>();
   for (const x of items) {
     const k = `${x.net}:${x.address.toLowerCase()}`;
@@ -484,7 +528,9 @@ export function parseDawsbotAccounts(csv: string, sourceId: string): CommunityRo
 
 /** brianleect/etherscan-labels : { adresse: { name, labels[] } }, un fichier par explorateur. */
 export function parseEtherscanCombined(json: unknown, net: Network, sourceId: string): CommunityRow[] {
-  const map = z.record(z.string(), z.object({ name: z.string().nullable().optional(), labels: z.array(z.string()).default([]) })).parse(json);
+  const map = z
+    .record(z.string(), z.object({ name: z.string().nullable().optional(), labels: z.array(z.string()).default([]) }))
+    .parse(json);
   const rows: CommunityRow[] = [];
   for (const [addr, v] of Object.entries(map)) {
     const address = normalizeFor(net, addr);
@@ -492,7 +538,14 @@ export function parseEtherscanCombined(json: unknown, net: Network, sourceId: st
     const name = cleanTag(v.name);
     if (!name && !v.labels.length) continue;
     const { category, label } = classify(v.labels, name);
-    rows.push([net, address, label, category, sourceId, v.labels.length ? `étiquette${v.labels.length > 1 ? "s" : ""} d'explorateur « ${v.labels.join(", ")} »` : null]);
+    rows.push([
+      net,
+      address,
+      label,
+      category,
+      sourceId,
+      v.labels.length ? `étiquette${v.labels.length > 1 ? "s" : ""} d'explorateur « ${v.labels.join(", ")} »` : null,
+    ]);
   }
   return rows;
 }
@@ -504,7 +557,14 @@ export function parseFortaPhishing(csv: string, sourceId: string): CommunityRow[
     const address = normalizeFor("ethereum", r.address || r.banned_address || "");
     if (!address) continue;
     const tag = cleanTag(r.etherscan_tag || r.wallet_tag);
-    rows.push(["ethereum", address, tag ? `Hameçonnage ou piratage signalé (« ${tag} »)` : "Hameçonnage ou piratage signalé", "arnaque", sourceId, cleanTag(r.etherscan_labels || r.data_source) || null]);
+    rows.push([
+      "ethereum",
+      address,
+      tag ? `Hameçonnage ou piratage signalé (« ${tag} »)` : "Hameçonnage ou piratage signalé",
+      "arnaque",
+      sourceId,
+      cleanTag(r.etherscan_labels || r.data_source) || null,
+    ]);
   }
   return rows;
 }
@@ -515,23 +575,48 @@ export function parseFortaContracts(csv: string, net: Network, sourceId: string)
   for (const r of parseCsv(csv)) {
     const contract = normalizeFor(net, r.contract_address ?? "");
     const tag = cleanTag(r.contract_tag);
-    if (contract) rows.push([net, contract, tag ? `Contrat malveillant : ${tag}` : "Contrat malveillant", "arnaque", sourceId, cleanTag(r.source) || null]);
+    if (contract)
+      rows.push([
+        net,
+        contract,
+        tag ? `Contrat malveillant : ${tag}` : "Contrat malveillant",
+        "arnaque",
+        sourceId,
+        cleanTag(r.source) || null,
+      ]);
     const creator = normalizeFor(net, r.contract_creator ?? "");
     const ctag = cleanTag(r.contract_creator_tag);
-    if (creator) rows.push([net, creator, ctag ? `Créateur d'un contrat malveillant : ${ctag}` : "Créateur d'un contrat malveillant", "arnaque", sourceId, contract ? `contrat ${contract}` : null]);
+    if (creator)
+      rows.push([
+        net,
+        creator,
+        ctag ? `Créateur d'un contrat malveillant : ${ctag}` : "Créateur d'un contrat malveillant",
+        "arnaque",
+        sourceId,
+        contract ? `contrat ${contract}` : null,
+      ]);
   }
   return rows;
 }
 
 /** MyEtherWallet ethereum-lists : addresses-darklist.json — { address, comment, date }. */
 export function parseMewDarklist(json: unknown, sourceId: string): CommunityRow[] {
-  const list = z.array(z.object({ address: z.string(), comment: z.string().optional(), date: z.string().optional() })).parse(json);
+  const list = z
+    .array(z.object({ address: z.string(), comment: z.string().optional(), date: z.string().optional() }))
+    .parse(json);
   const rows: CommunityRow[] = [];
   for (const x of list) {
     const address = normalizeFor("ethereum", x.address);
     if (!address) continue;
     const c = (x.comment ?? "").trim();
-    rows.push(["ethereum", address, c ? `Signalée par MyEtherWallet : ${c}` : "Signalée par MyEtherWallet (fraude)", "arnaque", sourceId, x.date ? `signalement du ${x.date}` : null]);
+    rows.push([
+      "ethereum",
+      address,
+      c ? `Signalée par MyEtherWallet : ${c}` : "Signalée par MyEtherWallet (fraude)",
+      "arnaque",
+      sourceId,
+      x.date ? `signalement du ${x.date}` : null,
+    ]);
   }
   return rows;
 }
@@ -539,7 +624,14 @@ export function parseMewDarklist(json: unknown, sourceId: string): CommunityRow[
 /** Ransomwhere : adresses Bitcoin ayant reçu des rançons — { address, blockchain, family, transactions[] }. */
 export function parseRansomwhere(json: unknown, sourceId: string): CommunityRow[] {
   const list = z
-    .array(z.object({ address: z.string(), blockchain: z.string(), family: z.string().nullable().optional(), transactions: z.array(z.unknown()).optional() }))
+    .array(
+      z.object({
+        address: z.string(),
+        blockchain: z.string(),
+        family: z.string().nullable().optional(),
+        transactions: z.array(z.unknown()).optional(),
+      }),
+    )
     .parse(json);
   const rows: CommunityRow[] = [];
   for (const x of list) {
@@ -552,7 +644,9 @@ export function parseRansomwhere(json: unknown, sourceId: string): CommunityRow[
     rows.push([
       "bitcoin",
       address,
-      known ? `Rançongiciel ${family} — adresse de paiement de rançon` : "Rançongiciel (famille inconnue) — adresse de paiement de rançon",
+      known
+        ? `Rançongiciel ${family} — adresse de paiement de rançon`
+        : "Rançongiciel (famille inconnue) — adresse de paiement de rançon",
       "arnaque",
       sourceId,
       n ? `${n} paiement${n > 1 ? "s" : ""} recensé${n > 1 ? "s" : ""}` : null,
@@ -570,7 +664,12 @@ const GENERIC_PLATFORM = "Plateforme d'échange (nom inconnu)";
 export function nameGenericPlatforms(rows: CommunityRow[]): CommunityRow[] {
   const names = new Map<string, string>();
   for (const r of rows)
-    if (r[3] === "plateforme" && r[2] !== GENERIC_PLATFORM && EVM_NETWORKS.includes(r[0]) && !/— adresse de dépôt/.test(r[2])) {
+    if (
+      r[3] === "plateforme" &&
+      r[2] !== GENERIC_PLATFORM &&
+      EVM_NETWORKS.includes(r[0]) &&
+      !/— adresse de dépôt/.test(r[2])
+    ) {
       const k = platformKey(r[1]);
       if (!names.has(k)) names.set(k, r[2]);
     }

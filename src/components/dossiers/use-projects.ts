@@ -14,15 +14,33 @@ export interface ProjectsState {
 
 /** État des dossiers locaux, mis à jour à chaque modification (et entre onglets à la reprise). */
 export function useProjects(): ProjectsState {
-  const [state, setState] = useState<ProjectsState>({ ready: false, error: null, projects: [], activeId: null, scratch: null });
+  const [state, setState] = useState<ProjectsState>({
+    ready: false,
+    error: null,
+    projects: [],
+    activeId: null,
+    scratch: null,
+  });
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       try {
         const [projects, activeId, scratch] = await Promise.all([listProjects(), getActiveId(), getScratch()]);
-        if (!cancelled) setState({ ready: true, error: null, projects: projects.filter((p) => p.kind === "dossier"), activeId, scratch });
+        if (!cancelled)
+          setState({
+            ready: true,
+            error: null,
+            projects: projects.filter((p) => p.kind === "dossier"),
+            activeId,
+            scratch,
+          });
       } catch (e) {
-        if (!cancelled) setState((s) => ({ ...s, ready: true, error: e instanceof Error ? e.message : "Stockage local indisponible." }));
+        if (!cancelled)
+          setState((s) => ({
+            ...s,
+            ready: true,
+            error: e instanceof Error ? e.message : "Stockage local indisponible.",
+          }));
       }
     };
     const t = setTimeout(load, 0);

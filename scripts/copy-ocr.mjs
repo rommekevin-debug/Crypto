@@ -19,5 +19,8 @@ const files = [
   [join(models, "recognition", "ppocrv5_dict.txt"), "ppocrv5_dict.txt"],
 ];
 for (const [from, name] of files) copyFileSync(from, join(out, name));
-writeFileSync(join(out, "ort-wasm-simd-threaded.wasm.gz"), gzipSync(readFileSync(join(ort, "ort-wasm-simd-threaded.wasm")), { level: 9 }));
+writeFileSync(
+  join(out, "ort-wasm-simd-threaded.wasm.gz"),
+  gzipSync(readFileSync(join(ort, "ort-wasm-simd-threaded.wasm")), { level: 9 }),
+);
 console.log(`OCR : ${files.length + 1} fichiers copiés dans public/ocr`);

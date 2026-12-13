@@ -83,7 +83,10 @@ export function WatchBanner() {
 
   if (!project || alerts.length === 0) return null;
   return (
-    <section role="alert" className="mb-4 rounded-xl border border-probable/50 bg-probable/10 p-4 shadow-[inset_3px_0_0] shadow-probable">
+    <section
+      role="alert"
+      className="mb-4 rounded-xl border border-probable/50 bg-probable/10 p-4 shadow-[inset_3px_0_0] shadow-probable"
+    >
       <p className="eyebrow text-probable">Surveillance · mouvement détecté</p>
       <ul className="mt-1.5 space-y-1.5 text-sm">
         {alerts.map((a) => (
@@ -96,7 +99,11 @@ export function WatchBanner() {
         ))}
       </ul>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
-        <button type="button" className="underline underline-offset-2" onClick={() => void clearWatchAlerts(project.id)}>
+        <button
+          type="button"
+          className="underline underline-offset-2"
+          onClick={() => void clearWatchAlerts(project.id)}
+        >
           J&apos;ai pris connaissance
         </button>
         <a href="/surveillance" className="text-primary">

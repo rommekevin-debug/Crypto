@@ -80,14 +80,23 @@ describe("TronGrid : transactions TRX", () => {
           {
             type: "TriggerSmartContract",
             parameter: {
-              value: { owner_address: "418be1904f7e8d196ef670835e2893be5f75c1e63e", contract_address: "41a614f803b6fd780986a42c78ec9c7f77e6ded13c", call_value: 5000000 },
+              value: {
+                owner_address: "418be1904f7e8d196ef670835e2893be5f75c1e63e",
+                contract_address: "41a614f803b6fd780986a42c78ec9c7f77e6ded13c",
+                call_value: 5000000,
+              },
             },
           },
         ],
       },
     };
     const p = parseTgTxPage({ success: true, data: [base], meta: {} }, A, EXPLORER, SRC);
-    expect(p.items[0]).toMatchObject({ direction: "out", status: "failed", raw: "5000000", counterparties: ["TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"] });
+    expect(p.items[0]).toMatchObject({
+      direction: "out",
+      status: "failed",
+      raw: "5000000",
+      counterparties: ["TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"],
+    });
     expect(p.nextCursor).toBeNull();
   });
 });

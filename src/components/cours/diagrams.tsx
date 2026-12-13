@@ -69,7 +69,18 @@ function Cles() {
         );
       })}
       {/* Côtés : secret / public */}
-      <rect x={232} y={8} width={120} height={80} rx={8} fill={C.danger} fillOpacity={0.07} stroke={C.danger} strokeOpacity={0.4} strokeDasharray="4 3" />
+      <rect
+        x={232}
+        y={8}
+        width={120}
+        height={80}
+        rx={8}
+        fill={C.danger}
+        fillOpacity={0.07}
+        stroke={C.danger}
+        strokeOpacity={0.4}
+        strokeDasharray="4 3"
+      />
       <Label x={292} y={32} color={C.danger} size={11} weight={600}>
         SECRET
       </Label>
@@ -82,7 +93,18 @@ function Cles() {
       <Label x={292} y={75} color={C.danger}>
         à taper en ligne.
       </Label>
-      <rect x={232} y={100} width={120} height={80} rx={8} fill={C.in} fillOpacity={0.07} stroke={C.in} strokeOpacity={0.4} strokeDasharray="4 3" />
+      <rect
+        x={232}
+        y={100}
+        width={120}
+        height={80}
+        rx={8}
+        fill={C.in}
+        fillOpacity={0.07}
+        stroke={C.in}
+        strokeOpacity={0.4}
+        strokeDasharray="4 3"
+      />
       <Label x={292} y={124} color={C.in} size={11} weight={600}>
         PUBLIC
       </Label>
@@ -135,7 +157,17 @@ function Utxo() {
       <Label x={180} y={134} size={10}>
         0,50 entrent = 0,10 + 0,3999 + 0,0001 de frais (au mineur)
       </Label>
-      <rect x={30} y={146} width={300} height={36} rx={8} fill={C.probable} fillOpacity={0.08} stroke={C.probable} strokeOpacity={0.4} />
+      <rect
+        x={30}
+        y={146}
+        width={300}
+        height={36}
+        rx={8}
+        fill={C.probable}
+        fillOpacity={0.08}
+        stroke={C.probable}
+        strokeOpacity={0.4}
+      />
       <Label x={180} y={161} size={10} color={C.fg}>
         La monnaie rendue revient en général à l&apos;expéditeur,
       </Label>
@@ -221,7 +253,13 @@ function Melangeur() {
       {ins.map((y, i) => (
         <g key={i}>
           <circle cx={22} cy={y} r={8} fill={[C.out, C.primary, C.in, C.probable, C.hyp][i]} fillOpacity={0.85} />
-          <path d={`M30,${y} C90,${y} 100,76 140,76`} fill="none" stroke={[C.out, C.primary, C.in, C.probable, C.hyp][i]} strokeWidth={1.5} strokeOpacity={0.7} />
+          <path
+            d={`M30,${y} C90,${y} 100,76 140,76`}
+            fill="none"
+            stroke={[C.out, C.primary, C.in, C.probable, C.hyp][i]}
+            strokeWidth={1.5}
+            strokeOpacity={0.7}
+          />
         </g>
       ))}
       <rect x={140} y={40} width={80} height={72} rx={12} fill={C.soft} stroke={C.fg} strokeWidth={1.5} />
@@ -233,7 +271,13 @@ function Melangeur() {
       </Label>
       {ins.map((y, i) => (
         <g key={i}>
-          <path d={`M220,76 C260,76 270,${y} 330,${y}`} fill="none" stroke={C.muted} strokeWidth={1.5} strokeDasharray="3 3" />
+          <path
+            d={`M220,76 C260,76 270,${y} 330,${y}`}
+            fill="none"
+            stroke={C.muted}
+            strokeWidth={1.5}
+            strokeDasharray="3 3"
+          />
           <circle cx={338} cy={y} r={8} fill={C.muted} fillOpacity={0.5} />
           <text x={338} y={y + 3} textAnchor="middle" fontSize={9} fill={C.fg} fontWeight={700}>
             ?
@@ -272,7 +316,17 @@ function Gel() {
       <Label x={70} y={132} size={11} color={C.danger} weight={600}>
         Fonds bloqués
       </Label>
-      <rect x={20} y={144} width={320} height={30} rx={8} fill={C.primary} fillOpacity={0.08} stroke={C.primary} strokeOpacity={0.4} />
+      <rect
+        x={20}
+        y={144}
+        width={320}
+        height={30}
+        rx={8}
+        fill={C.primary}
+        fillOpacity={0.08}
+        stroke={C.primary}
+        strokeOpacity={0.4}
+      />
       <Label x={180} y={163} size={10} color={C.fg}>
         Possible pour USDT / USDC, impossible pour le bitcoin : agir vite.
       </Label>
@@ -318,7 +372,17 @@ function EthTx() {
 function CexDex() {
   return (
     <svg viewBox="0 0 360 190">
-      <rect x={6} y={6} width={168} height={178} rx={10} fill={C.in} fillOpacity={0.06} stroke={C.in} strokeOpacity={0.5} />
+      <rect
+        x={6}
+        y={6}
+        width={168}
+        height={178}
+        rx={10}
+        fill={C.in}
+        fillOpacity={0.06}
+        stroke={C.in}
+        strokeOpacity={0.5}
+      />
       <Label x={90} y={26} size={12} weight={600} color={C.in}>
         CEX (Binance…)
       </Label>
@@ -328,7 +392,17 @@ function CexDex() {
       <Label x={90} y={172} size={10} color={C.in} weight={600}>
         ✓ Réquisition possible
       </Label>
-      <rect x={186} y={6} width={168} height={178} rx={10} fill={C.hyp} fillOpacity={0.06} stroke={C.hyp} strokeOpacity={0.5} />
+      <rect
+        x={186}
+        y={6}
+        width={168}
+        height={178}
+        rx={10}
+        fill={C.hyp}
+        fillOpacity={0.06}
+        stroke={C.hyp}
+        strokeOpacity={0.5}
+      />
       <Label x={270} y={26} size={12} weight={600} color={C.hyp}>
         DEX (Uniswap…)
       </Label>

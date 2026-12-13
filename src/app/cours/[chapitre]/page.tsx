@@ -37,7 +37,10 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapit
   return (
     <div className="md:grid md:grid-cols-[15rem_1fr] md:gap-8 desk:grid-cols-[16rem_minmax(0,54rem)] desk:justify-center desk:gap-14">
       <aside className="hidden md:block">
-        <nav aria-label="Chapitres du cours" className="sticky top-20 max-h-[calc(100dvh-6rem)] space-y-5 overflow-y-auto pb-4">
+        <nav
+          aria-label="Chapitres du cours"
+          className="sticky top-20 max-h-[calc(100dvh-6rem)] space-y-5 overflow-y-auto pb-4"
+        >
           <Link href="/cours" className="eyebrow block px-2.5">
             ← Sommaire du cours
           </Link>
@@ -53,7 +56,14 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapit
         <RevealOnScroll rootId="chapitre" />
         <header
           className="space-y-1 rounded-xl border border-border p-4"
-          style={part ? { background: `color-mix(in srgb, ${part.color} 8%, var(--card))`, borderColor: `color-mix(in srgb, ${part.color} 35%, var(--border))` } : undefined}
+          style={
+            part
+              ? {
+                  background: `color-mix(in srgb, ${part.color} 8%, var(--card))`,
+                  borderColor: `color-mix(in srgb, ${part.color} 35%, var(--border))`,
+                }
+              : undefined
+          }
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
@@ -87,12 +97,25 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapit
         </div>
         <nav aria-label="Chapitre précédent ou suivant" className="space-y-2">
           {next ? (
-            <NextChapterCard href={`/cours/${next.slug}`} eyebrow={`Chapitre suivant · ${i + 2} sur ${COURSE.length}`} title={next.title} color={nextPart?.color} />
+            <NextChapterCard
+              href={`/cours/${next.slug}`}
+              eyebrow={`Chapitre suivant · ${i + 2} sur ${COURSE.length}`}
+              title={next.title}
+              color={nextPart?.color}
+            />
           ) : (
-            <NextChapterCard href="/cours/evaluation" eyebrow="Fin du cours" title="Évaluation finale" color="var(--in)" />
+            <NextChapterCard
+              href="/cours/evaluation"
+              eyebrow="Fin du cours"
+              title="Évaluation finale"
+              color="var(--in)"
+            />
           )}
           {prev && (
-            <Link href={`/cours/${prev.slug}`} className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground hover:text-foreground">
+            <Link
+              href={`/cours/${prev.slug}`}
+              className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground hover:text-foreground"
+            >
               ← Chapitre précédent : {prev.title}
             </Link>
           )}

@@ -29,11 +29,23 @@ import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { detectAddress } from "../src/lib/chains/detect";
-import { KEY_BYTES, type PlatformKind, type PlatformsManifest, platformKey, platformsManifestSchema, RECORD_BYTES, SHARD_COUNT, shardName } from "../src/lib/platforms/format";
+import {
+  KEY_BYTES,
+  type PlatformKind,
+  type PlatformsManifest,
+  platformKey,
+  platformsManifestSchema,
+  RECORD_BYTES,
+  SHARD_COUNT,
+  shardName,
+} from "../src/lib/platforms/format";
 
 const args = process.argv.slice(2);
 const outDir = args[0];
-if (!outDir || outDir.startsWith("--")) throw new Error("Usage : npx tsx scripts/import-platforms.mts <dossier de sortie> [--binance f.zip] [--okx f.zip] [--kucoin f.pdf]");
+if (!outDir || outDir.startsWith("--"))
+  throw new Error(
+    "Usage : npx tsx scripts/import-platforms.mts <dossier de sortie> [--binance f.zip] [--okx f.zip] [--kucoin f.pdf]",
+  );
 const opt = (name: string) => {
   const i = args.indexOf(`--${name}`);
   return i > 0 ? args[i + 1] : undefined;
@@ -50,7 +62,8 @@ const CODES: PlatformsManifest["codes"] = [
   { code: 3, platform: "OKX", kind: "plateforme", source: "okx-por" },
   { code: 4, platform: "KuCoin", kind: "portefeuille", source: "kucoin-por" },
 ];
-const code = (platform: string, kind: PlatformKind) => CODES.find((c) => c.platform === platform && c.kind === kind)!.code;
+const code = (platform: string, kind: PlatformKind) =>
+  CODES.find((c) => c.platform === platform && c.kind === kind)!.code;
 
 const work = mkdtempSync(join(tmpdir(), "kryptoflux-plateformes-"));
 const now = new Date().toISOString();
@@ -91,7 +104,10 @@ async function* zipLines(zip: string, member: string): AsyncGenerator<string> {
   for await (const line of createInterface({ input: p.stdout, crlfDelay: Infinity })) yield line;
 }
 
-const zipMembers = (zip: string) => execFileSync("unzip", ["-Z1", zip], { encoding: "utf8", maxBuffer: 1 << 24 }).split("\n").filter((m) => m && !m.includes("__MACOSX") && /\.csv$/i.test(m));
+const zipMembers = (zip: string) =>
+  execFileSync("unzip", ["-Z1", zip], { encoding: "utf8", maxBuffer: 1 << 24 })
+    .split("\n")
+    .filter((m) => m && !m.includes("__MACOSX") && /\.csv$/i.test(m));
 
 async function fileSha256(path: string): Promise<string> {
   const h = createHash("sha256");
@@ -119,11 +135,17 @@ async function readCsv(lines: AsyncIterable<string>, headerStart: RegExp, c: num
 
 /* ------------------------------ Téléchargements ------------------------------ */
 
-type Browser = { newContext: (o: object) => Promise<{ newPage: () => Promise<Page>; close: () => Promise<void> }>; close: () => Promise<void> };
+type Browser = {
+  newContext: (o: object) => Promise<{ newPage: () => Promise<Page>; close: () => Promise<void> }>;
+  close: () => Promise<void>;
+};
 type Page = {
   goto: (u: string, o: object) => Promise<unknown>;
   waitForTimeout: (ms: number) => Promise<void>;
-  waitForEvent: (e: "download", o: object) => Promise<{ saveAs: (p: string) => Promise<void>; suggestedFilename: () => string; url: () => string }>;
+  waitForEvent: (
+    e: "download",
+    o: object,
+  ) => Promise<{ saveAs: (p: string) => Promise<void>; suggestedFilename: () => string; url: () => string }>;
   getByText: (t: string) => { first: () => { click: () => Promise<void> } };
   $$eval: <T>(sel: string, fn: (els: Element[]) => T) => Promise<T>;
 };
@@ -172,19 +194,34 @@ const sources: PlatformsManifest["sources"] = [];
 /* ------------------------------ 1. Binance ------------------------------ */
 {
   console.log("Binance…");
-  const file = opt("binance") ? { path: opt("binance")!, name: opt("binance")!.split("/").pop()! } : await clickDownload(BINANCE_PAGE, "Download All Address");
+  const file = opt("binance")
+    ? { path: opt("binance")!, name: opt("binance")!.split("/").pop()! }
+    : await clickDownload(BINANCE_PAGE, "Download All Address");
   let deposits = 0;
   let wallets = 0;
   for (const m of zipMembers(file.path)) {
     const isDeposit = /deposit/i.test(m);
-    const n = await readCsv(zipLines(file.path, m), /(^|,)address(,|$)/i, code("Binance", isDeposit ? "depot" : "portefeuille"));
+    const n = await readCsv(
+      zipLines(file.path, m),
+      /(^|,)address(,|$)/i,
+      code("Binance", isDeposit ? "depot" : "portefeuille"),
+    );
     if (isDeposit) deposits += n;
     else wallets += n;
     console.log(`  ${m} : ${n}`);
   }
-  if (deposits < 1_000_000 || wallets < 500) throw new Error(`Binance : ${deposits} dépôts, ${wallets} portefeuilles : import interrompu (format modifié ?)`);
+  if (deposits < 1_000_000 || wallets < 500)
+    throw new Error(`Binance : ${deposits} dépôts, ${wallets} portefeuilles : import interrompu (format modifié ?)`);
   const date = /(\d{8})/.exec(file.name)?.[1];
-  sources.push({ id: "binance-por", name: "Binance — preuve de réserves (liste officielle)", url: BINANCE_PAGE, publishedAt: date ? ymd(date) : null, fetchedAt: now, count: deposits + wallets, sha256: await fileSha256(file.path) });
+  sources.push({
+    id: "binance-por",
+    name: "Binance — preuve de réserves (liste officielle)",
+    url: BINANCE_PAGE,
+    publishedAt: date ? ymd(date) : null,
+    fetchedAt: now,
+    count: deposits + wallets,
+    sha256: await fileSha256(file.path),
+  });
 }
 
 /* ------------------------------ 2. OKX ------------------------------ */
@@ -194,7 +231,9 @@ const sources: PlatformsManifest["sources"] = [];
   let name = path?.split("/").pop() ?? "";
   if (!path) {
     const { page, close } = await openPage(OKX_PAGE);
-    const links = await page.$$eval("a", (as) => as.map((a) => (a as HTMLAnchorElement).href).filter((h) => /\/por\/chain\/por_csv_\d+.*\.zip$/.test(h)));
+    const links = await page.$$eval("a", (as) =>
+      as.map((a) => (a as HTMLAnchorElement).href).filter((h) => /\/por\/chain\/por_csv_\d+.*\.zip$/.test(h)),
+    );
     await close();
     const url = links.sort().reverse()[0];
     if (!url) throw new Error("OKX : lien du fichier introuvable sur la page officielle.");
@@ -203,11 +242,20 @@ const sources: PlatformsManifest["sources"] = [];
     path = await download(url, name);
   }
   let n = 0;
-  for (const m of zipMembers(path)) n += await readCsv(zipLines(path, m), /^coin,type,network/i, code("OKX", "plateforme"));
+  for (const m of zipMembers(path))
+    n += await readCsv(zipLines(path, m), /^coin,type,network/i, code("OKX", "plateforme"));
   if (n < 100_000) throw new Error(`OKX : seulement ${n} adresses : import interrompu (format modifié ?)`);
   console.log(`  ${n} adresses`);
   const date = /por_csv_(\d{8})/.exec(name)?.[1];
-  sources.push({ id: "okx-por", name: "OKX — preuve de réserves (liste officielle, adresses signées)", url: OKX_PAGE, publishedAt: date ? ymd(date) : null, fetchedAt: now, count: n, sha256: await fileSha256(path) });
+  sources.push({
+    id: "okx-por",
+    name: "OKX — preuve de réserves (liste officielle, adresses signées)",
+    url: OKX_PAGE,
+    publishedAt: date ? ymd(date) : null,
+    fetchedAt: now,
+    count: n,
+    sha256: await fileSha256(path),
+  });
 }
 
 /* ------------------------------ 3. KuCoin ------------------------------ */
@@ -226,12 +274,21 @@ const sources: PlatformsManifest["sources"] = [];
     if (key) found.add(key);
   }
   for (const k of found) addKey(k, code("KuCoin", "portefeuille"));
-  if (found.size < 50) throw new Error(`KuCoin : seulement ${found.size} adresses : import interrompu (format modifié ?)`);
+  if (found.size < 50)
+    throw new Error(`KuCoin : seulement ${found.size} adresses : import interrompu (format modifié ?)`);
   console.log(`  ${found.size} adresses`);
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const m = /(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{2}) (\d{4})/.exec(text);
   const publishedAt = m ? `${m[3]}-${String(months.indexOf(m[1]) + 1).padStart(2, "0")}-${m[2]}` : null;
-  sources.push({ id: "kucoin-por", name: "KuCoin — rapport de preuve de réserves (Hacken)", url: KUCOIN_PAGE, publishedAt, fetchedAt: now, count: found.size, sha256: createHash("sha256").update(readFileSync(path)).digest("hex") });
+  sources.push({
+    id: "kucoin-por",
+    name: "KuCoin — rapport de preuve de réserves (Hacken)",
+    url: KUCOIN_PAGE,
+    publishedAt,
+    fetchedAt: now,
+    count: found.size,
+    sha256: createHash("sha256").update(readFileSync(path)).digest("hex"),
+  });
 }
 
 if (browser) await (browser as Browser).close();
@@ -258,6 +315,14 @@ for (let s = 0; s < SHARD_COUNT; s++) {
   total += n;
   writeFileSync(join(outDir, "t", `${shardName(s)}.bin`), out.subarray(0, n * RECORD_BYTES));
 }
-const manifest = platformsManifestSchema.parse({ version: 1, generatedAt: now, shardBits: 12, recordBytes: RECORD_BYTES, codes: CODES, sources, total });
+const manifest = platformsManifestSchema.parse({
+  version: 1,
+  generatedAt: now,
+  shardBits: 12,
+  recordBytes: RECORD_BYTES,
+  codes: CODES,
+  sources,
+  total,
+});
 writeFileSync(join(outDir, "manifest.json"), JSON.stringify(manifest, null, 1) + "\n");
 console.log(`Total : ${total} enregistrements → ${outDir}`);

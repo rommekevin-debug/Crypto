@@ -28,12 +28,27 @@ const flow = (from: string, to: string, time: string): Flow => ({
   addedAt: time,
 });
 const consulted = (...addrs: string[]) =>
-  addrs.map((address) => ({ chain: "ethereum" as const, address, firstConsultedAt: "2026-12-01T00:00:00.000Z", lastConsultedAt: "2026-12-01T00:00:00.000Z", consultations: 1, note: "", certainty: "etabli" as const, labels: [], watch: null, highlight: null }));
+  addrs.map((address) => ({
+    chain: "ethereum" as const,
+    address,
+    firstConsultedAt: "2026-12-01T00:00:00.000Z",
+    lastConsultedAt: "2026-12-01T00:00:00.000Z",
+    consultations: 1,
+    note: "",
+    certainty: "etabli" as const,
+    labels: [],
+    watch: null,
+    highlight: null,
+  }));
 const labels = (c: string, a: string) => (a === C ? { label: "Binance", category: "plateforme" } : null);
 
 describe("fil rouge (piste)", () => {
   const project: Pick<Project, "flows" | "addresses"> = {
-    flows: [flow(A, B, "2026-12-01T21:10:00.000Z"), flow(B, C, "2026-12-01T21:18:00.000Z"), flow(B, D, "2026-12-02T08:04:00.000Z")],
+    flows: [
+      flow(A, B, "2026-12-01T21:10:00.000Z"),
+      flow(B, C, "2026-12-01T21:18:00.000Z"),
+      flow(B, D, "2026-12-02T08:04:00.000Z"),
+    ],
     addresses: consulted(A, B),
   };
 
@@ -62,7 +77,13 @@ describe("fil rouge (piste)", () => {
   });
 
   it("boucle dans le graphe : pas de boucle infinie", () => {
-    const p = buildPiste({ flows: [flow(A, B, "2026-12-01T00:00:00.000Z"), flow(B, A, "2026-12-01T01:00:00.000Z")], addresses: [] }, "ethereum", B, () => null, [])!;
+    const p = buildPiste(
+      { flows: [flow(A, B, "2026-12-01T00:00:00.000Z"), flow(B, A, "2026-12-01T01:00:00.000Z")], addresses: [] },
+      "ethereum",
+      B,
+      () => null,
+      [],
+    )!;
     expect(p.steps.length).toBeLessThanOrEqual(2);
   });
 

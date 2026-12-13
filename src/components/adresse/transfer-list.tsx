@@ -30,7 +30,15 @@ import { coinJoinInfo } from "@/lib/breaks";
 import { EurValue } from "./eur-value";
 import { TraceRunner } from "@/components/graph/trace-panel";
 import type { Arrival } from "@/lib/trace/plan";
-import { IconArrowIn, IconArrowOut, IconExternal, IconFilter, IconList, IconRoute, IconTarget } from "@/components/ui/icons";
+import {
+  IconArrowIn,
+  IconArrowOut,
+  IconExternal,
+  IconFilter,
+  IconList,
+  IconRoute,
+  IconTarget,
+} from "@/components/ui/icons";
 
 interface Filters {
   from: string;
@@ -69,7 +77,15 @@ export function TransferList({
   return (
     <div id="transactions" className="scroll-mt-20 space-y-3">
       <Card>
-        <CardHead icon={IconList} tone="var(--in)" title={<>Historique des <Term id="transaction">transactions</Term></>} />
+        <CardHead
+          icon={IconList}
+          tone="var(--in)"
+          title={
+            <>
+              Historique des <Term id="transaction">transactions</Term>
+            </>
+          }
+        />
         {/* Sens des fonds : filtre immédiat sur les transactions déjà chargées, sans nouvelle requête. */}
         <AnimatedTabs
           label="Sens des fonds"
@@ -80,8 +96,24 @@ export function TransferList({
           onChange={setDir}
           items={[
             { id: "all", label: "Tous" },
-            { id: "in", label: (<><IconArrowIn width={15} height={15} strokeWidth={2.2} className={dir === "in" ? "" : "text-in"} />Entrants</>) },
-            { id: "out", label: (<><IconArrowOut width={15} height={15} strokeWidth={2.2} className={dir === "out" ? "" : "text-out"} />Sortants</>) },
+            {
+              id: "in",
+              label: (
+                <>
+                  <IconArrowIn width={15} height={15} strokeWidth={2.2} className={dir === "in" ? "" : "text-in"} />
+                  Entrants
+                </>
+              ),
+            },
+            {
+              id: "out",
+              label: (
+                <>
+                  <IconArrowOut width={15} height={15} strokeWidth={2.2} className={dir === "out" ? "" : "text-out"} />
+                  Sortants
+                </>
+              ),
+            },
           ]}
         />
         {assets.length > 1 && (
@@ -145,7 +177,12 @@ export function TransferList({
             </label>
             <label className="col-span-2 text-xs">
               Montant minimal ({assetLabel})
-              <Input inputMode="decimal" placeholder="ex. 0,5" value={draft.minAmount} onChange={(e) => setDraft({ ...draft, minAmount: e.target.value })} />
+              <Input
+                inputMode="decimal"
+                placeholder="ex. 0,5"
+                value={draft.minAmount}
+                onChange={(e) => setDraft({ ...draft, minAmount: e.target.value })}
+              />
             </label>
             <Button type="submit" size="sm">
               Appliquer
@@ -175,7 +212,10 @@ export function TransferList({
 }
 
 type Dir = "all" | "in" | "out";
-const DIR_WORDS: Record<Exclude<Dir, "all">, [string, string]> = { in: ["entrante", "entrantes"], out: ["sortante", "sortantes"] };
+const DIR_WORDS: Record<Exclude<Dir, "all">, [string, string]> = {
+  in: ["entrante", "entrantes"],
+  out: ["sortante", "sortantes"],
+};
 
 /** Paiement recherché : montant (dans l'unité de l'actif), jour (AAAA-MM-JJ) et écart toléré (fraction). */
 interface Match {
@@ -189,7 +229,8 @@ const TOLERANCES = [
   { v: 0.1, label: "± 10 %" },
 ];
 const num = (s: string) => Number(s.replace(/\s/g, "").replace(",", "."));
-const shiftDay = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+const shiftDay = (d: string, n: number) =>
+  new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const lowerBound = (m: Match) => {
   const v = num(m.amount) * (1 - m.tolerance);
   return v > 0 ? v.toFixed(8).replace(/0+$/, "").replace(/\.$/, "") : "";
@@ -198,7 +239,12 @@ const lowerBound = (m: Match) => {
 function isMatch(t: Transfer, m: Match): boolean {
   const target = num(m.amount);
   if (!(target > 0)) return false;
-  const v = Number(formatFr(t.raw, t.decimals).replace(/\s/g, "").replace(/\u202f/g, "").replace(",", "."));
+  const v = Number(
+    formatFr(t.raw, t.decimals)
+      .replace(/\s/g, "")
+      .replace(/\u202f/g, "")
+      .replace(",", "."),
+  );
   return Math.abs(v - target) <= target * m.tolerance;
 }
 
@@ -236,12 +282,17 @@ function FindPayment({
         }}
       >
         <p className="col-span-2 text-xs text-muted-foreground">
-          Indiquez le montant déclaré par la victime et le jour du paiement : la liste est limitée à la veille, au jour et au lendemain,
-          et les paiements proches sont surlignés.
+          Indiquez le montant déclaré par la victime et le jour du paiement : la liste est limitée à la veille, au jour
+          et au lendemain, et les paiements proches sont surlignés.
         </p>
         <label className="text-xs">
           Montant ({assetLabel})
-          <Input inputMode="decimal" placeholder="ex. 1500" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <Input
+            inputMode="decimal"
+            placeholder="ex. 1500"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
         </label>
         <label className="text-xs">
           Jour du paiement
@@ -249,7 +300,11 @@ function FindPayment({
         </label>
         <label className="col-span-2 text-xs">
           Écart toléré
-          <select className={`${fieldClass} text-sm`} value={tolerance} onChange={(e) => setTolerance(Number(e.target.value))}>
+          <select
+            className={`${fieldClass} text-sm`}
+            value={tolerance}
+            onChange={(e) => setTolerance(Number(e.target.value))}
+          >
             {TOLERANCES.map((t) => (
               <option key={t.v} value={t.v}>
                 {t.label}
@@ -362,7 +417,9 @@ function Results({
         })),
       ).catch(() => undefined);
       setItems((prev) => (request.cursor === null ? r.data.items : [...prev, ...r.data.items]));
-      setCpLabels((prev) => (request.cursor === null ? (r.data.counterpartyLabels ?? {}) : { ...prev, ...(r.data.counterpartyLabels ?? {}) }));
+      setCpLabels((prev) =>
+        request.cursor === null ? (r.data.counterpartyLabels ?? {}) : { ...prev, ...(r.data.counterpartyLabels ?? {}) },
+      );
       setCursor(r.data.nextCursor);
       setDone(!r.data.nextCursor);
       setNotice(
@@ -382,14 +439,21 @@ function Results({
     setRequest((r) => ({ cursor: c, n: r.n + 1 }));
   };
 
-  const suggestions = useMemo(() => (isUtxo(chain) ? commonInputSuggestions(items, address) : null), [chain, items, address]);
+  const suggestions = useMemo(
+    () => (isUtxo(chain) ? commonInputSuggestions(items, address) : null),
+    [chain, items, address],
+  );
 
   const { projects, activeId, scratch } = useProjects();
   const labelsCtx = useMemo(() => {
     const working = projects.find((p) => p.id === activeId) ?? scratch;
     const mine: Record<string, DossierLabel[]> = {};
     for (const a of working?.addresses ?? []) if (a.chain === chain && a.labels.length) mine[a.address] = a.labels;
-    const inGraph = new Set((working?.flows ?? []).filter((f) => f.chain === chain && f.txid).map((f) => graphKey(f.txid, f.asset, f.from, f.to)));
+    const inGraph = new Set(
+      (working?.flows ?? [])
+        .filter((f) => f.chain === chain && f.txid)
+        .map((f) => graphKey(f.txid, f.asset, f.from, f.to)),
+    );
     return { public: cpLabels, mine, inGraph };
   }, [projects, activeId, scratch, cpLabels, chain]);
 
@@ -403,7 +467,9 @@ function Results({
     return lookalikes(cps, [address]);
   }, [items, address]);
 
-  const sanctionedTx = items.filter((t) => t.counterparties.some((c) => cpLabels[c]?.some((l) => l.category === "sanction"))).length;
+  const sanctionedTx = items.filter((t) =>
+    t.counterparties.some((c) => cpLabels[c]?.some((l) => l.category === "sanction")),
+  ).length;
   const inDir = (list: Transfer[]) => (dir === "all" ? list : list.filter((t) => t.direction === dir));
   const visible = inDir(items);
   const shown = loading ? [...visible, ...inDir(live)] : visible;
@@ -413,7 +479,8 @@ function Results({
   // Recherche d'un paiement : défilement jusqu'au premier paiement correspondant.
   const firstMatchRef = useRef<HTMLLIElement | null>(null);
   useEffect(() => {
-    if (!loading && match && matchCount > 0) firstMatchRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!loading && match && matchCount > 0)
+      firstMatchRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [loading, match, matchCount]);
   const firstMatchIndex = match ? shown.findIndex((t) => isMatch(t, match)) : -1;
 
@@ -435,7 +502,8 @@ function Results({
     for (const t of outs) {
       const k = keyCounterparty(t, { ...labelsCtx, twins });
       // Un envoi vers l'adresse de dépôt d'un autre client ne fait pas de celle-ci une adresse de dépôt.
-      if (k?.category === "plateforme" && !/dépôt/i.test(k.label)) m.set(platformName(k.label), (m.get(platformName(k.label)) ?? 0) + 1);
+      if (k?.category === "plateforme" && !/dépôt/i.test(k.label))
+        m.set(platformName(k.label), (m.get(platformName(k.label)) ?? 0) + 1);
     }
     const [name, n] = [...m.entries()].sort((a, b) => b[1] - a[1])[0] ?? [];
     return name && n / outs.length >= 0.6 ? { name, n, total: outs.length } : null;
@@ -445,73 +513,102 @@ function Results({
   return (
     <LabelsContext.Provider value={{ ...labelsCtx, twins }}>
       {sanctionedTx > 0 && (
-        <div role="alert" className="rounded-lg border-2 border-destructive bg-destructive/10 p-3 text-sm text-destructive">
-          <p className="font-bold">⚠ {sanctionedTx} {pl(sanctionedTx, "transaction", "transactions")} avec une adresse sanctionnée</p>
+        <div
+          role="alert"
+          className="rounded-lg border-2 border-destructive bg-destructive/10 p-3 text-sm text-destructive"
+        >
+          <p className="font-bold">
+            ⚠ {sanctionedTx} {pl(sanctionedTx, "transaction", "transactions")} avec une adresse sanctionnée
+          </p>
           <p className="text-xs">Les contreparties concernées portent le badge « SANCTION » ci-dessous.</p>
         </div>
       )}
       {twins.size > 0 && (
         <div role="alert" className="rounded-lg border-2 border-probable bg-probable/10 p-3 text-sm">
           <p className="font-bold">
-            ⚠ {twins.size} {pl(twins.size, "adresse", "adresses")} <Term id="sosie">{pl(twins.size, "sosie", "sosies")}</Term> de l&apos;adresse consultée
+            ⚠ {twins.size} {pl(twins.size, "adresse", "adresses")}{" "}
+            <Term id="sosie">{pl(twins.size, "sosie", "sosies")}</Term> de l&apos;adresse consultée
           </p>
           <p className="text-xs">
-            Elles commencent et finissent comme l&apos;adresse consultée sans être identiques : signe classique d&apos;une tentative
-            d&apos;empoisonnement d&apos;adresse. Comparez toujours l&apos;adresse en entier.
+            Elles commencent et finissent comme l&apos;adresse consultée sans être identiques : signe classique
+            d&apos;une tentative d&apos;empoisonnement d&apos;adresse. Comparez toujours l&apos;adresse en entier.
           </p>
         </div>
       )}
       {suggestions && suggestions.suggestions.length > 0 && <CommonInputCard s={suggestions} chain={chain} />}
 
       {match && !loading && (
-        <div role="status" className={`fade-in rounded-lg border-[1.5px] p-3 text-sm ${matchCount ? "border-probable bg-probable/10" : "border-border bg-card"}`}>
+        <div
+          role="status"
+          className={`fade-in rounded-lg border-[1.5px] p-3 text-sm ${matchCount ? "border-probable bg-probable/10" : "border-border bg-card"}`}
+        >
           {matchCount > 0 ? (
             <p>
               <strong>
                 {matchCount} {pl(matchCount, "paiement correspond", "paiements correspondent")}
               </strong>{" "}
-              à {match.amount} {items[0]?.asset ?? ""} (écart toléré {TOLERANCES.find((t) => t.v === match.tolerance)?.label.toLowerCase()}) entre le{" "}
-              {shiftDay(match.date, -1)} et le {shiftDay(match.date, 1)} : {pl(matchCount, "il est surligné", "ils sont surlignés")} ci-dessous.
+              à {match.amount} {items[0]?.asset ?? ""} (écart toléré{" "}
+              {TOLERANCES.find((t) => t.v === match.tolerance)?.label.toLowerCase()}) entre le{" "}
+              {shiftDay(match.date, -1)} et le {shiftDay(match.date, 1)} :{" "}
+              {pl(matchCount, "il est surligné", "ils sont surlignés")} ci-dessous.
             </p>
           ) : (
             <p>
-              Aucun paiement proche de {match.amount} {asset === "native" ? NATIVE_ASSET[chain].symbol : asset} entre le {shiftDay(match.date, -1)} et le {shiftDay(match.date, 1)}
-              {visible.length ? ` (${visible.length} ${pl(visible.length, "autre transaction affichée", "autres transactions affichées")})` : ""}. Élargissez
-              l&apos;écart toléré, vérifiez la date ou l&apos;actif choisi.
+              Aucun paiement proche de {match.amount} {asset === "native" ? NATIVE_ASSET[chain].symbol : asset} entre le{" "}
+              {shiftDay(match.date, -1)} et le {shiftDay(match.date, 1)}
+              {visible.length
+                ? ` (${visible.length} ${pl(visible.length, "autre transaction affichée", "autres transactions affichées")})`
+                : ""}
+              . Élargissez l&apos;écart toléré, vérifiez la date ou l&apos;actif choisi.
             </p>
           )}
         </div>
       )}
 
       {!loading && deposit && (
-        <div role="status" className="flex flex-col gap-2 rounded-lg border-[1.5px] border-in/60 bg-in/10 p-3 text-sm sm:flex-row sm:items-center sm:gap-3">
+        <div
+          role="status"
+          className="flex flex-col gap-2 rounded-lg border-[1.5px] border-in/60 bg-in/10 p-3 text-sm sm:flex-row sm:items-center sm:gap-3"
+        >
           <p className="min-w-0 sm:flex-1">
             <strong className="text-in">Adresse de dépôt probable chez {deposit.name}</strong>
             <span className="block text-xs text-foreground/80">
-              {deposit.n} sortie{deposit.n > 1 ? "s" : ""} sur {deposit.total} vers {deposit.name} : {deposit.name} peut identifier son client.
+              {deposit.n} sortie{deposit.n > 1 ? "s" : ""} sur {deposit.total} vers {deposit.name} : {deposit.name} peut
+              identifier son client.
             </span>
           </p>
           <Link
             href={`/requisition#plateforme:${deposit.name}:${addressRef(chain, address)}`}
-            className={buttonVariants({ size: "sm", className: "min-h-8 self-start rounded-full px-3 text-xs sm:self-auto" })}
+            className={buttonVariants({
+              size: "sm",
+              className: "min-h-8 self-start rounded-full px-3 text-xs sm:self-auto",
+            })}
           >
             Préparer la réquisition →
           </Link>
         </div>
       )}
       {!loading && !deposit && !selfIsPlatform && platforms.length > 0 && (
-        <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-[1.5px] border-in/60 bg-in/10 p-3 text-sm">
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-[1.5px] border-in/60 bg-in/10 p-3 text-sm"
+        >
           <p className="min-w-0 flex-1">
             <strong className="text-in">
               {pl(platforms.length, "Plateforme d'échange repérée", "Plateformes d'échange repérées")}
             </strong>{" "}
-            : {platforms.map(([name, n]) => `${name} (${n} ${pl(n, "transaction", "transactions")})`).join(", ")}. Réquisition possible.
+            : {platforms.map(([name, n]) => `${name} (${n} ${pl(n, "transaction", "transactions")})`).join(", ")}.
+            Réquisition possible.
           </p>
           <Button
             size="sm"
             variant="outline"
             className="min-h-8 rounded-full px-3 text-xs"
-            onClick={() => listRef.current?.querySelector("[data-key=plateforme]")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+            onClick={() =>
+              listRef.current
+                ?.querySelector("[data-key=plateforme]")
+                ?.scrollIntoView({ behavior: "smooth", block: "center" })
+            }
           >
             Voir
           </Button>
@@ -522,7 +619,15 @@ function Results({
         <ul ref={listRef} className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {shown.map((t, i) => {
             const hit = !!match && isMatch(t, match);
-            return <TransferCard key={`${t.txid}-${t.contract ?? ""}-${i}`} t={t} self={address} highlight={hit} rowRef={i === firstMatchIndex ? firstMatchRef : undefined} />;
+            return (
+              <TransferCard
+                key={`${t.txid}-${t.contract ?? ""}-${i}`}
+                t={t}
+                self={address}
+                highlight={hit}
+                rowRef={i === firstMatchIndex ? firstMatchRef : undefined}
+              />
+            );
           })}
         </ul>
       )}
@@ -549,7 +654,8 @@ function Results({
       )}
       {!loading && dir !== "all" && hiddenByDir > 0 && visible.length > 0 && (
         <p className="text-center text-xs text-muted-foreground">
-          {hiddenByDir} {pl(hiddenByDir, "autre transaction masquée", "autres transactions masquées")} par le filtre « {dir === "in" ? "Entrants" : "Sortants"} ».
+          {hiddenByDir} {pl(hiddenByDir, "autre transaction masquée", "autres transactions masquées")} par le filtre «{" "}
+          {dir === "in" ? "Entrants" : "Sortants"} ».
         </p>
       )}
       {loading && <LoadingProgress progress={progress} count={live.length} first={items.length === 0} />}
@@ -588,7 +694,9 @@ function Results({
           {notice ? "Continuer" : "Charger plus"}
         </Button>
       )}
-      {!loading && done && items.length > 0 && <p className="text-center text-xs text-muted-foreground">Fin de la liste.</p>}
+      {!loading && done && items.length > 0 && (
+        <p className="text-center text-xs text-muted-foreground">Fin de la liste.</p>
+      )}
     </LabelsContext.Provider>
   );
 }
@@ -622,7 +730,10 @@ function LoadingProgress({ progress, count, first }: { progress: Progress | null
         </p>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
           {pct !== null ? (
-            <div className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out" style={{ width: `${Math.max(4, pct)}%` }} />
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
+              style={{ width: `${Math.max(4, pct)}%` }}
+            />
           ) : (
             <div className="skeleton h-full w-full" />
           )}
@@ -639,7 +750,8 @@ interface ListContext {
   inGraph: Set<string>;
   twins: Map<string, string>;
 }
-const graphKey = (txid: string | null, asset: string | null, from: string, to: string) => `${txid}|${asset ?? ""}|${from.toLowerCase()}|${to.toLowerCase()}`;
+const graphKey = (txid: string | null, asset: string | null, from: string, to: string) =>
+  `${txid}|${asset ?? ""}|${from.toLowerCase()}|${to.toLowerCase()}`;
 const LabelsContext = createContext<ListContext>({ public: {}, mine: {}, inGraph: new Set(), twins: new Map() });
 
 /** Badges d'une contrepartie : étiquettes publiques (serveur) et étiquettes posées dans le dossier en cours. */
@@ -647,10 +759,17 @@ function AddressBadges({ a, skip }: { a: string; skip?: string }) {
   const ctx = useContext(LabelsContext);
   const publicLabels = ctx.public[a] ?? [];
   const mine = ctx.mine[a] ?? [];
-  const all: { key: string; text: string; category: string; certainty: DossierLabel["certainty"]; title: string }[] = [];
+  const all: { key: string; text: string; category: string; certainty: DossierLabel["certainty"]; title: string }[] =
+    [];
   // Deux sources donnent souvent le même nom (« Binance 14 ») : un seul badge, les sources réunies dans l'infobulle.
   for (const l of [
-    ...mine.map((l) => ({ key: `d-${l.id}`, text: l.label, category: l.category, certainty: l.certainty, title: `Dossier — ${CERTAINTY_LABELS[l.certainty]}` })),
+    ...mine.map((l) => ({
+      key: `d-${l.id}`,
+      text: l.label,
+      category: l.category,
+      certainty: l.certainty,
+      title: `Dossier — ${CERTAINTY_LABELS[l.certainty]}`,
+    })),
     ...publicLabels.map((l, i) => ({
       key: `p-${i}`,
       text: l.label,
@@ -668,11 +787,25 @@ function AddressBadges({ a, skip }: { a: string; skip?: string }) {
   return (
     <span className="inline-flex flex-wrap gap-1 align-middle">
       {all.slice(0, 2).map((l) => (
-        <Badge key={l.key} variant={l.category === "sanction" ? "danger" : l.certainty} title={l.title} className="max-w-48 truncate">
+        <Badge
+          key={l.key}
+          variant={l.category === "sanction" ? "danger" : l.certainty}
+          title={l.title}
+          className="max-w-48 truncate"
+        >
           {l.category === "sanction" ? "SANCTION" : l.text}
         </Badge>
       ))}
-      {all.length > 2 && <Badge title={all.slice(2).map((l) => l.text).join(" ; ")}>+{all.length - 2}</Badge>}
+      {all.length > 2 && (
+        <Badge
+          title={all
+            .slice(2)
+            .map((l) => l.text)
+            .join(" ; ")}
+        >
+          +{all.length - 2}
+        </Badge>
+      )}
     </span>
   );
 }
@@ -685,10 +818,19 @@ const DIR = {
 
 function AddressLink({ a, self, chain, skip }: { a: string | null; self: string; chain: Chain; skip?: string }) {
   if (!a) return <span className="text-muted-foreground">(sans adresse)</span>;
-  if (a === self) return <span className="mono font-semibold" title={a}>{short(a)} (cette adresse)</span>;
+  if (a === self)
+    return (
+      <span className="mono font-semibold" title={a}>
+        {short(a)} (cette adresse)
+      </span>
+    );
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
-      <a className="mono text-primary underline-offset-2 hover:underline" href={`/adresse#${addressRef(chain, a)}`} title={a}>
+      <a
+        className="mono text-primary underline-offset-2 hover:underline"
+        href={`/adresse#${addressRef(chain, a)}`}
+        title={a}
+      >
         {short(a)}
       </a>
       <TwinBadge a={a} />
@@ -722,7 +864,11 @@ function GraphButton({ t, self, onFollow }: { t: Transfer; self: string; onFollo
   // Une même transaction peut porter deux flux (entrée puis sortie d'un contrat) : chacun compte à part.
   if (flows.every((f) => inGraph.has(graphKey(f.txid, f.asset, f.from, f.to))))
     return (
-      <a href="/graphe" className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold text-in" title="Déjà dans le graphe — ouvrir le graphe">
+      <a
+        href="/graphe"
+        className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold text-in"
+        title="Déjà dans le graphe — ouvrir le graphe"
+      >
         ✓ Graphe
       </a>
     );
@@ -739,9 +885,13 @@ function GraphButton({ t, self, onFollow }: { t: Transfer; self: string; onFollo
           await addFlows(flows);
           setState("idle");
           toast({
-            message: onFollow ? "Ajoutée au graphe. Suivre l'argent à l'étape suivante ?" : "Transaction ajoutée au graphe.",
+            message: onFollow
+              ? "Ajoutée au graphe. Suivre l'argent à l'étape suivante ?"
+              : "Transaction ajoutée au graphe.",
             tone: "success",
-            action: onFollow ? { label: "Suivre la suite", onClick: onFollow } : { label: "Voir le graphe", onClick: () => router.push("/graphe") },
+            action: onFollow
+              ? { label: "Suivre la suite", onClick: onFollow }
+              : { label: "Voir le graphe", onClick: () => router.push("/graphe") },
           });
         } catch {
           setState("error");
@@ -769,20 +919,43 @@ function arrivalFor(t: Transfer, self: string): { start: Arrival; before: Return
 const KEY_ORDER = ["sanction", "plateforme", "melangeur", "pont", "echange"] as const;
 type KeyCategory = (typeof KEY_ORDER)[number];
 const KEY_TEXT: Record<KeyCategory, { title: string; help: string; tone: string }> = {
-  sanction: { title: "Adresse sanctionnée", help: "Toute opération avec elle peut relever d'un régime de sanctions.", tone: "border-destructive/50 bg-destructive/10 text-destructive" },
-  plateforme: { title: "Plateforme d'échange", help: "Elle connaît son client : réquisition possible.", tone: "border-in/50 bg-in/10 text-in" },
-  melangeur: { title: "Mélangeur", help: "Les fonds y sont mêlés à d'autres : la piste se brouille ici.", tone: "border-probable/50 bg-probable/10 text-probable" },
-  pont: { title: "Pont vers une autre blockchain", help: "Les fonds continuent sur un autre réseau.", tone: "border-probable/50 bg-probable/10 text-probable" },
-  echange: { title: "Échange décentralisé", help: "L'actif change de nature ; aucune identité à requérir ici.", tone: "border-probable/50 bg-probable/10 text-probable" },
+  sanction: {
+    title: "Adresse sanctionnée",
+    help: "Toute opération avec elle peut relever d'un régime de sanctions.",
+    tone: "border-destructive/50 bg-destructive/10 text-destructive",
+  },
+  plateforme: {
+    title: "Plateforme d'échange",
+    help: "Elle connaît son client : réquisition possible.",
+    tone: "border-in/50 bg-in/10 text-in",
+  },
+  melangeur: {
+    title: "Mélangeur",
+    help: "Les fonds y sont mêlés à d'autres : la piste se brouille ici.",
+    tone: "border-probable/50 bg-probable/10 text-probable",
+  },
+  pont: {
+    title: "Pont vers une autre blockchain",
+    help: "Les fonds continuent sur un autre réseau.",
+    tone: "border-probable/50 bg-probable/10 text-probable",
+  },
+  echange: {
+    title: "Échange décentralisé",
+    help: "L'actif change de nature ; aucune identité à requérir ici.",
+    tone: "border-probable/50 bg-probable/10 text-probable",
+  },
 };
 
-
-function keyCounterparty(t: Transfer, ctx: ListContext): { address: string; category: KeyCategory; label: string } | null {
+function keyCounterparty(
+  t: Transfer,
+  ctx: ListContext,
+): { address: string; category: KeyCategory; label: string } | null {
   let best: { address: string; category: KeyCategory; label: string } | null = null;
   for (const a of t.counterparties) {
     for (const l of [...(ctx.mine[a] ?? []), ...(ctx.public[a] ?? [])]) {
       const i = KEY_ORDER.indexOf(l.category as KeyCategory);
-      if (i >= 0 && (!best || i < KEY_ORDER.indexOf(best.category))) best = { address: a, category: KEY_ORDER[i], label: l.label };
+      if (i >= 0 && (!best || i < KEY_ORDER.indexOf(best.category)))
+        best = { address: a, category: KEY_ORDER[i], label: l.label };
     }
   }
   return best;
@@ -791,7 +964,9 @@ function keyCounterparty(t: Transfer, ctx: ListContext): { address: string; cate
 function KeyBanner({ k, t, self }: { k: NonNullable<ReturnType<typeof keyCounterparty>>; t: Transfer; self: string }) {
   const txt = KEY_TEXT[k.category];
   return (
-    <div className={`flex flex-col gap-2 rounded-lg border px-3 py-2 text-[13px] sm:flex-row sm:items-center sm:gap-3 ${txt.tone}`}>
+    <div
+      className={`flex flex-col gap-2 rounded-lg border px-3 py-2 text-[13px] sm:flex-row sm:items-center sm:gap-3 ${txt.tone}`}
+    >
       <p className="min-w-0 sm:flex-1">
         <span className="font-semibold">
           {txt.title} : {k.category === "sanction" ? k.label : <span className="text-foreground">{k.label}</span>}
@@ -801,7 +976,10 @@ function KeyBanner({ k, t, self }: { k: NonNullable<ReturnType<typeof keyCounter
       {k.category === "plateforme" && (
         <Link
           href={`/requisition#plateforme:${platformName(k.label)}:${addressRef(t.chain, /dépôt/i.test(k.label) ? k.address : self)}`}
-          className={buttonVariants({ size: "sm", className: "min-h-8 self-start rounded-full px-3 text-xs sm:self-auto" })}
+          className={buttonVariants({
+            size: "sm",
+            className: "min-h-8 self-start rounded-full px-3 text-xs sm:self-auto",
+          })}
         >
           Préparer la réquisition →
         </Link>
@@ -812,7 +990,17 @@ function KeyBanner({ k, t, self }: { k: NonNullable<ReturnType<typeof keyCounter
 
 const STRIPE = { in: "border-l-in", out: "border-l-out", self: "border-l-border" } as const;
 
-function TransferCard({ t, self, highlight, rowRef }: { t: Transfer; self: string; highlight?: boolean; rowRef?: RefObject<HTMLLIElement | null> }) {
+function TransferCard({
+  t,
+  self,
+  highlight,
+  rowRef,
+}: {
+  t: Transfer;
+  self: string;
+  highlight?: boolean;
+  rowRef?: RefObject<HTMLLIElement | null>;
+}) {
   const d = DIR[t.direction];
   const [follow, setFollow] = useState<false | "open" | "auto">(false);
   const trace = arrivalFor(t, self);
@@ -846,9 +1034,24 @@ function TransferCard({ t, self, highlight, rowRef }: { t: Transfer; self: strin
       <div className="col-span-2 col-start-2 row-start-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 sm:col-span-1">
         <span className={t.direction === "in" ? "text-in" : t.direction === "out" ? "text-out" : ""}>
           <span className="sr-only">{d.label} : </span>
-          <Amount raw={t.raw} decimals={t.decimals} asset={t.asset} chain={t.chain} contract={t.contract} sign={t.direction === "out" ? "−" : "+"} className="max-w-full" />
+          <Amount
+            raw={t.raw}
+            decimals={t.decimals}
+            asset={t.asset}
+            chain={t.chain}
+            contract={t.contract}
+            sign={t.direction === "out" ? "−" : "+"}
+            className="max-w-full"
+          />
         </span>
-        <EurValue chain={t.chain} contract={t.contract} raw={t.raw} decimals={t.decimals} date={t.time?.slice(0, 10) ?? null} className="text-xs" />
+        <EurValue
+          chain={t.chain}
+          contract={t.contract}
+          raw={t.raw}
+          decimals={t.decimals}
+          date={t.time?.slice(0, 10) ?? null}
+          className="text-xs"
+        />
         {t.status === "failed" && <Badge variant="danger">Échouée</Badge>}
         {t.status === "pending" && <Badge>Non confirmée</Badge>}
         {highlight && <Badge variant="probable">Paiement recherché ?</Badge>}
@@ -876,16 +1079,30 @@ function TransferCard({ t, self, highlight, rowRef }: { t: Transfer; self: strin
           <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <span className="eyebrow">{t.direction === "out" ? "Vers" : "Depuis"}</span>
             {t.counterparties.slice(0, 3).map((c) => (
-              <AddressLink key={c} a={c} self={self} chain={t.chain} skip={key?.address === c ? key.label : undefined} />
+              <AddressLink
+                key={c}
+                a={c}
+                self={self}
+                chain={t.chain}
+                skip={key?.address === c ? key.label : undefined}
+              />
             ))}
-            {t.counterparties.length > 3 && <span className="text-xs text-muted-foreground">+ {t.counterparties.length - 3}</span>}
+            {t.counterparties.length > 3 && (
+              <span className="text-xs text-muted-foreground">+ {t.counterparties.length - 3}</span>
+            )}
           </p>
         )}
         {t.note && <p className="font-medium text-probable">{t.note}</p>}
       </div>
 
       <div className="col-start-2 row-start-4 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 self-center text-[11px] text-muted-foreground sm:row-start-3">
-        <a className="mono inline-flex items-center gap-1 whitespace-nowrap hover:text-foreground" href={t.explorerUrl} target="_blank" rel="noreferrer noopener" title={t.txid}>
+        <a
+          className="mono inline-flex items-center gap-1 whitespace-nowrap hover:text-foreground"
+          href={t.explorerUrl}
+          target="_blank"
+          rel="noreferrer noopener"
+          title={t.txid}
+        >
           <Term id="txid">txid</Term> <span className="sm:hidden">{short(t.txid, 4)}</span>
           <span className="hidden sm:inline">{short(t.txid, 6)}</span>
           <IconExternal width={12} height={12} />
@@ -904,7 +1121,11 @@ function TransferCard({ t, self, highlight, rowRef }: { t: Transfer; self: strin
             size="sm"
             variant="outline"
             className="min-h-8 gap-1 rounded-full px-2 text-xs sm:gap-1.5 sm:px-2.5"
-            title={t.direction === "in" ? "Suivre ces fonds après leur arrivée sur cette adresse" : "Suivre ces fonds chez le destinataire"}
+            title={
+              t.direction === "in"
+                ? "Suivre ces fonds après leur arrivée sur cette adresse"
+                : "Suivre ces fonds chez le destinataire"
+            }
             onClick={() => startFollow()}
           >
             <IconRoute width={14} height={14} strokeWidth={2} />
@@ -925,7 +1146,13 @@ function TransferCard({ t, self, highlight, rowRef }: { t: Transfer; self: strin
       )}
       {trace && follow && (
         <div className="col-span-3 col-start-1 row-start-7 mt-1">
-          <TraceRunner start={trace.start} before={trace.before} defaultOpen autoStart={follow === "auto"} cta="Suivre" />
+          <TraceRunner
+            start={trace.start}
+            before={trace.before}
+            defaultOpen
+            autoStart={follow === "auto"}
+            cta="Suivre"
+          />
         </div>
       )}
     </li>
@@ -954,11 +1181,17 @@ function BtcDetails({ btc, self, chain }: { btc: NonNullable<Transfer["btc"]>; s
   return (
     <details className="plain text-xs [&[open]]:-ml-1 [&[open]]:rounded-lg [&[open]]:bg-muted/50 [&[open]]:pl-1">
       <summary className="py-1 text-[11px] text-muted-foreground underline decoration-dotted underline-offset-[3px]">
-        {btc.inputs.length} entrée{btc.inputs.length > 1 ? "s" : ""} → {btc.outputs.length} sortie{btc.outputs.length > 1 ? "s" : ""}
-        {coinJoinInfo(btc) && <span className="ml-1.5 rounded bg-probable/15 px-1.5 py-0.5 font-medium text-probable no-underline">CoinJoin probable</span>}
+        {btc.inputs.length} entrée{btc.inputs.length > 1 ? "s" : ""} → {btc.outputs.length} sortie
+        {btc.outputs.length > 1 ? "s" : ""}
+        {coinJoinInfo(btc) && (
+          <span className="ml-1.5 rounded bg-probable/15 px-1.5 py-0.5 font-medium text-probable no-underline">
+            CoinJoin probable
+          </span>
+        )}
       </summary>
       <p className="px-2.5 text-muted-foreground">
-        <Term id="entrees-sorties">Entrées et sorties</Term> · <Term id="frais">frais</Term> · <Term id="monnaie-rendue">monnaie rendue</Term>
+        <Term id="entrees-sorties">Entrées et sorties</Term> · <Term id="frais">frais</Term> ·{" "}
+        <Term id="monnaie-rendue">monnaie rendue</Term>
       </p>
       <div className="space-y-3 px-2.5 pt-2 pb-2.5">
         <IoList title="Entrées" ios={btc.inputs} self={self} chain={chain} />
@@ -966,7 +1199,9 @@ function BtcDetails({ btc, self, chain }: { btc: NonNullable<Transfer["btc"]>; s
         <p>
           <Term id="frais">Frais</Term> : <span className="mono">{amount(btc.fee, 8, NATIVE_ASSET[chain].symbol)}</span>
         </p>
-        <p className="text-muted-foreground">Le montant affiché est la variation nette de l&apos;adresse consultée (frais inclus pour une sortie).</p>
+        <p className="text-muted-foreground">
+          Le montant affiché est la variation nette de l&apos;adresse consultée (frais inclus pour une sortie).
+        </p>
       </div>
     </details>
   );
@@ -984,9 +1219,9 @@ function CommonInputCard({ s, chain }: { s: ReturnType<typeof commonInputSuggest
         </span>
       </div>
       <p className="mb-2 text-xs text-muted-foreground">
-        Ces adresses ont signé une transaction avec l&apos;adresse consultée (heuristique des entrées communes). Elles sont
-        probablement contrôlées par la même entité, sans certitude (portefeuilles partagés, CoinJoin, services). Aucun regroupement
-        n&apos;est appliqué. Calcul limité aux transactions chargées ci-dessous.
+        Ces adresses ont signé une transaction avec l&apos;adresse consultée (heuristique des entrées communes). Elles
+        sont probablement contrôlées par la même entité, sans certitude (portefeuilles partagés, CoinJoin, services).
+        Aucun regroupement n&apos;est appliqué. Calcul limité aux transactions chargées ci-dessous.
       </p>
       <ul className="space-y-1 text-sm">
         {s.suggestions.slice(0, 20).map((x) => (
@@ -998,9 +1233,14 @@ function CommonInputCard({ s, chain }: { s: ReturnType<typeof commonInputSuggest
           </li>
         ))}
       </ul>
-      {s.suggestions.length > 20 && <p className="mt-1 text-xs text-muted-foreground">+ {s.suggestions.length - 20} autres</p>}
+      {s.suggestions.length > 20 && (
+        <p className="mt-1 text-xs text-muted-foreground">+ {s.suggestions.length - 20} autres</p>
+      )}
       {s.excludedCoinJoinTxids.length > 0 && (
-        <p className="mt-2 text-xs text-muted-foreground">{s.excludedCoinJoinTxids.length} {pl(s.excludedCoinJoinTxids.length, "transaction", "transactions")} de type <Term id="coinjoin">CoinJoin</Term> {pl(s.excludedCoinJoinTxids.length, "écartée", "écartées")} du calcul.</p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {s.excludedCoinJoinTxids.length} {pl(s.excludedCoinJoinTxids.length, "transaction", "transactions")} de type{" "}
+          <Term id="coinjoin">CoinJoin</Term> {pl(s.excludedCoinJoinTxids.length, "écartée", "écartées")} du calcul.
+        </p>
       )}
     </Card>
   );

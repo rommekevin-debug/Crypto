@@ -16,7 +16,8 @@ describe("aide et lexique", () => {
   it("chaque terme cliquable de l'interface existe dans le lexique", () => {
     const missing: string[] = [];
     for (const f of files(join(__dirname, "..", "src"))) {
-      for (const m of readFileSync(f, "utf8").matchAll(/<Term id="([^"]+)"/g)) if (!GLOSSARY_BY_ID[m[1]]) missing.push(`${f}: ${m[1]}`);
+      for (const m of readFileSync(f, "utf8").matchAll(/<Term id="([^"]+)"/g))
+        if (!GLOSSARY_BY_ID[m[1]]) missing.push(`${f}: ${m[1]}`);
     }
     expect(missing).toEqual([]);
   });

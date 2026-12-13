@@ -41,26 +41,99 @@ type Entry = {
   run?: () => void | Promise<void>;
 };
 
-const fold = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
+const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 const PAGES: Omit<Entry, "group">[] = [
   { id: "p-accueil", title: "Accueil", sub: "Recherche et tableau de bord", icon: IconHome, href: "/" },
-  { id: "p-dossiers", title: "Dossiers", sub: "Dossier ouvert, mes dossiers, créer, importer, exporter", words: "procedure export import", icon: IconFolder, href: "/dossiers" },
-  { id: "p-graphe", title: "Graphe", sub: "Le parcours de l'argent", words: "schema frise chronologique flux", icon: IconGraph, href: "/graphe" },
-  { id: "p-surv", title: "Surveillance", sub: "Adresses surveillées et mouvements", words: "alerte", icon: IconEye, href: "/surveillance" },
-  { id: "p-proc", title: "Procédure", sub: "Trames de PV pré-remplies ou vierges", words: "pv proces verbal saisie", icon: IconDoc, href: "/procedure" },
-  { id: "p-req", title: "Réquisition", sub: "Réquisition pré-remplie à une plateforme", words: "requisition plateforme binance", icon: IconShield, href: "/requisition" },
-  { id: "p-cours", title: "Cours", sub: "Partir de zéro, chapitre par chapitre", words: "formation apprendre", icon: IconBook, href: "/cours" },
-  { id: "p-eval", title: "Évaluation finale", sub: "Une question par chapitre", words: "examen quiz test", icon: IconBook, href: "/cours/evaluation" },
-  { id: "p-aide", title: "Aide", sub: "Tutoriel, exemples, questions fréquentes", words: "faq", icon: IconHelp, href: "/aide" },
+  {
+    id: "p-dossiers",
+    title: "Dossiers",
+    sub: "Dossier ouvert, mes dossiers, créer, importer, exporter",
+    words: "procedure export import",
+    icon: IconFolder,
+    href: "/dossiers",
+  },
+  {
+    id: "p-graphe",
+    title: "Graphe",
+    sub: "Le parcours de l'argent",
+    words: "schema frise chronologique flux",
+    icon: IconGraph,
+    href: "/graphe",
+  },
+  {
+    id: "p-surv",
+    title: "Surveillance",
+    sub: "Adresses surveillées et mouvements",
+    words: "alerte",
+    icon: IconEye,
+    href: "/surveillance",
+  },
+  {
+    id: "p-proc",
+    title: "Procédure",
+    sub: "Trames de PV pré-remplies ou vierges",
+    words: "pv proces verbal saisie",
+    icon: IconDoc,
+    href: "/procedure",
+  },
+  {
+    id: "p-req",
+    title: "Réquisition",
+    sub: "Réquisition pré-remplie à une plateforme",
+    words: "requisition plateforme binance",
+    icon: IconShield,
+    href: "/requisition",
+  },
+  {
+    id: "p-cours",
+    title: "Cours",
+    sub: "Partir de zéro, chapitre par chapitre",
+    words: "formation apprendre",
+    icon: IconBook,
+    href: "/cours",
+  },
+  {
+    id: "p-eval",
+    title: "Évaluation finale",
+    sub: "Une question par chapitre",
+    words: "examen quiz test",
+    icon: IconBook,
+    href: "/cours/evaluation",
+  },
+  {
+    id: "p-aide",
+    title: "Aide",
+    sub: "Tutoriel, exemples, questions fréquentes",
+    words: "faq",
+    icon: IconHelp,
+    href: "/aide",
+  },
   { id: "p-tuto", title: "Tutoriel pas à pas", sub: "Aide", icon: IconHelp, href: "/aide#tutoriel" },
-  { id: "p-ex", title: "Adresses pour s'exercer", sub: "Aide", words: "exemples exercice", icon: IconHelp, href: "/aide#exemples" },
-  { id: "p-param", title: "Paramètres", sub: "Données de cet appareil", words: "reglages effacer stockage", icon: IconSettings, href: "/parametres" },
-  { id: "p-lex", title: "Lexique complet", sub: "Aide", words: "glossaire definitions", icon: IconTag, href: "/aide#lexique" },
+  {
+    id: "p-ex",
+    title: "Adresses pour s'exercer",
+    sub: "Aide",
+    words: "exemples exercice",
+    icon: IconHelp,
+    href: "/aide#exemples",
+  },
+  {
+    id: "p-param",
+    title: "Paramètres",
+    sub: "Données de cet appareil",
+    words: "reglages effacer stockage",
+    icon: IconSettings,
+    href: "/parametres",
+  },
+  {
+    id: "p-lex",
+    title: "Lexique complet",
+    sub: "Aide",
+    words: "glossaire definitions",
+    icon: IconTag,
+    href: "/aide#lexique",
+  },
 ];
 
 /** Score simple : tous les mots doivent figurer ; le titre qui commence par la saisie passe devant. */
@@ -108,7 +181,10 @@ export default function PalettePanel({ onClose }: { onClose: () => void }) {
         out.push({
           id: "consulter",
           group: "Consulter",
-          title: c.kind === "transaction" ? `Ouvrir la transaction ${short(c.text, 8)}` : `Ouvrir la fiche de ${short(c.text, 8)}`,
+          title:
+            c.kind === "transaction"
+              ? `Ouvrir la transaction ${short(c.text, 8)}`
+              : `Ouvrir la fiche de ${short(c.text, 8)}`,
           sub: c.label,
           icon: c.kind === "transaction" ? IconTransfer : IconWallet,
           tone: c.kind === "monero" ? "var(--hypothese)" : "var(--etabli)",
@@ -119,7 +195,9 @@ export default function PalettePanel({ onClose }: { onClose: () => void }) {
       id: `d-${p.id}`,
       group: "Dossiers",
       title: p.title || p.procedureNumber || "Dossier sans titre",
-      sub: [p.procedureNumber, `${p.addresses.length} adresse${p.addresses.length > 1 ? "s" : ""}`].filter(Boolean).join(" · "),
+      sub: [p.procedureNumber, `${p.addresses.length} adresse${p.addresses.length > 1 ? "s" : ""}`]
+        .filter(Boolean)
+        .join(" · "),
       words: p.procedureNumber,
       icon: IconFolder,
       tone: "var(--in)",
@@ -148,8 +226,30 @@ export default function PalettePanel({ onClose }: { onClose: () => void }) {
     const groups: [Entry[], number][] = [
       [PAGES.map((p) => ({ ...p, group: "Rubriques" })), 6],
       [dossiers, 5],
-      [COURSE.map((c, i) => ({ id: `c-${c.slug}`, group: "Cours", title: c.title, sub: `Chapitre ${i + 1} · ${c.summary}`, icon: IconBook, tone: "var(--hypothese)", href: `/cours/${c.slug}` })), 6],
-      [GLOSSARY.map((g) => ({ id: `g-${g.id}`, group: "Lexique", title: g.term, sub: g.short, icon: IconTag, tone: "var(--probable)", href: `/aide#${g.id}` })), 8],
+      [
+        COURSE.map((c, i) => ({
+          id: `c-${c.slug}`,
+          group: "Cours",
+          title: c.title,
+          sub: `Chapitre ${i + 1} · ${c.summary}`,
+          icon: IconBook,
+          tone: "var(--hypothese)",
+          href: `/cours/${c.slug}`,
+        })),
+        6,
+      ],
+      [
+        GLOSSARY.map((g) => ({
+          id: `g-${g.id}`,
+          group: "Lexique",
+          title: g.term,
+          sub: g.short,
+          icon: IconTag,
+          tone: "var(--probable)",
+          href: `/aide#${g.id}`,
+        })),
+        8,
+      ],
     ];
     for (const [entries, max] of groups) {
       const ranked = entries
@@ -196,7 +296,10 @@ export default function PalettePanel({ onClose }: { onClose: () => void }) {
 
   let lastGroup = "";
   return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center px-3 pt-[max(12px,8vh)] sm:px-4" role="presentation">
+    <div
+      className="fixed inset-0 z-[60] flex items-start justify-center px-3 pt-[max(12px,8vh)] sm:px-4"
+      role="presentation"
+    >
       <div className="backdrop-in absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <div
         role="dialog"
@@ -227,12 +330,22 @@ export default function PalettePanel({ onClose }: { onClose: () => void }) {
             style={{ outline: "none", boxShadow: "none" }}
             className="min-h-14 w-full min-w-0 bg-transparent text-[15px] placeholder:text-muted-foreground/75"
           />
-          <button type="button" onClick={onClose} className="mono shrink-0 rounded-md border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground hover:text-foreground">
+          <button
+            type="button"
+            onClick={onClose}
+            className="mono shrink-0 rounded-md border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
+          >
             Échap
           </button>
         </div>
 
-        <ul ref={list} id={`${uid}-liste`} role="listbox" aria-label="Résultats" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+        <ul
+          ref={list}
+          id={`${uid}-liste`}
+          role="listbox"
+          aria-label="Résultats"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2"
+        >
           {results.length === 0 && (
             <li className="px-3 py-8 text-center text-sm text-muted-foreground" role="presentation">
               Aucun résultat pour « {q.trim()} ».
@@ -262,7 +375,10 @@ export default function PalettePanel({ onClose }: { onClose: () => void }) {
                 >
                   <span
                     className="flex size-8 shrink-0 items-center justify-center rounded-lg border"
-                    style={{ color: e.tone ?? "var(--foreground)", borderColor: `color-mix(in srgb, ${e.tone ?? "var(--foreground)"} 30%, var(--border))` }}
+                    style={{
+                      color: e.tone ?? "var(--foreground)",
+                      borderColor: `color-mix(in srgb, ${e.tone ?? "var(--foreground)"} 30%, var(--border))`,
+                    }}
                     aria-hidden
                   >
                     <Icon width={16} height={16} />

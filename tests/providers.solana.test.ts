@@ -2,7 +2,16 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { detectAddress, detectTxid } from "@/lib/chains/detect";
 import { decodeCursor } from "@/lib/providers/ethereum/blockscout";
-import { mergeSignatures, mintLabel, SOL_TOKENS, SolanaRpcProvider, solTxSchema, txMovements, txToTransfers, unwrapRpc } from "@/lib/providers/solana/rpc";
+import {
+  mergeSignatures,
+  mintLabel,
+  SOL_TOKENS,
+  SolanaRpcProvider,
+  solTxSchema,
+  txMovements,
+  txToTransfers,
+  unwrapRpc,
+} from "@/lib/providers/solana/rpc";
 import type { HttpGetter } from "@/lib/providers/types";
 
 const EXP = "https://explorer.solana.com";
@@ -53,7 +62,10 @@ describe("Solana : lecture d'une transaction", () => {
   });
 
   it("côté expéditeur : jeton envoyé ; filtre SOL : frais seuls exclus", () => {
-    expect(txToTransfers(tx, SIG, SENDER, MINT, EXP)[0]).toMatchObject({ direction: "out", counterparties: [RECEIVER] });
+    expect(txToTransfers(tx, SIG, SENDER, MINT, EXP)[0]).toMatchObject({
+      direction: "out",
+      counterparties: [RECEIVER],
+    });
     // L'expéditeur paie la création du compte de jetons (dépôt en SOL) : c'est un mouvement réel, frais exclus.
     const sol = txToTransfers(tx, SIG, SENDER, "native", EXP);
     expect(sol.every((r) => r.asset === "SOL" && r.direction === "out")).toBe(true);
@@ -61,7 +73,9 @@ describe("Solana : lecture d'une transaction", () => {
 
   it("mouvements lus dans les instructions : propriétaires des comptes de jetons", () => {
     const { movements } = txMovements(tx);
-    expect(movements).toContainEqual(expect.objectContaining({ from: SENDER, to: RECEIVER, contract: MINT, raw: "14297453651391", decimals: 6 }));
+    expect(movements).toContainEqual(
+      expect.objectContaining({ from: SENDER, to: RECEIVER, contract: MINT, raw: "14297453651391", decimals: 6 }),
+    );
   });
 
   it("libellés des jetons connus", () => {
@@ -70,7 +84,9 @@ describe("Solana : lecture d'une transaction", () => {
   });
 
   it("erreur JSON-RPC : message lisible", () => {
-    expect(() => unwrapRpc({ jsonrpc: "2.0", id: 1, error: { code: 429, message: "Too many requests" } }, "Solana")).toThrow(/limite de requêtes de la source atteinte/);
+    expect(() =>
+      unwrapRpc({ jsonrpc: "2.0", id: 1, error: { code: 429, message: "Too many requests" } }, "Solana"),
+    ).toThrow(/limite de requêtes de la source atteinte/);
   });
 });
 
@@ -84,7 +100,15 @@ describe("Solana : pagination fusionnée", () => {
   });
 
   it("deux sources : rien n'est pris sous la fin de page la plus récente", () => {
-    const r = mergeSignatures([[s("a", 10, 0), s("b", 5, 0)], [s("c", 8, 1), s("d", 7, 1)]], [null, null], 2, 20);
+    const r = mergeSignatures(
+      [
+        [s("a", 10, 0), s("b", 5, 0)],
+        [s("c", 8, 1), s("d", 7, 1)],
+      ],
+      [null, null],
+      2,
+      20,
+    );
     expect(r.sigs.map((x) => x.signature)).toEqual(["a", "c", "d"]);
     expect(r.next).toEqual(["a", "d"]);
   });
@@ -122,7 +146,8 @@ describe("Solana : fournisseur", () => {
         const mint = (b.params[1] as { mint: string }).mint;
         return { value: mint === SOL_TOKENS.USDC.mint ? [tokenAcc("Acc1", mint, "5000000", "frozen")] : [] };
       }
-      if (b.method === "getAccountInfo") return { value: { executable: false, owner: "11111111111111111111111111111111", data: ["", "base64"] } };
+      if (b.method === "getAccountInfo")
+        return { value: { executable: false, owner: "11111111111111111111111111111111", data: ["", "base64"] } };
       if (b.method === "getSignaturesForAddress") return [{ signature: SIG, slot: 1, blockTime: 1764446400 }];
       return null;
     });
@@ -132,7 +157,12 @@ describe("Solana : fournisseur", () => {
       { asset: "USDT", contract: SOL_TOKENS.USDT.mint, raw: "0", decimals: 6 },
       { asset: "USDC", contract: SOL_TOKENS.USDC.mint, raw: "5000000", decimals: 6 },
     ]);
-    expect(s).toMatchObject({ firstSeen: "2025-11-29T20:00:00.000Z", lastSeen: "2025-11-29T20:00:00.000Z", txCount: 1, isContract: false });
+    expect(s).toMatchObject({
+      firstSeen: "2025-11-29T20:00:00.000Z",
+      lastSeen: "2025-11-29T20:00:00.000Z",
+      txCount: 1,
+      isContract: false,
+    });
     expect(calls.every((c) => !c.url.includes(RECEIVER))).toBe(true);
   });
 
@@ -153,7 +183,9 @@ describe("Solana : fournisseur", () => {
 
   it("page complète : curseur vers la suite", async () => {
     const sigs = Array.from({ length: 15 }, (_, i) => ({ signature: `s${i}`, slot: 100 - i, blockTime: 1764446400 }));
-    const { http } = fakeHttp((b) => (b.method === "getSignaturesForAddress" ? sigs : b.method === "getTransaction" ? raw.result : null));
+    const { http } = fakeHttp((b) =>
+      b.method === "getSignaturesForAddress" ? sigs : b.method === "getTransaction" ? raw.result : null,
+    );
     const p = await provider().getTransfers(RECEIVER, { asset: "native", cursor: null }, http);
     expect(decodeCursor(p.nextCursor!)).toEqual({ sa: "s14" });
   });
@@ -161,7 +193,12 @@ describe("Solana : fournisseur", () => {
   it("transaction par signature", async () => {
     const { http } = fakeHttp((b) => (b.method === "getTransaction" ? raw.result : null));
     const t = await provider().getTransaction(SIG, http);
-    expect(t).toMatchObject({ chain: "solana", status: "confirmed", fee: { asset: "SOL", decimals: 9 }, explorerUrl: `${EXP}/tx/${SIG}` });
+    expect(t).toMatchObject({
+      chain: "solana",
+      status: "confirmed",
+      fee: { asset: "SOL", decimals: 9 },
+      explorerUrl: `${EXP}/tx/${SIG}`,
+    });
     const { http: none } = fakeHttp(() => null);
     expect(await provider().getTransaction(SIG, none)).toBeNull();
   });

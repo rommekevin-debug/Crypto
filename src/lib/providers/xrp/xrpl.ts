@@ -1,6 +1,15 @@
 import { z } from "zod";
 import { UpstreamError } from "@/lib/http/errors";
-import type { AddressSummary, AssetOption, ChainProvider, HttpGetter, Movement, Transfer, TransferPage, TxDetail } from "../types";
+import type {
+  AddressSummary,
+  AssetOption,
+  ChainProvider,
+  HttpGetter,
+  Movement,
+  Transfer,
+  TransferPage,
+  TxDetail,
+} from "../types";
 
 /**
  * XRP Ledger par un nœud public (JSON-RPC, sans clé ; par défaut xrplcluster.com, nœuds à historique complet).
@@ -22,7 +31,9 @@ const txSchema = z
     Destination: z.string().optional(),
     DestinationTag: z.number().optional(),
     SourceTag: z.number().optional(),
-    Amount: z.union([z.string(), z.object({ currency: z.string(), issuer: z.string().optional(), value: z.string() })]).optional(),
+    Amount: z
+      .union([z.string(), z.object({ currency: z.string(), issuer: z.string().optional(), value: z.string() })])
+      .optional(),
     Fee: z.string(),
     hash: z.string(),
     date: z.number().optional(),
@@ -39,16 +50,22 @@ const metaSchema = z
 
 const accountTxSchema = z.object({
   result: z.object({
-    transactions: z.array(z.object({ tx: txSchema, meta: z.union([metaSchema, z.string()]), validated: z.boolean().optional() })),
+    transactions: z.array(
+      z.object({ tx: txSchema, meta: z.union([metaSchema, z.string()]), validated: z.boolean().optional() }),
+    ),
     marker: z.object({ ledger: z.number(), seq: z.number() }).optional(),
   }),
 });
 
 const accountInfoSchema = z.object({
-  result: z.object({ account_data: z.object({ Balance: z.string(), Sequence: z.number() }).passthrough() }).passthrough(),
+  result: z
+    .object({ account_data: z.object({ Balance: z.string(), Sequence: z.number() }).passthrough() })
+    .passthrough(),
 });
 
-const txResultSchema = z.object({ result: txSchema.extend({ meta: metaSchema.optional(), validated: z.boolean().optional() }) });
+const txResultSchema = z.object({
+  result: txSchema.extend({ meta: metaSchema.optional(), validated: z.boolean().optional() }),
+});
 
 function parse<T>(schema: z.ZodType<T>, data: unknown, source: string): T {
   const r = schema.safeParse(data);
@@ -116,10 +133,19 @@ export class XrplProvider implements ChainProvider {
   ) {}
 
   private rpc(http: HttpGetter, address: string, ttlSeconds: number, method: string, params: Record<string, unknown>) {
-    return http.getJson(this.rpcBase, { ttlSeconds, address, body: { method, params: [{ ...params, api_version: 1 }] } });
+    return http.getJson(this.rpcBase, {
+      ttlSeconds,
+      address,
+      body: { method, params: [{ ...params, api_version: 1 }] },
+    });
   }
 
-  private async accountTx(address: string, http: HttpGetter, opts: { limit: number; forward?: boolean; marker?: { ledger: number; seq: number } }, ttl: number) {
+  private async accountTx(
+    address: string,
+    http: HttpGetter,
+    opts: { limit: number; forward?: boolean; marker?: { ledger: number; seq: number } },
+    ttl: number,
+  ) {
     const data = await this.rpc(http, address, ttl, "account_tx", {
       account: address,
       limit: opts.limit,
@@ -140,14 +166,18 @@ export class XrplProvider implements ChainProvider {
     let balance = "0";
     let note: string | null = null;
     if (err.success) {
-      if (err.data.result.error !== "actNotFound") throw new UpstreamError(this.sourceName, null, err.data.result.error);
+      if (err.data.result.error !== "actNotFound")
+        throw new UpstreamError(this.sourceName, null, err.data.result.error);
       note = "Compte non activé sur le XRP Ledger : il n'a jamais reçu le dépôt minimal en XRP (ou a été supprimé).";
     } else {
       balance = parse(accountInfoSchema, info, this.sourceName).result.account_data.Balance;
     }
     const [latest, oldest] = err.success
       ? [null, null]
-      : await Promise.all([this.accountTx(address, http, { limit: 1 }, 120), this.accountTx(address, http, { limit: 1, forward: true }, 86400)]);
+      : await Promise.all([
+          this.accountTx(address, http, { limit: 1 }, 120),
+          this.accountTx(address, http, { limit: 1, forward: true }, 86400),
+        ]);
     return {
       chain: "xrp",
       address,
@@ -163,7 +193,11 @@ export class XrplProvider implements ChainProvider {
     };
   }
 
-  async getTransfers(address: string, opts: { asset: string; cursor: string | null }, http: HttpGetter): Promise<TransferPage> {
+  async getTransfers(
+    address: string,
+    opts: { asset: string; cursor: string | null },
+    http: HttpGetter,
+  ): Promise<TransferPage> {
     let marker: { ledger: number; seq: number } | undefined;
     if (opts.cursor !== null) {
       const m = /^(\d{1,12}):(\d{1,9})$/.exec(opts.cursor);
@@ -171,7 +205,9 @@ export class XrplProvider implements ChainProvider {
       marker = { ledger: Number(m[1]), seq: Number(m[2]) };
     }
     const r = await this.accountTx(address, http, { limit: 40, marker }, marker ? 86400 : 120);
-    const items = r.transactions.map((e) => parseXrpPayment(e, address, this.explorerBase)).filter((t): t is Transfer => t !== null);
+    const items = r.transactions
+      .map((e) => parseXrpPayment(e, address, this.explorerBase))
+      .filter((t): t is Transfer => t !== null);
     return { items, nextCursor: r.marker ? `${r.marker.ledger}:${r.marker.seq}` : null };
   }
 
@@ -180,14 +216,27 @@ export class XrplProvider implements ChainProvider {
     const data = await this.rpc(http, `tx:${hash}`, 300, "tx", { transaction: hash, binary: false });
     const err = rpcError.safeParse(data);
     if (err.success) {
-      if (err.data.result.error === "txnNotFound" || err.data.result.error === "notImpl" || err.data.result.error === "invalidParams") return null;
+      if (
+        err.data.result.error === "txnNotFound" ||
+        err.data.result.error === "notImpl" ||
+        err.data.result.error === "invalidParams"
+      )
+        return null;
       throw new UpstreamError(this.sourceName, null, err.data.result.error);
     }
     const r = parse(txResultSchema, data, this.sourceName).result;
     const meta = r.meta ?? null;
     const movements: Movement[] = [];
     const drops = r.TransactionType === "Payment" ? deliveredDrops(r, meta) : null;
-    if (drops !== null) movements.push({ from: r.Account, to: r.Destination ?? null, asset: "XRP", contract: null, raw: drops, decimals: 6 });
+    if (drops !== null)
+      movements.push({
+        from: r.Account,
+        to: r.Destination ?? null,
+        asset: "XRP",
+        contract: null,
+        raw: drops,
+        decimals: 6,
+      });
     const note = xrpTagNote(r);
     return {
       chain: "xrp",

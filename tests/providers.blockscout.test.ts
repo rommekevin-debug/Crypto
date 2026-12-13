@@ -171,7 +171,15 @@ describe("Blockscout : étiquettes des contreparties livrées avec les transfert
     const page = parseBsTokenTransferPage(
       {
         items: [
-          item({ hash: "0xAAA", metadata: { tags: [{ name: "MEXC 21", tagType: "name" }, { name: "Exchange", tagType: "generic" }] } }),
+          item({
+            hash: "0xAAA",
+            metadata: {
+              tags: [
+                { name: "MEXC 21", tagType: "name" },
+                { name: "Exchange", tagType: "generic" },
+              ],
+            },
+          }),
           item({ hash: "0xBBB", public_tags: [{ display_name: "Bridge" }], name: "TokenBridge" }),
           item({ hash: "0xCCC", metadata: { tags: [{ name: "Some Wallet", tagType: "name" }] } }),
         ],

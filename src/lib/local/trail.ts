@@ -12,7 +12,9 @@ const MAX = 30;
 export function readTrail(): TrailItem[] {
   try {
     const v: unknown = JSON.parse(sessionStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(v) ? v.filter((x): x is TrailItem => typeof x?.chain === "string" && typeof x?.address === "string").slice(-MAX) : [];
+    return Array.isArray(v)
+      ? v.filter((x): x is TrailItem => typeof x?.chain === "string" && typeof x?.address === "string").slice(-MAX)
+      : [];
   } catch {
     return [];
   }

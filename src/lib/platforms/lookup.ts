@@ -2,7 +2,16 @@ import "server-only";
 import type { Chain } from "@/lib/chains/types";
 import { getEnv } from "@/lib/env";
 import type { KnownLabel } from "@/lib/labels/lookup";
-import { digest, findCodes, platformKey, platformLabel, type PlatformsManifest, platformsManifestSchema, shardName, split } from "./format";
+import {
+  digest,
+  findCodes,
+  platformKey,
+  platformLabel,
+  type PlatformsManifest,
+  platformsManifestSchema,
+  shardName,
+  split,
+} from "./format";
 
 /**
  * Recherche dans l'index des adresses publiées par les plateformes (voir format.ts).
@@ -17,7 +26,10 @@ let manifest: { data: PlatformsManifest; at: number } | null = null;
 const shards = new Map<number, Uint8Array>();
 
 async function get(path: string): Promise<Response> {
-  const res = await fetch(`${getEnv().PLATFORMS_DATA_URL}/${path}`, { signal: AbortSignal.timeout(TIMEOUT), cache: "no-store" });
+  const res = await fetch(`${getEnv().PLATFORMS_DATA_URL}/${path}`, {
+    signal: AbortSignal.timeout(TIMEOUT),
+    cache: "no-store",
+  });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res;
 }

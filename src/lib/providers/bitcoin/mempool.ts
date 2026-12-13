@@ -74,7 +74,12 @@ function parse<T>(schema: z.ZodType<T>, data: unknown, source: string): T {
   return r.data;
 }
 
-export function parseMempoolTx(tx: MempoolTx, address: string, explorerBase: string, chain: UtxoChain = "bitcoin"): Transfer {
+export function parseMempoolTx(
+  tx: MempoolTx,
+  address: string,
+  explorerBase: string,
+  chain: UtxoChain = "bitcoin",
+): Transfer {
   const inputs: BtcIo[] = tx.vin.map((v) => ({
     address: v.prevout?.scriptpubkey_address ?? null,
     value: String(v.prevout?.value ?? 0),
@@ -128,7 +133,13 @@ export function parseMempoolTx(tx: MempoolTx, address: string, explorerBase: str
   };
 }
 
-export function parseMempoolTxPage(data: unknown, address: string, explorerBase: string, source: string, chain: UtxoChain = "bitcoin"): TransferPage {
+export function parseMempoolTxPage(
+  data: unknown,
+  address: string,
+  explorerBase: string,
+  source: string,
+  chain: UtxoChain = "bitcoin",
+): TransferPage {
   const txs = parse(txListSchema, data, source);
   const items = txs.map((t) => parseMempoolTx(t, address, explorerBase, chain));
   const lastConfirmed = [...txs].reverse().find((t) => t.status.confirmed);
@@ -169,7 +180,10 @@ export function looksLikeCoinJoin(t: Transfer): boolean {
  * avec d'autres adresses en entrée, ces adresses sont PROBABLEMENT contrôlées par la même entité.
  * Simple suggestion, marquée « probable » à l'écran ; aucun regroupement n'est appliqué.
  */
-export function commonInputSuggestions(transfers: Transfer[], address: string): {
+export function commonInputSuggestions(
+  transfers: Transfer[],
+  address: string,
+): {
   suggestions: CommonInputSuggestion[];
   excludedCoinJoinTxids: string[];
 } {
@@ -290,9 +304,7 @@ export class MempoolProvider implements ChainProvider {
     if (opts.cursor !== null && !/^[0-9a-f]{64}$/.test(opts.cursor)) {
       throw new UpstreamError(this.sourceName, null, "curseur de pagination invalide");
     }
-    const path = opts.cursor
-      ? `/address/${address}/txs/chain/${opts.cursor}`
-      : `/address/${address}/txs`;
+    const path = opts.cursor ? `/address/${address}/txs/chain/${opts.cursor}` : `/address/${address}/txs`;
     // Les pages anciennes ne changent plus : cache long. La première page bouge : cache court.
     const data = await http.getJson(this.url(path), { ttlSeconds: opts.cursor ? 86400 : 120, address });
     return parseMempoolTxPage(data, address, this.explorerBase, this.sourceName, this.chain);

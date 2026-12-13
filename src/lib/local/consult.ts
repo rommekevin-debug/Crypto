@@ -33,7 +33,12 @@ export async function consult<T>(
   try {
     const hit = await cacheGet(key);
     if (hit) {
-      await recordCacheHit(opts.chain, opts.address, hit.refs, `${opts.label} — réponse resservie par le cache du téléphone`);
+      await recordCacheHit(
+        opts.chain,
+        opts.address,
+        hit.refs,
+        `${opts.label} — réponse resservie par le cache du téléphone`,
+      );
       return { ok: true, data: hit.result as T, fromLocalCache: true };
     }
   } catch {
@@ -46,7 +51,12 @@ export async function consult<T>(
   let storageError: string | undefined;
   try {
     await recordConsultations(r.data.consultations, r.data.raw);
-    await cachePut(key, r.data.result, r.data.consultations.map((c) => c.id), opts.ttlSeconds);
+    await cachePut(
+      key,
+      r.data.result,
+      r.data.consultations.map((c) => c.id),
+      opts.ttlSeconds,
+    );
   } catch (e) {
     storageError = e instanceof Error ? e.message : "Enregistrement local impossible.";
   }

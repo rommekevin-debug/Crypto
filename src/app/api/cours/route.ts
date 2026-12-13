@@ -6,7 +6,10 @@ import { errorResponse, ok, readJson, requireSession } from "@/lib/service/respo
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)));
+const day = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)));
 const input = z.object({ items: z.array(z.object({ pair: z.enum(PRICE_PAIRS), date: day })).max(2000) });
 
 /** Cours en euros (par jour UTC) pour une liste de paires et de dates. Aucune adresse n'est transmise. */

@@ -16,9 +16,9 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     title: "Ouvrir un dossier",
     body: (
       <>
-        Menu <Link href="/dossiers">Dossiers</Link> → « Nouveau dossier » avec le numéro de procédure. Tout ce que vous consultez ensuite y est
-        inscrit, avec l&apos;heure et la source. Sans dossier, vous êtes en « consultation libre » : vous pourrez la transformer en dossier plus
-        tard.
+        Menu <Link href="/dossiers">Dossiers</Link> → « Nouveau dossier » avec le numéro de procédure. Tout ce que vous
+        consultez ensuite y est inscrit, avec l&apos;heure et la source. Sans dossier, vous êtes en « consultation libre
+        » : vous pourrez la transformer en dossier plus tard.
       </>
     ),
   },
@@ -26,8 +26,10 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     title: "Rechercher l'adresse de départ",
     body: (
       <>
-        Menu <Link href="/">Recherche</Link> : collez l&apos;adresse donnée par la victime (copier-coller, jamais recopiée à la main).
-        Le site reconnaît automatiquement la blockchain (Bitcoin, Litecoin, Dogecoin, Bitcoin Cash, Zcash, Ethereum et réseaux compatibles, Tron, Solana, XRP, TON). Un identifiant de transaction (txid) fonctionne aussi.
+        Menu <Link href="/">Recherche</Link> : collez l&apos;adresse donnée par la victime (copier-coller, jamais
+        recopiée à la main). Le site reconnaît automatiquement la blockchain (Bitcoin, Litecoin, Dogecoin, Bitcoin Cash,
+        Zcash, Ethereum et réseaux compatibles, Tron, Solana, XRP, TON). Un identifiant de transaction (txid) fonctionne
+        aussi.
       </>
     ),
   },
@@ -35,9 +37,10 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     title: "Lire la fiche",
     body: (
       <>
-        En haut : le <a href="#solde">solde</a>, le nombre de transactions et les dates d&apos;activité. Un cadre rouge « ADRESSE SANCTIONNÉE »
-        apparaît si l&apos;adresse figure sur la liste <a href="#ofac">OFAC</a>. Les <a href="#etiquette">étiquettes</a> disent à qui
-        l&apos;adresse est attribuée par des sources publiques : ce sont des pistes, pas des preuves.
+        En haut : le <a href="#solde">solde</a>, le nombre de transactions et les dates d&apos;activité. Un cadre rouge
+        « ADRESSE SANCTIONNÉE » apparaît si l&apos;adresse figure sur la liste <a href="#ofac">OFAC</a>. Les{" "}
+        <a href="#etiquette">étiquettes</a> disent à qui l&apos;adresse est attribuée par des sources publiques : ce
+        sont des pistes, pas des preuves.
       </>
     ),
   },
@@ -45,9 +48,9 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     title: "Repérer le versement de la victime",
     body: (
       <>
-        Dans la liste des transactions, touchez « Retrouver un paiement » : indiquez le montant et le jour déclarés par la victime. La
-        liste se limite à la veille, au jour et au lendemain, et les paiements proches sont surlignés. Chaque heure est donnée en{" "}
-        <a href="#utc">UTC</a> avec l&apos;heure de Paris à côté.
+        Dans la liste des transactions, touchez « Retrouver un paiement » : indiquez le montant et le jour déclarés par
+        la victime. La liste se limite à la veille, au jour et au lendemain, et les paiements proches sont surlignés.
+        Chaque heure est donnée en <a href="#utc">UTC</a> avec l&apos;heure de Paris à côté.
       </>
     ),
   },
@@ -63,9 +66,9 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     title: "Suivre l'argent",
     body: (
       <>
-        Touchez l&apos;adresse « Vers » d&apos;une transaction sortante : sa fiche s&apos;ouvre. Recommencez, saut après saut, jusqu&apos;à
-        une <a href="#plateforme">plateforme</a> (Binance, Kraken…) : c&apos;est là qu&apos;une <a href="#requisition">réquisition</a>{" "}
-        peut identifier le titulaire.
+        Touchez l&apos;adresse « Vers » d&apos;une transaction sortante : sa fiche s&apos;ouvre. Recommencez, saut après
+        saut, jusqu&apos;à une <a href="#plateforme">plateforme</a> (Binance, Kraken…) : c&apos;est là qu&apos;une{" "}
+        <a href="#requisition">réquisition</a> peut identifier le titulaire.
       </>
     ),
   },
@@ -73,9 +76,9 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     title: "Qualifier chaque flux",
     body: (
       <>
-        Dans le graphe, touchez une flèche pour régler sa <a href="#certitude">certitude</a> (établi, probable, hypothèse) et écrire une
-        note (« versement de la victime, PV n° … »). Sur une fiche, ajoutez une étiquette au dossier (« victime », « mis en cause »,
-        « plateforme »).
+        Dans le graphe, touchez une flèche pour régler sa <a href="#certitude">certitude</a> (établi, probable,
+        hypothèse) et écrire une note (« versement de la victime, PV n° … »). Sur une fiche, ajoutez une étiquette au
+        dossier (« victime », « mis en cause », « plateforme »).
       </>
     ),
   },
@@ -83,10 +86,11 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     title: "Sauvegarder et produire le rapport",
     body: (
       <>
-        Le dossier est enregistré dans cet appareil seulement. Exportez-le régulièrement (Dossiers → « Exporter un dossier ») : le fichier sert de
-        sauvegarde, se transmet à un collègue et se rouvre avec « Importer ». Son empreinte <a href="#sha256">SHA-256</a> permet de prouver
-        qu&apos;il n&apos;a pas été modifié. Pour la procédure, « Rapport PDF » produit un document avec le schéma, les tableaux, les étiquettes et le journal ;
-        « Tableau CSV » liste les transactions parcourues pour un tableur.
+        Le dossier est enregistré dans cet appareil seulement. Exportez-le régulièrement (Dossiers → « Exporter un
+        dossier ») : le fichier sert de sauvegarde, se transmet à un collègue et se rouvre avec « Importer ». Son
+        empreinte <a href="#sha256">SHA-256</a> permet de prouver qu&apos;il n&apos;a pas été modifié. Pour la
+        procédure, « Rapport PDF » produit un document avec le schéma, les tableaux, les étiquettes et le journal ; «
+        Tableau CSV » liste les transactions parcourues pour un tableur.
       </>
     ),
   },
@@ -134,9 +138,7 @@ export default function AidePage() {
   const prose = "text-sm leading-relaxed [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2";
   return (
     <div className="space-y-5">
-      <PageHeader title="Aide">
-        Tutoriel, exercices, bonnes pratiques, questions fréquentes et lexique.
-      </PageHeader>
+      <PageHeader title="Aide">Tutoriel, exercices, bonnes pratiques, questions fréquentes et lexique.</PageHeader>
       <div className="grid gap-2.5 sm:grid-cols-2">
         <LinkCard href="/cours" icon={IconBook} tone="var(--primary)" title="Nouveau dans les cryptomonnaies ?">
           Le cours explique tout depuis le début.
@@ -159,8 +161,8 @@ export default function AidePage() {
               <div className={prose}>
                 <h2 className="mb-1 text-lg font-semibold">Suivre des fonds en 8 étapes</h2>
                 <p className="mb-3 text-muted-foreground desk:max-w-[70ch]">
-                  Aucune connaissance en cryptomonnaie n&apos;est nécessaire. Les mots soulignés en pointillés dans l&apos;outil
-                  s&apos;expliquent d&apos;un toucher.
+                  Aucune connaissance en cryptomonnaie n&apos;est nécessaire. Les mots soulignés en pointillés dans
+                  l&apos;outil s&apos;expliquent d&apos;un toucher.
                 </p>
                 <ol className="space-y-2.5 desk:grid desk:grid-cols-2 desk:gap-3 desk:space-y-0">
                   {STEPS.map((s, i) => (
@@ -187,11 +189,16 @@ export default function AidePage() {
             content: (
               <div className={prose}>
                 <h2 className="mb-1 text-lg font-semibold">S&apos;exercer avec des adresses publiques</h2>
-                <p className="mb-3 text-muted-foreground">Adresses célèbres, sans lien avec une affaire. Touchez pour ouvrir leur fiche.</p>
+                <p className="mb-3 text-muted-foreground">
+                  Adresses célèbres, sans lien avec une affaire. Touchez pour ouvrir leur fiche.
+                </p>
                 <ul className="space-y-2 desk:grid desk:grid-cols-3 desk:gap-3 desk:space-y-0">
                   {EXAMPLES.map((e) => (
                     <li key={e.address}>
-                      <a href={`/adresse#${e.address}`} className="tap-card block rounded-xl border border-border bg-card p-3.5 text-foreground! no-underline!">
+                      <a
+                        href={`/adresse#${e.address}`}
+                        className="tap-card block rounded-xl border border-border bg-card p-3.5 text-foreground! no-underline!"
+                      >
                         <span className="block font-medium">{e.chain}</span>
                         <span className="block text-muted-foreground">{e.note}</span>
                         <span className="mono mt-1 block text-xs break-all text-primary">{e.address}</span>

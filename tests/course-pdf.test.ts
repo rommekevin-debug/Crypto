@@ -21,7 +21,9 @@ describe("export PDF du cours", () => {
   });
 
   it("renvoie vers le chapitre en ligne pour les schémas, uniquement en https", () => {
-    const s = ascii(buildCoursePdf({ chapters: [COURSE_BY_SLUG.blockchain], generatedAt: at, origin: "https://exemple.fr" }));
+    const s = ascii(
+      buildCoursePdf({ chapters: [COURSE_BY_SLUG.blockchain], generatedAt: at, origin: "https://exemple.fr" }),
+    );
     expect(s).toContain("(https://exemple.fr/cours/blockchain)");
   });
 

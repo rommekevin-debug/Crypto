@@ -19,7 +19,9 @@ describe("lecture d'un QR code de paiement", () => {
   it("EIP-681 : paiement simple et transfert de jeton (destinataire retenu)", () => {
     expect(addressFromQr(`ethereum:${ETH}@1?value=1e18`)?.toLowerCase()).toBe(ETH.toLowerCase());
     const token = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
-    expect(addressFromQr(`ethereum:${token}@1/transfer?address=${ETH}&uint256=1000000`)?.toLowerCase()).toBe(ETH.toLowerCase());
+    expect(addressFromQr(`ethereum:${token}@1/transfer?address=${ETH}&uint256=1000000`)?.toLowerCase()).toBe(
+      ETH.toLowerCase(),
+    );
   });
   it("identifiant de transaction", () => {
     const tx = "a".repeat(64);

@@ -77,7 +77,10 @@ function moneroHttp(collector: ConsultationCollector) {
 
 export async function getTransaction(rawTxid: string, includeRaw: boolean): Promise<WithAudit<TransactionResult>> {
   const d = detectTxid(rawTxid);
-  if (!d) throw new ValidationError("Identifiant de transaction non reconnu : 64 caractères hexadécimaux (précédés de 0x pour Ethereum et les réseaux compatibles), ou signature Solana de 87 ou 88 caractères.");
+  if (!d)
+    throw new ValidationError(
+      "Identifiant de transaction non reconnu : 64 caractères hexadécimaux (précédés de 0x pour Ethereum et les réseaux compatibles), ou signature Solana de 87 ou 88 caractères.",
+    );
   if (!d.ok) throw new ValidationError(d.error);
   const collector = new ConsultationCollector(getEnv().APP_SECRET);
   const tried: Chain[] = [];
@@ -113,7 +116,11 @@ export async function getTransaction(rawTxid: string, includeRaw: boolean): Prom
       return wrap({ tx: null, tried, unavailable, labels: {}, monero, triedMonero: true }, collector, includeRaw);
     } catch (e) {
       if (!tried.length && !unavailable.length) throw e;
-      return wrap({ tx: null, tried, unavailable, labels: {}, monero: null, triedMonero: false, moneroUnavailable: true }, collector, includeRaw);
+      return wrap(
+        { tx: null, tried, unavailable, labels: {}, monero: null, triedMonero: false, moneroUnavailable: true },
+        collector,
+        includeRaw,
+      );
     }
   }
   return wrap({ tx: null, tried, unavailable, labels: {}, monero: null, triedMonero: false }, collector, includeRaw);
@@ -123,14 +130,18 @@ function wrap<T>(result: T, collector: ConsultationCollector, includeRaw: boolea
   return { result, consultations: collector.records, raw: includeRaw ? collector.raw : {} };
 }
 
-const rank = (l: Pick<KnownLabel, "category" | "provenanceVerified">) => (l.category === "sanction" ? 0 : 2) + (l.provenanceVerified ? 0 : 1);
+const rank = (l: Pick<KnownLabel, "category" | "provenanceVerified">) =>
+  (l.category === "sanction" ? 0 : 2) + (l.provenanceVerified ? 0 : 1);
 
 /**
  * Étiquettes embarquées (OFAC) + listes officielles des plateformes + grandes listes communautaires.
  * Quand une plateforme a elle-même publié l'adresse, les étiquettes « plateforme » non vérifiées
  * (listes communautaires) sont redondantes : retirées.
  */
-export function mergeLabels<T extends Pick<KnownLabel, "category" | "provenanceVerified">>(official: T[], others: T[]): T[] {
+export function mergeLabels<T extends Pick<KnownLabel, "category" | "provenanceVerified">>(
+  official: T[],
+  others: T[],
+): T[] {
   const kept = official.length ? others.filter((l) => !(l.category === "plateforme" && !l.provenanceVerified)) : others;
   return [...official, ...kept].sort((a, b) => rank(a) - rank(b));
 }
@@ -154,7 +165,13 @@ export async function labelsFor(chain: Chain, addresses: Iterable<string>): Prom
   return { labels, platformsUnavailable: p.unavailable, communityUnavailable: c.unavailable };
 }
 
-const brief = ({ label, category, certainty, source, provenanceVerified }: KnownLabel): LabelBrief => ({ label, category, certainty, source, provenanceVerified });
+const brief = ({ label, category, certainty, source, provenanceVerified }: KnownLabel): LabelBrief => ({
+  label,
+  category,
+  certainty,
+  source,
+  provenanceVerified,
+});
 
 export interface AddressSheet {
   summary: AddressSummary;
@@ -170,9 +187,24 @@ export interface AddressSheet {
 
 export async function getAddressSheet(rawAddress: string, includeRaw: boolean): Promise<WithAudit<AddressSheet>> {
   const { detected, provider, http, collector } = context(rawAddress);
-  const [summary, found] = await Promise.all([provider.getAddressSummary(detected.address, http), labelsFor(detected.chain, [detected.address])]);
+  const [summary, found] = await Promise.all([
+    provider.getAddressSummary(detected.address, http),
+    labelsFor(detected.chain, [detected.address]),
+  ]);
   const labels = found.labels[detected.address] ?? [];
-  return wrap({ summary, kind: detected.kind, labels, platformsUnavailable: found.platformsUnavailable, communityUnavailable: found.communityUnavailable, assets: provider.assets, source: provider.sourceName }, collector, includeRaw);
+  return wrap(
+    {
+      summary,
+      kind: detected.kind,
+      labels,
+      platformsUnavailable: found.platformsUnavailable,
+      communityUnavailable: found.communityUnavailable,
+      assets: provider.assets,
+      source: provider.sourceName,
+    },
+    collector,
+    includeRaw,
+  );
 }
 
 /** Résultat de l'analyse d'une adresse 0x sur un réseau compatible Ethereum. */
@@ -184,7 +216,10 @@ export type NetworkScanEntry =
  * Une adresse 0x existe sur tous les réseaux compatibles Ethereum : on les interroge tous en parallèle
  * pour dire d'emblée où elle a servi. Un réseau non vérifiable est signalé, jamais compté comme vide.
  */
-export async function scanEvmNetworks(rawAddress: string, includeRaw: boolean): Promise<WithAudit<{ address: string; networks: NetworkScanEntry[] }>> {
+export async function scanEvmNetworks(
+  rawAddress: string,
+  includeRaw: boolean,
+): Promise<WithAudit<{ address: string; networks: NetworkScanEntry[] }>> {
   const d = detectAddress(rawAddress);
   if (!d.ok) throw new ValidationError(d.error);
   if (d.kind !== "evm") throw new ValidationError("L'analyse multi-réseaux ne concerne que les adresses 0x.");
@@ -194,12 +229,17 @@ export async function scanEvmNetworks(rawAddress: string, includeRaw: boolean): 
       const disabled = chainDisabledReason(chain);
       if (disabled) return { chain, status: "indisponible", reason: disabled };
       const { provider, http } = chainContext(chain, collector);
-      if (!provider.getActivity) return { chain, status: "indisponible", reason: "Analyse rapide non prise en charge par la source." };
+      if (!provider.getActivity)
+        return { chain, status: "indisponible", reason: "Analyse rapide non prise en charge par la source." };
       try {
         const a = await provider.getActivity(d.address, http);
         return { chain, status: a.active ? "actif" : "vide", balances: a.balances, txCount: a.txCount };
       } catch (e) {
-        return { chain, status: "erreur", reason: e instanceof AppError ? e.message : "Source injoignable pour le moment." };
+        return {
+          chain,
+          status: "erreur",
+          reason: e instanceof AppError ? e.message : "Source injoignable pour le moment.",
+        };
       }
     }),
   );
@@ -221,28 +261,37 @@ export type TransfersEvent =
   | { type: "progress"; page: number; maxPages: number; done: number; total: number }
   | { type: "page"; page: number; maxPages: number; items: Transfer[]; scannedItems: number };
 
-export async function getTransfers(input: TransfersInput, onEvent?: (e: TransfersEvent) => void): Promise<WithAudit<TransfersResult>> {
+export async function getTransfers(
+  input: TransfersInput,
+  onEvent?: (e: TransfersEvent) => void,
+): Promise<WithAudit<TransfersResult>> {
   const { detected, provider, http, collector } = context(input.address);
-  if (!provider.assets.some((a) => a.id === input.asset)) throw new ValidationError("Actif non proposé pour cette blockchain.");
-  if (input.from && input.to && input.from > input.to) throw new ValidationError("La date de début est postérieure à la date de fin.");
+  if (!provider.assets.some((a) => a.id === input.asset))
+    throw new ValidationError("Actif non proposé pour cette blockchain.");
+  if (input.from && input.to && input.from > input.to)
+    throw new ValidationError("La date de début est postérieure à la date de fin.");
   const MAX_PAGES = 4;
   let page = 0; // pages déjà lues
   // Étiquettes de contreparties livrées par la source avec les transferts (Blockscout).
   const sourceTags: NonNullable<TransferPage["counterpartyTags"]> = {};
   const r = await collectFiltered(
     (cursor) =>
-      provider.getTransfers(
-        detected.address,
-        {
-          asset: input.asset,
-          cursor,
-          onProgress: onEvent ? (done, total) => onEvent({ type: "progress", page: page + 1, maxPages: MAX_PAGES, done, total }) : undefined,
-        },
-        http,
-      ).then((p) => {
-        Object.assign(sourceTags, p.counterpartyTags ?? {});
-        return p;
-      }),
+      provider
+        .getTransfers(
+          detected.address,
+          {
+            asset: input.asset,
+            cursor,
+            onProgress: onEvent
+              ? (done, total) => onEvent({ type: "progress", page: page + 1, maxPages: MAX_PAGES, done, total })
+              : undefined,
+          },
+          http,
+        )
+        .then((p) => {
+          Object.assign(sourceTags, p.counterpartyTags ?? {});
+          return p;
+        }),
     input.cursor,
     { from: input.from, to: input.to, minAmount: input.minAmount },
     {
@@ -260,9 +309,19 @@ export async function getTransfers(input: TransfersInput, onEvent?: (e: Transfer
   for (const cp of cps) {
     const all = (found[cp] ?? []).map(brief);
     const official = all.filter((l) => l.category === "plateforme" && l.provenanceVerified);
-    const tags: LabelBrief[] = (sourceTags[cp] ?? []).map((t) => ({ label: t.label, category: t.category, certainty: "probable", source: `${provider.sourceName} — étiquettes publiques`, provenanceVerified: false }));
+    const tags: LabelBrief[] = (sourceTags[cp] ?? []).map((t) => ({
+      label: t.label,
+      category: t.category,
+      certainty: "probable",
+      source: `${provider.sourceName} — étiquettes publiques`,
+      provenanceVerified: false,
+    }));
     const labels = mergeLabels(official, [...all.filter((l) => !official.includes(l)), ...tags]);
     if (labels.length) counterpartyLabels[cp] = labels;
   }
-  return wrap({ ...r, chain: detected.chain, address: detected.address, counterpartyLabels }, collector, input.archiveRaw);
+  return wrap(
+    { ...r, chain: detected.chain, address: detected.address, counterpartyLabels },
+    collector,
+    input.archiveRaw,
+  );
 }

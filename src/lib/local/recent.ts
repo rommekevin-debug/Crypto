@@ -22,7 +22,13 @@ export const RECENT_MAX = 8;
 
 const valid = (v: unknown): v is RecentSheet => {
   const r = v as RecentSheet | null;
-  return !!r && (r.kind === "adresse" || r.kind === "transaction") && typeof r.ref === "string" && typeof r.id === "string" && typeof r.at === "string";
+  return (
+    !!r &&
+    (r.kind === "adresse" || r.kind === "transaction") &&
+    typeof r.ref === "string" &&
+    typeof r.id === "string" &&
+    typeof r.at === "string"
+  );
 };
 
 /** Liste des dernières fiches, la plus récente d'abord. */
@@ -43,7 +49,10 @@ export function recentSheets(): RecentSheet[] {
 /** Ajoute (ou remonte en tête) une fiche ouverte. */
 export function rememberSheet(s: Omit<RecentSheet, "at">): void {
   try {
-    const list = [{ ...s, at: new Date().toISOString() }, ...recentSheets().filter((r) => r.ref !== s.ref)].slice(0, RECENT_MAX);
+    const list = [{ ...s, at: new Date().toISOString() }, ...recentSheets().filter((r) => r.ref !== s.ref)].slice(
+      0,
+      RECENT_MAX,
+    );
     localStorage.setItem(KEY, JSON.stringify(list));
     localStorage.removeItem(OLD_KEY);
   } catch {

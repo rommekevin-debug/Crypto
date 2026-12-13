@@ -46,10 +46,13 @@ export function PrejudiceCard({ project, active }: { project: Project; active?: 
       setState("loading");
       try {
         const nodes = new Map<string, { chain: string; address: string }>();
-        for (const f of project.flows) for (const a of [f.from, f.to]) nodes.set(nodeId(f.chain, a), { chain: f.chain, address: a });
+        for (const f of project.flows)
+          for (const a of [f.from, f.to]) nodes.set(nodeId(f.chain, a), { chain: f.chain, address: a });
         const [pr, lb] = await Promise.all([
           fetchPrices(priceRequests(project.flows)),
-          nodes.size ? postJson<Labels>("/api/etiquettes", { items: [...nodes.values()].slice(0, 1000) }) : Promise.resolve({ ok: true as const, data: {} }),
+          nodes.size
+            ? postJson<Labels>("/api/etiquettes", { items: [...nodes.values()].slice(0, 1000) })
+            : Promise.resolve({ ok: true as const, data: {} }),
         ]);
         if (stop) return;
         setPrices(pr);
@@ -65,7 +68,10 @@ export function PrejudiceCard({ project, active }: { project: Project; active?: 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- recalcul quand les flux changent
   }, [flowsKey]);
 
-  const r = useMemo(() => (state === "ok" ? computePrejudice(project, prices, labels) : null), [state, project, prices, labels]);
+  const r = useMemo(
+    () => (state === "ok" ? computePrejudice(project, prices, labels) : null),
+    [state, project, prices, labels],
+  );
 
   return (
     <section className="space-y-3 rounded-xl border border-border p-3.5 sm:p-4" aria-labelledby="prejudice-titre">
@@ -75,7 +81,9 @@ export function PrejudiceCard({ project, active }: { project: Project; active?: 
           <h3 id="prejudice-titre" className="text-[15px] font-semibold">
             Préjudice suivi
           </h3>
-          <p className="text-xs text-muted-foreground">Où est allé l&apos;argent de la victime, en euros au jour de chaque transaction.</p>
+          <p className="text-xs text-muted-foreground">
+            Où est allé l&apos;argent de la victime, en euros au jour de chaque transaction.
+          </p>
         </div>
       </div>
       {project.flows.length === 0 ? (
@@ -99,10 +107,15 @@ function VictimPicker({ project, active }: { project: Project; active?: boolean 
   const sources = useMemo(() => {
     const incoming = new Set(project.flows.map((f) => nodeId(f.chain, f.to)));
     const seen = new Map<string, { chain: Project["flows"][number]["chain"]; address: string }>();
-    for (const f of project.flows) if (!incoming.has(nodeId(f.chain, f.from))) seen.set(nodeId(f.chain, f.from), { chain: f.chain, address: f.from });
+    for (const f of project.flows)
+      if (!incoming.has(nodeId(f.chain, f.from)))
+        seen.set(nodeId(f.chain, f.from), { chain: f.chain, address: f.from });
     return [...seen.values()].slice(0, 6);
   }, [project.flows]);
-  if (!active) return <p className="text-sm text-muted-foreground">Ouvrez ce dossier pour désigner l&apos;adresse de la victime.</p>;
+  if (!active)
+    return (
+      <p className="text-sm text-muted-foreground">Ouvrez ce dossier pour désigner l&apos;adresse de la victime.</p>
+    );
   return (
     <div className="space-y-2">
       <p className="text-sm">Quelle est l&apos;adresse de la victime ?</p>
@@ -120,7 +133,13 @@ function VictimPicker({ project, active }: { project: Project; active?: boolean 
                 disabled={busy}
                 onClick={async () => {
                   setBusy(true);
-                  await addAddressLabel(s.chain, s.address, { label: "Victime", category: "victime", certainty: "etabli", basis: "Désignée par l'enquêteur (calcul du préjudice)", fromSource: null });
+                  await addAddressLabel(s.chain, s.address, {
+                    label: "Victime",
+                    category: "victime",
+                    certainty: "etabli",
+                    basis: "Désignée par l'enquêteur (calcul du préjudice)",
+                    fromSource: null,
+                  });
                   setBusy(false);
                 }}
               >
@@ -154,7 +173,11 @@ function Result({ r }: { r: Prejudice }) {
       </p>
       {r.total > BigInt(0) && (
         <>
-          <div className="bar-grow flex h-3 overflow-hidden rounded-full bg-muted" role="img" aria-label={parts.map((x) => `${x.label} : ${eur(x.c)}`).join(", ")}>
+          <div
+            className="bar-grow flex h-3 overflow-hidden rounded-full bg-muted"
+            role="img"
+            aria-label={parts.map((x) => `${x.label} : ${eur(x.c)}`).join(", ")}
+          >
             {parts.map((x) => (
               <span key={x.k} style={{ width: `${pct(x.c, r.total)}%`, background: x.tone }} />
             ))}
@@ -165,7 +188,9 @@ function Result({ r }: { r: Prejudice }) {
                 <span className="size-2.5 shrink-0 rounded-full" style={{ background: x.tone }} aria-hidden />
                 <span className="flex-1">{x.label}</span>
                 <CountUp cents={x.c} className="mono" duration={1100} />
-                <span className="w-12 text-right text-xs text-muted-foreground">{pct(x.c, r.total).toLocaleString("fr-FR")} %</span>
+                <span className="w-12 text-right text-xs text-muted-foreground">
+                  {pct(x.c, r.total).toLocaleString("fr-FR")} %
+                </span>
               </li>
             ))}
           </ul>
@@ -201,24 +226,48 @@ function Result({ r }: { r: Prejudice }) {
         <Group title="Sans suite connue (à suivre)" tone={TONES.inconnu}>
           {r.unknown.slice(0, 8).map((u) => (
             <li key={nodeId(u.chain, u.address)} className="flex items-baseline gap-2">
-              <Link href={`/adresse#${u.address}`} className="mono flex-1 truncate text-[13px] underline decoration-border underline-offset-4">
+              <Link
+                href={`/adresse#${u.address}`}
+                className="mono flex-1 truncate text-[13px] underline decoration-border underline-offset-4"
+              >
                 {short(u.address, 8)}
               </Link>
               <span className="mono">{eur(u.cents)}</span>
             </li>
           ))}
-          {r.unknown.length > 8 && <li className="text-xs text-muted-foreground">et {r.unknown.length - 8} {pl(r.unknown.length - 8, "autre", "autres")}</li>}
+          {r.unknown.length > 8 && (
+            <li className="text-xs text-muted-foreground">
+              et {r.unknown.length - 8} {pl(r.unknown.length - 8, "autre", "autres")}
+            </li>
+          )}
         </Group>
       )}
 
       <details className="text-xs text-muted-foreground">
         <summary className="cursor-pointer">Méthode et limites</summary>
         <ul className="mt-2 list-disc space-y-1 pl-4">
-          <li>Seuls les flux du graphe sont comptés : un flux non ajouté au graphe n&apos;existe pas pour ce calcul.</li>
-          <li>Quand une adresse mélange l&apos;argent de la victime et d&apos;autres fonds, chaque sortie emporte une part proportionnelle (méthode indicative).</li>
+          <li>
+            Seuls les flux du graphe sont comptés : un flux non ajouté au graphe n&apos;existe pas pour ce calcul.
+          </li>
+          <li>
+            Quand une adresse mélange l&apos;argent de la victime et d&apos;autres fonds, chaque sortie emporte une part
+            proportionnelle (méthode indicative).
+          </li>
           <li>Le suivi s&apos;arrête aux plateformes, mélangeurs et ponts (étiquettes du dossier ou publiques).</li>
-          {r.unvaluedVictimFlows > 0 && <li>{r.unvaluedVictimFlows > 1 ? `${r.unvaluedVictimFlows} sorties de la victime sans cours en euros (jeton non coté) : non comptées.` : "1 sortie de la victime sans cours en euros (jeton non coté) : non comptée."}</li>}
-          {r.skippedFlows > 0 && <li>{r.skippedFlows > 1 ? `${r.skippedFlows} autres flux sans cours ou classés « hypothèse » : non comptés.` : "1 autre flux sans cours ou classé « hypothèse » : non compté."}</li>}
+          {r.unvaluedVictimFlows > 0 && (
+            <li>
+              {r.unvaluedVictimFlows > 1
+                ? `${r.unvaluedVictimFlows} sorties de la victime sans cours en euros (jeton non coté) : non comptées.`
+                : "1 sortie de la victime sans cours en euros (jeton non coté) : non comptée."}
+            </li>
+          )}
+          {r.skippedFlows > 0 && (
+            <li>
+              {r.skippedFlows > 1
+                ? `${r.skippedFlows} autres flux sans cours ou classés « hypothèse » : non comptés.`
+                : "1 autre flux sans cours ou classé « hypothèse » : non compté."}
+            </li>
+          )}
           {r.weekly && <li>Certains montants utilisent un cours hebdomadaire (transactions anciennes).</li>}
           <li>Résultat indicatif, à confirmer par réquisition.</li>
         </ul>

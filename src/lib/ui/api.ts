@@ -5,7 +5,11 @@ export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string; c
 /** Pas de réseau : signale-le au bandeau « Hors ligne » et renvoie un message en français. */
 function offline(): { ok: false; error: string; code: string } {
   window.dispatchEvent(new Event("kryptoflux:hors-ligne"));
-  return { ok: false, error: "Pas de connexion réseau. Vérifiez la couverture du téléphone puis réessayez.", code: "network" };
+  return {
+    ok: false,
+    error: "Pas de connexion réseau. Vérifiez la couverture du téléphone puis réessayez.",
+    code: "network",
+  };
 }
 
 /**
@@ -13,7 +17,11 @@ function offline(): { ok: false; error: string; code: string } {
  * intermédiaire ; la ligne `result` (ou `error`) donne le résultat final. Si le serveur répond en JSON
  * classique (erreur avant le début du flux), le résultat est lu comme avec `postJson`.
  */
-export async function postStream<T>(url: string, body: unknown, onEvent: (e: { type: string } & Record<string, unknown>) => void): Promise<ApiResult<T>> {
+export async function postStream<T>(
+  url: string,
+  body: unknown,
+  onEvent: (e: { type: string } & Record<string, unknown>) => void,
+): Promise<ApiResult<T>> {
   let res: Response;
   try {
     res = await fetch(url, {
@@ -44,7 +52,11 @@ export async function postStream<T>(url: string, body: unknown, onEvent: (e: { t
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = "/connexion";
       }
-      final = { ok: false, error: String(e.error ?? "Erreur du serveur. Réessayez dans un instant."), code: String(e.code ?? "http") };
+      final = {
+        ok: false,
+        error: String(e.error ?? "Erreur du serveur. Réessayez dans un instant."),
+        code: String(e.code ?? "http"),
+      };
     } else onEvent(e);
   };
   try {
@@ -62,7 +74,13 @@ export async function postStream<T>(url: string, body: unknown, onEvent: (e: { t
   } catch {
     return { ok: false, error: "Connexion interrompue pendant la lecture. Réessayez.", code: "network" };
   }
-  return final ?? { ok: false, error: "Réponse incomplète du serveur (délai dépassé ?). Réessayez dans un instant.", code: "http" };
+  return (
+    final ?? {
+      ok: false,
+      error: "Réponse incomplète du serveur (délai dépassé ?). Réessayez dans un instant.",
+      code: "http",
+    }
+  );
 }
 
 /** Appel à nos propres routes API (le navigateur ne contacte jamais directement une blockchain). */

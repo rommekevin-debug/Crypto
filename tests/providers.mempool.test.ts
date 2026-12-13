@@ -70,8 +70,12 @@ describe("mempool.space : transactions", () => {
     const tx = mempoolTxSchema.parse(raw);
     const sender = tx.vin[0].prevout!.scriptpubkey_address!;
     const t = parseMempoolTx(tx, sender, EXPLORER);
-    const sent = tx.vin.filter((v) => v.prevout?.scriptpubkey_address === sender).reduce((a, v) => a + BigInt(v.prevout!.value), BigInt(0));
-    const back = tx.vout.filter((o) => o.scriptpubkey_address === sender).reduce((a, o) => a + BigInt(o.value), BigInt(0));
+    const sent = tx.vin
+      .filter((v) => v.prevout?.scriptpubkey_address === sender)
+      .reduce((a, v) => a + BigInt(v.prevout!.value), BigInt(0));
+    const back = tx.vout
+      .filter((o) => o.scriptpubkey_address === sender)
+      .reduce((a, o) => a + BigInt(o.value), BigInt(0));
     expect(t.direction).toBe("out");
     expect(t.raw).toBe((sent - back).toString());
     expect(t.counterparties).toContain(A);
@@ -160,7 +164,11 @@ describe("MempoolProvider (avec un client HTTP simulé)", () => {
   it("refuse un curseur forgé", async () => {
     const http: HttpGetter = { getJson: async () => [] };
     await expect(
-      new MempoolProvider("https://mempool.space/api", EXPLORER).getTransfers(A, { asset: "native", cursor: "../../x" }, http),
+      new MempoolProvider("https://mempool.space/api", EXPLORER).getTransfers(
+        A,
+        { asset: "native", cursor: "../../x" },
+        http,
+      ),
     ).rejects.toThrow("curseur");
   });
 });

@@ -24,11 +24,19 @@ const BITGET_DEP = "0x000483C56FE99127fbd62da5D8b899a159116dc1";
 describe("classement des étiquettes d'explorateurs", () => {
   it("plateformes : nom de l'explorateur gardé, adresse de dépôt reconnue", () => {
     expect(classify(["exchange"], "Coinbase 10")).toEqual({ category: "plateforme", label: "Coinbase 10" });
-    expect(classify(["bitget"], `Bitget Dep: ${BITGET_DEP}`)).toEqual({ category: "plateforme", label: "Bitget — adresse de dépôt d'un client" });
+    expect(classify(["bitget"], `Bitget Dep: ${BITGET_DEP}`)).toEqual({
+      category: "plateforme",
+      label: "Bitget — adresse de dépôt d'un client",
+    });
     // Étiquette erronée dans la source (« bilaxy ») : le nom fait foi.
-    expect(classify(["bilaxy"], "Binance Dep: 0x002983b0776e37da1c2f316e6253e9c1b740b6f8").label).toBe("Binance — adresse de dépôt d'un client");
+    expect(classify(["bilaxy"], "Binance Dep: 0x002983b0776e37da1c2f316e6253e9c1b740b6f8").label).toBe(
+      "Binance — adresse de dépôt d'un client",
+    );
     expect(classify(["deribit"], "")).toEqual({ category: "plateforme", label: "Deribit" });
-    expect(classify(["exchange"], "null")).toEqual({ category: "plateforme", label: "Plateforme d'échange (nom inconnu)" });
+    expect(classify(["exchange"], "null")).toEqual({
+      category: "plateforme",
+      label: "Plateforme d'échange (nom inconnu)",
+    });
     expect(classify([], "Kraken 4")).toEqual({ category: "plateforme", label: "Kraken 4" });
   });
   it("la catégorie la plus utile l'emporte (mélangeur, fraude, puis plateforme, pont, échange)", () => {
@@ -43,7 +51,9 @@ describe("classement des étiquettes d'explorateurs", () => {
     const r = classify(["blocked", "ofac-sanctioned"], "OFAC Blocked: 0x35f...4b1");
     expect(r.category).toBe("autre");
     expect(r.label).toMatch(/à vérifier sur la liste officielle/);
-    expect(classify(["blocked", "mixer", "ofac-sanctions-lists", "tornado-cash"], "Tornado.Cash: Trees").category).toBe("melangeur");
+    expect(classify(["blocked", "mixer", "ofac-sanctions-lists", "tornado-cash"], "Tornado.Cash: Trees").category).toBe(
+      "melangeur",
+    );
   });
   it("sans nom : libellé lisible en français, sinon l'étiquette telle quelle", () => {
     expect(classify(["genesis-address"], "").label).toBe("Adresse du bloc de genèse d'Ethereum (2015)");
@@ -91,8 +101,14 @@ describe("lecture des sources", () => {
     const rows = parseEtherscanCombined(
       {
         "": { name: "Sum of 4 Accounts", labels: ["bridge"] },
-        "0x8894e0a0c962cb723c1976a4421c95949be2d4e3": { name: "Binance: Hot Wallet 6", labels: ["binance", "exchange"] },
-        "0x049dde1697a4de2ba32d4d1bbbd63870868333ec": { name: "CryptoCruisers: Deployer", labels: ["contract-deployer"] },
+        "0x8894e0a0c962cb723c1976a4421c95949be2d4e3": {
+          name: "Binance: Hot Wallet 6",
+          labels: ["binance", "exchange"],
+        },
+        "0x049dde1697a4de2ba32d4d1bbbd63870868333ec": {
+          name: "CryptoCruisers: Deployer",
+          labels: ["contract-deployer"],
+        },
       },
       "bsc",
       "etherscan-labels-bscscan",
@@ -103,7 +119,12 @@ describe("lecture des sources", () => {
     ]);
   });
   it("Forta, MyEtherWallet : fraude ; créateur d'un contrat malveillant relié au contrat", () => {
-    expect(parseFortaPhishing("address,etherscan_tag,etherscan_labels,is_contract\n0x00000000072d54638c2c2a3da3f715360269eea1,Fake_Phishing4939,phish-hack,False\n", "f")[0]).toEqual([
+    expect(
+      parseFortaPhishing(
+        "address,etherscan_tag,etherscan_labels,is_contract\n0x00000000072d54638c2c2a3da3f715360269eea1,Fake_Phishing4939,phish-hack,False\n",
+        "f",
+      )[0],
+    ).toEqual([
       "ethereum",
       "0x00000000072D54638c2c2A3DA3f715360269EEA1",
       "Hameçonnage ou piratage signalé (« Fake_Phishing4939 »)",
@@ -116,16 +137,37 @@ describe("lecture des sources", () => {
       "ethereum",
       "fc",
     );
-    expect(c.map((r) => r[2])).toEqual(["Contrat malveillant : Multichain Exploiter 10", "Créateur d'un contrat malveillant"]);
+    expect(c.map((r) => r[2])).toEqual([
+      "Contrat malveillant : Multichain Exploiter 10",
+      "Créateur d'un contrat malveillant",
+    ]);
     expect(c[1][5]).toBe("contrat 0x04aE3226C80E8C04D35E6e56089345BdD06DA6DE");
-    const m = parseMewDarklist([{ address: "0x09750ad360fdb7a2ee23669c4503c974d86d8694", comment: "XRP phishing website", date: "2020-11-17" }], "mew");
-    expect(m[0].slice(2)).toEqual(["Signalée par MyEtherWallet : XRP phishing website", "arnaque", "mew", "signalement du 2020-11-17"]);
+    const m = parseMewDarklist(
+      [{ address: "0x09750ad360fdb7a2ee23669c4503c974d86d8694", comment: "XRP phishing website", date: "2020-11-17" }],
+      "mew",
+    );
+    expect(m[0].slice(2)).toEqual([
+      "Signalée par MyEtherWallet : XRP phishing website",
+      "arnaque",
+      "mew",
+      "signalement du 2020-11-17",
+    ]);
   });
   it("Ransomwhere : adresses Bitcoin, famille du rançongiciel", () => {
     const r = parseRansomwhere(
       [
-        { address: "17TMc2UkVRSga2yYvuxSD9Q1XyB2EPRjTF", blockchain: "bitcoin", family: "Netwalker (Mailto)", transactions: [{}, {}] },
-        { address: "34PgigDGrCaRzMcV1uTd1DpqVABDS6u8x1", blockchain: "bitcoin", family: "Unlabeled", transactions: [{}] },
+        {
+          address: "17TMc2UkVRSga2yYvuxSD9Q1XyB2EPRjTF",
+          blockchain: "bitcoin",
+          family: "Netwalker (Mailto)",
+          transactions: [{}, {}],
+        },
+        {
+          address: "34PgigDGrCaRzMcV1uTd1DpqVABDS6u8x1",
+          blockchain: "bitcoin",
+          family: "Unlabeled",
+          transactions: [{}],
+        },
         { address: "0x09750ad360fdb7a2ee23669c4503c974d86d8694", blockchain: "bitcoin", family: "X" },
       ],
       "ransomwhere",
@@ -213,7 +255,13 @@ describe("index communautaire : recherche sur le serveur", () => {
     const r = await findCommunityLabels("ethereum", [COINBASE.toLowerCase()]);
     expect(r.unavailable).toBe(false);
     expect(r.labels[COINBASE.toLowerCase()]).toHaveLength(1);
-    expect(r.labels[COINBASE.toLowerCase()][0]).toMatchObject({ label: "Coinbase 10", category: "plateforme", certainty: "probable", provenanceVerified: false, licence: "MIT" });
+    expect(r.labels[COINBASE.toLowerCase()][0]).toMatchObject({
+      label: "Coinbase 10",
+      category: "plateforme",
+      certainty: "probable",
+      provenanceVerified: false,
+      licence: "MIT",
+    });
     expect(requested.every((p) => p === "etiquettes.json" || /^e\/[0-9a-f]{3}\.json$/.test(p))).toBe(true);
     expect(requested.join(" ").toLowerCase()).not.toContain(COINBASE.toLowerCase());
   });
@@ -225,7 +273,11 @@ describe("index communautaire : recherche sur le serveur", () => {
   });
   it("Bitcoin : seulement les étiquettes Bitcoin", async () => {
     const { findCommunityLabels } = await import("@/lib/labels/community-lookup");
-    expect((await findCommunityLabels("bitcoin", ["17TMc2UkVRSga2yYvuxSD9Q1XyB2EPRjTF"])).labels["17TMc2UkVRSga2yYvuxSD9Q1XyB2EPRjTF"]).toHaveLength(1);
+    expect(
+      (await findCommunityLabels("bitcoin", ["17TMc2UkVRSga2yYvuxSD9Q1XyB2EPRjTF"])).labels[
+        "17TMc2UkVRSga2yYvuxSD9Q1XyB2EPRjTF"
+      ],
+    ).toHaveLength(1);
     expect((await findCommunityLabels("litecoin", ["17TMc2UkVRSga2yYvuxSD9Q1XyB2EPRjTF"])).labels).toEqual({});
   });
   it("index injoignable : signalé, aucune conclusion", async () => {

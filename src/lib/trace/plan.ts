@@ -44,7 +44,10 @@ export const TRACE_DETAIL =
 export function pickOutgoing(transfers: Transfer[], a: Arrival, maxBranches = 3): Transfer[] {
   const after = Date.parse(a.time);
   const outs = transfers
-    .filter((t) => t.direction === "out" && t.status === "confirmed" && t.time && Date.parse(t.time) >= after && sameAsset(t, a))
+    .filter(
+      (t) =>
+        t.direction === "out" && t.status === "confirmed" && t.time && Date.parse(t.time) >= after && sameAsset(t, a),
+    )
     .sort((x, y) => Date.parse(x.time!) - Date.parse(y.time!));
   if (outs.length === 0) return [];
   if (isUtxo(a.chain)) return [outs[0]];
@@ -66,12 +69,27 @@ export function stepFlows(outs: Transfer[], from: string, maxBranches = 3): { fl
   for (const t of outs) {
     let fs = transferToFlows(t, from);
     // Bitcoin : on garde les plus grosses sorties (la monnaie rendue repart souvent vers une nouvelle adresse de l'expéditeur).
-    if (fs.length > maxBranches) fs = [...fs].sort((x, y) => (BigInt(y.raw ?? "0") > BigInt(x.raw ?? "0") ? 1 : -1)).slice(0, maxBranches);
-    flows.push(...fs.map((f) => ({ ...f, certainty: "hypothese" as const, detail: f.detail ? `${TRACE_DETAIL} ${f.detail}` : TRACE_DETAIL })));
+    if (fs.length > maxBranches)
+      fs = [...fs].sort((x, y) => (BigInt(y.raw ?? "0") > BigInt(x.raw ?? "0") ? 1 : -1)).slice(0, maxBranches);
+    flows.push(
+      ...fs.map((f) => ({
+        ...f,
+        certainty: "hypothese" as const,
+        detail: f.detail ? `${TRACE_DETAIL} ${f.detail}` : TRACE_DETAIL,
+      })),
+    );
   }
   const next = flows
     .filter((f) => f.raw && f.time && f.decimals !== null && f.asset)
-    .map((f) => ({ chain: f.chain, address: f.to, time: f.time!, raw: f.raw!, decimals: f.decimals!, asset: f.asset!, contract: f.contract ?? null }));
+    .map((f) => ({
+      chain: f.chain,
+      address: f.to,
+      time: f.time!,
+      raw: f.raw!,
+      decimals: f.decimals!,
+      asset: f.asset!,
+      contract: f.contract ?? null,
+    }));
   return { flows, next };
 }
 

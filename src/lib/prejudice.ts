@@ -56,26 +56,43 @@ type PublicLabels = Record<string, { label: string; category: string }[]>;
 export function nodeRoles(p: Project, publicLabels: PublicLabels = {}): Map<string, NodeInfo> {
   const out = new Map<string, NodeInfo>();
   const classify = (category: string): Role =>
-    category === "victime" ? "victime" : category === "plateforme" ? "plateforme" : category === "melangeur" || category === "pont" ? "rupture" : null;
+    category === "victime"
+      ? "victime"
+      : category === "plateforme"
+        ? "plateforme"
+        : category === "melangeur" || category === "pont"
+          ? "rupture"
+          : null;
   for (const [k, ls] of Object.entries(publicLabels)) {
     const l = ls.find((x) => classify(x.category));
     if (l) out.set(k, { role: classify(l.category), name: l.label });
   }
   for (const a of p.addresses) {
     const l = a.labels.find((x) => classify(x.category));
-    if (l) out.set(nodeId(a.chain, a.address), { role: classify(l.category), name: l.category === "victime" ? null : l.label });
+    if (l)
+      out.set(nodeId(a.chain, a.address), {
+        role: classify(l.category),
+        name: l.category === "victime" ? null : l.label,
+      });
   }
   return out;
 }
 
-export function computePrejudice(p: Project, prices: PriceTable | undefined, publicLabels: PublicLabels = {}): Prejudice {
+export function computePrejudice(
+  p: Project,
+  prices: PriceTable | undefined,
+  publicLabels: PublicLabels = {},
+): Prejudice {
   const roles = nodeRoles(p, publicLabels);
   const role = (k: string) => roles.get(k)?.role ?? null;
-  const victims = p.addresses.filter((a) => role(nodeId(a.chain, a.address)) === "victime").map((a) => ({ chain: a.chain, address: a.address }));
+  const victims = p.addresses
+    .filter((a) => role(nodeId(a.chain, a.address)) === "victime")
+    .map((a) => ({ chain: a.chain, address: a.address }));
 
   // Montants valorisés. Bitcoin entrant à plusieurs payeurs : le total reçu est réparti entre eux à parts égales.
   const payers = new Map<string, number>();
-  for (const f of p.flows) if (f.detail && f.txid) payers.set(`${f.txid}|${f.to}`, (payers.get(`${f.txid}|${f.to}`) ?? 0) + 1);
+  for (const f of p.flows)
+    if (f.detail && f.txid) payers.set(`${f.txid}|${f.to}`, (payers.get(`${f.txid}|${f.to}`) ?? 0) + 1);
   let weekly = false;
   let skipped = 0;
   let unvaluedVictim = 0;
@@ -91,7 +108,14 @@ export function computePrejudice(p: Project, prices: PriceTable | undefined, pub
     }
     weekly ||= v.weekly;
     const n = f.detail && f.txid ? (payers.get(`${f.txid}|${f.to}`) ?? 1) : 1;
-    moves.push({ from: nodeId(f.chain, f.from), to: nodeId(f.chain, f.to), cents: v.cents / BigInt(n), time: f.time, chain: f.chain, toAddress: f.to });
+    moves.push({
+      from: nodeId(f.chain, f.from),
+      to: nodeId(f.chain, f.to),
+      cents: v.cents / BigInt(n),
+      time: f.time,
+      chain: f.chain,
+      toAddress: f.to,
+    });
   }
   moves.sort((a, b) => a.time.localeCompare(b.time));
 

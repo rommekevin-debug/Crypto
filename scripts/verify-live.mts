@@ -14,7 +14,12 @@ const http: HttpGetter = {
     const key = process.env.TRONGRID_API_KEY;
     let res: Response;
     for (let i = 0; ; i++) {
-      res = await fetch(url, { headers: { accept: "application/json", ...(key && url.includes("trongrid") ? { "TRON-PRO-API-KEY": key } : {}) } });
+      res = await fetch(url, {
+        headers: {
+          accept: "application/json",
+          ...(key && url.includes("trongrid") ? { "TRON-PRO-API-KEY": key } : {}),
+        },
+      });
       if (![429, 500, 502, 503].includes(res.status) || i >= 4) break;
       await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
     }
@@ -24,10 +29,30 @@ const http: HttpGetter = {
 };
 
 const cases: [ChainProvider, string, string][] = [
-  [new MempoolProvider("https://mempool.space/api", "https://mempool.space"), "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", "native"],
-  [new MempoolProvider("https://mempool.space/api", "https://mempool.space"), "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", "native"],
-  [new BlockscoutProvider("https://eth.blockscout.com", "https://eth.blockscout.com", process.env.BLOCKSCOUT_API_KEY ?? null), "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "USDT"],
-  [new TronGridProvider("https://api.trongrid.io", "https://tronscan.org/#"), "TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81", "USDT"],
+  [
+    new MempoolProvider("https://mempool.space/api", "https://mempool.space"),
+    "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+    "native",
+  ],
+  [
+    new MempoolProvider("https://mempool.space/api", "https://mempool.space"),
+    "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+    "native",
+  ],
+  [
+    new BlockscoutProvider(
+      "https://eth.blockscout.com",
+      "https://eth.blockscout.com",
+      process.env.BLOCKSCOUT_API_KEY ?? null,
+    ),
+    "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+    "USDT",
+  ],
+  [
+    new TronGridProvider("https://api.trongrid.io", "https://tronscan.org/#"),
+    "TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81",
+    "USDT",
+  ],
 ];
 
 for (const [p, addr, asset] of cases) {
@@ -56,6 +81,9 @@ for (const [p, addr, asset] of cases) {
   };
   const hex = "8be1904f7e8d196ef670835e2893be5f75c1e63e"; // TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81
   const trx = await rpc("eth_getBalance", [`0x${hex}`, "latest"]);
-  const usdt = await rpc("eth_call", [{ to: "0xa614f803b6fd780986a42c78ec9c7f77e6ded13c", data: `0x70a08231${hex.padStart(64, "0")}` }, "latest"]);
+  const usdt = await rpc("eth_call", [
+    { to: "0xa614f803b6fd780986a42c78ec9c7f77e6ded13c", data: `0x70a08231${hex.padStart(64, "0")}` },
+    "latest",
+  ]);
   console.log(`\n== Nœud Tron public (publicnode.com) : ${formatFr(trx, 6)} TRX | ${formatFr(usdt, 6)} USDT`);
 }

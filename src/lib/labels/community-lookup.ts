@@ -2,7 +2,15 @@ import "server-only";
 import { type Chain, isEvm } from "@/lib/chains/types";
 import { getEnv } from "@/lib/env";
 import { digest, platformKey, shardName, split } from "@/lib/platforms/format";
-import { type CommunityManifest, communityManifestSchema, EVM_NETWORKS, type Network, networkLabel, shardSchema, toHex } from "./community";
+import {
+  type CommunityManifest,
+  communityManifestSchema,
+  EVM_NETWORKS,
+  type Network,
+  networkLabel,
+  shardSchema,
+  toHex,
+} from "./community";
 import type { KnownLabel } from "./lookup";
 
 /**
@@ -22,7 +30,10 @@ let manifest: { data: CommunityManifest; at: number } | null = null;
 const shards = new Map<number, Shard>();
 
 async function get(path: string): Promise<Response> {
-  const res = await fetch(`${getEnv().PLATFORMS_DATA_URL}/${path}`, { signal: AbortSignal.timeout(TIMEOUT), cache: "no-store" });
+  const res = await fetch(`${getEnv().PLATFORMS_DATA_URL}/${path}`, {
+    signal: AbortSignal.timeout(TIMEOUT),
+    cache: "no-store",
+  });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res;
 }
@@ -114,7 +125,9 @@ export async function findCommunityLabels(chain: Chain, addresses: Iterable<stri
           importedAt: src.fetchedAt,
           publishedAt: src.publishedAt,
           provenanceVerified: src.provenanceVerified,
-          note: here ? src.note : `${src.note} Étiquette relevée sur un autre réseau compatible : même adresse, mais pas forcément le même usage (un contrat peut différer d'un réseau à l'autre).`,
+          note: here
+            ? src.note
+            : `${src.note} Étiquette relevée sur un autre réseau compatible : même adresse, mais pas forcément le même usage (un contrat peut différer d'un réseau à l'autre).`,
         });
       }
       // Les étiquettes du réseau consulté d'abord.

@@ -4,7 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useProjects } from "@/components/dossiers/use-projects";
-import { IconBook, IconDoc, IconEye, IconFolder, IconGraph, IconHelp, IconHome, IconSettings } from "@/components/ui/icons";
+import {
+  IconBook,
+  IconDoc,
+  IconEye,
+  IconFolder,
+  IconGraph,
+  IconHelp,
+  IconHome,
+  IconSettings,
+} from "@/components/ui/icons";
 import { type BarAction, useBarActions } from "./action-bar";
 import { cn } from "@/lib/utils";
 
@@ -46,7 +55,11 @@ export function TopNav() {
   const isActive = useActive();
   const alerts = useWatchAlerts();
   return (
-    <nav aria-label="Navigation principale" data-tour="menu" className="hidden items-center gap-1 sm:flex desk:-order-1 desk:mr-auto desk:gap-2">
+    <nav
+      aria-label="Navigation principale"
+      data-tour="menu"
+      className="hidden items-center gap-1 sm:flex desk:-order-1 desk:mr-auto desk:gap-2"
+    >
       {ITEMS.map((i) => {
         const on = isActive(i.match);
         return (
@@ -56,7 +69,9 @@ export function TopNav() {
             aria-current={on ? "page" : undefined}
             className={cn(
               "relative px-2.5 py-1.5 text-[13px] underline-offset-[6px] transition-colors desk:text-sm",
-              on ? "font-semibold text-chrome-foreground underline decoration-2" : "text-chrome-muted hover:text-chrome-foreground",
+              on
+                ? "font-semibold text-chrome-foreground underline decoration-2"
+                : "text-chrome-muted hover:text-chrome-foreground",
             )}
           >
             {i.label}
@@ -151,7 +166,9 @@ export function TabBar() {
             const on = isActive(i.match);
             const { x, y } = arc(k, ITEMS.length);
             const style: CSSProperties = {
-              transform: shown ? `translate(calc(-50% + ${x}px), calc(-50% + ${y - 14}px)) scale(1)` : "translate(-50%, -50%) scale(0.3)",
+              transform: shown
+                ? `translate(calc(-50% + ${x}px), calc(-50% + ${y - 14}px)) scale(1)`
+                : "translate(-50%, -50%) scale(0.3)",
               transitionDelay: shown ? `${k * 35}ms` : `${(ITEMS.length - k) * 15}ms`,
             };
             return (
@@ -198,7 +215,12 @@ export function TabBar() {
           }}
           className="relative flex size-16 items-center justify-center rounded-full bg-foreground text-background shadow-xl ring-4 ring-background/80 transition-transform duration-200 active:scale-95 motion-reduce:transition-none"
         >
-          <span className={cn("absolute transition-[opacity,transform,scale] duration-300 motion-reduce:transition-none", shown ? "scale-50 opacity-0" : "opacity-100")}>
+          <span
+            className={cn(
+              "absolute transition-[opacity,transform,scale] duration-300 motion-reduce:transition-none",
+              shown ? "scale-50 opacity-0" : "opacity-100",
+            )}
+          >
             {CurrentIcon ? <CurrentIcon width={24} height={24} strokeWidth={1.8} /> : null}
           </span>
           <svg
@@ -210,11 +232,19 @@ export function TabBar() {
             strokeWidth="2.2"
             strokeLinecap="round"
             aria-hidden
-            className={cn("absolute transition-[opacity,transform,scale] duration-300 motion-reduce:transition-none", shown ? "rotate-0 opacity-100" : "-rotate-90 opacity-0")}
+            className={cn(
+              "absolute transition-[opacity,transform,scale] duration-300 motion-reduce:transition-none",
+              shown ? "rotate-0 opacity-100" : "-rotate-90 opacity-0",
+            )}
           >
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
-          {!shown && alerts > 0 && <span className="absolute top-0.5 right-0.5 size-3 rounded-full bg-destructive ring-2 ring-foreground" aria-hidden />}
+          {!shown && alerts > 0 && (
+            <span
+              className="absolute top-0.5 right-0.5 size-3 rounded-full bg-destructive ring-2 ring-foreground"
+              aria-hidden
+            />
+          )}
         </button>
       </nav>
     </div>

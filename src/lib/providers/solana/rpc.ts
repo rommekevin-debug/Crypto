@@ -2,7 +2,18 @@ import { z } from "zod";
 import { NATIVE_ASSET } from "@/lib/chains/types";
 import { UpstreamError } from "@/lib/http/errors";
 import { decodeCursor, encodeCursor } from "../ethereum/blockscout";
-import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, HttpGetter, Movement, ProgressFn, Transfer, TransferPage, TxDetail } from "../types";
+import type {
+  AddressSummary,
+  AssetAmount,
+  AssetOption,
+  ChainProvider,
+  HttpGetter,
+  Movement,
+  ProgressFn,
+  Transfer,
+  TransferPage,
+  TxDetail,
+} from "../types";
 
 /**
  * Solana : nœud public officiel (JSON-RPC, sans clé ni compte).
@@ -42,25 +53,47 @@ export function mintLabel(mint: string): string {
 const envelope = z
   .object({
     result: z.unknown().optional(),
-    error: z.object({ code: z.number().optional(), message: z.string().optional() }).passthrough().nullable().optional(),
+    error: z
+      .object({ code: z.number().optional(), message: z.string().optional() })
+      .passthrough()
+      .nullable()
+      .optional(),
   })
   .passthrough();
 
 const sigInfo = z
-  .object({ signature: z.string(), slot: z.number(), blockTime: z.number().nullable().optional(), err: z.unknown().optional() })
+  .object({
+    signature: z.string(),
+    slot: z.number(),
+    blockTime: z.number().nullable().optional(),
+    err: z.unknown().optional(),
+  })
   .passthrough();
 
 const uiAmount = z.object({ amount: z.string(), decimals: z.number() }).passthrough();
 const tokenBalance = z
-  .object({ accountIndex: z.number(), mint: z.string(), owner: z.string().nullable().optional(), uiTokenAmount: uiAmount })
+  .object({
+    accountIndex: z.number(),
+    mint: z.string(),
+    owner: z.string().nullable().optional(),
+    uiTokenAmount: uiAmount,
+  })
   .passthrough();
 
-const accountKey = z.union([z.string(), z.object({ pubkey: z.string(), signer: z.boolean().optional() }).passthrough()]);
+const accountKey = z.union([
+  z.string(),
+  z.object({ pubkey: z.string(), signer: z.boolean().optional() }).passthrough(),
+]);
 
 const instruction = z
   .object({
     program: z.string().optional(),
-    parsed: z.union([z.object({ type: z.string().optional(), info: z.record(z.string(), z.unknown()).optional() }).passthrough(), z.string()]).optional(),
+    parsed: z
+      .union([
+        z.object({ type: z.string().optional(), info: z.record(z.string(), z.unknown()).optional() }).passthrough(),
+        z.string(),
+      ])
+      .optional(),
   })
   .passthrough();
 
@@ -76,7 +109,10 @@ export const solTxSchema = z
         postBalances: z.array(z.number()),
         preTokenBalances: z.array(tokenBalance).nullable().optional(),
         postTokenBalances: z.array(tokenBalance).nullable().optional(),
-        innerInstructions: z.array(z.object({ instructions: z.array(instruction) }).passthrough()).nullable().optional(),
+        innerInstructions: z
+          .array(z.object({ instructions: z.array(instruction) }).passthrough())
+          .nullable()
+          .optional(),
       })
       .passthrough()
       .nullable(),
@@ -91,15 +127,21 @@ export type SolTx = z.infer<typeof solTxSchema>;
 const tokenAccount = z
   .object({
     pubkey: z.string(),
-    account: z.object({
-      data: z.object({
-        parsed: z.object({
-          info: z
-            .object({ mint: z.string(), owner: z.string(), state: z.string().optional(), tokenAmount: uiAmount })
-            .passthrough(),
-        }).passthrough(),
-      }).passthrough(),
-    }).passthrough(),
+    account: z
+      .object({
+        data: z
+          .object({
+            parsed: z
+              .object({
+                info: z
+                  .object({ mint: z.string(), owner: z.string(), state: z.string().optional(), tokenAmount: uiAmount })
+                  .passthrough(),
+              })
+              .passthrough(),
+          })
+          .passthrough(),
+      })
+      .passthrough(),
   })
   .passthrough();
 
@@ -159,7 +201,13 @@ function opposite(entries: [string, bigint][], self: string, delta: bigint): str
  * Lignes de la liste des transactions pour une adresse : une par actif dont le solde a bougé.
  * `filter` : "native" (SOL), un mint précis, ou "SPL" (tous les jetons).
  */
-export function txToTransfers(tx: SolTx, signature: string, address: string, filter: string, explorerBase: string): Transfer[] {
+export function txToTransfers(
+  tx: SolTx,
+  signature: string,
+  address: string,
+  filter: string,
+  explorerBase: string,
+): Transfer[] {
   const { sol, tokens } = balanceChanges(tx);
   const failed = !!tx.meta?.err;
   const base = {
@@ -184,14 +232,24 @@ export function txToTransfers(tx: SolTx, signature: string, address: string, fil
         counterparties: opposite([...sol.entries()], address, d),
       });
     } else if (failed && tx.transaction.message.accountKeys.map(keyOf)[0] === address) {
-      out.push({ ...base, direction: "out", asset: NATIVE_ASSET.solana.symbol, contract: null, raw: "0", decimals: 9, counterparties: [] });
+      out.push({
+        ...base,
+        direction: "out",
+        asset: NATIVE_ASSET.solana.symbol,
+        contract: null,
+        raw: "0",
+        decimals: 9,
+        counterparties: [],
+      });
     }
     return out;
   }
   for (const t of tokens.values()) {
     if (t.owner !== address || t.delta === BigInt(0)) continue;
     if (filter !== "SPL" && t.mint !== filter) continue;
-    const others = [...tokens.values()].filter((o) => o.mint === t.mint).map((o) => [o.owner, o.delta] as [string, bigint]);
+    const others = [...tokens.values()]
+      .filter((o) => o.mint === t.mint)
+      .map((o) => [o.owner, o.delta] as [string, bigint]);
     out.push({
       ...base,
       direction: t.delta > BigInt(0) ? "in" : "out",
@@ -212,7 +270,10 @@ export function txMovements(tx: SolTx): { movements: Movement[]; truncated: bool
   for (const b of [...(tx.meta?.preTokenBalances ?? []), ...(tx.meta?.postTokenBalances ?? [])]) {
     tokenAcc.set(keys[b.accountIndex], { owner: b.owner ?? null, mint: b.mint, decimals: b.uiTokenAmount.decimals });
   }
-  const all = [...tx.transaction.message.instructions, ...(tx.meta?.innerInstructions ?? []).flatMap((i) => i.instructions)];
+  const all = [
+    ...tx.transaction.message.instructions,
+    ...(tx.meta?.innerInstructions ?? []).flatMap((i) => i.instructions),
+  ];
   const movements: Movement[] = [];
   for (const ins of all) {
     if (typeof ins.parsed !== "object" || !ins.parsed?.info) continue;
@@ -222,8 +283,18 @@ export function txMovements(tx: SolTx): { movements: Movement[]; truncated: bool
     if (ins.program === "system" && (type === "transfer" || type === "transferWithSeed")) {
       const lamports = info.lamports;
       if (typeof lamports !== "number" && typeof lamports !== "string") continue;
-      movements.push({ from: str("source"), to: str("destination"), asset: "SOL", contract: null, raw: String(lamports), decimals: 9 });
-    } else if ((ins.program === "spl-token" || ins.program === "spl-token-2022") && (type === "transfer" || type === "transferChecked")) {
+      movements.push({
+        from: str("source"),
+        to: str("destination"),
+        asset: "SOL",
+        contract: null,
+        raw: String(lamports),
+        decimals: 9,
+      });
+    } else if (
+      (ins.program === "spl-token" || ins.program === "spl-token-2022") &&
+      (type === "transfer" || type === "transferChecked")
+    ) {
       const src = str("source");
       const dst = str("destination");
       const meta = (src && tokenAcc.get(src)) || (dst && tokenAcc.get(dst)) || null;
@@ -233,7 +304,14 @@ export function txMovements(tx: SolTx): { movements: Movement[]; truncated: bool
       if (!raw || !/^\d+$/.test(raw)) continue;
       const decimals = typeof ta?.decimals === "number" ? ta.decimals : (meta?.decimals ?? 0);
       const ownerOf = (acc: string | null) => (acc ? (tokenAcc.get(acc)?.owner ?? acc) : null);
-      movements.push({ from: ownerOf(src), to: ownerOf(dst), asset: mint ? mintLabel(mint) : "jeton inconnu", contract: mint, raw, decimals });
+      movements.push({
+        from: ownerOf(src),
+        to: ownerOf(dst),
+        asset: mint ? mintLabel(mint) : "jeton inconnu",
+        contract: mint,
+        raw,
+        decimals,
+      });
     }
   }
   return { movements: movements.slice(0, 50), truncated: movements.length > 50 };
@@ -287,14 +365,26 @@ export class SolanaRpcProvider implements ChainProvider {
     readonly sourceName: string,
   ) {}
 
-  private async rpc(http: HttpGetter, address: string, ttlSeconds: number, method: string, params: unknown[]): Promise<unknown> {
+  private async rpc(
+    http: HttpGetter,
+    address: string,
+    ttlSeconds: number,
+    method: string,
+    params: unknown[],
+  ): Promise<unknown> {
     // Identifiant fixe : la clé de cache dépend du corps de la requête.
-    return unwrapRpc(await http.getJson(this.rpcBase, { ttlSeconds, address, body: { jsonrpc: "2.0", id: 1, method, params } }), this.sourceName);
+    return unwrapRpc(
+      await http.getJson(this.rpcBase, { ttlSeconds, address, body: { jsonrpc: "2.0", id: 1, method, params } }),
+      this.sourceName,
+    );
   }
 
   private async tokenAccounts(http: HttpGetter, owner: string, filter: { mint: string } | { programId: string }) {
     const r = await this.rpc(http, owner, 120, "getTokenAccountsByOwner", [owner, filter, { encoding: "jsonParsed" }]);
-    const v = z.object({ value: z.array(z.unknown()) }).passthrough().safeParse(r);
+    const v = z
+      .object({ value: z.array(z.unknown()) })
+      .passthrough()
+      .safeParse(r);
     if (!v.success) fail(this.sourceName, "comptes de jetons dans un format inattendu");
     return v.data.value.flatMap((x) => {
       const t = tokenAccount.safeParse(x);
@@ -302,15 +392,28 @@ export class SolanaRpcProvider implements ChainProvider {
     });
   }
 
-  private async signatures(http: HttpGetter, account: string, address: string, limit: number, before: string | null, ttl: number) {
-    const r = await this.rpc(http, address, ttl, "getSignaturesForAddress", [account, { limit, ...(before ? { before } : {}) }]);
+  private async signatures(
+    http: HttpGetter,
+    account: string,
+    address: string,
+    limit: number,
+    before: string | null,
+    ttl: number,
+  ) {
+    const r = await this.rpc(http, address, ttl, "getSignaturesForAddress", [
+      account,
+      { limit, ...(before ? { before } : {}) },
+    ]);
     const v = z.array(sigInfo).safeParse(r);
     if (!v.success) fail(this.sourceName, "liste de signatures dans un format inattendu");
     return v.data;
   }
 
   private async transaction(http: HttpGetter, signature: string, address: string): Promise<SolTx | null> {
-    const r = await this.rpc(http, address, 86400, "getTransaction", [signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "finalized" }]);
+    const r = await this.rpc(http, address, 86400, "getTransaction", [
+      signature,
+      { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "finalized" },
+    ]);
     if (r === null) return null;
     const t = solTxSchema.safeParse(r);
     if (!t.success) fail(this.sourceName, "transaction dans un format inattendu");
@@ -331,25 +434,38 @@ export class SolanaRpcProvider implements ChainProvider {
   }
 
   async getAddressSummary(address: string, http: HttpGetter): Promise<AddressSummary> {
-    const bal = z.object({ value: z.number() }).passthrough().safeParse(await this.rpc(http, address, 120, "getBalance", [address]));
+    const bal = z
+      .object({ value: z.number() })
+      .passthrough()
+      .safeParse(await this.rpc(http, address, 120, "getBalance", [address]));
     if (!bal.success) fail(this.sourceName, "solde dans un format inattendu");
     const stables = await this.stableBalances(address, http);
     const balances: AssetAmount[] = [
       { asset: "SOL", contract: null, raw: String(bal.data.value), decimals: 9 },
-      ...stables.map((s) => ({ asset: s.symbol, contract: SOL_TOKENS[s.symbol].mint, raw: s.raw.toString(), decimals: 6 })),
+      ...stables.map((s) => ({
+        asset: s.symbol,
+        contract: SOL_TOKENS[s.symbol].mint,
+        raw: s.raw.toString(),
+        decimals: 6,
+      })),
     ];
 
     let isContract: boolean | null = null;
     let tokenAccountOf: string | null = null;
     try {
       const info = z
-        .object({ value: z.object({ executable: z.boolean(), owner: z.string(), data: z.unknown() }).passthrough().nullable() })
+        .object({
+          value: z.object({ executable: z.boolean(), owner: z.string(), data: z.unknown() }).passthrough().nullable(),
+        })
         .passthrough()
         .safeParse(await this.rpc(http, address, 86400, "getAccountInfo", [address, { encoding: "jsonParsed" }]));
       if (info.success) {
         isContract = info.data.value ? info.data.value.executable : false;
         if (info.data.value && TOKEN_PROGRAMS.includes(info.data.value.owner)) {
-          const p = z.object({ parsed: z.object({ info: z.object({ owner: z.string() }).passthrough() }).passthrough() }).passthrough().safeParse(info.data.value.data);
+          const p = z
+            .object({ parsed: z.object({ info: z.object({ owner: z.string() }).passthrough() }).passthrough() })
+            .passthrough()
+            .safeParse(info.data.value.data);
           if (p.success) tokenAccountOf = p.data.parsed.info.owner;
         }
       }
@@ -388,7 +504,14 @@ export class SolanaRpcProvider implements ChainProvider {
       lastSeen: iso(latest[0]?.blockTime),
       firstSeenNote,
       isContract,
-      providerTags: tokenAccountOf ? [{ label: `Compte de jetons appartenant à ${tokenAccountOf} : consultez plutôt ce portefeuille`, source: this.sourceName }] : [],
+      providerTags: tokenAccountOf
+        ? [
+            {
+              label: `Compte de jetons appartenant à ${tokenAccountOf} : consultez plutôt ce portefeuille`,
+              source: this.sourceName,
+            },
+          ]
+        : [],
       explorerUrl: `${this.explorerBase}/address/${address}`,
     };
   }
@@ -410,26 +533,41 @@ export class SolanaRpcProvider implements ChainProvider {
     };
   }
 
-  async getTransfers(address: string, opts: { asset: string; cursor: string | null; onProgress?: ProgressFn }, http: HttpGetter): Promise<TransferPage> {
+  async getTransfers(
+    address: string,
+    opts: { asset: string; cursor: string | null; onProgress?: ProgressFn },
+    http: HttpGetter,
+  ): Promise<TransferPage> {
     const asset = this.assets.find((a) => a.id === opts.asset);
     if (!asset) throw new UpstreamError(this.sourceName, null, `actif inconnu « ${opts.asset} »`);
 
     // Comptes à parcourir : le portefeuille (SOL), ses comptes de jetons (USDT, USDC, tous les jetons).
     let sources: string[];
     if (asset.id === "native") sources = [address];
-    else if (asset.contract) sources = (await this.tokenAccounts(http, address, { mint: asset.contract })).map((a) => a.pubkey).slice(0, SOURCE_KEYS.length);
+    else if (asset.contract)
+      sources = (await this.tokenAccounts(http, address, { mint: asset.contract }))
+        .map((a) => a.pubkey)
+        .slice(0, SOURCE_KEYS.length);
     else {
-      const accs = (await Promise.all(TOKEN_PROGRAMS.map((programId) => this.tokenAccounts(http, address, { programId })))).flat();
+      const accs = (
+        await Promise.all(TOKEN_PROGRAMS.map((programId) => this.tokenAccounts(http, address, { programId })))
+      ).flat();
       sources = [address, ...accs.map((a) => a.pubkey).slice(0, MAX_TOKEN_ACCOUNTS)];
     }
     if (!sources.length) return { items: [], nextCursor: null };
 
     const state = opts.cursor ? decodeCursor(opts.cursor) : {};
-    const befores = sources.map((_, i) => (state[SOURCE_KEYS[i]] && state[SOURCE_KEYS[i]] !== "x" ? state[SOURCE_KEYS[i]] : null));
+    const befores = sources.map((_, i) =>
+      state[SOURCE_KEYS[i]] && state[SOURCE_KEYS[i]] !== "x" ? state[SOURCE_KEYS[i]] : null,
+    );
     const exhausted = sources.map((_, i) => state[SOURCE_KEYS[i]] === "x");
     const ttl = opts.cursor ? 3600 : 120;
     const pages = await Promise.all(
-      sources.map(async (s, i) => (exhausted[i] ? null : (await this.signatures(http, s, address, SIG_LIMIT, befores[i], ttl)).map((x) => ({ ...x, source: i })))),
+      sources.map(async (s, i) =>
+        exhausted[i]
+          ? null
+          : (await this.signatures(http, s, address, SIG_LIMIT, befores[i], ttl)).map((x) => ({ ...x, source: i })),
+      ),
     );
     const { sigs, next, done } = mergeSignatures(pages, befores, SIG_LIMIT, MAX_TX_PER_PAGE);
 

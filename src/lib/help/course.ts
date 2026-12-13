@@ -12,7 +12,17 @@ import { MORE_CHAPTERS } from "./course-more";
 import type { SourceRef } from "./sources";
 
 /** Schémas dessinés (composant src/components/cours/diagrams.tsx). */
-export const BASE_DIAGRAM_IDS = ["registre", "cles", "utxo", "parcours", "evm", "melangeur", "gel", "eth-tx", "cex-dex"] as const;
+export const BASE_DIAGRAM_IDS = [
+  "registre",
+  "cles",
+  "utxo",
+  "parcours",
+  "evm",
+  "melangeur",
+  "gel",
+  "eth-tx",
+  "cex-dex",
+] as const;
 /** Schémas redessinés d'après les supports de formation (src/components/cours/diagrams-more.tsx). */
 export const MORE_DIAGRAM_IDS = [
   "hachage",
@@ -33,7 +43,16 @@ export const MORE_DIAGRAM_IDS = [
   "blanchiment",
 ] as const;
 /** Schémas des notions de base, ajoutés en approfondissant le cours (src/components/cours/diagrams-extra.tsx). */
-export const EXTRA_DIAGRAM_IDS = ["banque-registre", "noeuds", "vie-tx", "pseudonyme", "contrat-jeton", "garde", "peel", "drainer"] as const;
+export const EXTRA_DIAGRAM_IDS = [
+  "banque-registre",
+  "noeuds",
+  "vie-tx",
+  "pseudonyme",
+  "contrat-jeton",
+  "garde",
+  "peel",
+  "drainer",
+] as const;
 export const DIAGRAM_IDS = [...BASE_DIAGRAM_IDS, ...MORE_DIAGRAM_IDS, ...EXTRA_DIAGRAM_IDS] as const;
 export type DiagramId = (typeof DIAGRAM_IDS)[number];
 export type MoreDiagramId = (typeof MORE_DIAGRAM_IDS)[number];
@@ -80,12 +99,42 @@ export interface Chapter {
 
 /** Les six parties du cours (sommaire et ordre de lecture). */
 export const PARTS = [
-  { title: "Les bases", text: "Monnaie, registre, chiffrement, réseaux, jetons", tone: "primary", slugs: ["cryptomonnaie", "blockchain", "chiffrement", "blockchains", "jetons"] },
-  { title: "Bitcoin, Ethereum et DeFi", text: "Minage, contrats, gas, ponts, NFT", tone: "probable", slugs: ["bitcoin", "ethereum", "defi-nft"] },
-  { title: "Portefeuilles et transactions", text: "Clés, logiciels, lecture d'une transaction", tone: "hypothese", slugs: ["portefeuilles", "cles-adresses", "logiciels-portefeuille", "transactions"] },
-  { title: "Enquêter", text: "Méthode, plateformes, obstacles, escroqueries, plainte, perquisition", tone: "out", slugs: ["tracage", "plateformes", "obstacles", "arnaques", "plainte", "enquete", "perquisition"] },
-  { title: "Droit et saisie", text: "Cadre juridique, saisie et confiscation avec l'Agrasc", tone: "danger", slugs: ["cadre-juridique", "saisie"] },
-  { title: "Outils et réflexes", text: "Explorateurs, outils, bonnes pratiques", tone: "in", slugs: ["explorateurs", "outils", "bonnes-pratiques"] },
+  {
+    title: "Les bases",
+    text: "Monnaie, registre, chiffrement, réseaux, jetons",
+    tone: "primary",
+    slugs: ["cryptomonnaie", "blockchain", "chiffrement", "blockchains", "jetons"],
+  },
+  {
+    title: "Bitcoin, Ethereum et DeFi",
+    text: "Minage, contrats, gas, ponts, NFT",
+    tone: "probable",
+    slugs: ["bitcoin", "ethereum", "defi-nft"],
+  },
+  {
+    title: "Portefeuilles et transactions",
+    text: "Clés, logiciels, lecture d'une transaction",
+    tone: "hypothese",
+    slugs: ["portefeuilles", "cles-adresses", "logiciels-portefeuille", "transactions"],
+  },
+  {
+    title: "Enquêter",
+    text: "Méthode, plateformes, obstacles, escroqueries, plainte, perquisition",
+    tone: "out",
+    slugs: ["tracage", "plateformes", "obstacles", "arnaques", "plainte", "enquete", "perquisition"],
+  },
+  {
+    title: "Droit et saisie",
+    text: "Cadre juridique, saisie et confiscation avec l'Agrasc",
+    tone: "danger",
+    slugs: ["cadre-juridique", "saisie"],
+  },
+  {
+    title: "Outils et réflexes",
+    text: "Explorateurs, outils, bonnes pratiques",
+    tone: "in",
+    slugs: ["explorateurs", "outils", "bonnes-pratiques"],
+  },
 ] as const;
 
 export const PART_COLOR = {
@@ -110,7 +159,8 @@ const BASE_CHAPTERS: Chapter[] = [
     slug: "cryptomonnaie",
     title: "Qu'est-ce qu'une cryptomonnaie ?",
     minutes: 9,
-    summary: "Une monnaie numérique sans banque : adresses, transactions et clés, ce qui change pour l'enquêteur, et où l'argent rencontre une identité.",
+    summary:
+      "Une monnaie numérique sans banque : adresses, transactions et clés, ce qui change pour l'enquêteur, et où l'argent rencontre une identité.",
     blocks: [
       {
         type: "p",
@@ -120,7 +170,12 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Le bitcoin, lancé en 2009, est la première. Il en existe aujourd'hui des milliers, mais le principe est toujours le même : au lieu de faire confiance à une banque pour tenir les comptes, on fait confiance à un registre que tout le monde peut vérifier et que personne ne peut modifier seul.",
       },
-      { type: "diagram", id: "banque-registre", caption: "À gauche, la banque tient seule le registre et peut bloquer un virement. À droite, chaque ordinateur du réseau garde la même copie : personne ne peut bloquer ni annuler." },
+      {
+        type: "diagram",
+        id: "banque-registre",
+        caption:
+          "À gauche, la banque tient seule le registre et peut bloquer un virement. À droite, chaque ordinateur du réseau garde la même copie : personne ne peut bloquer ni annuler.",
+      },
       {
         type: "chiffres",
         items: [
@@ -193,7 +248,8 @@ const BASE_CHAPTERS: Chapter[] = [
         title: "le premier réflexe",
         text: "Une victime raconte avoir acheté 5 000 € de bitcoins sur une plateforme française, puis les avoir envoyés à un « conseiller » rencontré en ligne. Elle n'a qu'une capture d'écran de l'envoi.",
         question: "Qu'est-ce qui, sur cette capture, permet de commencer l'enquête ?",
-        answer: "L'**adresse destinataire** et, si elle figure, l'**identifiant de transaction** (txid). Avec l'un des deux, tout le parcours des fonds devient lisible dans le registre public. La plateforme française de la victime pourra aussi confirmer l'envoi par réquisition.",
+        answer:
+          "L'**adresse destinataire** et, si elle figure, l'**identifiant de transaction** (txid). Avec l'un des deux, tout le parcours des fonds devient lisible dans le registre public. La plateforme française de la victime pourra aussi confirmer l'envoi par réquisition.",
       },
     ],
     quiz: [
@@ -205,13 +261,21 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Que faut-il détenir pour pouvoir dépenser les bitcoins d'une adresse ?",
-        options: ["Le nom du titulaire", "La clé privée de l'adresse (ou la phrase qui permet de la retrouver)", "Le numéro de l'adresse"],
+        options: [
+          "Le nom du titulaire",
+          "La clé privée de l'adresse (ou la phrase qui permet de la retrouver)",
+          "Le numéro de l'adresse",
+        ],
         answer: 1,
         why: "L'adresse est publique ; seule la clé privée permet de signer un paiement. Qui a la clé a les fonds.",
       },
       {
         q: "La victime a payé par erreur : peut-on annuler la transaction ?",
-        options: ["Oui, en contactant le réseau Bitcoin", "Non, une transaction confirmée est définitive", "Oui, sous 48 heures"],
+        options: [
+          "Oui, en contactant le réseau Bitcoin",
+          "Non, une transaction confirmée est définitive",
+          "Oui, sous 48 heures",
+        ],
         answer: 1,
         why: "Il n'existe aucune autorité pour annuler. Seul celui qui détient les fonds peut les renvoyer, ou un émetteur de stablecoin peut les geler.",
       },
@@ -227,7 +291,8 @@ const BASE_CHAPTERS: Chapter[] = [
     slug: "blockchain",
     title: "La blockchain, le registre public",
     minutes: 12,
-    summary: "Le registre partagé, les nœuds, les blocs enchaînés, qui les écrit, la vie d'une transaction, et ce qu'on peut y lire.",
+    summary:
+      "Le registre partagé, les nœuds, les blocs enchaînés, qui les écrit, la vie d'une transaction, et ce qu'on peut y lire.",
     blocks: [
       {
         type: "p",
@@ -242,7 +307,12 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "C'est ce qui rend le registre si solide : pour falsifier une opération, il ne suffit pas de modifier sa propre copie ; les autres nœuds la compareraient à la leur et la rejetteraient. Il n'y a ni serveur central à pirater, ni directeur à convaincre, ni bouton « annuler ».",
       },
-      { type: "diagram", id: "noeuds", caption: "Chaque nœud vérifie lui-même les blocs : une copie modifiée ne correspond plus à celle des autres et elle est rejetée." },
+      {
+        type: "diagram",
+        id: "noeuds",
+        caption:
+          "Chaque nœud vérifie lui-même les blocs : une copie modifiée ne correspond plus à celle des autres et elle est rejetée.",
+      },
       { type: "h", text: "Des pages appelées « blocs »" },
       {
         type: "p",
@@ -252,7 +322,11 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Surtout, chaque bloc porte **l'empreinte du bloc précédent**. Une empreinte (on dit aussi « [[hachage]] ») est un code d'une soixantaine de caractères calculé à partir de tout le contenu d'un bloc. Le calcul a une propriété précieuse : si une seule virgule du bloc change, l'empreinte devient complètement différente. Les blocs sont donc accrochés les uns aux autres comme les maillons d'une chaîne, d'où le nom « block-chain », chaîne de blocs.",
       },
-      { type: "diagram", id: "registre", caption: "Des blocs enchaînés : chacun porte l'empreinte du précédent, ce qui rend le registre infalsifiable." },
+      {
+        type: "diagram",
+        id: "registre",
+        caption: "Des blocs enchaînés : chacun porte l'empreinte du précédent, ce qui rend le registre infalsifiable.",
+      },
       {
         type: "p",
         text: "Conséquence : modifier une transaction ancienne changerait l'empreinte de son bloc ; le bloc suivant ne « tiendrait » plus, ni le suivant, et ainsi de suite jusqu'au dernier. Il faudrait refaire toute la suite de la chaîne, plus vite que le reste du réseau qui continue d'avancer. En pratique, c'est impossible : **ce qui est inscrit reste inscrit**, et c'est une bonne nouvelle pour l'enquêteur. Les traces ne s'effacent pas.",
@@ -308,7 +382,12 @@ const BASE_CHAPTERS: Chapter[] = [
           "**Les confirmations s'accumulent** : chaque nouveau bloc posé par-dessus ajoute une confirmation. Plus il y en a, plus la transaction est impossible à défaire. Les plateformes attendent en général plusieurs confirmations avant de créditer un client.",
         ],
       },
-      { type: "diagram", id: "vie-tx", caption: "Signée, diffusée, en attente dans la mempool, puis inscrite dans un bloc : chaque bloc suivant ajoute une confirmation." },
+      {
+        type: "diagram",
+        id: "vie-tx",
+        caption:
+          "Signée, diffusée, en attente dans la mempool, puis inscrite dans un bloc : chaque bloc suivant ajoute une confirmation.",
+      },
       {
         type: "p",
         text: "Chaque transaction reçoit un identifiant unique, le [[txid]] : une suite de 64 caractères qui permet de la retrouver sans ambiguïté. Avec un txid, on retrouve l'expéditeur, le destinataire, le montant, les frais, le bloc et l'heure.",
@@ -343,7 +422,12 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "On dit que la blockchain est **pseudonyme**, pas anonyme : chacun agit sous un pseudonyme (son adresse), mais ce pseudonyme garde tout son passé. Il suffit qu'une seule adresse soit rattachée à une personne (par une réquisition à une plateforme, une saisie, une déclaration, une publication sur un réseau social) pour que tout ce qu'elle a fait devienne lisible, et souvent celui de ses autres adresses.",
       },
-      { type: "diagram", id: "pseudonyme", caption: "On ne voit que des adresses ; dès que l'une d'elles mène à une plateforme qui connaît son client, la chaîne entière prend un nom." },
+      {
+        type: "diagram",
+        id: "pseudonyme",
+        caption:
+          "On ne voit que des adresses ; dès que l'une d'elles mène à une plateforme qui connaît son client, la chaîne entière prend un nom.",
+      },
       {
         type: "note",
         tone: "retenir",
@@ -359,7 +443,8 @@ const BASE_CHAPTERS: Chapter[] = [
         title: "« la transaction est en attente »",
         text: "Une victime vous montre son application : l'envoi de 0,05 BTC vers l'adresse de l'escroc est affiché « en attente » depuis vingt minutes. Elle vous demande si elle peut encore l'annuler.",
         question: "Que lui répondez-vous, et que vérifiez-vous ?",
-        answer: "La transaction est signée et diffusée : elle attend dans la mempool. Personne ne peut l'annuler à sa place ; elle sera presque certainement inscrite dans un des prochains blocs. Certains portefeuilles permettent de la remplacer par une autre en payant plus de frais, mais c'est technique et rarement possible pour une victime. Notez l'**adresse destinataire** et le **txid**, vérifiez sur un explorateur qu'elle passe en « confirmée », et relevez l'heure du bloc en **UTC**.",
+        answer:
+          "La transaction est signée et diffusée : elle attend dans la mempool. Personne ne peut l'annuler à sa place ; elle sera presque certainement inscrite dans un des prochains blocs. Certains portefeuilles permettent de la remplacer par une autre en payant plus de frais, mais c'est technique et rarement possible pour une victime. Notez l'**adresse destinataire** et le **txid**, vérifiez sur un explorateur qu'elle passe en « confirmée », et relevez l'heure du bloc en **UTC**.",
       },
     ],
     quiz: [
@@ -371,7 +456,11 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Que signifie « 0 confirmation » ?",
-        options: ["La transaction a échoué", "La transaction n'est pas encore dans un bloc", "La transaction est annulée"],
+        options: [
+          "La transaction a échoué",
+          "La transaction n'est pas encore dans un bloc",
+          "La transaction est annulée",
+        ],
         answer: 1,
         why: "Elle attend dans la mempool ; elle sera en général incluse dans un des prochains blocs.",
       },
@@ -387,13 +476,21 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Pourquoi dit-on que la blockchain est « pseudonyme » ?",
-        options: ["Les noms sont cachés mais déchiffrables", "On voit des adresses, pas des identités, mais chaque adresse garde tout son historique", "Les montants sont masqués"],
+        options: [
+          "Les noms sont cachés mais déchiffrables",
+          "On voit des adresses, pas des identités, mais chaque adresse garde tout son historique",
+          "Les montants sont masqués",
+        ],
         answer: 1,
         why: "Une adresse est un pseudonyme : dès qu'elle est rattachée à une personne, tout son passé devient lisible.",
       },
       {
         q: "Une transaction est « dans la mempool ». Cela signifie…",
-        options: ["Qu'elle est définitive", "Qu'elle attend d'être incluse dans un bloc", "Qu'elle a été bloquée par la police"],
+        options: [
+          "Qu'elle est définitive",
+          "Qu'elle attend d'être incluse dans un bloc",
+          "Qu'elle a été bloquée par la police",
+        ],
         answer: 1,
         why: "La mempool est la salle d'attente : la transaction est visible mais n'a encore aucune confirmation.",
       },
@@ -403,7 +500,8 @@ const BASE_CHAPTERS: Chapter[] = [
     slug: "blockchains",
     title: "Les principales blockchains",
     minutes: 9,
-    summary: "Bitcoin et ses copies, Ethereum et ses réseaux compatibles, Tron, Solana, XRP, TON, Monero et Zcash : reconnaître chacune.",
+    summary:
+      "Bitcoin et ses copies, Ethereum et ses réseaux compatibles, Tron, Solana, XRP, TON, Monero et Zcash : reconnaître chacune.",
     blocks: [
       {
         type: "p",
@@ -417,16 +515,51 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Blockchain", "Monnaie", "Adresses", "Ce qu'il faut savoir"],
         rows: [
-          ["Bitcoin", "BTC", "1…, 3…, bc1q…, bc1p…", "La plus ancienne (2009). Rançongiciels, sextorsion, marchés du [[darknet]]."],
+          [
+            "Bitcoin",
+            "BTC",
+            "1…, 3…, bc1q…, bc1p…",
+            "La plus ancienne (2009). Rançongiciels, sextorsion, marchés du [[darknet]].",
+          ],
           ["Ethereum", "ETH", "0x + 40 caractères", "Héberge des jetons (USDT, USDC…) et des contrats."],
-          ["Base, Arbitrum, Optimism, Polygon, Avalanche, BNB Chain", "ETH, [[pol|POL]], AVAX ou BNB", "0x… (même format)", "Réseaux « compatibles Ethereum » : une même adresse peut exister sur chacun."],
+          [
+            "Base, Arbitrum, Optimism, Polygon, Avalanche, BNB Chain",
+            "ETH, [[pol|POL]], AVAX ou BNB",
+            "0x… (même format)",
+            "Réseaux « compatibles Ethereum » : une même adresse peut exister sur chacun.",
+          ],
           ["Tron", "TRX", "T + 33 caractères", "Frais très bas : réseau favori pour l'USDT des escroqueries."],
-          ["[[solana|Solana]]", "SOL", "32 à 44 caractères (lettres et chiffres)", "Jetons spéculatifs (« memecoins ») et leurs arnaques ; USDT et USDC aussi, gelables par l'émetteur."],
-          ["XRP Ledger", "XRP", "r… (25 à 35 caractères) ou X…", "Plateformes : une seule adresse pour tous les clients, reconnus au tag de destination."],
-          ["TON", "TON", "EQ… ou UQ…, 48 caractères", "Lié à Telegram ; USDT aussi. Les paiements portent souvent un commentaire."],
-          ["Litecoin, Dogecoin, Bitcoin Cash", "LTC, DOGE, BCH", "L…, M…, ltc1… · D… · q… (bitcoincash:q…)", "Copies de Bitcoin : se tracent de la même façon."],
+          [
+            "[[solana|Solana]]",
+            "SOL",
+            "32 à 44 caractères (lettres et chiffres)",
+            "Jetons spéculatifs (« memecoins ») et leurs arnaques ; USDT et USDC aussi, gelables par l'émetteur.",
+          ],
+          [
+            "XRP Ledger",
+            "XRP",
+            "r… (25 à 35 caractères) ou X…",
+            "Plateformes : une seule adresse pour tous les clients, reconnus au tag de destination.",
+          ],
+          [
+            "TON",
+            "TON",
+            "EQ… ou UQ…, 48 caractères",
+            "Lié à Telegram ; USDT aussi. Les paiements portent souvent un commentaire.",
+          ],
+          [
+            "Litecoin, Dogecoin, Bitcoin Cash",
+            "LTC, DOGE, BCH",
+            "L…, M…, ltc1… · D… · q… (bitcoincash:q…)",
+            "Copies de Bitcoin : se tracent de la même façon.",
+          ],
           ["Monero", "XMR", "4… ou 8…, 95 caractères", "Conçue pour être intraçable : montants et adresses cachés."],
-          ["Zcash", "ZEC", "t1…, t3… · zs1…, u1…", "Adresses transparentes traçables ; adresses blindées cachées, comme Monero."],
+          [
+            "Zcash",
+            "ZEC",
+            "t1…, t3… · zs1…, u1…",
+            "Adresses transparentes traçables ; adresses blindées cachées, comme Monero.",
+          ],
           ["Pirate Chain", "ARRR", "zs1… (même format que Zcash)", "Entièrement blindée : rien n'est traçable."],
         ],
       },
@@ -444,7 +577,11 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "D'autres réseaux ont repris exactement la même technique : BNB Chain (créée par Binance), Polygon, Avalanche, et des réseaux dits de « seconde couche » comme Base (créé par Coinbase), Arbitrum ou Optimism, qui traitent les transactions à part, pour moins cher, et inscrivent régulièrement un résumé sur Ethereum. Tous utilisent le même format d'adresse. Conséquence importante : **une adresse 0x… n'indique pas son réseau**. La même suite de caractères, contrôlée par la même clé, peut avoir des fonds sur Ethereum, Base, Arbitrum, Optimism, Polygon, Avalanche, BNB Chain et d'autres, avec des historiques différents sur chacun. Sur une fiche Ethereum, Kryptoflux propose de basculer vers les autres réseaux : vérifiez-les tous ([[reseau-evm]]).",
       },
-      { type: "diagram", id: "evm", caption: "La même adresse 0x… peut détenir des fonds différents sur chaque réseau compatible Ethereum." },
+      {
+        type: "diagram",
+        id: "evm",
+        caption: "La même adresse 0x… peut détenir des fonds différents sur chaque réseau compatible Ethereum.",
+      },
       { type: "h", text: "Tron" },
       {
         type: "p",
@@ -491,7 +628,8 @@ const BASE_CHAPTERS: Chapter[] = [
         title: "quel réseau ?",
         text: "Le message d'un escroc indique : « Envoyez les USDT à TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE ».",
         question: "Sur quelle blockchain chercher ?",
-        answer: "L'adresse commence par **T** et compte 34 caractères : c'est **Tron**. Les USDT sont donc des [[trc20|USDT TRC-20]]. Collez-la dans la <</recherche|recherche>> : Kryptoflux le reconnaît automatiquement.",
+        answer:
+          "L'adresse commence par **T** et compte 34 caractères : c'est **Tron**. Les USDT sont donc des [[trc20|USDT TRC-20]]. Collez-la dans la <</recherche|recherche>> : Kryptoflux le reconnaît automatiquement.",
       },
     ],
     quiz: [
@@ -540,7 +678,12 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Le jeton n'est donc pas « dans » le portefeuille de son détenteur : c'est une ligne dans le registre du contrat. Envoyer 100 USDT, c'est demander au contrat USDT de retirer 100 à une ligne et d'ajouter 100 à une autre. Le contrat vérifie que la demande est bien signée par le détenteur, puis met à jour les deux lignes.",
       },
-      { type: "diagram", id: "contrat-jeton", caption: "Le contrat USDT tient le registre des soldes ; envoyer, c'est lui demander de modifier deux lignes. Tether peut inscrire une adresse sur la liste noire : ses jetons ne bougent plus." },
+      {
+        type: "diagram",
+        id: "contrat-jeton",
+        caption:
+          "Le contrat USDT tient le registre des soldes ; envoyer, c'est lui demander de modifier deux lignes. Tether peut inscrire une adresse sur la liste noire : ses jetons ne bougent plus.",
+      },
       {
         type: "p",
         text: "Pour que tous les portefeuilles et toutes les plateformes sachent lire tous les jetons, les contrats suivent des modèles communs : [[erc20|ERC-20]] sur Ethereum et les réseaux compatibles, [[trc20|TRC-20]] sur Tron. C'est pour cela qu'on parle d'« USDT ERC-20 » ou d'« USDT TRC-20 » : le même jeton, émis sur deux blockchains différentes, qui ne communiquent pas entre elles.",
@@ -559,7 +702,11 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Contrairement au bitcoin, qui n'a ni émetteur ni propriétaire, l'USDT et l'USDC ont une société derrière eux, et leur contrat contient une fonction de **liste noire** : l'émetteur peut y inscrire une adresse, et les jetons qui s'y trouvent ne peuvent plus bouger. Tether et Circle le font sur demande des autorités. Le gel ne rend pas l'argent à la victime, mais il l'immobilise en attendant une décision de justice.",
       },
-      { type: "diagram", id: "gel", caption: "L'émetteur d'un stablecoin peut bloquer une adresse : les jetons qui s'y trouvent ne bougent plus." },
+      {
+        type: "diagram",
+        id: "gel",
+        caption: "L'émetteur d'un stablecoin peut bloquer une adresse : les jetons qui s'y trouvent ne bougent plus.",
+      },
       {
         type: "note",
         tone: "terrain",
@@ -607,7 +754,10 @@ const BASE_CHAPTERS: Chapter[] = [
           { front: "Jeton", back: "Ligne dans le registre d'un contrat, qui circule d'adresse en adresse." },
           { front: "USDT", back: "Stablecoin de Tether, ≈ 1 $. Peut être [[gel|gelé]] par Tether." },
           { front: "USDC", back: "Stablecoin de Circle, ≈ 1 $. Peut aussi être gelé." },
-          { front: "Contrat", back: "Programme inscrit dans la blockchain, à sa propre adresse, qui gère un jeton ou un service." },
+          {
+            front: "Contrat",
+            back: "Programme inscrit dans la blockchain, à sa propre adresse, qui gère un jeton ou un service.",
+          },
           { front: "Gas", back: "Frais payés dans la monnaie du réseau pour faire exécuter une opération." },
           { front: "Swap", back: "Échange direct d'un jeton contre un autre, sans compte." },
           { front: "Staking", back: "Fonds immobilisés pour toucher une rémunération ; ils restent au déposant." },
@@ -623,7 +773,11 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Peut-on faire geler des bitcoins sur une adresse personnelle ?",
-        options: ["Oui, en écrivant au réseau Bitcoin", "Non, aucun émetteur ne contrôle le bitcoin", "Oui, via l'OFAC"],
+        options: [
+          "Oui, en écrivant au réseau Bitcoin",
+          "Non, aucun émetteur ne contrôle le bitcoin",
+          "Oui, via l'OFAC",
+        ],
         answer: 1,
         why: "Le bitcoin n'a pas d'émetteur ; on ne peut geler que des fonds déposés sur une plateforme.",
       },
@@ -635,7 +789,11 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Pourquoi une même adresse 0x… peut-elle avoir des fonds sur Ethereum et sur Polygon ?",
-        options: ["Parce que c'est une erreur", "Parce que ces réseaux sont compatibles EVM et utilisent le même format d'adresse", "Parce que Polygon copie Ethereum chaque nuit"],
+        options: [
+          "Parce que c'est une erreur",
+          "Parce que ces réseaux sont compatibles EVM et utilisent le même format d'adresse",
+          "Parce que Polygon copie Ethereum chaque nuit",
+        ],
         answer: 1,
         why: "Les réseaux compatibles EVM partagent le format d'adresse : la même clé contrôle la même adresse sur chacun.",
       },
@@ -683,12 +841,21 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "C'est la question décisive pour l'enquêteur. Quand on a un compte sur une plateforme d'échange (Binance, Coinbase, Kraken…), ce n'est pas le client qui garde les clés, c'est la plateforme : le client n'a qu'un identifiant et un mot de passe, comme pour une banque en ligne. On parle de portefeuille « hébergé » (ou « custodial »). À l'inverse, avec un portefeuille « personnel » (application ou boîtier), l'utilisateur garde seul ses clés et personne d'autre ne peut toucher aux fonds.",
       },
-      { type: "diagram", id: "garde", caption: "Sur une plateforme, c'est elle qui garde les clés et connaît le client : on la requiert. Dans un portefeuille personnel, il faut trouver la phrase, l'appareil ou le code." },
+      {
+        type: "diagram",
+        id: "garde",
+        caption:
+          "Sur une plateforme, c'est elle qui garde les clés et connaît le client : on la requiert. Dans un portefeuille personnel, il faut trouver la phrase, l'appareil ou le code.",
+      },
       {
         type: "table",
         head: ["", "Portefeuille « hébergé »", "Portefeuille « personnel »"],
         rows: [
-          ["Exemples", "Compte Binance, Coinbase, Kraken…", "[[portefeuille-logiciel|Trust Wallet, MetaMask, Exodus]], [[portefeuille-materiel|Ledger, Trezor]]…"],
+          [
+            "Exemples",
+            "Compte Binance, Coinbase, Kraken…",
+            "[[portefeuille-logiciel|Trust Wallet, MetaMask, Exodus]], [[portefeuille-materiel|Ledger, Trezor]]…",
+          ],
           ["Qui a les clés ?", "La plateforme", "L'utilisateur seul"],
           ["Identité", "Vérifiée (pièce d'identité)", "Aucune"],
           ["Réquisition", "Possible et efficace", "Inutile : personne à requérir"],
@@ -720,7 +887,8 @@ const BASE_CHAPTERS: Chapter[] = [
         title: "perquisition",
         text: "Dans un tiroir, vous trouvez une plaque métallique gravée de 24 mots anglais, et sur le bureau un petit boîtier USB marqué « Ledger ».",
         question: "Qu'avez-vous trouvé, et quelle précaution prendre ?",
-        answer: "Une **phrase de récupération** et un **portefeuille matériel** : ensemble, ils donnent accès aux fonds. Placez-les sous scellé, photographiez sans diffuser, ne tapez jamais les mots sur un site ou une application, et contactez le magistrat et l'Agrasc avant tout transfert.",
+        answer:
+          "Une **phrase de récupération** et un **portefeuille matériel** : ensemble, ils donnent accès aux fonds. Placez-les sous scellé, photographiez sans diffuser, ne tapez jamais les mots sur un site ou une application, et contactez le magistrat et l'Agrasc avant tout transfert.",
       },
     ],
     quiz: [
@@ -748,7 +916,8 @@ const BASE_CHAPTERS: Chapter[] = [
     slug: "cles-adresses",
     title: "Des 12 mots aux adresses : clés et dérivation",
     minutes: 6,
-    summary: "Comment une phrase de récupération donne des clés puis des adresses, et reconnaître les formats d'adresse Bitcoin.",
+    summary:
+      "Comment une phrase de récupération donne des clés puis des adresses, et reconnaître les formats d'adresse Bitcoin.",
     blocks: [
       {
         type: "p",
@@ -816,7 +985,12 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Entre la phrase et les adresses, le portefeuille calcule des **clés étendues**. La clé privée étendue (xprv) donne accès à tout le portefeuille ; la clé publique étendue ([[xpub]]) permet de calculer toutes ses adresses, sans pouvoir dépenser.",
       },
-      { type: "diagram", id: "arbre", caption: "Une seule phrase engendre un arbre : clés étendues, puis autant de paires de clés et d'adresses que nécessaire." },
+      {
+        type: "diagram",
+        id: "arbre",
+        caption:
+          "Une seule phrase engendre un arbre : clés étendues, puis autant de paires de clés et d'adresses que nécessaire.",
+      },
       {
         type: "table",
         head: ["Élément trouvé", "Commence par", "Ce qu'il permet"],
@@ -847,7 +1021,11 @@ const BASE_CHAPTERS: Chapter[] = [
     quiz: [
       {
         q: "Avec une adresse Bitcoin, peut-on retrouver la phrase de récupération ?",
-        options: ["Oui, avec l'outil de Ian Coleman", "Non, le calcul ne marche que dans un sens", "Oui, en requérant le réseau Bitcoin"],
+        options: [
+          "Oui, avec l'outil de Ian Coleman",
+          "Non, le calcul ne marche que dans un sens",
+          "Oui, en requérant le réseau Bitcoin",
+        ],
         answer: 1,
         why: "Phrase → clés → adresses : impossible de remonter dans l'autre sens.",
       },
@@ -865,7 +1043,11 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Vous devez vérifier une phrase saisie. Où la saisir ?",
-        options: ["Sur iancoleman.io depuis votre téléphone", "Dans un outil hors ligne, sur un poste déconnecté, selon le protocole", "Dans un moteur de recherche"],
+        options: [
+          "Sur iancoleman.io depuis votre téléphone",
+          "Dans un outil hors ligne, sur un poste déconnecté, selon le protocole",
+          "Dans un moteur de recherche",
+        ],
         answer: 1,
         why: "Une phrase saisie en ligne peut être captée : les fonds seraient perdus.",
       },
@@ -885,10 +1067,30 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Logiciel", "Réseaux", "Support", "Ce qu'il permet"],
         rows: [
-          ["Electrum", "Bitcoin uniquement", "Ordinateur", "Créer, restaurer depuis une phrase, voir clés et adresses, envoyer, signer, multisignature."],
-          ["Sparrow", "Bitcoin uniquement", "Ordinateur", "Vue détaillée : entrées, sorties, UTXO, frais, chemins de dérivation, signatures. Niveau intermédiaire à avancé."],
-          ["MetaMask", "Ethereum et réseaux EVM", "Extension de navigateur, téléphone", "Comptes, jetons, ajout de réseaux, connexion aux applications DeFi, signature."],
-          ["Rabby", "Ethereum et réseaux EVM", "Extension de navigateur", "Proche de MetaMask, affiche d'emblée les soldes sur plusieurs réseaux."],
+          [
+            "Electrum",
+            "Bitcoin uniquement",
+            "Ordinateur",
+            "Créer, restaurer depuis une phrase, voir clés et adresses, envoyer, signer, multisignature.",
+          ],
+          [
+            "Sparrow",
+            "Bitcoin uniquement",
+            "Ordinateur",
+            "Vue détaillée : entrées, sorties, UTXO, frais, chemins de dérivation, signatures. Niveau intermédiaire à avancé.",
+          ],
+          [
+            "MetaMask",
+            "Ethereum et réseaux EVM",
+            "Extension de navigateur, téléphone",
+            "Comptes, jetons, ajout de réseaux, connexion aux applications DeFi, signature.",
+          ],
+          [
+            "Rabby",
+            "Ethereum et réseaux EVM",
+            "Extension de navigateur",
+            "Proche de MetaMask, affiche d'emblée les soldes sur plusieurs réseaux.",
+          ],
         ],
       },
       { type: "h", text: "Sur un téléphone" },
@@ -924,7 +1126,10 @@ const BASE_CHAPTERS: Chapter[] = [
       {
         type: "cards",
         items: [
-          { front: "Electrum", back: "Bitcoin uniquement, sur ordinateur. Console : limite d'adresses, clé maîtresse." },
+          {
+            front: "Electrum",
+            back: "Bitcoin uniquement, sur ordinateur. Console : limite d'adresses, clé maîtresse.",
+          },
           { front: "Sparrow", back: "Bitcoin uniquement, vue détaillée des UTXO et des signatures." },
           { front: "MetaMask", back: "Ethereum et réseaux EVM, extension de navigateur ou téléphone." },
           { front: "Rabby", back: "Comme MetaMask, avec les soldes de tous les réseaux EVM d'un coup d'œil." },
@@ -942,13 +1147,21 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Pourquoi utiliser wallet.change_gap_limit(100) dans Electrum ?",
-        options: ["Pour augmenter les frais", "Pour afficher davantage d'adresses du portefeuille", "Pour bloquer le portefeuille"],
+        options: [
+          "Pour augmenter les frais",
+          "Pour afficher davantage d'adresses du portefeuille",
+          "Pour bloquer le portefeuille",
+        ],
         answer: 1,
         why: "Par défaut, seules 20 adresses d'avance sont affichées ; on peut en manquer.",
       },
       {
         q: "Une xpub permet…",
-        options: ["De dépenser les fonds", "De voir toutes les adresses et l'historique sans pouvoir dépenser", "De retrouver la phrase de récupération"],
+        options: [
+          "De dépenser les fonds",
+          "De voir toutes les adresses et l'historique sans pouvoir dépenser",
+          "De retrouver la phrase de récupération",
+        ],
         answer: 1,
         why: "C'est une clé publique étendue : lecture seule.",
       },
@@ -994,7 +1207,12 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Exemple : l'escroc a 0,5 BTC et en envoie 0,1. La transaction aura une sortie de 0,1 BTC vers le destinataire et une sortie d'environ 0,4 BTC (moins les frais) vers une adresse de l'escroc.",
       },
-      { type: "diagram", id: "utxo", caption: "Une transaction Bitcoin : des entrées entières, une sortie vers le destinataire et la monnaie rendue." },
+      {
+        type: "diagram",
+        id: "utxo",
+        caption:
+          "Une transaction Bitcoin : des entrées entières, une sortie vers le destinataire et la monnaie rendue.",
+      },
       { type: "video", id: "video-transaction", title: "Une transaction bitcoin, pas à pas" },
       {
         type: "p",
@@ -1074,7 +1292,12 @@ const BASE_CHAPTERS: Chapter[] = [
           "**Exporter** le dossier et préparer la <</requisition|réquisition>>.",
         ],
       },
-      { type: "diagram", id: "parcours", caption: "Saut après saut, chaque flèche est qualifiée : établi, probable ou hypothèse, jusqu'à une plateforme ou un point de rupture." },
+      {
+        type: "diagram",
+        id: "parcours",
+        caption:
+          "Saut après saut, chaque flèche est qualifiée : établi, probable ou hypothèse, jusqu'à une plateforme ou un point de rupture.",
+      },
       { type: "h", text: "Reconnaître les fonds de la victime" },
       {
         type: "p",
@@ -1086,7 +1309,11 @@ const BASE_CHAPTERS: Chapter[] = [
         head: ["Niveau", "Quand l'utiliser", "Exemple"],
         rows: [
           ["Établi", "Lu sur la blockchain, sans interprétation", "La transaction X envoie 500 USDT de A vers B"],
-          ["Probable", "Déduction solide mais non prouvée", "La sortie de 499 USDT, 3 min après, correspond au versement"],
+          [
+            "Probable",
+            "Déduction solide mais non prouvée",
+            "La sortie de 499 USDT, 3 min après, correspond au versement",
+          ],
           ["Hypothèse", "Piste à vérifier", "Ces deux adresses appartiennent au même escroc"],
         ],
       },
@@ -1123,13 +1350,18 @@ const BASE_CHAPTERS: Chapter[] = [
         title: "le regroupement",
         text: "Trois victimes différentes ont payé trois adresses différentes. En les ouvrant, vous constatez que les trois adresses ont envoyé leurs fonds, le même jour, vers une même adresse X.",
         question: "Que pouvez-vous en déduire, et avec quel degré de certitude ?",
-        answer: "Les trois flux vers X sont **établis** (ils sont dans la blockchain). Que X appartienne au même réseau d'escrocs est **probable** : c'est un point de regroupement. Suivez la sortie de X : c'est souvent là que les fonds partent vers une plateforme. Pensez aussi à rapprocher les procédures.",
+        answer:
+          "Les trois flux vers X sont **établis** (ils sont dans la blockchain). Que X appartienne au même réseau d'escrocs est **probable** : c'est un point de regroupement. Suivez la sortie de X : c'est souvent là que les fonds partent vers une plateforme. Pensez aussi à rapprocher les procédures.",
       },
     ],
     quiz: [
       {
         q: "Vous atteignez une adresse étiquetée « Binance ». Que faire ?",
-        options: ["Continuer à suivre les sorties de Binance", "Arrêter et préparer une réquisition à Binance", "Ignorer l'étiquette"],
+        options: [
+          "Continuer à suivre les sorties de Binance",
+          "Arrêter et préparer une réquisition à Binance",
+          "Ignorer l'étiquette",
+        ],
         answer: 1,
         why: "Les fonds sont entrés sur la plateforme ; suivre ses sorties n'a plus de sens. Binance connaît le client.",
       },
@@ -1147,7 +1379,11 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Un outil d'analyse regroupe 40 adresses dans un même « cluster ». C'est…",
-        options: ["Une preuve qu'elles appartiennent à la même personne", "Une déduction à qualifier et à confirmer", "Une information de la blockchain elle-même"],
+        options: [
+          "Une preuve qu'elles appartiennent à la même personne",
+          "Une déduction à qualifier et à confirmer",
+          "Une information de la blockchain elle-même",
+        ],
         answer: 1,
         why: "Le regroupement repose sur des indices ; il doit être confirmé par d'autres éléments.",
       },
@@ -1208,7 +1444,12 @@ const BASE_CHAPTERS: Chapter[] = [
         text: "Une réquisition efficace contient : l'adresse complète, le réseau, chaque txid avec sa date UTC et son montant. Kryptoflux pré-remplit tout cela à partir du dossier : <</requisition|Préparer une réquisition>>.",
       },
       { type: "h", text: "CEX ou DEX ?" },
-      { type: "diagram", id: "cex-dex", caption: "Plateforme centralisée : une société à requérir. Plateforme décentralisée : un programme, sans identité." },
+      {
+        type: "diagram",
+        id: "cex-dex",
+        caption:
+          "Plateforme centralisée : une société à requérir. Plateforme décentralisée : un programme, sans identité.",
+      },
       {
         type: "table",
         head: ["", "CEX (centralisée)", "DEX (décentralisée)"],
@@ -1223,7 +1464,11 @@ const BASE_CHAPTERS: Chapter[] = [
     quiz: [
       {
         q: "Qu'indiquer en priorité dans une réquisition à une plateforme ?",
-        options: ["Le nom de la victime seulement", "Adresse de dépôt, réseau, txid, date UTC, montant", "Le cours du bitcoin"],
+        options: [
+          "Le nom de la victime seulement",
+          "Adresse de dépôt, réseau, txid, date UTC, montant",
+          "Le cours du bitcoin",
+        ],
         answer: 1,
         why: "Ce sont les éléments qui permettent à la plateforme de retrouver le compte crédité.",
       },
@@ -1266,7 +1511,11 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Il en existe deux sortes. Les mélangeurs centralisés sont des sociétés, souvent clandestines, qui reçoivent les fonds et en renvoient d'autres : plusieurs ont été démantelés par les autorités, et leurs serveurs saisis ont parfois permis de relier dépôts et retraits. Les mélangeurs décentralisés, comme [[tornado-cash|Tornado Cash]] sur Ethereum, sont des contrats : on y dépose des montants fixes (0,1, 1, 10 ou 100 ETH), et on retire plus tard avec un code secret, vers n'importe quelle adresse.",
       },
-      { type: "diagram", id: "melangeur", caption: "Un mélangeur mêle les fonds de nombreuses personnes : le lien entre entrée et sortie est cassé." },
+      {
+        type: "diagram",
+        id: "melangeur",
+        caption: "Un mélangeur mêle les fonds de nombreuses personnes : le lien entre entrée et sortie est cassé.",
+      },
       {
         type: "p",
         text: "Ce qu'on peut faire : noter précisément l'entrée (montant, heure, txid) ; chercher des retraits de même montant dans les heures ou jours suivants, surtout s'ils partent vers des adresses neuves qui rejoignent ensuite une plateforme ; et rester prudent, car tout rapprochement est une **hypothèse**. Le passage par un mélangeur est en lui-même un élément d'enquête : il caractérise souvent une volonté de dissimulation, donc du blanchiment.",
@@ -1281,7 +1530,12 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Un [[pont]] (« bridge ») fait passer des fonds d'une blockchain à une autre, par exemple de l'USDT d'Ethereum vers Tron, ou de l'ETH vers Arbitrum. En réalité rien ne voyage : le pont bloque les fonds dans un contrat du premier réseau et libère ou crée l'équivalent sur le second. La piste ne se casse pas, elle **change de registre** : il faut aller chercher l'arrivée sur l'autre blockchain, avec le même montant (moins les frais), quelques minutes plus tard, souvent vers la même adresse 0x….",
       },
-      { type: "diagram", id: "pont", caption: "Le pont verrouille les jetons sur le premier réseau et les libère sur le second : la piste continue sur l'autre blockchain." },
+      {
+        type: "diagram",
+        id: "pont",
+        caption:
+          "Le pont verrouille les jetons sur le premier réseau et les libère sur le second : la piste continue sur l'autre blockchain.",
+      },
       { type: "h", text: "Les échanges de jetons" },
       {
         type: "p",
@@ -1292,7 +1546,12 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Une grosse somme passe d'adresse en adresse ; à chaque saut, une petite partie est détachée vers une plateforme ou un autre service, et le reste continue vers une adresse neuve. Sur des dizaines de sauts, les fonds sont dispersés par petites sommes, chacune trop faible pour attirer l'attention. Pour suivre : à chaque saut, le gros montant (la monnaie rendue) est la suite de la chaîne, et chaque petite sortie vers une plateforme est une réquisition possible.",
       },
-      { type: "diagram", id: "peel", caption: "À chaque saut, une petite part part vers une plateforme, le reste continue : suivre le gros montant, requérir chaque plateforme touchée." },
+      {
+        type: "diagram",
+        id: "peel",
+        caption:
+          "À chaque saut, une petite part part vers une plateforme, le reste continue : suivre le gros montant, requérir chaque plateforme touchée.",
+      },
       { type: "h", text: "Les autres techniques" },
       {
         type: "list",
@@ -1307,12 +1566,36 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Technique", "Principe", "Ce qu'on peut faire"],
         rows: [
-          ["[[melangeur|Mélangeur]] ([[tornado-cash|Tornado Cash]], etc.)", "Des fonds de nombreuses personnes sont mis en commun puis redistribués", "Noter l'entrée, chercher des sorties de mêmes montants et dates : hypothèse seulement"],
-          ["[[coinjoin|CoinJoin]] (Bitcoin)", "Plusieurs utilisateurs font une transaction commune à montants égaux", "Même approche ; ne pas appliquer la règle de l'entrée commune"],
-          ["Pont (« bridge »)", "Les fonds quittent une blockchain et réapparaissent sur une autre", "Retrouver la transaction d'arrivée sur l'autre réseau (même montant, quelques minutes après)"],
-          ["Échange décentralisé (swap)", "Un jeton est échangé contre un autre (USDT → ETH)", "Le txid montre ce qui entre et ce qui sort : la piste continue"],
-          ["Service d'échange instantané", "Société qui échange sans compte (parfois sans KYC)", "Réquisition possible si la société est identifiée"],
-          ["Chaîne d'épluchage (« peel »)", "Une grosse somme est écrémée petit à petit sur des dizaines de sauts", "Suivre la grosse sortie (la monnaie rendue) à chaque saut"],
+          [
+            "[[melangeur|Mélangeur]] ([[tornado-cash|Tornado Cash]], etc.)",
+            "Des fonds de nombreuses personnes sont mis en commun puis redistribués",
+            "Noter l'entrée, chercher des sorties de mêmes montants et dates : hypothèse seulement",
+          ],
+          [
+            "[[coinjoin|CoinJoin]] (Bitcoin)",
+            "Plusieurs utilisateurs font une transaction commune à montants égaux",
+            "Même approche ; ne pas appliquer la règle de l'entrée commune",
+          ],
+          [
+            "Pont (« bridge »)",
+            "Les fonds quittent une blockchain et réapparaissent sur une autre",
+            "Retrouver la transaction d'arrivée sur l'autre réseau (même montant, quelques minutes après)",
+          ],
+          [
+            "Échange décentralisé (swap)",
+            "Un jeton est échangé contre un autre (USDT → ETH)",
+            "Le txid montre ce qui entre et ce qui sort : la piste continue",
+          ],
+          [
+            "Service d'échange instantané",
+            "Société qui échange sans compte (parfois sans KYC)",
+            "Réquisition possible si la société est identifiée",
+          ],
+          [
+            "Chaîne d'épluchage (« peel »)",
+            "Une grosse somme est écrémée petit à petit sur des dizaines de sauts",
+            "Suivre la grosse sortie (la monnaie rendue) à chaque saut",
+          ],
           ["Conversion en Monero", "Les fonds deviennent invisibles", "Travailler sur la plateforme de conversion"],
         ],
       },
@@ -1390,7 +1673,12 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "p",
         text: "Sur les réseaux compatibles Ethereum, un contrat peut être autorisé à dépenser les jetons d'une adresse : c'est la fonction « approve ». Les escrocs créent de faux sites (faux airdrop, faux NFT, fausse plateforme) qui demandent à la victime de « connecter son portefeuille » et de signer. Ce qu'elle signe, c'est une autorisation. Plus tard, le contrat de l'escroc vide ses jetons avec « transferFrom », sans qu'elle ait rien envoyé elle-même.",
       },
-      { type: "diagram", id: "drainer", caption: "La victime signe une autorisation sur un faux site ; le contrat de l'escroc vide ensuite ses jetons sans autre signature." },
+      {
+        type: "diagram",
+        id: "drainer",
+        caption:
+          "La victime signe une autorisation sur un faux site ; le contrat de l'escroc vide ensuite ses jetons sans autre signature.",
+      },
       {
         type: "p",
         text: "Sur l'explorateur, on cherche la transaction « approve » (ou une signature « permit ») et l'adresse autorisée (« spender ») : c'est le point de départ du traçage. Conseillez à la victime de révoquer les autorisations restantes pour protéger ce qui reste.",
@@ -1420,7 +1708,8 @@ const BASE_CHAPTERS: Chapter[] = [
         title: "le faux placement",
         text: "Une victime a versé 18 000 € en six fois sur « TradeMax Pro », un site qui affiche des gains de 40 %. Pour retirer, on lui demande 3 000 € de « taxes ». Elle a acheté des USDT sur une plateforme française et les a envoyés à l'adresse indiquée par le site.",
         question: "Par où commencer, et que faire en priorité ?",
-        answer: "Récupérer l'**adresse Tron** fournie par le site et les **txid** des six envois (historique de la plateforme de la victime). Ouvrir l'adresse dans Kryptoflux : si des USDT y sont encore, **demander le gel en urgence** (page <</requisition|Réquisition>>). Puis suivre les sorties jusqu'à une plateforme. Dire à la victime de ne **rien payer de plus** : les « taxes » font partie de l'escroquerie.",
+        answer:
+          "Récupérer l'**adresse Tron** fournie par le site et les **txid** des six envois (historique de la plateforme de la victime). Ouvrir l'adresse dans Kryptoflux : si des USDT y sont encore, **demander le gel en urgence** (page <</requisition|Réquisition>>). Puis suivre les sorties jusqu'à une plateforme. Dire à la victime de ne **rien payer de plus** : les « taxes » font partie de l'escroquerie.",
       },
     ],
     quiz: [
@@ -1460,7 +1749,8 @@ const BASE_CHAPTERS: Chapter[] = [
     slug: "explorateurs",
     title: "Explorateurs et outils d'analyse",
     minutes: 5,
-    summary: "Blockchair, mempool.space, Etherscan, BscScan, DeBank, Arkham : quoi chercher où, et avec quelles précautions.",
+    summary:
+      "Blockchair, mempool.space, Etherscan, BscScan, DeBank, Arkham : quoi chercher où, et avec quelles précautions.",
     blocks: [
       {
         type: "p",
@@ -1470,14 +1760,42 @@ const BASE_CHAPTERS: Chapter[] = [
         type: "table",
         head: ["Outil", "Réseaux", "Usage"],
         rows: [
-          ["Blockchair", "Multi-réseaux (Bitcoin, Dogecoin, Bitcoin Cash, Zcash…)", "Recherche par adresse, txid ou bloc ; montants, entrées, sorties, frais, date, confirmations."],
-          ["mempool.space", "Bitcoin", "Transactions en attente, blocs, niveau des frais ; détail d'une transaction (taille, taux en sat/vB, statut)."],
-          ["Etherscan", "Ethereum", "Adresse, transaction, jeton, contrat, bloc ; champs From, To, Value et Token Transfers."],
-          ["BscScan", "BNB Smart Chain", "Même présentation qu'Etherscan, monnaie BNB. Kryptoflux en lit les soldes et les transactions par txid ; pour l'historique complet d'une adresse, passez par BscScan."],
-          ["Solana Explorer", "Solana", "Explorateur officiel du réseau : adresse, transaction (« signature »), comptes de jetons."],
-          ["XRPL Explorer", "XRP Ledger", "Explorateur de la fondation XRPL (livenet.xrpl.org) : compte, transaction, tag de destination."],
+          [
+            "Blockchair",
+            "Multi-réseaux (Bitcoin, Dogecoin, Bitcoin Cash, Zcash…)",
+            "Recherche par adresse, txid ou bloc ; montants, entrées, sorties, frais, date, confirmations.",
+          ],
+          [
+            "mempool.space",
+            "Bitcoin",
+            "Transactions en attente, blocs, niveau des frais ; détail d'une transaction (taille, taux en sat/vB, statut).",
+          ],
+          [
+            "Etherscan",
+            "Ethereum",
+            "Adresse, transaction, jeton, contrat, bloc ; champs From, To, Value et Token Transfers.",
+          ],
+          [
+            "BscScan",
+            "BNB Smart Chain",
+            "Même présentation qu'Etherscan, monnaie BNB. Kryptoflux en lit les soldes et les transactions par txid ; pour l'historique complet d'une adresse, passez par BscScan.",
+          ],
+          [
+            "Solana Explorer",
+            "Solana",
+            "Explorateur officiel du réseau : adresse, transaction (« signature »), comptes de jetons.",
+          ],
+          [
+            "XRPL Explorer",
+            "XRP Ledger",
+            "Explorateur de la fondation XRPL (livenet.xrpl.org) : compte, transaction, tag de destination.",
+          ],
           ["Tonviewer", "TON", "Adresse, transaction, jetons (USDT) et commentaires des paiements."],
-          ["DeBank", "Ethereum et réseaux EVM", "Vue d'ensemble d'une adresse sur tous les réseaux EVM : jetons, valeur, positions DeFi."],
+          [
+            "DeBank",
+            "Ethereum et réseaux EVM",
+            "Vue d'ensemble d'une adresse sur tous les réseaux EVM : jetons, valeur, positions DeFi.",
+          ],
           ["Arkham", "Multi-réseaux", "Analyse et graphe (Visualizer), étiquettes d'entités. Compte nécessaire."],
         ],
       },
@@ -1498,7 +1816,12 @@ const BASE_CHAPTERS: Chapter[] = [
         ],
       },
       { type: "h", text: "Lire une transaction Ethereum" },
-      { type: "diagram", id: "eth-tx", caption: "Sur un envoi d'USDT, « To » désigne le contrat du jeton : le vrai destinataire est dans « Token Transfers »." },
+      {
+        type: "diagram",
+        id: "eth-tx",
+        caption:
+          "Sur un envoi d'USDT, « To » désigne le contrat du jeton : le vrai destinataire est dans « Token Transfers ».",
+      },
       {
         type: "list",
         items: [
@@ -1544,7 +1867,11 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Une étiquette Arkham indique « Binance Hot Wallet ». C'est…",
-        options: ["Une preuve suffisante", "Une information de tiers à vérifier et à confirmer par réquisition", "Une donnée inscrite dans la blockchain"],
+        options: [
+          "Une preuve suffisante",
+          "Une information de tiers à vérifier et à confirmer par réquisition",
+          "Une donnée inscrite dans la blockchain",
+        ],
         answer: 1,
         why: "Les attributions sont indicatives : seule la réponse de la plateforme confirme.",
       },
@@ -1597,7 +1924,11 @@ const BASE_CHAPTERS: Chapter[] = [
       },
       {
         q: "Une affaire implique un mélangeur et 200 sauts. Que faire ?",
-        options: ["Tout suivre à la main", "Solliciter un service spécialisé avec le dossier exporté", "Classer l'affaire"],
+        options: [
+          "Tout suivre à la main",
+          "Solliciter un service spécialisé avec le dossier exporté",
+          "Classer l'affaire",
+        ],
         answer: 1,
         why: "Les outils professionnels et l'expertise des unités spécialisées sont faits pour cela.",
       },
@@ -1647,13 +1978,21 @@ const BASE_CHAPTERS: Chapter[] = [
     quiz: [
       {
         q: "Pour vérifier qu'une adresse est active, peut-on lui envoyer un centime ?",
-        options: ["Oui, c'est sans risque", "Non : c'est une interaction visible qui peut alerter le suspect", "Oui, si c'est de l'USDT"],
+        options: [
+          "Oui, c'est sans risque",
+          "Non : c'est une interaction visible qui peut alerter le suspect",
+          "Oui, si c'est de l'USDT",
+        ],
         answer: 1,
         why: "Toute transaction est publique ; le suspect la verra et pourra déplacer ses fonds.",
       },
       {
         q: "Où est enregistré un dossier Kryptoflux ?",
-        options: ["Sur un serveur de la gendarmerie", "Uniquement dans l'appareil : il faut l'exporter", "Dans la blockchain"],
+        options: [
+          "Sur un serveur de la gendarmerie",
+          "Uniquement dans l'appareil : il faut l'exporter",
+          "Dans la blockchain",
+        ],
         answer: 1,
         why: "Le dossier est local ; l'export en fichier sert de sauvegarde et de pièce jointe.",
       },
@@ -1694,8 +2033,7 @@ export function parseInline(s: string): Inline[] {
     if (m[1]) {
       const b = m[2]?.match(/^\*\*(.+)\*\*$/);
       out.push(b ? { t: "term", id: m[1], v: b[1], bold: true } : { t: "term", id: m[1], v: m[2] ?? "" });
-    }
-    else if (m[3]?.startsWith("src:")) out.push({ t: "source", id: m[3].slice(4), v: m[4] });
+    } else if (m[3]?.startsWith("src:")) out.push({ t: "source", id: m[3].slice(4), v: m[4] });
     else if (m[3]) out.push({ t: "link", href: m[3], v: m[4] });
     else out.push({ t: "bold", v: m[5] });
     last = m.index + m[0].length;

@@ -218,7 +218,13 @@ function resolve(read: string, deep: boolean): FoundAddress | null {
     if (!/^[0-9a-fA-F]{40}$/.test(body)) return null;
     const mixed = /[a-f]/.test(body) && /[A-F]/.test(body);
     const exact = check(`0x${body}`);
-    if (exact) return { chain: exact.chain, address: exact.address, verified: mixed, corrected: body !== token.slice(2) || token !== read };
+    if (exact)
+      return {
+        chain: exact.chain,
+        address: exact.address,
+        verified: mixed,
+        corrected: body !== token.slice(2) || token !== read,
+      };
     // Casse mélangée mais somme de contrôle fausse : la lecture s'est trompée de caractère (« B » lu « 8 »…).
     // Jamais de repli « tout en minuscules » : il produirait une adresse fausse présentée comme plausible.
     const fixed = mixed ? fixEip55(body) : null;
@@ -233,7 +239,10 @@ function resolve(read: string, deep: boolean): FoundAddress | null {
   const b32 = /^(bc|ltc)[1lI|i]/i.exec(token);
   if (b32) {
     const hrp = `${b32[1].toLowerCase()}1`;
-    const altOf = (c: string) => alts(c).map((a) => a.toLowerCase()).filter((a) => a !== c && BECH32.includes(a));
+    const altOf = (c: string) =>
+      alts(c)
+        .map((a) => a.toLowerCase())
+        .filter((a) => a !== c && BECH32.includes(a));
     const attempt = (rest: string, n: number): FoundAddress | null => {
       const fixed = hrp + rest.toLowerCase().replace(/o/g, "0").replace(/[1i|]/g, "l").replace(/b/g, "6");
       const d = found(fixed, fixed !== token);
@@ -270,7 +279,10 @@ function resolve(read: string, deep: boolean): FoundAddress | null {
   if (first || !deep) return first;
   // Caractère doublé à la lecture : une adresse TRON fait 34 caractères, une adresse bitcoin 26 à 35.
   const max = /^T/.test(forced) ? forced.length - 34 : 2;
-  const variants: [string, number][] = [...(max > 0 ? undouble(token, max) : []).map((v): [string, number] => [v, 300]), ...respell(token).map((v): [string, number] => [v, 80])];
+  const variants: [string, number][] = [
+    ...(max > 0 ? undouble(token, max) : []).map((v): [string, number] => [v, 300]),
+    ...respell(token).map((v): [string, number] => [v, 80]),
+  ];
   for (const [v, n] of variants) {
     const d = tryOne(v.replace(/[0O]/g, "o").replace(/[Il|]/g, "1"), n);
     if (d) return d;

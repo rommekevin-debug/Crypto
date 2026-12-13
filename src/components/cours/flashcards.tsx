@@ -80,12 +80,23 @@ export function Flashcards({ items }: { items: { front: string; back: string }[]
       </div>
       <div className="relative mx-auto max-w-sm pb-3">
         {/* Paquet : deux cartes dessous pour donner l'épaisseur. */}
-        {n > 1 && <span className="absolute inset-x-5 top-3 bottom-0 rounded-2xl border border-border bg-muted" aria-hidden />}
-        {n > 2 && <span className="absolute inset-x-2.5 top-1.5 bottom-1.5 rounded-2xl border border-border bg-card" aria-hidden />}
+        {n > 1 && (
+          <span className="absolute inset-x-5 top-3 bottom-0 rounded-2xl border border-border bg-muted" aria-hidden />
+        )}
+        {n > 2 && (
+          <span
+            className="absolute inset-x-2.5 top-1.5 bottom-1.5 rounded-2xl border border-border bg-card"
+            aria-hidden
+          />
+        )}
         <div
           role="button"
           tabIndex={0}
-          aria-label={flipped ? `Explication : ${plainText(c.back)}. Touchez pour revoir le mot.` : `${c.front}. Touchez pour voir l'explication.`}
+          aria-label={
+            flipped
+              ? `Explication : ${plainText(c.back)}. Touchez pour revoir le mot.`
+              : `${c.front}. Touchez pour voir l'explication.`
+          }
           onPointerDown={down}
           onPointerMove={move}
           onPointerUp={up}
@@ -99,7 +110,8 @@ export function Flashcards({ items }: { items: { front: string; back: string }[]
             translate: `${x}px 0`,
             rotate: `${x / 25}deg`,
             opacity: leaving ? 0 : 1 - Math.min(0.5, Math.abs(dx) / 500),
-            transition: dx && !leaving ? "none" : "translate 220ms ease-out, rotate 220ms ease-out, opacity 220ms ease-out",
+            transition:
+              dx && !leaving ? "none" : "translate 220ms ease-out, rotate 220ms ease-out, opacity 220ms ease-out",
           }}
         >
           <div
@@ -109,7 +121,16 @@ export function Flashcards({ items }: { items: { front: string; back: string }[]
             <div className="accent-line absolute inset-0 flex flex-col items-center justify-center rounded-2xl p-5 text-center text-background [backface-visibility:hidden] shadow-[var(--shadow)]">
               <span className="text-xl font-semibold leading-snug">{c.front}</span>
               <span className="mt-3 flex items-center gap-1.5 text-[11px] opacity-80">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  aria-hidden
+                >
                   <path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" />
                 </svg>
                 retourner
@@ -122,15 +143,31 @@ export function Flashcards({ items }: { items: { front: string; back: string }[]
         </div>
       </div>
       <div className="flex items-center justify-center gap-3">
-        <button type="button" onClick={() => go(-1)} aria-label="Carte précédente" className="flex size-11 items-center justify-center rounded-full border-[1.5px] border-primary/75 bg-card text-primary active:scale-95">
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          aria-label="Carte précédente"
+          className="flex size-11 items-center justify-center rounded-full border-[1.5px] border-primary/75 bg-card text-primary active:scale-95"
+        >
           ←
         </button>
         <div className="flex gap-1" aria-hidden>
           {items.map((_, k) => (
-            <span key={k} className={cn("h-1.5 rounded-full transition-[width,background-color] duration-300", k === i ? "w-5 bg-primary" : seen.has(k) ? "w-1.5 bg-primary/45" : "w-1.5 bg-foreground/20")} />
+            <span
+              key={k}
+              className={cn(
+                "h-1.5 rounded-full transition-[width,background-color] duration-300",
+                k === i ? "w-5 bg-primary" : seen.has(k) ? "w-1.5 bg-primary/45" : "w-1.5 bg-foreground/20",
+              )}
+            />
           ))}
         </div>
-        <button type="button" onClick={() => go(1)} aria-label="Carte suivante" className="flex size-11 items-center justify-center rounded-full border-[1.5px] border-primary/75 bg-card text-primary active:scale-95">
+        <button
+          type="button"
+          onClick={() => go(1)}
+          aria-label="Carte suivante"
+          className="flex size-11 items-center justify-center rounded-full border-[1.5px] border-primary/75 bg-card text-primary active:scale-95"
+        >
           →
         </button>
       </div>

@@ -15,7 +15,14 @@ import { detectMonero } from "@/lib/chains/monero";
 import { MoneroAddressSheet, ShieldedAddressSheet } from "@/components/monero/monero-sheets";
 import { detectShielded } from "@/lib/chains/formats";
 import { ChainIcon } from "@/components/ui/crypto-icon";
-import { ADDRESS_KIND_LABELS, type AddressKind, type Chain, CHAIN_LABELS, type EvmChain, isEvm } from "@/lib/chains/types";
+import {
+  ADDRESS_KIND_LABELS,
+  type AddressKind,
+  type Chain,
+  CHAIN_LABELS,
+  type EvmChain,
+  isEvm,
+} from "@/lib/chains/types";
 import type { AddressSheet } from "@/lib/service/lookup";
 import { consult } from "@/lib/local/consult";
 import { paris } from "@/lib/ui/format";
@@ -26,7 +33,15 @@ import { CopyText } from "./copy-button";
 import { EurValue } from "./eur-value";
 import { WatchToggle } from "@/components/watch/watch";
 import { todayUtc } from "@/lib/prices/client";
-import { AddLabelPanel, LabelBand, LabelChips, LabelDetail, type LabelItem, type Prefill, useAddressLabels } from "./labels-card";
+import {
+  AddLabelPanel,
+  LabelBand,
+  LabelChips,
+  LabelDetail,
+  type LabelItem,
+  type Prefill,
+  useAddressLabels,
+} from "./labels-card";
 import { TransferList } from "./transfer-list";
 import { NetworkScan } from "./network-scan";
 import { PisteBar, PisteProvider } from "@/components/piste/piste";
@@ -61,14 +76,18 @@ export function AddressView() {
   return (
     <div className="space-y-5">
       <PageHeader title="Fiche d'adresse">
-        {xmr?.ok || shielded?.ok ? "Adresse reconnue, et pistes à suivre." : "Solde, historique et étiquettes de l'adresse."}{" "}
+        {xmr?.ok || shielded?.ok
+          ? "Adresse reconnue, et pistes à suivre."
+          : "Solde, historique et étiquettes de l'adresse."}{" "}
         <Link href="/" className="whitespace-nowrap text-foreground underline underline-offset-2">
           Nouvelle recherche
         </Link>
       </PageHeader>
       {!address.trim() ? (
         <div className="space-y-3 desk:max-w-3xl">
-          <p className="text-sm text-muted-foreground">Collez l&apos;adresse à consulter : le réseau est reconnu automatiquement.</p>
+          <p className="text-sm text-muted-foreground">
+            Collez l&apos;adresse à consulter : le réseau est reconnu automatiquement.
+          </p>
           <SearchForm />
         </div>
       ) : xmr?.ok ? (
@@ -82,16 +101,14 @@ export function AddressView() {
           </Card>
           <SearchForm />
         </div>
+      ) : detected.kind === "evm" ? (
+        <EvmAddress
+          key={detected.address}
+          address={detected.address}
+          explicit={/^[a-z]+:/i.test(address.trim()) && isEvm(detected.chain) ? detected.chain : null}
+        />
       ) : (
-        detected.kind === "evm" ? (
-          <EvmAddress
-            key={detected.address}
-            address={detected.address}
-            explicit={/^[a-z]+:/i.test(address.trim()) && isEvm(detected.chain) ? detected.chain : null}
-          />
-        ) : (
-          <SheetLoader key={`${detected.chain}:${detected.address}`} chain={detected.chain} address={detected.address} />
-        )
+        <SheetLoader key={`${detected.chain}:${detected.address}`} chain={detected.chain} address={detected.address} />
       )}
     </div>
   );
@@ -165,17 +182,17 @@ function SheetLoader({ chain, address }: { chain: Chain; address: string }) {
           <PisteBar className="sticky top-14 -mx-4 mb-5 rounded-none border-x-0 desk:hidden" />
           {/* Ordinateur : la fiche à gauche (elle reste visible pendant qu'on parcourt la liste), les transactions à droite. */}
           <div className="space-y-5 desk:grid desk:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] desk:items-start desk:gap-8 desk:space-y-0">
-          <div className="space-y-5 desk:sticky desk:top-24 desk:max-h-[calc(100dvh-7rem)] desk:overflow-y-auto desk:overscroll-contain desk:pr-1">
-            <PisteBar className="hidden rounded-xl desk:flex" />
-            <Summary sheet={sheet} />
-          </div>
-          <TransferList
-            chain={sheet.summary.chain}
-            address={sheet.summary.address}
-            assets={sheet.assets}
-            initialAsset={startAsset(sheet)}
-            selfIsPlatform={sheet.labels.some((l) => l.category === "plateforme")}
-          />
+            <div className="space-y-5 desk:sticky desk:top-24 desk:max-h-[calc(100dvh-7rem)] desk:overflow-y-auto desk:overscroll-contain desk:pr-1">
+              <PisteBar className="hidden rounded-xl desk:flex" />
+              <Summary sheet={sheet} />
+            </div>
+            <TransferList
+              chain={sheet.summary.chain}
+              address={sheet.summary.address}
+              assets={sheet.assets}
+              initialAsset={startAsset(sheet)}
+              selfIsPlatform={sheet.labels.some((l) => l.category === "plateforme")}
+            />
           </div>
         </PisteProvider>
       )}
@@ -184,7 +201,8 @@ function SheetLoader({ chain, address }: { chain: Chain; address: string }) {
 }
 
 const dateOnly = (iso: string | null) => (iso ? iso.slice(0, 10) : "—");
-const fullTime = (iso: string | null) => (iso ? `${iso.slice(0, 10)} ${iso.slice(11, 19)} UTC — ${paris(iso)}` : undefined);
+const fullTime = (iso: string | null) =>
+  iso ? `${iso.slice(0, 10)} ${iso.slice(11, 19)} UTC — ${paris(iso)}` : undefined;
 
 /** Une ligne de la fiche : intitulé à gauche, valeur à droite. */
 function Fact({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
@@ -207,7 +225,11 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
     [
       // Sur téléphone, ces actions ne sont qu'ici (« Copier » est à côté de l'adresse, « Explorateur » est masqué dans la fiche).
       { label: "Explorateur", icon: IconExternal, href: s.explorerUrl, external: true },
-      { label: "Liste", icon: IconList, onClick: () => document.getElementById("transactions")?.scrollIntoView({ behavior: "smooth", block: "start" }) },
+      {
+        label: "Liste",
+        icon: IconList,
+        onClick: () => document.getElementById("transactions")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      },
       { label: "Graphe", icon: IconGraph, href: "/graphe" },
     ],
     `adresse:${ref}`,
@@ -229,10 +251,21 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
           )}
         </div>
         <CopyText text={s.address} what="Adresse" />
-        <LabelChips items={items} onOpen={setDetail} empty={!main && items.length === 0} platformsUnavailable={sheet.platformsUnavailable} communityUnavailable={sheet.communityUnavailable} />
+        <LabelChips
+          items={items}
+          onOpen={setDetail}
+          empty={!main && items.length === 0}
+          platformsUnavailable={sheet.platformsUnavailable}
+          communityUnavailable={sheet.communityUnavailable}
+        />
         {/* Sur téléphone, « Explorateur » est dans la barre d'action du bas. */}
         <div className="flex flex-wrap items-center gap-2">
-          <a className={cn(buttonVariants({ size: "sm", variant: "outline" }), "hidden sm:inline-flex")} href={s.explorerUrl} target="_blank" rel="noreferrer noopener">
+          <a
+            className={cn(buttonVariants({ size: "sm", variant: "outline" }), "hidden sm:inline-flex")}
+            href={s.explorerUrl}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
             Explorateur <IconExternal width={14} height={14} />
           </a>
           <span className="hidden sm:inline-flex">
@@ -253,8 +286,25 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
           <span className="flex flex-wrap gap-x-3 gap-y-1">
             {s.balances.map((b) => (
               <span key={b.asset} className="inline-flex flex-wrap items-baseline gap-x-1.5">
-                <Amount raw={b.raw} decimals={b.decimals} asset={b.asset} chain={s.chain} contract={b.contract} size="sm" className="max-w-full" />
-                {b.raw !== "0" && <EurValue chain={s.chain} contract={b.contract} raw={b.raw} decimals={b.decimals} date={todayUtc()} className="text-xs font-normal" />}
+                <Amount
+                  raw={b.raw}
+                  decimals={b.decimals}
+                  asset={b.asset}
+                  chain={s.chain}
+                  contract={b.contract}
+                  size="sm"
+                  className="max-w-full"
+                />
+                {b.raw !== "0" && (
+                  <EurValue
+                    chain={s.chain}
+                    contract={b.contract}
+                    raw={b.raw}
+                    decimals={b.decimals}
+                    date={todayUtc()}
+                    className="text-xs font-normal"
+                  />
+                )}
               </span>
             ))}
           </span>
@@ -272,7 +322,11 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
           {s.firstSeenNote && <span className="block text-xs text-muted-foreground">{s.firstSeenNote}</span>}
         </Fact>
         <Fact label={<Term id="transaction">Transactions</Term>}>
-          {s.txCount !== null && s.txCount !== undefined ? <span className="mono">{s.txCount.toLocaleString("fr-FR")}</span> : <span className="text-muted-foreground">non communiqué</span>}
+          {s.txCount !== null && s.txCount !== undefined ? (
+            <span className="mono">{s.txCount.toLocaleString("fr-FR")}</span>
+          ) : (
+            <span className="text-muted-foreground">non communiqué</span>
+          )}
           {!!s.tokenTransferCount && (
             <span className="text-xs text-muted-foreground">
               {" "}
@@ -296,7 +350,15 @@ function Summary({ sheet }: { sheet: AddressSheet }) {
           }}
         />
       )}
-      {adding && <AddLabelPanel key={adding.prefill?.label ?? ""} chain={s.chain} address={s.address} prefill={adding.prefill} onClose={() => setAdding(null)} />}
+      {adding && (
+        <AddLabelPanel
+          key={adding.prefill?.label ?? ""}
+          chain={s.chain}
+          address={s.address}
+          prefill={adding.prefill}
+          onClose={() => setAdding(null)}
+        />
+      )}
     </section>
   );
 }

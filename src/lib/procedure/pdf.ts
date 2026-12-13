@@ -34,7 +34,10 @@ export function buildPvPdf(d: PvDoc, createdAt: Date): Uint8Array {
       y = by + 13 + 0.3 * CM;
     }
   };
-  const para = (s: string, o: { bold?: boolean; x?: number; w?: number; align?: "right" | "center"; size?: number } = {}) => {
+  const para = (
+    s: string,
+    o: { bold?: boolean; x?: number; w?: number; align?: "right" | "center"; size?: number } = {},
+  ) => {
     const size = o.size ?? SIZE;
     const x = o.x ?? M;
     const w = o.w ?? W;
@@ -95,7 +98,8 @@ export function buildPvPdf(d: PvDoc, createdAt: Date): Uint8Array {
   // Numéros de feuillet : dans le cartouche (page 1), dans le bandeau (pages suivantes).
   const n = doc.pageCount;
   centered(doc, X(16.086), X(18.557), yRow(6) + 2.5, `1 / ${n}`, 10, true, false, 0);
-  for (let i = 1; i < n; i++) centered(doc, X(BAND[2][0]), X(BAND[2][1]), TOP, `Feuillet n° ${i + 1} / ${n}`, 10, false, false, i);
+  for (let i = 1; i < n; i++)
+    centered(doc, X(BAND[2][0]), X(BAND[2][1]), TOP, `Feuillet n° ${i + 1} / ${n}`, 10, false, false, i);
   return doc.output();
 
   function render(b: Block) {
@@ -154,6 +158,16 @@ export function buildPvPdf(d: PvDoc, createdAt: Date): Uint8Array {
   }
 }
 
-function centered(doc: PdfDoc, x1: number, x2: number, y: number, s: string, size: number, bold = false, italic = false, page?: number) {
+function centered(
+  doc: PdfDoc,
+  x1: number,
+  x2: number,
+  y: number,
+  s: string,
+  size: number,
+  bold = false,
+  italic = false,
+  page?: number,
+) {
   doc.text(x1 + (x2 - x1 - textW(s, size, bold)) / 2, y, s, { size, bold, italic }, page);
 }

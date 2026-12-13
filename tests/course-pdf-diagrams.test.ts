@@ -35,7 +35,9 @@ describe("schémas dans le PDF du cours", () => {
   it("insère l'image du schéma à la place de sa légende", () => {
     const c = COURSE_BY_SLUG.blockchain;
     const ids = c.blocks.flatMap((b) => (b.type === "diagram" ? [b.id] : []));
-    const s = ascii(buildCoursePdf({ chapters: [c], generatedAt: at, diagrams: Object.fromEntries(ids.map((id) => [id, jpeg])) }));
+    const s = ascii(
+      buildCoursePdf({ chapters: [c], generatedAt: at, diagrams: Object.fromEntries(ids.map((id) => [id, jpeg])) }),
+    );
     expect(s).toContain("/Filter /DCTDecode");
     expect(s).toMatch(/\/XObject << \/Im0 \d+ 0 R/);
     expect(s).toContain("/Im0 Do");

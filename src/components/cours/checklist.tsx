@@ -20,7 +20,8 @@ export function Checklist({ title, items }: { title: string; items: string[] }) 
     const t = setTimeout(() => {
       try {
         const v: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
-        if (Array.isArray(v)) setDone(new Set(v.filter((x): x is number => Number.isInteger(x) && x >= 0 && x < items.length)));
+        if (Array.isArray(v))
+          setDone(new Set(v.filter((x): x is number => Number.isInteger(x) && x >= 0 && x < items.length)));
       } catch {
         /* stockage indisponible : liste vide */
       }
@@ -47,7 +48,13 @@ export function Checklist({ title, items }: { title: string; items: string[] }) 
   const all = done.size === items.length;
 
   return (
-    <section aria-labelledby={id} className={cn("overflow-hidden rounded-xl border bg-card transition-colors duration-300", all ? "border-in/50" : "border-foreground/25")}>
+    <section
+      aria-labelledby={id}
+      className={cn(
+        "overflow-hidden rounded-xl border bg-card transition-colors duration-300",
+        all ? "border-in/50" : "border-foreground/25",
+      )}
+    >
       <div className="border-b border-foreground/15 bg-foreground/[0.04] px-4 pt-2.5 pb-2">
         <p id={id} className="flex items-center justify-between gap-2 text-sm font-semibold">
           <span>{title}</span>
@@ -56,7 +63,10 @@ export function Checklist({ title, items }: { title: string; items: string[] }) 
           </span>
         </p>
         <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
-          <div className="h-full rounded-full bg-in transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
+          <div
+            className="h-full rounded-full bg-in transition-[width] duration-500 ease-out"
+            style={{ width: `${pct}%` }}
+          />
         </div>
       </div>
       <ul className="divide-y divide-border">
@@ -75,7 +85,12 @@ export function Checklist({ title, items }: { title: string; items: string[] }) 
                 >
                   {on && <DrawnCheck size={13} />}
                 </span>
-                <span className={cn("transition-colors duration-200", on && "text-muted-foreground line-through decoration-in/60")}>
+                <span
+                  className={cn(
+                    "transition-colors duration-200",
+                    on && "text-muted-foreground line-through decoration-in/60",
+                  )}
+                >
                   <Rich text={t} />
                 </span>
               </label>
@@ -85,7 +100,11 @@ export function Checklist({ title, items }: { title: string; items: string[] }) 
       </ul>
       {done.size > 0 && (
         <div className="border-t border-border px-4 py-2 text-right">
-          <button type="button" onClick={() => save(new Set())} className="min-h-9 text-xs font-medium text-muted-foreground underline underline-offset-4">
+          <button
+            type="button"
+            onClick={() => save(new Set())}
+            className="min-h-9 text-xs font-medium text-muted-foreground underline underline-offset-4"
+          >
             Tout décocher
           </button>
         </div>

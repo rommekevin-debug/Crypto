@@ -7,4 +7,3 @@ export function visitorLimited(key: string, now = Date.now(), max = 60, windowMs
   if (visits.size > 5000) visits.clear();
   return recent.length > max;
 }
-

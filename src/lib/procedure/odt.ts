@@ -49,12 +49,16 @@ function header(d: PvDoc): string {
   const c = (style: string, content = "", attrs = "") =>
     `<table:table-cell table:style-name="${style}" office:value-type="string"${attrs}>${content || '<text:p text:style-name="Standard"/>'}</table:table-cell>`;
   const cov = (n: number, style?: string) =>
-    (style ? `<table:covered-table-cell table:style-name="${style}"/>` : "<table:covered-table-cell/>") + "<table:covered-table-cell/>".repeat(n - 1);
-  const span = (n: number, rows = 1) => ` table:number-columns-spanned="${n}"${rows > 1 ? ` table:number-rows-spanned="${rows}"` : ""}`;
+    (style ? `<table:covered-table-cell table:style-name="${style}"/>` : "<table:covered-table-cell/>") +
+    "<table:covered-table-cell/>".repeat(n - 1);
+  const span = (n: number, rows = 1) =>
+    ` table:number-columns-spanned="${n}"${rows > 1 ? ` table:number-rows-spanned="${rows}"` : ""}`;
   const sp = c("E.A1");
   const left = (style: string, txt: string, ps = "E.P8") => c(style, p(ps, txt), span(7)) + cov(6);
   const label = (style: string, txt: string) => c(style, p("E.Lbl", txt));
-  const cols = ["A", "B", "A", "D", "A", "F", "A", "H", "A", "J", "A", "D", "A", "N", "O"].map((k) => `<table:table-column table:style-name="E.${k}"/>`).join("");
+  const cols = ["A", "B", "A", "D", "A", "F", "A", "H", "A", "J", "A", "D", "A", "N", "O"]
+    .map((k) => `<table:table-column table:style-name="E.${k}"/>`)
+    .join("");
   return [
     `<table:table table:name="tabEnTete" table:style-name="E">${cols}`,
     `<table:table-row>${sp}${c("E.B1", p("E.Val", "GENDARMERIE NATIONALE"), span(7))}${cov(6)}${sp}${c("E.J1", p("E.P11", ""), span(5))}${cov(4)}${c("E.O1")}</table:table-row>`,
@@ -70,7 +74,8 @@ function header(d: PvDoc): string {
 
 /** Styles du cartouche (repris des trames : largeurs de colonnes, filets, polices). */
 const HEADER_STYLES = (() => {
-  const col = (n: string, w: string) => `<style:style style:name="E.${n}" style:family="table-column"><style:table-column-properties style:column-width="${w}"/></style:style>`;
+  const col = (n: string, w: string) =>
+    `<style:style style:name="E.${n}" style:family="table-column"><style:table-column-properties style:column-width="${w}"/></style:style>`;
   const L = 'fo:border-left="0.05pt solid #000000"';
   const T = 'fo:border-top="0.05pt solid #000000"';
   const B = 'fo:border-bottom="0.05pt solid #000000"';
@@ -80,7 +85,14 @@ const HEADER_STYLES = (() => {
     `<style:style style:name="E.${n}" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="${ml}" fo:margin-top="0cm" fo:margin-bottom="0cm" fo:text-align="${align}"/><style:text-properties style:font-name="Arial" ${txt.includes("font-size") ? "" : 'fo:font-size="10pt" '}${txt}/></style:style>`;
   return [
     `<style:style style:name="E" style:family="table" style:master-page-name="Premiere"><style:table-properties style:width="18.6cm" fo:margin-top="0cm" fo:margin-bottom="0.101cm" table:align="margins"/></style:style>`,
-    col("A", "0.035cm"), col("B", "1.612cm"), col("D", "1.969cm"), col("F", "1.164cm"), col("H", "2.505cm"), col("J", "6.622cm"), col("N", "2.471cm"), col("O", "0.039cm"),
+    col("A", "0.035cm"),
+    col("B", "1.612cm"),
+    col("D", "1.969cm"),
+    col("F", "1.164cm"),
+    col("H", "2.505cm"),
+    col("J", "6.622cm"),
+    col("N", "2.471cm"),
+    col("O", "0.039cm"),
     cellS("A1", ""),
     cellS("B1", `${L} ${T}`, 'fo:background-color="#e6e6e6"'),
     cellS("B2", L),
@@ -109,7 +121,20 @@ let tableN = 0;
 function block(b: Block): string {
   switch (b.t) {
     case "p":
-      return p(b.bold ? (b.align === "right" ? "PBR" : "PB") : b.align === "right" ? "PR" : b.align === "center" ? "PC" : b.indent ? "PI" : "P", b.text);
+      return p(
+        b.bold
+          ? b.align === "right"
+            ? "PBR"
+            : "PB"
+          : b.align === "right"
+            ? "PR"
+            : b.align === "center"
+              ? "PC"
+              : b.indent
+                ? "PI"
+                : "P",
+        b.text,
+      );
     case "h":
       return p("Hd", b.text);
     case "list":
@@ -118,7 +143,9 @@ function block(b: Block): string {
       return Array.from({ length: b.lines }, () => p("P", "")).join("");
     case "kv": {
       tableN++;
-      const rows = b.rows.map(([k, v]) => `<table:table-row>${cell(p("CellB", k))}${cell(p("Cell", v))}</table:table-row>`).join("");
+      const rows = b.rows
+        .map(([k, v]) => `<table:table-row>${cell(p("CellB", k))}${cell(p("Cell", v))}</table:table-row>`)
+        .join("");
       return [
         b.title ? p("PB", b.title) : "",
         `<table:table table:name="Tableau${tableN}" table:style-name="T">`,
@@ -158,7 +185,11 @@ function content(d: PvDoc): string {
     PARA("PR", 'fo:margin-bottom="0.12cm" fo:text-align="end"'),
     PARA("PC", 'fo:margin-bottom="0.12cm" fo:text-align="center"'),
     PARA("Li", 'fo:margin-bottom="0.06cm" fo:margin-left="0.6cm"'),
-    PARA("Hd", 'fo:margin-top="0.3cm" fo:margin-bottom="0.15cm"', 'fo:font-weight="bold" style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"'),
+    PARA(
+      "Hd",
+      'fo:margin-top="0.3cm" fo:margin-bottom="0.15cm"',
+      'fo:font-weight="bold" style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"',
+    ),
     PARA("H", ""),
     PARA("HB", "", 'fo:font-weight="bold"'),
     PARA("HBR", 'fo:text-align="end"', 'fo:font-weight="bold"'),
@@ -175,7 +206,8 @@ const PAGE = (name: string, header: boolean) =>
 
 /** Bandeau des pages suivantes, comme les trames : « PV n° | Pièce n° | Feuillet n° x / N », filet dessous. */
 const RUNNING = (h: PvDoc["header"]) => {
-  const cell = (s: string) => `<table:table-cell table:style-name="Pg.B1" office:value-type="string"><text:p text:style-name="Pg">${s}</text:p></table:table-cell>`;
+  const cell = (s: string) =>
+    `<table:table-cell table:style-name="Pg.B1" office:value-type="string"><text:p text:style-name="Pg">${s}</text:p></table:table-cell>`;
   const edge = `<table:table-cell office:value-type="string"><text:p text:style-name="Pg"/></table:table-cell>`;
   return `<table:table table:name="Tab_Pagination" table:style-name="Pg"><table:table-column table:style-name="Pg.A"/><table:table-column table:style-name="Pg.B"/><table:table-column table:style-name="Pg.C"/><table:table-column table:style-name="Pg.D"/><table:table-column table:style-name="Pg.A"/><table:table-row>${edge}${cell(`PV n° ${esc(h.numPv)}`)}${cell(`Pièce n° ${esc(h.piece)}`)}${cell(`Feuillet n° <text:page-number text:select-page="current">2</text:page-number> / <text:page-count>2</text:page-count>`)}${edge}</table:table-row></table:table>`;
 };

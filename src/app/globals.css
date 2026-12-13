@@ -205,7 +205,12 @@ label:has(> input[type="checkbox"]) {
 /* Squelettes de chargement : blocs gris qui scintillent pendant la lecture. */
 .skeleton {
   border-radius: 4px;
-  background: linear-gradient(90deg, var(--muted) 0%, color-mix(in srgb, var(--muted) 45%, var(--card)) 50%, var(--muted) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--muted) 0%,
+    color-mix(in srgb, var(--muted) 45%, var(--card)) 50%,
+    var(--muted) 100%
+  );
   background-size: 200% 100%;
   animation: skeleton 1.3s ease-in-out infinite;
 }
@@ -736,16 +741,36 @@ textarea {
 .reveal-in .diagram-svg svg > * {
   animation: diag-in 450ms ease-out both;
 }
-.reveal-in .diagram-svg svg > :nth-child(2) { animation-delay: 80ms; }
-.reveal-in .diagram-svg svg > :nth-child(3) { animation-delay: 160ms; }
-.reveal-in .diagram-svg svg > :nth-child(4) { animation-delay: 240ms; }
-.reveal-in .diagram-svg svg > :nth-child(5) { animation-delay: 320ms; }
-.reveal-in .diagram-svg svg > :nth-child(6) { animation-delay: 400ms; }
-.reveal-in .diagram-svg svg > :nth-child(7) { animation-delay: 480ms; }
-.reveal-in .diagram-svg svg > :nth-child(8) { animation-delay: 560ms; }
-.reveal-in .diagram-svg svg > :nth-child(9) { animation-delay: 640ms; }
-.reveal-in .diagram-svg svg > :nth-child(10) { animation-delay: 720ms; }
-.reveal-in .diagram-svg svg > :nth-child(n + 11) { animation-delay: 800ms; }
+.reveal-in .diagram-svg svg > :nth-child(2) {
+  animation-delay: 80ms;
+}
+.reveal-in .diagram-svg svg > :nth-child(3) {
+  animation-delay: 160ms;
+}
+.reveal-in .diagram-svg svg > :nth-child(4) {
+  animation-delay: 240ms;
+}
+.reveal-in .diagram-svg svg > :nth-child(5) {
+  animation-delay: 320ms;
+}
+.reveal-in .diagram-svg svg > :nth-child(6) {
+  animation-delay: 400ms;
+}
+.reveal-in .diagram-svg svg > :nth-child(7) {
+  animation-delay: 480ms;
+}
+.reveal-in .diagram-svg svg > :nth-child(8) {
+  animation-delay: 560ms;
+}
+.reveal-in .diagram-svg svg > :nth-child(9) {
+  animation-delay: 640ms;
+}
+.reveal-in .diagram-svg svg > :nth-child(10) {
+  animation-delay: 720ms;
+}
+.reveal-in .diagram-svg svg > :nth-child(n + 11) {
+  animation-delay: 800ms;
+}
 @keyframes diag-in {
   from {
     opacity: 0;
@@ -993,13 +1018,23 @@ textarea {
   inset: -1.25rem -1rem 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse 75% 60% at 50% 42%, rgb(21 23 27 / 0.9), rgb(21 23 27 / 0.6) 60%, rgb(21 23 27 / 0) 100%);
+  background: radial-gradient(
+    ellipse 75% 60% at 50% 42%,
+    rgb(21 23 27 / 0.9),
+    rgb(21 23 27 / 0.6) 60%,
+    rgb(21 23 27 / 0) 100%
+  );
 }
 @media (min-width: 80rem) and (hover: hover) and (pointer: fine) {
   .hero-veil {
     inset: -2rem auto -2rem 50%;
     width: min(100vw - 4rem, 90rem);
     transform: translateX(-50%);
-    background: radial-gradient(ellipse 50% 55% at 50% 50%, rgb(21 23 27 / 0.92), rgb(21 23 27 / 0.7) 55%, rgb(21 23 27 / 0) 100%);
+    background: radial-gradient(
+      ellipse 50% 55% at 50% 50%,
+      rgb(21 23 27 / 0.92),
+      rgb(21 23 27 / 0.7) 55%,
+      rgb(21 23 27 / 0) 100%
+    );
   }
 }

@@ -3,7 +3,17 @@ import { bytesToHex } from "@noble/hashes/utils.js";
 import { z } from "zod";
 import { tonFromRaw } from "@/lib/chains/formats";
 import { UpstreamError, UpstreamNotFoundError } from "@/lib/http/errors";
-import type { AddressSummary, AssetAmount, AssetOption, ChainProvider, HttpGetter, Movement, Transfer, TransferPage, TxDetail } from "../types";
+import type {
+  AddressSummary,
+  AssetAmount,
+  AssetOption,
+  ChainProvider,
+  HttpGetter,
+  Movement,
+  Transfer,
+  TransferPage,
+  TxDetail,
+} from "../types";
 
 /**
  * TON via toncenter.com (API v3, sans clé : 1 requête par seconde ; une clé gratuite, obtenue
@@ -28,7 +38,11 @@ const hexHash = (b64: string) => {
 };
 const iso = (s: number | string | undefined | null) => (s ? new Date(Number(s) * 1000).toISOString() : null);
 
-const decoded = z.object({ "@type": z.string().optional(), comment: z.string().optional(), text: z.string().optional() }).passthrough().nullable().optional();
+const decoded = z
+  .object({ "@type": z.string().optional(), comment: z.string().optional(), text: z.string().optional() })
+  .passthrough()
+  .nullable()
+  .optional();
 const msg = z
   .object({
     source: z.string().nullable().optional(),
@@ -92,7 +106,9 @@ export function parseTonTx(t: z.infer<typeof txSchema>, address: string, explore
     decimals: 9,
     explorerUrl: `${explorerBase}/transaction/${txid}`,
   };
-  const outs = t.out_msgs.filter((o) => o.destination && BigInt(o.value ?? "0") > BigInt(0) && !TECH_OPCODES.has(o.opcode ?? ""));
+  const outs = t.out_msgs.filter(
+    (o) => o.destination && BigInt(o.value ?? "0") > BigInt(0) && !TECH_OPCODES.has(o.opcode ?? ""),
+  );
   if (outs.length) {
     const raw = outs.reduce((a, o) => a + BigInt(o.value ?? "0"), BigInt(0));
     const to = [...new Set(outs.map((o) => friendly(o.destination)!))];
@@ -109,7 +125,14 @@ export function parseTonTx(t: z.infer<typeof txSchema>, address: string, explore
   const im = t.in_msg;
   if (im?.source && BigInt(im.value ?? "0") > BigInt(0) && !TECH_OPCODES.has(im.opcode ?? "")) {
     const note = commentOf(im);
-    return { ...base, status: "confirmed", direction: "in", raw: im.value!, counterparties: [friendly(im.source)!], ...(note ? { note } : {}) };
+    return {
+      ...base,
+      status: "confirmed",
+      direction: "in",
+      raw: im.value!,
+      counterparties: [friendly(im.source)!],
+      ...(note ? { note } : {}),
+    };
   }
   return null;
 }
@@ -135,14 +158,21 @@ export class ToncenterProvider implements ChainProvider {
   }
 
   private async txs(address: string, http: HttpGetter, params: Record<string, string>, ttl: number) {
-    return parse(txsSchema, await this.get(http, "/transactions", { account: address, ...params }, address, ttl), this.sourceName).transactions;
+    return parse(
+      txsSchema,
+      await this.get(http, "/transactions", { account: address, ...params }, address, ttl),
+      this.sourceName,
+    ).transactions;
   }
 
   async getAddressSummary(address: string, http: HttpGetter): Promise<AddressSummary> {
     let balance = "0";
     let note: string | null = null;
     try {
-      const a = z.object({ balance: z.string(), status: z.string().optional() }).passthrough().safeParse(await this.get(http, "/account", { address }, address, 120));
+      const a = z
+        .object({ balance: z.string(), status: z.string().optional() })
+        .passthrough()
+        .safeParse(await this.get(http, "/account", { address }, address, 120));
       if (a.success) balance = a.data.balance;
     } catch (e) {
       if (!(e instanceof UpstreamNotFoundError)) throw e;
@@ -151,7 +181,15 @@ export class ToncenterProvider implements ChainProvider {
     const jw = z
       .object({ jetton_wallets: z.array(z.object({ balance: z.string() }).passthrough()) })
       .passthrough()
-      .safeParse(await this.get(http, "/jetton/wallets", { owner_address: address, jetton_address: TON_USDT, limit: "1" }, address, 120));
+      .safeParse(
+        await this.get(
+          http,
+          "/jetton/wallets",
+          { owner_address: address, jetton_address: TON_USDT, limit: "1" },
+          address,
+          120,
+        ),
+      );
     const usdt = jw.success ? (jw.data.jetton_wallets[0]?.balance ?? "0") : "0";
     const [latest] = await this.txs(address, http, { limit: "1", sort: "desc" }, 120);
     const [oldest] = latest ? await this.txs(address, http, { limit: "1", sort: "asc" }, 86400) : [];
@@ -174,13 +212,24 @@ export class ToncenterProvider implements ChainProvider {
     };
   }
 
-  async getTransfers(address: string, opts: { asset: string; cursor: string | null }, http: HttpGetter): Promise<TransferPage> {
-    if (opts.cursor !== null && !/^\d{1,6}$/.test(opts.cursor)) throw new UpstreamError(this.sourceName, null, "curseur de pagination invalide");
+  async getTransfers(
+    address: string,
+    opts: { asset: string; cursor: string | null },
+    http: HttpGetter,
+  ): Promise<TransferPage> {
+    if (opts.cursor !== null && !/^\d{1,6}$/.test(opts.cursor))
+      throw new UpstreamError(this.sourceName, null, "curseur de pagination invalide");
     const offset = Number(opts.cursor ?? "0");
     const limit = 40;
     const ttl = offset ? 3600 : 120;
     if (opts.asset === "USDT") {
-      const data = await this.get(http, "/jetton/transfers", { owner_address: address, jetton_master: TON_USDT, limit: String(limit), offset: String(offset), sort: "desc" }, address, ttl);
+      const data = await this.get(
+        http,
+        "/jetton/transfers",
+        { owner_address: address, jetton_master: TON_USDT, limit: String(limit), offset: String(offset), sort: "desc" },
+        address,
+        ttl,
+      );
       const rows = parse(jettonTransfersSchema, data, this.sourceName).jetton_transfers;
       const items: Transfer[] = rows.map((r) => {
         const from = friendly(r.source);
@@ -219,9 +268,25 @@ export class ToncenterProvider implements ChainProvider {
     const account = friendly(t.account)!;
     const movements: Movement[] = [];
     const im = t.in_msg;
-    if (im?.source && BigInt(im.value ?? "0") > BigInt(0)) movements.push({ from: friendly(im.source), to: account, asset: "TON", contract: null, raw: im.value!, decimals: 9 });
+    if (im?.source && BigInt(im.value ?? "0") > BigInt(0))
+      movements.push({
+        from: friendly(im.source),
+        to: account,
+        asset: "TON",
+        contract: null,
+        raw: im.value!,
+        decimals: 9,
+      });
     for (const o of t.out_msgs) {
-      if (o.destination && BigInt(o.value ?? "0") > BigInt(0)) movements.push({ from: account, to: friendly(o.destination), asset: "TON", contract: null, raw: o.value!, decimals: 9 });
+      if (o.destination && BigInt(o.value ?? "0") > BigInt(0))
+        movements.push({
+          from: account,
+          to: friendly(o.destination),
+          asset: "TON",
+          contract: null,
+          raw: o.value!,
+          decimals: 9,
+        });
     }
     const note = commentOf(im) ?? t.out_msgs.map(commentOf).find(Boolean);
     return {

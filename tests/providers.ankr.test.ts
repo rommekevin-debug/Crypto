@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { AnkrProvider, decimalToRaw, parseAnkrTransferPage, parseAnkrTxPage, unwrapJsonRpc } from "@/lib/providers/ethereum/ankr";
+import {
+  AnkrProvider,
+  decimalToRaw,
+  parseAnkrTransferPage,
+  parseAnkrTxPage,
+  unwrapJsonRpc,
+} from "@/lib/providers/ethereum/ankr";
 import { decodeCursor } from "@/lib/providers/ethereum/blockscout";
 import { type AuditEntry, createHttpGetter } from "@/lib/http/fetcher";
 import { ProviderQueue } from "@/lib/http/ratelimit";
@@ -61,14 +67,27 @@ describe("Ankr : listes", () => {
   });
 
   it("sortante échouée ; jeton de page suivant repris dans le curseur", () => {
-    const p = parseAnkrTxPage(rpc({ transactions: [tx({ from: V, to: X, status: "0x0" })], nextPageToken: "tok-2" }), V, EXP, SRC, "bsc");
+    const p = parseAnkrTxPage(
+      rpc({ transactions: [tx({ from: V, to: X, status: "0x0" })], nextPageToken: "tok-2" }),
+      V,
+      EXP,
+      SRC,
+      "bsc",
+    );
     expect(p.items[0]).toMatchObject({ direction: "out", status: "failed", counterparties: [X] });
     expect(decodeCursor(p.nextCursor!)).toEqual({ token: "tok-2" });
   });
 
   it("transfert USDT sortant ; montant brut fourni", () => {
     const p = parseAnkrTransferPage(rpc({ transfers: [transfer()] }), V, EXP, SRC, "bsc", null);
-    expect(p.items[0]).toMatchObject({ direction: "out", asset: "USDT", contract: USDT.toLowerCase(), raw: "12500000000000000000", decimals: 18, counterparties: [X] });
+    expect(p.items[0]).toMatchObject({
+      direction: "out",
+      asset: "USDT",
+      contract: USDT.toLowerCase(),
+      raw: "12500000000000000000",
+      decimals: 18,
+      counterparties: [X],
+    });
   });
 
   it("montant brut absent : recalculé depuis le montant décimal", () => {
@@ -87,7 +106,9 @@ describe("Ankr : listes", () => {
   });
 
   it("erreur JSON-RPC : message lisible", () => {
-    expect(() => unwrapJsonRpc({ jsonrpc: "2.0", id: 1, error: { code: -32000, message: "invalid token" } }, SRC)).toThrow(/clé d.accès absente, invalide ou refusée/);
+    expect(() =>
+      unwrapJsonRpc({ jsonrpc: "2.0", id: 1, error: { code: -32000, message: "invalid token" } }, SRC),
+    ).toThrow(/clé d.accès absente, invalide ou refusée/);
   });
 });
 
@@ -104,7 +125,8 @@ function fakeHttp(handler: (url: string, body: { method: string; params: unknown
   return { http, calls };
 }
 
-const provider = () => new AnkrProvider("https://rpc.ankr.com/multichain", KEY, "bsc", "https://bsc-dataseed.bnbchain.org", EXP, SRC, "bsc");
+const provider = () =>
+  new AnkrProvider("https://rpc.ankr.com/multichain", KEY, "bsc", "https://bsc-dataseed.bnbchain.org", EXP, SRC, "bsc");
 
 describe("Ankr : fournisseur", () => {
   it("historique par Ankr (réseau bsc), adresse dans le corps et non dans l'URL", async () => {
@@ -113,7 +135,10 @@ describe("Ankr : fournisseur", () => {
     expect(p.items).toHaveLength(1);
     expect(calls[0].url).toBe(`https://rpc.ankr.com/multichain/${KEY}`);
     expect(calls[0].url).not.toContain(V);
-    expect(calls[0].body).toMatchObject({ method: "ankr_getTransactionsByAddress", params: { blockchain: "bsc", address: V, descOrder: true } });
+    expect(calls[0].body).toMatchObject({
+      method: "ankr_getTransactionsByAddress",
+      params: { blockchain: "bsc", address: V, descOrder: true },
+    });
   });
 
   it("USDT : transferts de jetons filtrés sur le contrat officiel", async () => {
@@ -125,7 +150,8 @@ describe("Ankr : fournisseur", () => {
 
   it("soldes et nature de l'adresse par le nœud public", async () => {
     const { http, calls } = fakeHttp((url, b) => {
-      if (url.includes("ankr")) return rpc(b.method === "ankr_getTokenTransfers" ? { transfers: [] } : { transactions: [tx()] });
+      if (url.includes("ankr"))
+        return rpc(b.method === "ankr_getTokenTransfers" ? { transfers: [] } : { transactions: [tx()] });
       if (b.method === "eth_getBalance") return rpc("0x16345785d8a0000");
       if (b.method === "eth_getCode") return rpc("0x");
       return rpc("0x" + (BigInt(12) * BigInt(10) ** BigInt(18)).toString(16).padStart(64, "0"));
@@ -142,20 +168,37 @@ describe("Ankr : fournisseur", () => {
   it("détail d'une transaction : transfert USDT relevé dans les journaux", async () => {
     const pad = (a: string) => "0x" + a.toLowerCase().replace(/^0x/, "").padStart(64, "0");
     const { http } = fakeHttp((_u, b) => {
-      if (b.method === "eth_getTransactionByHash") return rpc({ hash: "0xabc", from: V, to: USDT, value: "0x0", blockNumber: "0x10" });
+      if (b.method === "eth_getTransactionByHash")
+        return rpc({ hash: "0xabc", from: V, to: USDT, value: "0x0", blockNumber: "0x10" });
       if (b.method === "eth_getTransactionReceipt")
         return rpc({
           status: "0x1",
           gasUsed: "0x5208",
           effectiveGasPrice: "0x3b9aca00",
-          logs: [{ address: USDT, topics: ["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef", pad(V), pad(X)], data: pad("0x" + (BigInt(5) * BigInt(10) ** BigInt(18)).toString(16)) }],
+          logs: [
+            {
+              address: USDT,
+              topics: ["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef", pad(V), pad(X)],
+              data: pad("0x" + (BigInt(5) * BigInt(10) ** BigInt(18)).toString(16)),
+            },
+          ],
         });
       if (b.method === "eth_getBlockByNumber") return rpc({ timestamp: "0x692b50c0" });
       return rpc(null);
     });
     const t = await provider().getTransaction("0xabc", http);
-    expect(t).toMatchObject({ chain: "bsc", status: "confirmed", time: "2025-11-29T20:00:00.000Z", fee: { asset: "BNB", raw: "21000000000000" } });
-    expect(t!.movements[0]).toMatchObject({ asset: "USDT", raw: "5000000000000000000", decimals: 18, to: X.toLowerCase() });
+    expect(t).toMatchObject({
+      chain: "bsc",
+      status: "confirmed",
+      time: "2025-11-29T20:00:00.000Z",
+      fee: { asset: "BNB", raw: "21000000000000" },
+    });
+    expect(t!.movements[0]).toMatchObject({
+      asset: "USDT",
+      raw: "5000000000000000000",
+      decimals: 18,
+      to: X.toLowerCase(),
+    });
   });
 
   it("transaction inconnue : null", async () => {
@@ -183,7 +226,16 @@ describe("Journal : le jeton Ankr placé dans le chemin est masqué", () => {
 });
 
 describe("BNB Chain sans clé Ankr", () => {
-  const noKey = () => new AnkrProvider("https://rpc.ankr.com/multichain", null, "bsc", "https://bsc-dataseed.bnbchain.org", EXP, SRC, "bsc");
+  const noKey = () =>
+    new AnkrProvider(
+      "https://rpc.ankr.com/multichain",
+      null,
+      "bsc",
+      "https://bsc-dataseed.bnbchain.org",
+      EXP,
+      SRC,
+      "bsc",
+    );
 
   it("fiche : soldes et nombre de transactions envoyées, sans appel à Ankr", async () => {
     const { http, calls } = fakeHttp((_u, b) => {

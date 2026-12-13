@@ -12,7 +12,8 @@ export function openDb(factory: IDBFactory = indexedDB): Promise<IDBDatabase> {
     const req = factory.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
-      for (const s of ["projects", "raw", "cache", "meta"]) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s);
+      for (const s of ["projects", "raw", "cache", "meta"])
+        if (!db.objectStoreNames.contains(s)) db.createObjectStore(s);
     };
     req.onsuccess = () => {
       const db = req.result;

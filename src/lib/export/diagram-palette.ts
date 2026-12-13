@@ -28,7 +28,9 @@ export function standaloneSvg(markup: string, scale: number): { svg: string; wid
   if (!markup.startsWith("<svg") || !vb) return null;
   const width = Math.round(Number(vb[1]) * scale);
   const height = Math.round(Number(vb[2]) * scale);
-  let svg = markup.replace(/var\(--font-mono\)/g, MONO_FONTS).replace(/var\((--[a-z0-9-]+)\)/g, (m, name: string) => LIGHT_PALETTE[name] ?? m);
+  let svg = markup
+    .replace(/var\(--font-mono\)/g, MONO_FONTS)
+    .replace(/var\((--[a-z0-9-]+)\)/g, (m, name: string) => LIGHT_PALETTE[name] ?? m);
   if (svg.includes("var(--")) return null;
   const ns = svg.includes('xmlns="http://www.w3.org/2000/svg"') ? "" : ' xmlns="http://www.w3.org/2000/svg"';
   svg = svg.replace(/^<svg/, `<svg${ns} width="${width}" height="${height}" font-family="${SANS}"`);

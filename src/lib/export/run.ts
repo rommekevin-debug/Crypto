@@ -43,7 +43,10 @@ export async function exportAs(
   const p = await getProject(projectId);
   if (!p) throw new Error("Dossier introuvable.");
   const at = new Date();
-  const filename = kind === "graphe" ? exportFileName(p, at, "pdf").replace(/^kryptoflux_/, "kryptoflux_graphe_") : exportFileName(p, at, kind);
+  const filename =
+    kind === "graphe"
+      ? exportFileName(p, at, "pdf").replace(/^kryptoflux_/, "kryptoflux_graphe_")
+      : exportFileName(p, at, kind);
   let bytes: Uint8Array<ArrayBuffer>;
   let mime: string;
   // Cours en euros (facultatif : l'export se fait même si la source des cours est indisponible).
@@ -59,14 +62,18 @@ export async function exportAs(
   } else {
     const seen = new Map<string, { chain: string; address: string }>();
     for (const a of p.addresses) seen.set(`${a.chain}:${a.address}`, a);
-    for (const f of p.flows) for (const address of [f.from, f.to]) seen.set(`${f.chain}:${address}`, { chain: f.chain, address });
+    for (const f of p.flows)
+      for (const address of [f.from, f.to]) seen.set(`${f.chain}:${address}`, { chain: f.chain, address });
     const publicLabels = await publicLabelsFor([...seen.values()]);
     const input = { project: p, publicLabels, generatedAt: at, prices };
     bytes = (kind === "graphe" ? buildGraphPdf(input) : buildReport(input)) as Uint8Array<ArrayBuffer>;
     mime = "application/pdf";
   }
   const digest = bytesToHex(sha256(bytes));
-  const record = await signExport(digest, `Export ${kind === "graphe" ? "PDF du graphe" : kind.toUpperCase()} du fichier ${filename}`);
+  const record = await signExport(
+    digest,
+    `Export ${kind === "graphe" ? "PDF du graphe" : kind.toUpperCase()} du fichier ${filename}`,
+  );
   await recordExport(projectId, record);
   return { filename, content: bytes, mime, sha256: digest, bytes: bytes.length };
 }

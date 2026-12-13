@@ -29,7 +29,17 @@ function project(): Project {
         lastConsultedAt: T0,
         consultations: 2,
         note: "adresse fournie par la victime",
-        labels: [{ id: "22222222-2222-4222-8222-222222222222", label: "Wallet escroc « Invest »", category: "suspect", certainty: "probable", basis: "PV 12", fromSource: null, at: T0 }],
+        labels: [
+          {
+            id: "22222222-2222-4222-8222-222222222222",
+            label: "Wallet escroc « Invest »",
+            category: "suspect",
+            certainty: "probable",
+            basis: "PV 12",
+            fromSource: null,
+            at: T0,
+          },
+        ],
       },
     ],
     journal: [
@@ -53,12 +63,76 @@ function project(): Project {
       },
     ],
     flows: [
-      { id: "44444444-4444-4444-8444-444444444444", kind: "transaction", chain: "tron", from: TRON_B, to: TRON_A, txid: "c".repeat(64), asset: "USDT", raw: "1500000000", decimals: 6, time: T0, explorerUrl: "https://tronscan.org/#/transaction/" + "c".repeat(64), certainty: "etabli", note: "versement victime", addedAt: T0 },
-      { id: "55555555-5555-4555-8555-555555555555", kind: "lien", chain: "tron", from: TRON_A, to: TRON_B, txid: null, asset: null, raw: null, decimals: null, time: null, explorerUrl: null, certainty: "hypothese", note: "même personne ?", addedAt: T0 },
+      {
+        id: "44444444-4444-4444-8444-444444444444",
+        kind: "transaction",
+        chain: "tron",
+        from: TRON_B,
+        to: TRON_A,
+        txid: "c".repeat(64),
+        asset: "USDT",
+        raw: "1500000000",
+        decimals: 6,
+        time: T0,
+        explorerUrl: "https://tronscan.org/#/transaction/" + "c".repeat(64),
+        certainty: "etabli",
+        note: "versement victime",
+        addedAt: T0,
+      },
+      {
+        id: "55555555-5555-4555-8555-555555555555",
+        kind: "lien",
+        chain: "tron",
+        from: TRON_A,
+        to: TRON_B,
+        txid: null,
+        asset: null,
+        raw: null,
+        decimals: null,
+        time: null,
+        explorerUrl: null,
+        certainty: "hypothese",
+        note: "même personne ?",
+        addedAt: T0,
+      },
     ],
     seen: [
-      { chain: "tron", viewed: TRON_A, txid: "c".repeat(64), time: T0, blockHeight: 123, status: "confirmed", direction: "in", asset: "USDT", contract: "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t", raw: "1500000000", decimals: 6, counterparties: [TRON_B], counterpartyCount: 1, fee: null, explorerUrl: "https://tronscan.org/#/transaction/" + "c".repeat(64), firstSeenAt: T0 },
-      { chain: "bitcoin", viewed: BTC, txid: "d".repeat(64), time: T0, blockHeight: 900000, status: "confirmed", direction: "out", asset: "BTC", contract: null, raw: "12345", decimals: 8, counterparties: ["=HYPERLINK(\"x\")"], counterpartyCount: 3, fee: "141", explorerUrl: "https://mempool.space/tx/" + "d".repeat(64), firstSeenAt: T0 },
+      {
+        chain: "tron",
+        viewed: TRON_A,
+        txid: "c".repeat(64),
+        time: T0,
+        blockHeight: 123,
+        status: "confirmed",
+        direction: "in",
+        asset: "USDT",
+        contract: "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+        raw: "1500000000",
+        decimals: 6,
+        counterparties: [TRON_B],
+        counterpartyCount: 1,
+        fee: null,
+        explorerUrl: "https://tronscan.org/#/transaction/" + "c".repeat(64),
+        firstSeenAt: T0,
+      },
+      {
+        chain: "bitcoin",
+        viewed: BTC,
+        txid: "d".repeat(64),
+        time: T0,
+        blockHeight: 900000,
+        status: "confirmed",
+        direction: "out",
+        asset: "BTC",
+        contract: null,
+        raw: "12345",
+        decimals: 8,
+        counterparties: ['=HYPERLINK("x")'],
+        counterpartyCount: 3,
+        fee: "141",
+        explorerUrl: "https://mempool.space/tx/" + "d".repeat(64),
+        firstSeenAt: T0,
+      },
     ],
   });
 }
@@ -96,7 +170,24 @@ describe("générateur PDF", () => {
   });
 
   it("rapport : déterministe, structure valide, mention en pied de chaque page", () => {
-    const input = { project: project(), publicLabels: { [`tron:${TRON_B}`]: [{ label: "OFAC — ENTITÉ X", category: "sanction" as const, source: "OFAC SDN", sourceRef: "uid 1", licence: "domaine public", certainty: "etabli" as const, provenanceVerified: true, publishedAt: "2026-11-01" }] }, generatedAt: new Date(T0) };
+    const input = {
+      project: project(),
+      publicLabels: {
+        [`tron:${TRON_B}`]: [
+          {
+            label: "OFAC — ENTITÉ X",
+            category: "sanction" as const,
+            source: "OFAC SDN",
+            sourceRef: "uid 1",
+            licence: "domaine public",
+            certainty: "etabli" as const,
+            provenanceVerified: true,
+            publishedAt: "2026-11-01",
+          },
+        ],
+      },
+      generatedAt: new Date(T0),
+    };
     const a = buildReport(input);
     const b = buildReport(input);
     expect(Buffer.from(a).equals(Buffer.from(b))).toBe(true);
@@ -105,7 +196,12 @@ describe("générateur PDF", () => {
     expect(text.trimEnd().endsWith("%%EOF")).toBe(true);
     // Table des références croisées : chaque décalage pointe sur l'objet annoncé.
     const xref = Number(/startxref\n(\d+)/.exec(text)![1]);
-    const offsets = text.slice(xref).split("\n").slice(3).filter((l) => /^\d{10} 00000 n/.test(l)).map((l) => Number(l.slice(0, 10)));
+    const offsets = text
+      .slice(xref)
+      .split("\n")
+      .slice(3)
+      .filter((l) => /^\d{10} 00000 n/.test(l))
+      .map((l) => Number(l.slice(0, 10)));
     offsets.forEach((o, i) => expect(text.slice(o, o + 12)).toMatch(new RegExp(`^${i + 1} 0 obj`)));
 
     const dir = mkdtempSync(join(tmpdir(), "rapport-"));

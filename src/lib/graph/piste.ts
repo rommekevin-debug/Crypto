@@ -43,7 +43,8 @@ export interface TrailItem {
 
 const MAX_STEPS = 12;
 /** Clé de comparaison : les adresses 0x ne tiennent pas compte de la casse. */
-export const stepKey = (chain: Chain, address: string) => `${chain}:${/^0x/i.test(address) ? address.toLowerCase() : address}`;
+export const stepKey = (chain: Chain, address: string) =>
+  `${chain}:${/^0x/i.test(address) ? address.toLowerCase() : address}`;
 
 const byTime = (a: Flow, b: Flow) => (a.time ?? a.addedAt).localeCompare(b.time ?? b.addedAt);
 
@@ -84,7 +85,9 @@ export function buildPiste(
 
   if (incoming.has(here) || outgoing.has(here)) {
     // En amont : on remonte par le premier flux arrivé à chaque adresse jusqu'au départ.
-    const back: { chain: Chain; address: string; via: Flow | null }[] = [{ chain, address, via: incoming.get(here)?.[0] ?? null }];
+    const back: { chain: Chain; address: string; via: Flow | null }[] = [
+      { chain, address, via: incoming.get(here)?.[0] ?? null },
+    ];
     const seen = new Set([here]);
     for (;;) {
       const first = back[0];
@@ -115,7 +118,15 @@ export function buildPiste(
       if (labelOf(main.chain, main.to)?.category === "plateforme") break; // le suivi s'arrête à la plateforme
     }
     const path = [...back, ...forward];
-    const steps = path.map((p, i) => step(String(i + 1), p.chain, p.address, p.via, i === 0 ? "depart" : consulted.has(stepKey(p.chain, p.address)) ? "suivie" : "a-suivre"));
+    const steps = path.map((p, i) =>
+      step(
+        String(i + 1),
+        p.chain,
+        p.address,
+        p.via,
+        i === 0 ? "depart" : consulted.has(stepKey(p.chain, p.address)) ? "suivie" : "a-suivre",
+      ),
+    );
     const letters = new Map<number, number>();
     const branches = side.map(({ from, f }) => {
       const count = (letters.get(from) ?? 0) + 1;
@@ -130,7 +141,11 @@ export function buildPiste(
   const i = trail.findIndex((t) => stepKey(t.chain, t.address) === here);
   const path = (i >= 0 ? trail.slice(0, i + 1) : [...trail, { chain, address }]).slice(-MAX_STEPS);
   if (path.length < 2) return null;
-  return { source: "session", steps: path.map((t, j) => step(String(j + 1), t.chain, t.address, null, j === 0 ? "depart" : "suivie")), branches: [] };
+  return {
+    source: "session",
+    steps: path.map((t, j) => step(String(j + 1), t.chain, t.address, null, j === 0 ? "depart" : "suivie")),
+    branches: [],
+  };
 }
 
 /** Numéro d'étape d'une adresse dans la piste (pour les repères de la liste des transactions). */

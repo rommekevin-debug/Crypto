@@ -20,7 +20,10 @@ export const auditRecordSchema = z.object({
   requestUrl: z.string().max(2000).nullable(),
   httpStatus: z.number().int().nullable(),
   /** Empreinte de la réponse de la source (consultation) ou du fichier exporté (export). */
-  sha256: z.string().regex(/^[0-9a-f]{64}$/).nullable(),
+  sha256: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .nullable(),
   /** Pour une réponse servie par le cache du serveur : date de la récupération d'origine. */
   fetchedAt: z.string().datetime().nullable(),
   fromCache: z.boolean(),
@@ -30,7 +33,20 @@ export const auditRecordSchema = z.object({
 export type AuditRecord = z.infer<typeof auditRecordSchema>;
 export type UnsignedRecord = Omit<AuditRecord, "sig">;
 
-const FIELDS = ["v", "id", "action", "at", "chain", "address", "source", "requestUrl", "httpStatus", "sha256", "fetchedAt", "fromCache"] as const;
+const FIELDS = [
+  "v",
+  "id",
+  "action",
+  "at",
+  "chain",
+  "address",
+  "source",
+  "requestUrl",
+  "httpStatus",
+  "sha256",
+  "fetchedAt",
+  "fromCache",
+] as const;
 
 /** Forme canonique : champs dans un ordre fixe, sérialisés en JSON. */
 export function canonical(r: UnsignedRecord): string {

@@ -17,7 +17,9 @@ const EVENT = "kryptoflux-cours-erreurs";
 function read(): Mistake[] {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(v) ? v.filter((x): x is Mistake => !!x && typeof x.slug === "string" && typeof x.q === "string").slice(0, 500) : [];
+    return Array.isArray(v)
+      ? v.filter((x): x is Mistake => !!x && typeof x.slug === "string" && typeof x.q === "string").slice(0, 500)
+      : [];
   } catch {
     return [];
   }

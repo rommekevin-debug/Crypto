@@ -22,7 +22,12 @@ type G = CanvasRenderingContext2D;
 
 /** Couleur #rrggbb + opacité (0 à 1) en #rrggbbaa. */
 export function alpha(c: string, a: number): string {
-  return c + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, "0");
+  return (
+    c +
+    Math.round(Math.max(0, Math.min(1, a)) * 255)
+      .toString(16)
+      .padStart(2, "0")
+  );
 }
 
 function rng(seed: number) {

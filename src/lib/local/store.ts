@@ -89,13 +89,30 @@ async function save(p: Project) {
   await idbPut("projects", p.id, p);
 }
 
-function localEntry(action: Extract<JournalEntry, { type: "local" }>["action"], detail: string, address: string | null = null, refs: string[] = []): JournalEntry {
+function localEntry(
+  action: Extract<JournalEntry, { type: "local" }>["action"],
+  detail: string,
+  address: string | null = null,
+  refs: string[] = [],
+): JournalEntry {
   return { type: "local", id: uuid(), at: nowIso(), action, address, detail, refs };
 }
 
 function blank(kind: Project["kind"], procedureNumber: string, title: string): Project {
   const t = nowIso();
-  return { id: uuid(), kind, procedureNumber, title, createdAt: t, updatedAt: t, addresses: [], journal: [], flows: [], positions: {}, seen: [] };
+  return {
+    id: uuid(),
+    kind,
+    procedureNumber,
+    title,
+    createdAt: t,
+    updatedAt: t,
+    addresses: [],
+    journal: [],
+    flows: [],
+    positions: {},
+    seen: [],
+  };
 }
 
 export function createProject(procedureNumber: string, title: string): Promise<Project> {
@@ -139,7 +156,18 @@ function touchAddress(p: Project, chain: Chain, address: string, at: string) {
     a.lastConsultedAt = at;
     a.consultations++;
   } else {
-    p.addresses.push({ chain, address, firstConsultedAt: at, lastConsultedAt: at, consultations: 1, note: "", certainty: "etabli", labels: [], watch: null, highlight: null });
+    p.addresses.push({
+      chain,
+      address,
+      firstConsultedAt: at,
+      lastConsultedAt: at,
+      consultations: 1,
+      note: "",
+      certainty: "etabli",
+      labels: [],
+      watch: null,
+      highlight: null,
+    });
   }
 }
 
@@ -182,7 +210,18 @@ function ensureAddress(p: Project, chain: Chain, address: string): ProjectAddres
   let a = p.addresses.find((x) => x.chain === chain && x.address === address);
   if (!a) {
     const t = nowIso();
-    a = { chain, address, firstConsultedAt: t, lastConsultedAt: t, consultations: 0, note: "", certainty: "etabli", labels: [], watch: null, highlight: null };
+    a = {
+      chain,
+      address,
+      firstConsultedAt: t,
+      lastConsultedAt: t,
+      consultations: 0,
+      note: "",
+      certainty: "etabli",
+      labels: [],
+      watch: null,
+      highlight: null,
+    };
     p.addresses.push(a);
   }
   return a;
@@ -201,7 +240,12 @@ export function updateAddressNote(projectId: string, chain: Chain, address: stri
 }
 
 /** Couleur de mise en évidence d'une adresse dans le graphe (null : aucune). */
-export function setAddressHighlight(projectId: string, chain: Chain, address: string, highlight: Highlight | null): Promise<void> {
+export function setAddressHighlight(
+  projectId: string,
+  chain: Chain,
+  address: string,
+  highlight: Highlight | null,
+): Promise<void> {
   return serial(async () => {
     const p = await getProject(projectId);
     if (!p) return;
@@ -246,16 +290,37 @@ export function restoreFlows(projectId: string, flows: Flow[]): Promise<number> 
 }
 
 /** Ajoute une étiquette à une adresse du dossier en cours (dossier ouvert, sinon consultation libre). */
-export function addAddressLabel(chain: Chain, address: string, input: Omit<DossierLabel, "id" | "at">): Promise<DossierLabel> {
+export function addAddressLabel(
+  chain: Chain,
+  address: string,
+  input: Omit<DossierLabel, "id" | "at">,
+): Promise<DossierLabel> {
   return serial(async () => {
     const p = await working();
     let a = p.addresses.find((x) => x.chain === chain && x.address === address);
     if (!a) {
       const t = nowIso();
-      a = { chain, address, firstConsultedAt: t, lastConsultedAt: t, consultations: 0, note: "", certainty: "etabli", labels: [], watch: null, highlight: null };
+      a = {
+        chain,
+        address,
+        firstConsultedAt: t,
+        lastConsultedAt: t,
+        consultations: 0,
+        note: "",
+        certainty: "etabli",
+        labels: [],
+        watch: null,
+        highlight: null,
+      };
       p.addresses.push(a);
     }
-    const l: DossierLabel = { ...input, label: input.label.trim(), basis: input.basis.trim(), id: uuid(), at: nowIso() };
+    const l: DossierLabel = {
+      ...input,
+      label: input.label.trim(),
+      basis: input.basis.trim(),
+      id: uuid(),
+      at: nowIso(),
+    };
     a.labels.push(l);
     p.journal.push(
       localEntry(
@@ -292,12 +357,29 @@ export function setWatch(chain: Chain, address: string, on: boolean): Promise<vo
     let a = p.addresses.find((x) => x.chain === chain && x.address === address);
     if (!a) {
       const t = nowIso();
-      a = { chain, address, firstConsultedAt: t, lastConsultedAt: t, consultations: 0, note: "", certainty: "etabli", labels: [], watch: null, highlight: null };
+      a = {
+        chain,
+        address,
+        firstConsultedAt: t,
+        lastConsultedAt: t,
+        consultations: 0,
+        note: "",
+        certainty: "etabli",
+        labels: [],
+        watch: null,
+        highlight: null,
+      };
       p.addresses.push(a);
     }
     if (on === !!a.watch) return;
     a.watch = on ? { since: nowIso(), checkedAt: null, fingerprint: null, alert: null } : null;
-    p.journal.push(localEntry("surveillance", on ? "Surveillance de l'adresse activée" : "Surveillance de l'adresse arrêtée", address));
+    p.journal.push(
+      localEntry(
+        "surveillance",
+        on ? "Surveillance de l'adresse activée" : "Surveillance de l'adresse arrêtée",
+        address,
+      ),
+    );
     await save(p);
     notify();
   });
@@ -322,7 +404,12 @@ export function stopWatch(projectId: string, chain: Chain, address: string): Pro
 }
 
 /** Annule stopWatch : la surveillance reprend avec son état d'avant (date de début, dernier contrôle, alerte). */
-export function restoreWatch(projectId: string, chain: Chain, address: string, watch: NonNullable<ProjectAddress["watch"]>): Promise<void> {
+export function restoreWatch(
+  projectId: string,
+  chain: Chain,
+  address: string,
+  watch: NonNullable<ProjectAddress["watch"]>,
+): Promise<void> {
   return serial(async () => {
     const p = await getProject(projectId);
     const a = p?.addresses.find((x) => x.chain === chain && x.address === address);
@@ -335,7 +422,13 @@ export function restoreWatch(projectId: string, chain: Chain, address: string, w
 }
 
 /** Enregistre le résultat d'un contrôle ; une alerte est posée si l'état a changé depuis le contrôle précédent. */
-export function recordWatchCheck(projectId: string, chain: Chain, address: string, fingerprint: string, change: string | null): Promise<void> {
+export function recordWatchCheck(
+  projectId: string,
+  chain: Chain,
+  address: string,
+  fingerprint: string,
+  change: string | null,
+): Promise<void> {
   return serial(async () => {
     const p = await getProject(projectId);
     const a = p?.addresses.find((x) => x.chain === chain && x.address === address);
@@ -374,7 +467,11 @@ export function clearWatchAlerts(projectId: string): Promise<void> {
 const flowKey = (f: Pick<Flow, "chain" | "txid" | "from" | "to" | "asset" | "kind">) =>
   `${f.kind}|${f.chain}|${f.txid ?? ""}|${f.from}|${f.to}|${f.asset ?? ""}`;
 
-export type FlowInput = Omit<Flow, "id" | "addedAt" | "note" | "contract" | "highlight"> & { note?: string; contract?: string | null; highlight?: boolean };
+export type FlowInput = Omit<Flow, "id" | "addedAt" | "note" | "contract" | "highlight"> & {
+  note?: string;
+  contract?: string | null;
+  highlight?: boolean;
+};
 
 /** Ajoute des flux au dossier en cours (sans doublon). Renvoie le nombre de flux réellement ajoutés. */
 export function addFlows(inputs: FlowInput[]): Promise<number> {
@@ -385,7 +482,14 @@ export function addFlows(inputs: FlowInput[]): Promise<number> {
     for (const f of inputs) {
       if (existing.has(flowKey(f))) continue;
       existing.add(flowKey(f));
-      p.flows.push({ ...f, contract: f.contract ?? null, note: f.note ?? "", highlight: f.highlight ?? false, id: uuid(), addedAt: nowIso() });
+      p.flows.push({
+        ...f,
+        contract: f.contract ?? null,
+        note: f.note ?? "",
+        highlight: f.highlight ?? false,
+        id: uuid(),
+        addedAt: nowIso(),
+      });
       added++;
       p.journal.push(
         localEntry(
@@ -405,7 +509,11 @@ export function addFlows(inputs: FlowInput[]): Promise<number> {
   });
 }
 
-export function updateFlow(projectId: string, flowId: string, patch: Partial<Pick<Flow, "certainty" | "note" | "highlight">>): Promise<void> {
+export function updateFlow(
+  projectId: string,
+  flowId: string,
+  patch: Partial<Pick<Flow, "certainty" | "note" | "highlight">>,
+): Promise<void> {
   return serial(async () => {
     const p = await getProject(projectId);
     const f = p?.flows.find((x) => x.id === flowId);
@@ -424,7 +532,13 @@ export function updateFlow(projectId: string, flowId: string, patch: Partial<Pic
       f.highlight = patch.highlight;
     }
     if (!changes.length) return;
-    p.journal.push(localEntry("flux-modif", `Flux ${f.from} → ${f.to}${f.txid ? ` (transaction ${f.txid})` : ""} : ${changes.join(", ")}`, f.from));
+    p.journal.push(
+      localEntry(
+        "flux-modif",
+        `Flux ${f.from} → ${f.to}${f.txid ? ` (transaction ${f.txid})` : ""} : ${changes.join(", ")}`,
+        f.from,
+      ),
+    );
     await save(p);
     notify();
   });
@@ -436,7 +550,13 @@ export function removeFlow(projectId: string, flowId: string): Promise<Flow | nu
     const f = p?.flows.find((x) => x.id === flowId);
     if (!p || !f) return null;
     p.flows = p.flows.filter((x) => x.id !== flowId);
-    p.journal.push(localEntry("flux-retrait", `Flux retiré du graphe : ${f.from} → ${f.to}${f.txid ? ` (transaction ${f.txid})` : ""}`, f.from));
+    p.journal.push(
+      localEntry(
+        "flux-retrait",
+        `Flux retiré du graphe : ${f.from} → ${f.to}${f.txid ? ` (transaction ${f.txid})` : ""}`,
+        f.from,
+      ),
+    );
     await save(p);
     notify();
     return f;
@@ -511,7 +631,9 @@ export function convertScratch(procedureNumber: string, title: string): Promise<
     p.kind = "dossier";
     p.procedureNumber = procedureNumber.trim();
     p.title = title.trim();
-    p.journal.push(localEntry("conversion", `Consultation libre enregistrée comme dossier ${p.procedureNumber} — ${p.title}`));
+    p.journal.push(
+      localEntry("conversion", `Consultation libre enregistrée comme dossier ${p.procedureNumber} — ${p.title}`),
+    );
     await save(p);
     await idbDelete("meta", SCRATCH_KEY);
     await idbPut("meta", ACTIVE_KEY, p.id);
@@ -567,7 +689,10 @@ export interface ExportResult {
  * Construit le fichier du dossier (JSON), calcule son empreinte SHA-256, la fait horodater et signer
  * par le serveur, puis inscrit cet export au journal du dossier.
  */
-export async function exportProject(id: string, signExport: (sha256: string, label: string) => Promise<AuditRecord>): Promise<ExportResult> {
+export async function exportProject(
+  id: string,
+  signExport: (sha256: string, label: string) => Promise<AuditRecord>,
+): Promise<ExportResult> {
   const p = await getProject(id);
   if (!p) throw new Error("Dossier introuvable.");
   const raw: Record<string, string> = {};
@@ -576,7 +701,14 @@ export async function exportProject(id: string, signExport: (sha256: string, lab
     if (text !== undefined) raw[h] = text;
   }
   const at = new Date();
-  const file: ExportFile = { format: EXPORT_FORMAT, version: 1, exportedAt: at.toISOString(), notice: NOTICE, project: p, raw };
+  const file: ExportFile = {
+    format: EXPORT_FORMAT,
+    version: 1,
+    exportedAt: at.toISOString(),
+    notice: NOTICE,
+    project: p,
+    raw,
+  };
   const content = JSON.stringify(file);
   const digest = sha(content);
   const filename = exportFileName(p, at);
@@ -613,10 +745,16 @@ export async function checkIntegrity(
     present++;
     if (sha(t) !== h) corrupted++;
   }
-  return { signatures: { total: v.total, valid: v.valid, invalid: v.total - v.valid }, raw: { expected: shas.length, present, corrupted } };
+  return {
+    signatures: { total: v.total, valid: v.valid, invalid: v.total - v.valid },
+    raw: { expected: shas.length, present, corrupted },
+  };
 }
 
-export function verifyStoredProject(id: string, verify: (records: AuditRecord[]) => Promise<{ total: number; valid: number }>) {
+export function verifyStoredProject(
+  id: string,
+  verify: (records: AuditRecord[]) => Promise<{ total: number; valid: number }>,
+) {
   return getProject(id).then((p) => {
     if (!p) throw new Error("Dossier introuvable.");
     return checkIntegrity(p, (h) => idbGet<string>("raw", h), verify);

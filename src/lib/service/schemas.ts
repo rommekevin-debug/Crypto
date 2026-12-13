@@ -12,7 +12,10 @@ export const addressInput = z.object({
 });
 
 export const transfersInput = addressInput.extend({
-  asset: z.string().regex(/^[A-Za-z0-9]{1,12}$/).default("native"),
+  asset: z
+    .string()
+    .regex(/^[A-Za-z0-9]{1,12}$/)
+    .default("native"),
   cursor: z.string().max(2000).nullable().default(null),
   from: date.nullable().default(null),
   to: date.nullable().default(null),

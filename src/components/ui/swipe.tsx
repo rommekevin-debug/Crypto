@@ -35,7 +35,10 @@ export function useSwipeDown(onClose: () => void, threshold = 80) {
 }
 
 /** Poignée visible sur téléphone : indique qu'on peut glisser vers le bas pour fermer. */
-export function GrabHandle({ className, ...bind }: { className?: string } & Partial<ReturnType<typeof useSwipeDown>["bind"]>) {
+export function GrabHandle({
+  className,
+  ...bind
+}: { className?: string } & Partial<ReturnType<typeof useSwipeDown>["bind"]>) {
   return (
     <div {...bind} className={cn("-mt-2 mb-1 flex touch-none justify-center py-2 sm:hidden", className)} aria-hidden>
       <span className="h-1.5 w-11 rounded-full bg-foreground/25" />

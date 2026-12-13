@@ -43,13 +43,13 @@ export function Exam() {
       {!submitted && (
         <div className="rounded-xl border border-border bg-card p-4 text-sm">
           <p>
-            <strong>{questions.length} questions</strong>, une par chapitre. Objectif : <strong>{need} bonnes réponses</strong> (80 %). Les corrections
-            s&apos;affichent à la fin.
+            <strong>{questions.length} questions</strong>, une par chapitre. Objectif :{" "}
+            <strong>{need} bonnes réponses</strong> (80 %). Les corrections s&apos;affichent à la fin.
           </p>
           {done.size < COURSE.length && (
             <p className="mt-2 text-muted-foreground">
-              Vous avez terminé {done.size} {pl(done.size, "chapitre", "chapitres")} sur {COURSE.length}. Vous pouvez tenter l&apos;évaluation maintenant, ou{" "}
-              <Link href="/cours">finir le cours d&apos;abord</Link>.
+              Vous avez terminé {done.size} {pl(done.size, "chapitre", "chapitres")} sur {COURSE.length}. Vous pouvez
+              tenter l&apos;évaluation maintenant, ou <Link href="/cours">finir le cours d&apos;abord</Link>.
             </p>
           )}
         </div>
@@ -60,7 +60,9 @@ export function Exam() {
           score={score}
           total={questions.length}
           need={need}
-          toReview={[...new Map(questions.filter((q, i) => picked[i] !== q.answer).map((q) => [q.slug, q.chapter])).entries()]}
+          toReview={[
+            ...new Map(questions.filter((q, i) => picked[i] !== q.answer).map((q) => [q.slug, q.chapter])).entries(),
+          ]}
           onAgain={again}
         />
       )}
@@ -77,7 +79,15 @@ export function Exam() {
                 </p>
                 <p className="text-[15px] font-medium">{q.q}</p>
                 {q.options.map((o, oi) => {
-                  const state = !submitted ? (p === oi ? "picked" : "idle") : oi === q.answer ? "good" : p === oi ? "bad" : "dim";
+                  const state = !submitted
+                    ? p === oi
+                      ? "picked"
+                      : "idle"
+                    : oi === q.answer
+                      ? "good"
+                      : p === oi
+                        ? "bad"
+                        : "dim";
                   return (
                     <button
                       key={oi}
@@ -128,10 +138,28 @@ export function Exam() {
 }
 
 /** Résultat de l'évaluation : anneau du score avec le seuil de 80 %, chapitres à revoir en cartes. */
-function ExamResult({ score, total, need, toReview, onAgain }: { score: number; total: number; need: number; toReview: [string, string][]; onAgain: () => void }) {
+function ExamResult({
+  score,
+  total,
+  need,
+  toReview,
+  onAgain,
+}: {
+  score: number;
+  total: number;
+  need: number;
+  toReview: [string, string][];
+  onAgain: () => void;
+}) {
   const ok = score >= need;
   return (
-    <section role="status" className={cn("step-in-right space-y-4 rounded-xl border p-4 text-center sm:p-5", ok ? "border-in/40 bg-in/5" : "border-probable/40 bg-probable/5")}>
+    <section
+      role="status"
+      className={cn(
+        "step-in-right space-y-4 rounded-xl border p-4 text-center sm:p-5",
+        ok ? "border-in/40 bg-in/5" : "border-probable/40 bg-probable/5",
+      )}
+    >
       <p className="eyebrow">{ok ? "Objectif atteint" : "Objectif non atteint"}</p>
       <ScoreRing score={score} total={total} need={need} />
       <p className="mono text-xs text-muted-foreground">
@@ -150,8 +178,13 @@ function ExamResult({ score, total, need, toReview, onAgain }: { score: number; 
           <ul className="grid gap-1.5 sm:grid-cols-2">
             {toReview.map(([slug, title]) => (
               <li key={slug}>
-                <Link href={`/cours/${slug}`} className="tap-card flex min-h-12 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-                  <span className="mono text-[11px] text-muted-foreground">{COURSE.findIndex((c) => c.slug === slug) + 1}</span>
+                <Link
+                  href={`/cours/${slug}`}
+                  className="tap-card flex min-h-12 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm"
+                >
+                  <span className="mono text-[11px] text-muted-foreground">
+                    {COURSE.findIndex((c) => c.slug === slug) + 1}
+                  </span>
                   <span className="min-w-0 flex-1">{title}</span>
                   <span className="chevron" aria-hidden />
                 </Link>
