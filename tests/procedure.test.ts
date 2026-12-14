@@ -100,6 +100,15 @@ describe("trames de PV", () => {
     for (const s of ["TEST Jean", "VILLEBLEUE", "99/9/9", "Paul EXEMPLE", "JI-42", "00042"]) expect(t).toContain(s);
   });
 
+  it.each(IDS)("%s pré-remplie sans date connue (rendu serveur) : pointillés, jamais une date figée", (id) => {
+    const d = buildPv(id, { ...input("prerempli"), now: null });
+    const t = pvText(d);
+    expect(t).not.toContain("décembre 2026");
+    expect(t).not.toContain("04/12/2026");
+    expect(d.header.annee).toBe("");
+    expect(t).toContain("TEST Jean");
+  });
+
   it("réquisition : article, personne requise, mission et adresses visées", () => {
     const t = pvText(buildPv("requisition", input("prerempli")));
     expect(t).toContain("article 99-3 du code de procédure pénale");

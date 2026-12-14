@@ -111,7 +111,8 @@ export interface PvInput {
   flows: FlowLite[];
   /** Réquisition : éléments demandés. */
   mission: string[];
-  now: Date;
+  /** Date du PV ; `null` tant qu'elle n'est pas connue (rendu serveur) : pointillés à la place. */
+  now: Date | null;
 }
 
 export const EMPTY_IDENTITY: Identity = { compagnie: "", codeUnite: "", opj: "", residence: "", courriel: "" };
@@ -233,7 +234,7 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
   const a = input.affaire;
   const s = input.specific;
   const targets = blank ? [] : input.targets;
-  const date = blank ? dots(20) : longDate(input.now);
+  const date = blank || !input.now ? dots(20) : longDate(input.now);
   const time = id === "transfert" ? `${dots(4)} heures ${dots(4)} minutes` : dots(12);
 
   const opening: Block[] = [
@@ -271,7 +272,7 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
   const place = v(i.residence, 16);
   const closing = (label = "L'Officier de Police Judiciaire"): Block[] => [
     { t: "gap", lines: 1 },
-    { t: "p", text: `A ${place}, le ${blank ? dots(12) : shortDate(input.now)}.`, align: "right" },
+    { t: "p", text: `A ${place}, le ${blank || !input.now ? dots(12) : shortDate(input.now)}.`, align: "right" },
     { t: "p", text: label, align: "right" },
     { t: "gap", lines: 3 },
   ];
@@ -289,7 +290,7 @@ export function buildPv(id: TemplateId, input: PvInput): PvDoc {
       title: TEMPLATES[id].title,
       codeUnite: blank ? "" : i.codeUnite.trim(),
       numPv: blank ? "" : s.numPv.trim(),
-      annee: blank ? "" : String(input.now.getFullYear()),
+      annee: blank || !input.now ? "" : String(input.now.getFullYear()),
       dossierJustice: blank ? "" : a.dossierJustice.trim(),
       piece: "",
     },

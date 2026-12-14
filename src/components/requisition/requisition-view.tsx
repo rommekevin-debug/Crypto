@@ -16,6 +16,7 @@ import { NO_CHANNEL_ADVICE, PLATFORMS, PLATFORMS_CHECKED_AT } from "@/lib/help/p
 import type { Project } from "@/lib/local/model";
 import { buildRequest, candidates, FRAMES, type Frame, type RequestInput } from "@/lib/requisition/build";
 import { short } from "@/lib/ui/format";
+import { useClientNow } from "@/lib/ui/client-now";
 
 const FIELD = "block space-y-1 text-sm";
 const SELECT = fieldClass;
@@ -73,6 +74,7 @@ export function RequisitionView() {
   const [frame, setFrame] = useState<Frame>("preliminaire");
   const [copied, setCopied] = useState(false);
 
+  const now = useClientNow();
   const text = buildRequest({
     kind: effectiveKind,
     lang,
@@ -83,7 +85,7 @@ export function RequisitionView() {
     officer: f.officer,
     offence: f.offence,
     procedure: project?.kind === "dossier" ? project.procedureNumber : "",
-    date: new Date().toISOString().slice(0, 10),
+    date: now ? now.toISOString().slice(0, 10) : "",
     items: list.filter((c) => selected.has(c.ref)).map((c) => c.item),
   });
 

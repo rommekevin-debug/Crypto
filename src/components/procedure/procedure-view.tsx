@@ -33,6 +33,7 @@ import {
 } from "@/lib/procedure/templates";
 import { candidates } from "@/lib/requisition/build";
 import { short } from "@/lib/ui/format";
+import { useClientNow } from "@/lib/ui/client-now";
 import { AnimatedTabs } from "@/components/ui/animated-tabs";
 import { ToneLogo } from "@/components/ui/tone-logo";
 import { choiceClass } from "@/components/ui/choice";
@@ -180,6 +181,7 @@ export function ProcedureView() {
     setSpecific((s) => ({ ...s, plateforme: name, requerons: r?.requerons ?? name, envoi: r?.envoi ?? "" }));
   };
 
+  const now = useClientNow();
   const doc = buildPv(tpl, {
     mode,
     identity,
@@ -188,7 +190,7 @@ export function ProcedureView() {
     targets,
     flows: project?.flows ?? [],
     mission,
-    now: new Date(),
+    now,
   });
 
   async function exportAs(kind: "odt" | "pdf") {
