@@ -5,8 +5,8 @@ import { useEffect, useRef } from "react";
 import { drawNet, initNet, type NetState } from "./backdrop-scenes";
 
 /** Opacité du réseau en haut de l'accueil (plus discret sur téléphone). */
-const NET = 0.85;
-const NET_PHONE = 0.7;
+const NET = 0.92;
+const NET_PHONE = 0.77;
 
 /**
  * Fond animé de l'accueil : le « réseau vivant » derrière le titre (sur téléphone, seulement jusqu'à la liste

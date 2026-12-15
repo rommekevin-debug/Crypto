@@ -1,8 +1,10 @@
 /**
  * Fond animé de l'accueil, dessiné au canevas, sans bibliothèque ni fichier externe : le « réseau vivant ».
- * Un réseau d'adresses ; un parcours tiré au hasard (de gauche à droite ou de haut en bas, jamais deux fois le même
- * de suite) s'allume saut après saut, aux couleurs de certitude de l'outil (établi, probable, hypothèse), jusqu'à
- * l'arrivée. Décoratif : aucune donnée réelle.
+ * Un réseau d'adresses ; des parcours tirés au hasard (de gauche à droite ou de haut en bas) s'allument saut après
+ * saut, aux couleurs de certitude de l'outil (établi, probable, hypothèse), jusqu'à l'arrivée. Deux parcours en
+ * général, trois au plus, lancés à des moments tirés au sort et le plus souvent dans des sens croisés. En fond, un
+ * trafic discret : de petits paquets vont de lien en lien, chaque adresse s'éclaire un instant quand l'un d'eux
+ * arrive, et les nœuds respirent. Décoratif : aucune donnée réelle.
  */
 
 const C = {
@@ -11,7 +13,7 @@ const C = {
   hy: "#b0a0e4",
   ink: "#f3f2ee",
   mut: "#b9b7b0",
-  bd: "#3a3f48",
+  bd: "#3e434c",
   pr: "#8eaaff",
   et: "#93b4ec",
   pb: "#d9b662",
@@ -42,9 +44,9 @@ function dot(g: G, x: number, y: number, r: number, c: string) {
   g.fill();
 }
 
-function glow(g: G, x: number, y: number, r: number, c: string) {
+function glow(g: G, x: number, y: number, r: number, c: string, a = 0.55) {
   const q = g.createRadialGradient(x, y, 0, x, y, r);
-  q.addColorStop(0, alpha(c, 0.55));
+  q.addColorStop(0, alpha(c, a));
   q.addColorStop(1, alpha(c, 0));
   g.fillStyle = q;
   g.fillRect(x - r, y - r, 2 * r, 2 * r);
@@ -53,7 +55,9 @@ function glow(g: G, x: number, y: number, r: number, c: string) {
 type Node = { x: number; y: number; p: number; hub: boolean };
 type Edge = { a: number; b: number };
 /** Sens du parcours : de gauche à droite (« h ») ou de haut en bas (« v »). */
-type Dir = "h" | "v";
+export type Dir = "h" | "v";
+/** Un parcours : ses nœuds (indices), son sens, son départ (s) et sa durée (s). */
+export type Trace = { tr: number[]; dir: Dir; t0: number; dur: number };
 export type NetState = {
   W: number;
   H: number;
@@ -62,15 +66,25 @@ export type NetState = {
   rows: number;
   n: Node[];
   e: Edge[];
-  /** Parcours en cours (indices des nœuds), son sens, son départ (s) et sa durée (s). */
-  tr: number[];
-  dir: Dir;
-  t0: number;
-  dur: number;
+  /** Parcours affichés en ce moment (trois au plus). */
+  traces: Trace[];
+  /** Moment (s) où un nouveau parcours peut partir. */
+  next: number;
+  /** Dernier parcours terminé, pour ne pas le rejouer aussitôt. */
+  last: string;
+  /** Trafic de fond : paquets en route sur un lien (de « from » vers « to »), départ et durée (s). */
+  pk: Packet[];
+  /** Dernier passage d'un paquet sur chaque nœud (s), pour le faire briller un instant. */
+  lit: number[];
 };
+/** Un paquet du trafic de fond. */
+export type Packet = { from: number; to: number; t0: number; dur: number };
 
 const SPEED = 1.5; // sauts par seconde
 const HOLD = 4; // pause à l'arrivée puis effacement (s)
+export const MAX_TRACES = 3;
+/** Un paquet de trafic de fond pour environ 4 adresses. */
+const PK_PER_NODE = 1 / 4;
 
 /**
  * Réseau d'adresses : une grille brouillée (graine fixe), chaque adresse reliée à ses deux plus proches voisines,
@@ -109,26 +123,110 @@ export function initNet(W: number, H: number, top: number): NetState {
         }
       }),
   );
-  const S: NetState = { W, H, top, cols, rows, n, e, tr: [], dir: "h", t0: 0, dur: 0 };
-  nextTrace(S, 0, Math.random);
+  // Les plus proches voisines laissent parfois des îlots (bandes verticales sur grand écran) : on les relie par
+  // le lien le plus court entre deux îlots, jusqu'à ce que tout le réseau se tienne (les parcours de gauche à
+  // droite deviennent toujours possibles).
+  const root = n.map((_, i) => i);
+  const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i])));
+  for (const x of e) root[find(x.a)] = find(x.b);
+  for (;;) {
+    let best: [number, number, number] | null = null;
+    for (let i = 0; i < n.length; i++)
+      for (let j = i + 1; j < n.length; j++) {
+        if (find(i) === find(j)) continue;
+        const d = d2(n[i], n[j]);
+        if (!best || d < best[2]) best = [i, j, d];
+      }
+    if (!best) break;
+    e.push({ a: best[0], b: best[1] });
+    root[find(best[0])] = find(best[1]);
+  }
+  const S: NetState = { W, H, top, cols, rows, n, e, traces: [], next: 0, last: "", pk: [], lit: n.map(() => -99) };
+  stepTraces(S, 0, Math.random);
   return S;
 }
 
 /**
- * Nouveau parcours, au hasard : sens tiré (gauche → droite ou haut → bas), départ sur un bord, arrivée sur le
- * bord opposé, chemin de lien en lien (plus court chemin sur des longueurs légèrement tirées au sort), jamais
- * identique au précédent. Il peut passer derrière le titre (atténué par le voile) : plus de place pour le trajet.
+ * Fait vivre les parcours à l'instant t : retire ceux qui sont finis, en lance un nouveau quand c'est l'heure
+ * (tout de suite s'il n'y en a plus aucun), trois au plus. Le nouveau part le plus souvent dans le sens contraire
+ * d'un parcours en cours, pour qu'ils se croisent. Le plus souvent deux à l'écran, brièvement un ou trois.
  */
-export function nextTrace(S: NetState, t: number, rand: () => number): void {
+export function stepTraces(S: NetState, t: number, rand: () => number): void {
+  S.traces = S.traces.filter((T) => {
+    if (t < T.t0 + T.dur) return true;
+    S.last = T.tr.join(",");
+    return false;
+  });
+  if (S.traces.length >= MAX_TRACES || (S.traces.length > 0 && t < S.next)) return;
+  const cur = S.traces[S.traces.length - 1];
+  const dir: Dir | undefined = cur ? (rand() < 0.75 ? (cur.dir === "h" ? "v" : "h") : cur.dir) : undefined;
+  const avoid = new Set([S.last, ...S.traces.map((T) => T.tr.join(","))]);
+  const T = pickTrace(S, t, rand, dir, avoid);
+  if (T) S.traces.push(T);
+  // Le suivant remplace le prochain parcours qui s'achève (le deuxième à finir s'ils sont trois), à quelques
+  // secondes près : avant, brièvement trois parcours ; après, brièvement un seul. Seul à l'écran, il attend un
+  // tiers à deux tiers du parcours en cours ; au tout début, le deuxième suit vite le premier.
+  const rem = S.traces.map((x) => x.t0 + x.dur - t).sort((x, y) => x - y);
+  const gap = rem.length >= 2 ? rem[rem.length - 2] - (rand() * 3 - 1) : (T?.dur ?? 8) * (0.35 + rand() * 0.3);
+  S.next = t + (t === 0 ? 1.2 : Math.max(1, gap));
+}
+
+/**
+ * Trafic de fond à l'instant t : chaque paquet parcourt son lien en 1,2 à 2,6 s ; à l'arrivée, le nœud s'éclaire
+ * et le paquet repart le plus souvent vers un voisin (jamais en arrière), sinon il disparaît. Il en part de
+ * nouveaux, d'adresses tirées au sort, pour garder à peu près le même nombre (un pour quatre adresses).
+ */
+export function stepPackets(S: NetState, t: number, rand: () => number): void {
+  const adj = S.n.map(() => [] as number[]);
+  for (const e of S.e) {
+    adj[e.a].push(e.b);
+    adj[e.b].push(e.a);
+  }
+  const go = (from: number, t0: number, not = -1): Packet | null => {
+    const nb = adj[from].filter((v) => v !== not);
+    if (!nb.length) return null;
+    return { from, to: nb[Math.floor(rand() * nb.length)], t0, dur: 1.2 + rand() * 1.4 };
+  };
+  const out: Packet[] = [];
+  for (const p of S.pk) {
+    if (t < p.t0 + p.dur) {
+      out.push(p);
+      continue;
+    }
+    S.lit[p.to] = p.t0 + p.dur;
+    const q = rand() < 0.7 ? go(p.to, p.t0 + p.dur, p.from) : null;
+    if (q && t < q.t0 + q.dur) out.push(q);
+  }
+  const want = Math.max(3, Math.round(S.n.length * PK_PER_NODE));
+  // Au plus deux nouveaux départs par image, pour qu'ils s'échelonnent.
+  for (let k = 0; out.length < want && k < 2; k++) {
+    const q = go(Math.floor(rand() * S.n.length), t - rand() * (S.pk.length ? 0 : 2));
+    if (q) out.push(q);
+  }
+  S.pk = out;
+}
+
+/**
+ * Nouveau parcours, au hasard : sens imposé ou tiré (gauche → droite ou haut → bas), départ sur un bord, arrivée
+ * sur le bord opposé, chemin de lien en lien (plus court chemin sur des longueurs légèrement tirées au sort),
+ * différent des parcours à éviter. Il peut passer derrière le titre (atténué par le voile) : plus de place pour le
+ * trajet. `null` si aucun chemin n'est trouvé (réseau coupé).
+ */
+export function pickTrace(
+  S: NetState,
+  t: number,
+  rand: () => number,
+  want?: Dir,
+  avoid: Set<string> = new Set(),
+): Trace | null {
   const { W, H, top, n } = S;
-  const prev = S.tr.join(",");
   const adj = n.map(() => [] as number[]);
   for (const e of S.e) {
     adj[e.a].push(e.b);
     adj[e.b].push(e.a);
   }
   for (let attempt = 0; attempt < 12; attempt++) {
-    const dir: Dir = rand() < 0.5 ? "h" : "v";
+    const dir: Dir = want ?? (rand() < 0.5 ? "h" : "v");
     const pos = (u: Node) => (dir === "h" ? u.x : u.y);
     const lo = dir === "h" ? W / S.cols : top + (H - top) / S.rows;
     const hi = dir === "h" ? W - W / S.cols : H - (H - top) / S.rows;
@@ -161,16 +259,10 @@ export function nextTrace(S: NetState, t: number, rand: () => number): void {
     if (back[to] === -1) continue;
     const tr: number[] = [];
     for (let v = to; v !== -1; v = back[v]) tr.unshift(v);
-    if (tr.join(",") === prev) continue;
-    S.tr = tr;
-    S.dir = dir;
-    S.t0 = t;
-    S.dur = (tr.length - 1) / SPEED + HOLD;
-    return;
+    if (avoid.has(tr.join(","))) continue;
+    return { tr, dir, t0: t, dur: (tr.length - 1) / SPEED + HOLD };
   }
-  // Aucun chemin trouvé (réseau coupé) : on garde le précédent, en le relançant.
-  S.t0 = t;
-  S.dur = Math.max(1, S.tr.length - 1) / SPEED + HOLD;
+  return null;
 }
 
 /** Nœud ordinaire : petit cercle creux ; plateforme : carré arrondi. */
@@ -193,8 +285,9 @@ function node(g: G, x: number, y: number, hub: boolean, stroke: string, lw: numb
 }
 
 export function drawNet(g: G, t: number, S: NetState) {
-  if (t >= S.t0 + S.dur) nextTrace(S, t, Math.random);
-  const P = S.n.map((u) => [u.x + Math.sin(t * 0.3 + u.p) * 2, u.y + Math.cos(t * 0.27 + u.p * 1.3) * 2] as const);
+  stepTraces(S, t, Math.random);
+  stepPackets(S, t, Math.random);
+  const P = S.n.map((u) => [u.x + Math.sin(t * 0.3 + u.p) * 3, u.y + Math.cos(t * 0.27 + u.p * 1.3) * 3] as const);
   g.lineWidth = 1;
   g.strokeStyle = alpha(C.bd, 0.95);
   g.beginPath();
@@ -203,11 +296,39 @@ export function drawNet(g: G, t: number, S: NetState) {
     g.lineTo(P[e.b][0], P[e.b][1]);
   }
   g.stroke();
-  S.n.forEach((u, i) => node(g, P[i][0], P[i][1], u.hub, alpha(C.mut, 0.45), 1.2));
+  // Trafic de fond : le lien emprunté s'éclaire faiblement derrière le paquet.
+  g.lineWidth = 1.2;
+  for (const p of S.pk) {
+    const k = Math.max(0, Math.min(1, (t - p.t0) / p.dur));
+    const [a, b] = [P[p.from], P[p.to]];
+    const x = a[0] + (b[0] - a[0]) * k;
+    const y = a[1] + (b[1] - a[1]) * k;
+    const q = g.createLinearGradient(a[0], a[1], x, y);
+    q.addColorStop(0, alpha(C.pr, 0));
+    q.addColorStop(1, alpha(C.pr, 0.5));
+    g.strokeStyle = q;
+    g.beginPath();
+    g.moveTo(a[0], a[1]);
+    g.lineTo(x, y);
+    g.stroke();
+    glow(g, x, y, 9, C.pr, 0.5);
+    dot(g, x, y, 1.8, alpha(C.ink, 0.85));
+  }
+  // Nœuds : ils respirent, et brillent un instant au passage d'un paquet.
+  S.n.forEach((u, i) => {
+    const flash = Math.max(0, 1 - (t - S.lit[i]) / 1.2);
+    if (flash > 0) glow(g, P[i][0], P[i][1], 13, C.pr, 0.4 * flash);
+    const c = flash > 0.05 ? C.pr : C.mut;
+    node(g, P[i][0], P[i][1], u.hub, alpha(c, 0.46 + 0.1 * Math.sin(t * 0.9 + u.p) + flash * 0.4), 1.2);
+  });
+  for (const T of S.traces) drawTrace(g, t, S, T, P);
+}
 
-  const tr = S.tr;
+/** Un parcours : les liens s'allument saut après saut, un point lumineux en tête, puis tout s'efface en fondu. */
+function drawTrace(g: G, t: number, S: NetState, T: Trace, P: (readonly [number, number])[]) {
+  const tr = T.tr;
   const hops = tr.length - 1;
-  const ph = (t - S.t0) * SPEED;
+  const ph = (t - T.t0) * SPEED;
   const fade = ph > hops + 2 * SPEED ? Math.max(0, 1 - (ph - hops - 2 * SPEED) / (2 * SPEED)) : 1;
   const tone = (h: number) => (h < hops * 0.45 ? C.et : h < hops * 0.75 ? C.pb : C.hy);
   g.lineWidth = 2.4;
