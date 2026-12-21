@@ -1,12 +1,12 @@
-{"version":1,"generatedAt":"2026-12-14T22:39:45.328Z","sources":[
+{"version":1,"generatedAt":"2026-12-21T12:58:37.765Z","sources":[
  {
   "id": "ofac-sdn",
   "name": "OFAC — liste SDN (Trésor américain)",
   "url": "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML",
   "licence": "Domaine public (gouvernement fédéral américain)",
-  "fetchedAt": "2026-12-14T22:39:45.328Z",
-  "publishedAt": "2026-12-10",
-  "sha256": "741826d2ddc3ec608c71eaa76b39031020dfd82808036b88aaff607ade464682",
+  "fetchedAt": "2026-12-21T12:58:37.765Z",
+  "publishedAt": "2026-12-18",
+  "sha256": "85678d080394baa053f1cd85ad69e1a3586d781ea17e371e1cc9ef8de4623873",
   "certainty": "etabli",
   "provenanceVerified": true,
   "note": "Personne ou entité désignée par l'OFAC. Une désignation américaine n'est pas une décision de justice française : vérifier aussi les mesures de gel de l'UE et de la France.",
@@ -652,7 +652,7 @@
 ["ethereum","0xd5ED34b52AC4ab84d8FA8A231a3218bbF01Ed510","FUNNULL TECHNOLOGY INC (programme CYBER3)","sanction","ofac-sdn","SDN uid 53953"],
 ["ethereum","0xd81414ABc631C6CADAe1C6198b0c2b15a9B4fDe5","Behzad MESRI (programme CYBER2, HRIT-IR)","sanction","ofac-sdn","SDN uid 24003"],
 ["ethereum","0xD8500C631dC32FA18645B7436344a99E4825e10e","GARANTEX EUROPE OU (programme CYBER4, RUSSIA-EO14024)","sanction","ofac-sdn","SDN uid 36025"],
-["ethereum","0xd882cFc20F52f2599D84b8e8D58C7FB62cfE344b","Dmitrii KARASAVIDI (programme CYBER2)","sanction","ofac-sdn","SDN uid 29585"],
+["ethereum","0xd882cFc20F52f2599D84b8e8D58C7FB62cfE344b","Dmitrii KARASAVIDI (programme CYBER2) — adresse déclarée en ETC","sanction","ofac-sdn","SDN uid 29585"],
 ["ethereum","0xDb2720ebAd55399117ddB4C4a4afd9a4CCAda8fE","Alireza DERAKHSHAN (programme IFSR, SDGT)","sanction","ofac-sdn","SDN uid 55484"],
 ["ethereum","0xdcbEfFBECcE100cCE9E4b153C4e15cB885643193","Roman SEMENOV (programme DPRK3)","sanction","ofac-sdn","SDN uid 44718"],
 ["ethereum","0xe05F529f5284D75624eBa386CB716928c3b54A2A","SHPS SHELBIT (programme SDGT)","sanction","ofac-sdn","SDN uid 58287"],
