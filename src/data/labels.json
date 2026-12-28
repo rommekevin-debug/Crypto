@@ -1,10 +1,10 @@
-{"version":1,"generatedAt":"2026-12-21T12:58:37.765Z","sources":[
+{"version":1,"generatedAt":"2026-12-28T14:17:14.078Z","sources":[
  {
   "id": "ofac-sdn",
   "name": "OFAC — liste SDN (Trésor américain)",
   "url": "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML",
   "licence": "Domaine public (gouvernement fédéral américain)",
-  "fetchedAt": "2026-12-21T12:58:37.765Z",
+  "fetchedAt": "2026-12-28T14:17:14.078Z",
   "publishedAt": "2026-12-18",
   "sha256": "85678d080394baa053f1cd85ad69e1a3586d781ea17e371e1cc9ef8de4623873",
   "certainty": "etabli",
